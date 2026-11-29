@@ -1,0 +1,17 @@
+namespace: greetings
+language: en
+templates:
+  hello:
+    patterns:
+      - "hello ${target}"
+      - "hi ${target}"
+    variables:
+      target:
+        type: string
+  goodbye:
+    patterns:
+      - "goodbye ${target}"
+    variables:
+      target:
+        type: string
+        required: false

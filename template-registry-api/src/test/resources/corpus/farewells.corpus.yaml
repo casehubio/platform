@@ -1,0 +1,13 @@
+namespace: farewells
+templates:
+  see-you:
+    patterns:
+      - "see you ${when}"
+    variables:
+      when:
+        type: string
+  bye:
+    pattern: "bye ${name}"
+    variables:
+      name:
+        type: string

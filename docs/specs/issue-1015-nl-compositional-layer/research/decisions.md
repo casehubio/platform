@@ -120,8 +120,9 @@ Only minor variations of the same clause are accepted (listed alternate patterns
 - Left to the engine — Drools splits `or` into sub-rules and runs the consequence once per true branch, so meaning would follow the emitted DRL.
 **Rationale:** What the actions act on defines how many times the rule acts. This is readable from the outline and independent of how many things the conditions happen to mention. IBM's guidance records the same distinction (a variable fires per item; a quantifier fires once) as a common authoring error.
 **Trade-offs:** Adding an action that mentions another thing changes the firing count. The redundant-condition lint (D14) depends on this rule. The sentence in schema v1 must be changed to match.
+**Scope for now:** The bar at this stage is that an authored rule matches and fires. Firing semantics are not designed further: no explicit "once per" control, no definition of firing over time for event rules (per event versus per account), no episode or re-arming semantics. Where the compiled rule's granularity differs from a reader's expectation in these respects, the engine's match behaviour stands. Rule chaining — rules reacting to facts or state produced by other rules — is out of scope for now and is not a design or test criterion.
 **Depends on:** D7
-**Sources:** experiments-round1.md (experiment 2, open question); experiments-round2.md §C.2; exp3/schema-v1.md; external-rule-corpus.md (§4 items 1 and 3)
+**Sources:** experiments-round1.md (experiment 2, open question); experiments-round2.md §C.2; experiments-round3.md (finding 1); exp3/schema-v1.md; external-rule-corpus.md (§4 items 1 and 3)
 **Evidence:** Confirmed by experiment on hand-written DRL probes (experiments-round2.md §C.2). The outline-to-DRL generator has not been extended to emit it.
 **Status:** captured
 

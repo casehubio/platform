@@ -137,6 +137,31 @@ public class SvoMatchingStrategy implements MatchingStrategy {
                 .map(r -> new MatchResult(r.fields(), r.score()));
     }
 
+    /** EXPERIMENT #1015 round 4 (additive). */
+    @Override
+    public CompleteMatches matchAllComplete(Index index, List<AnnotatedToken> inputTokens,
+                                            boolean surfaceLiterals, long maxStepsPerPattern) {
+        SvoIndex svoIndex = (SvoIndex) index;
+        StructuralMatcher.LiteralMode mode = surfaceLiterals
+                ? StructuralMatcher.LiteralMode.SURFACE : StructuralMatcher.LiteralMode.LEMMA;
+        List<CompleteMatch> out = new ArrayList<>();
+        long steps = 0;
+        boolean capped = false;
+        for (String name : new java.util.TreeSet<>(svoIndex.compiledTemplates().keySet())) {
+            SvoCompiledTemplate compiled = svoIndex.compiledTemplates().get(name);
+            for (int i = 0; i < compiled.matchers().size(); i++) {
+                StructuralMatcher.AlignmentResult r =
+                        compiled.matchers().get(i).matchAllComplete(inputTokens, mode, maxStepsPerPattern);
+                steps += r.steps();
+                capped |= r.capped();
+                for (StructuralMatcher.Alignment a : r.alignments()) {
+                    out.add(new CompleteMatch(new PatternRef(name, i), a.slots()));
+                }
+            }
+        }
+        return new CompleteMatches(List.copyOf(out), steps, capped);
+    }
+
     @Override
     public TraceableMatchResult matchWithTrace(Index index, PatternRef candidate,
                                                 List<AnnotatedToken> inputTokens) {

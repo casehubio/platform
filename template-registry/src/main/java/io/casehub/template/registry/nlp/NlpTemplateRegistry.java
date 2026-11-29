@@ -119,6 +119,28 @@ public class NlpTemplateRegistry extends InMemoryTemplateRegistry {
         namespaceStates.put(namespace.name(), new NamespaceState(tokenizer, strategy, index, compiledMf2));
     }
 
+    // ---- EXPERIMENT #1015 round 4 (additive): rule path. No regex tier, no candidate filter, no score threshold. ----
+
+    /** Tokens of the input as the namespace's tokenizer produces them. */
+    public List<AnnotatedToken> tokenize(String namespaceName, String input) {
+        return requireState(namespaceName).tokenizer.tokenize(input);
+    }
+
+    /** Every (template, pattern, alignment) of the namespace that consumes all tokens. */
+    public MatchingStrategy.CompleteMatches matchAllComplete(String namespaceName, List<AnnotatedToken> tokens,
+                                                             boolean surfaceLiterals, long maxStepsPerPattern) {
+        NamespaceState state = requireState(namespaceName);
+        return state.strategy.matchAllComplete(state.index, tokens, surfaceLiterals, maxStepsPerPattern);
+    }
+
+    private NamespaceState requireState(String namespaceName) {
+        NamespaceState state = namespaceStates.get(Objects.requireNonNull(namespaceName, "namespaceName"));
+        if (state == null) {
+            throw new IllegalArgumentException("Unknown namespace: " + namespaceName);
+        }
+        return state;
+    }
+
     @Override
     public TemplateMatch match(String input) {
         Objects.requireNonNull(input, "input");

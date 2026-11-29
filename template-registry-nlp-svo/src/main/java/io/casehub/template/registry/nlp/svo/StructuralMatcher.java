@@ -23,9 +23,78 @@ public final class StructuralMatcher {
     private final List<Element> elements;
     private final NlpTokenizer tokenizer;
 
-    private StructuralMatcher(List<Element> elements, NlpTokenizer tokenizer) {
+    /** EXPERIMENT #1015 round 4: optional-segment id per element (-1 = required); a segment is taken or skipped as a whole. */
+    private final int[] optionalGroup;
+
+    private StructuralMatcher(List<Element> elements, NlpTokenizer tokenizer, int[] optionalGroup) {
         this.elements = List.copyOf(elements);
         this.tokenizer = tokenizer;
+        this.optionalGroup = optionalGroup;
+    }
+
+    // ---- EXPERIMENT #1015 round 4: all-alignments complete matching (additive; match()/matchWithTrace() unchanged) ----
+
+    /** How a literal element is compared with an input token. LEMMA is the behaviour of match(). */
+    public enum LiteralMode { LEMMA, SURFACE }
+
+    /** One way the pattern consumes ALL tokens: slot name -> the tokens it captured. */
+    public record Alignment(Map<String, List<AnnotatedToken>> slots) {}
+
+    public record AlignmentResult(List<Alignment> alignments, long steps, boolean capped) {}
+
+    /**
+     * Every way this pattern's elements can consume all of the tokens. A slot takes one or more tokens (a VARIABLE
+     * exactly one); an optional segment is matched as a whole or skipped. Slots are tried shortest first.
+     * Variable constraints are not applied. Stops (capped = true) after maxSteps search steps.
+     */
+    public AlignmentResult matchAllComplete(List<AnnotatedToken> tokens, LiteralMode mode, long maxSteps) {
+        Objects.requireNonNull(tokens, "tokens");
+        Objects.requireNonNull(mode, "mode");
+        int n = elements.size();
+        int[] requiredAfter = new int[n + 1];
+        for (int i = n - 1; i >= 0; i--) requiredAfter[i] = requiredAfter[i + 1] + (elements.get(i).optional ? 0 : 1);
+        List<Alignment> out = new ArrayList<>();
+        long[] steps = {0};
+        boolean[] capped = {false};
+        alignAll(tokens, mode, 0, 0, -1, new LinkedHashMap<>(), requiredAfter, out, steps, capped, maxSteps);
+        return new AlignmentResult(List.copyOf(out), steps[0], capped[0]);
+    }
+
+    private void alignAll(List<AnnotatedToken> tokens, LiteralMode mode, int ei, int ti, int takenGroup,
+                          Map<String, List<AnnotatedToken>> slots, int[] requiredAfter, List<Alignment> out,
+                          long[] steps, boolean[] capped, long maxSteps) {
+        if (capped[0]) return;
+        if (++steps[0] > maxSteps) { capped[0] = true; return; }
+        int n = elements.size();
+        if (ei == n) {
+            if (ti == tokens.size()) out.add(new Alignment(Collections.unmodifiableMap(new LinkedHashMap<>(slots))));
+            return;
+        }
+        if (tokens.size() - ti < requiredAfter[ei]) return;
+        Element e = elements.get(ei);
+        int group = optionalGroup[ei];
+        if (group >= 0 && group != takenGroup) {
+            int end = ei;
+            while (end < n && optionalGroup[end] == group) end++;
+            alignAll(tokens, mode, end, ti, -1, slots, requiredAfter, out, steps, capped, maxSteps);
+            alignAll(tokens, mode, ei, ti, group, slots, requiredAfter, out, steps, capped, maxSteps);
+            return;
+        }
+        if (ti >= tokens.size()) return;
+        if (e.kind == ElementKind.LITERAL) {
+            AnnotatedToken t = tokens.get(ti);
+            boolean eq = mode == LiteralMode.SURFACE
+                    ? t.surface().equalsIgnoreCase(e.surface)
+                    : t.lemma().equalsIgnoreCase(e.lemma) || t.surface().equalsIgnoreCase(e.surface);
+            if (eq) alignAll(tokens, mode, ei + 1, ti + 1, takenGroup, slots, requiredAfter, out, steps, capped, maxSteps);
+            return;
+        }
+        int maxEnd = e.kind == ElementKind.VARIABLE ? ti + 1 : tokens.size();
+        for (int end = ti + 1; end <= maxEnd; end++) {
+            slots.put(e.variableName, List.copyOf(tokens.subList(ti, end)));
+            alignAll(tokens, mode, ei + 1, end, takenGroup, slots, requiredAfter, out, steps, capped, maxSteps);
+        }
+        slots.remove(e.variableName);
     }
 
     public static StructuralMatcher compile(String template, NlpTokenizer tokenizer) {
@@ -35,12 +104,16 @@ public final class StructuralMatcher {
         List<TextSegment> segments = parseTextSegments(template);
         List<Element>     elements = new ArrayList<>();
 
+        List<Integer> groups = new ArrayList<>();
+        int segmentIndex = 0;
         for (TextSegment segment : segments) {
             compileSegment(segment.text, segment.optional, tokenizer, elements);
+            while (groups.size() < elements.size()) groups.add(segment.optional ? segmentIndex : -1);
+            segmentIndex++;
         }
 
         validateNoAdjacentClauses(elements);
-        return new StructuralMatcher(elements, tokenizer);
+        return new StructuralMatcher(elements, tokenizer, groups.stream().mapToInt(Integer::intValue).toArray());
     }
 
     private static void validateNoAdjacentClauses(List<Element> elements) {

@@ -82,9 +82,36 @@ then
 end
 ```
 
-## D. Boundary example presentation
+## D. Boundary example presentation (platform experiments/issue-1015/boundary-examples, package exp.boundary.v2)
 
-Not yet reported.
+Readability judged by the experimenter only; no reader test. Four presentations compared on the 12 round 1 rules:
+
+| Presentation | Killable mutants lost | Notes |
+|---|---|---|
+| A — greedy set cover (round 1) | 0 | No stable reference; all values on limits; up to 10 explanation bullets on one example |
+| B — typical case + one at-the-limit neighbour per condition | lost on 11 of 12 rules (up to 9) | Shows only one side of each limit; inclusive operators never shown failing |
+| C — boundary table (both sides of each limit) + structure rows | 0 | No concrete case to anchor on |
+| D — typical case + boundary row per condition, anchored to it | 0 | Recommended |
+
+Form D, for "overdue and (total over $10,000 or no payment in 90 days)":
+
+```
+TYPICAL CASE - fires: invoice (status OVERDUE, total $12,000); latest payment by the customer 67 days ago
+  1   invoice status                   DRAFT: does not fire  |  OVERDUE: fires (as above)
+  2a  invoice total                    $10,000: does not fire  |  $10,001: fires
+OTHER CASE (so that condition 2b decides) - fires: as typical, but invoice total $7,500; no payment by the customer
+  2b  latest payment by the customer   90 days ago: does not fire  |  91 days ago: fires
+```
+
+- Typical values: threshold + about 25% or window midpoint, rounded. Each row is kept only if that condition decides the outcome at both cells. Any-of branches get an "other case" where the branch is the deciding one.
+- Item count stays about leaves + 1 (plus one case per extra any-of branch); the gain is one short row per item with exactly one value changed. Collapsing for rules beyond about 6 conditions not attempted.
+- The shown set is built from rule structure; mutants become a checker and the source of on-request wording ("would fire if condition 2a said 'at least' instead of 'over'"). Conditions are referred to by positional label.
+- Mutation set: keep both threshold shifts, operator-boundary (for wording), drop-condition, and/or swap, not-remove, enum-negate, exists-negate, window-shift, window-drop; plus count-filter-drop, sum-to-any, factor-drop where those features exist. Drop enum-replace and operator-flip.
+- Scalability: one-value-at-a-time around the reference cases, pairs only for surviving mutants — linear in leaves (20 leaves: 61 candidates, about 2 ms; full product infeasible). No loss against the full product where comparable, except one mutant on a cyclic property chain.
+- Granularity: declared step per property works. Declared too coarse silently misses errors (10 mutants missed with cents declared as dollars); too fine only shows values that cannot occur. Default to the finest storable step.
+- Reach: count with an enum filter, sum, one arithmetic factor and a two-step property chain all get distinguishing examples by bounded enumeration with hand-written fact construction. When constraints interact across dimensions (tight or cyclic chains, several aggregates over the same facts) examples are still found but the base case is no longer typical. Not covered: counts with numeric filters, "last"/"largest" selection, non-linear arithmetic. Each new aggregate form needs its own fact construction.
+- Lints: never-fires, dead alternative and redundant condition detected on seeded defects with no false positives on the 12 rules. The redundant-condition lint depends on the per-subject vs per-match firing decision.
+- Known flaws: date phrasing still awkward; typical values ignore domain ranges (needs declared min/max); hour granularity gives ugly values.
 
 ## Consequences for the design
 

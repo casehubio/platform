@@ -123,7 +123,6 @@ public final class CorpusLoader {
         return builder.build();
     }
 
-    @SuppressWarnings("unchecked")
     private static VariableConstraint parseVariableConstraint(JsonNode node) {
         String type = "string";
         boolean required = true;

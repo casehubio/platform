@@ -39,6 +39,11 @@ public interface UnifiedTemplateRegistry {
         return match(input);
     }
 
+    default TemplateMatch matchStructural(String namespaceName, String input) {
+        return match(namespaceName, input);
+    }
+
+
     default TemplateMatch match(String namespaceName, String input, long version) {
         return match(namespaceName, input);
     }

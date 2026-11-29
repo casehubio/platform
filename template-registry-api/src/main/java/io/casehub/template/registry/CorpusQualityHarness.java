@@ -75,7 +75,7 @@ public class CorpusQualityHarness {
             if (fixture.expectMatch()) {
                 for (String otherNs : registry.namespaces()) {
                     if (otherNs.equals(namespaceName)) {continue;}
-                    TemplateMatch crossMatch = registry.match(otherNs, fixture.input());
+                    TemplateMatch crossMatch = registry.matchStructural(otherNs, fixture.input());
                     if (crossMatch instanceof TemplateMatch.Matched m) {
                         allCollisions.add(new CollisionDetector.Collision(
                                 fixture.input(), m.namespace(), m.templateName()));

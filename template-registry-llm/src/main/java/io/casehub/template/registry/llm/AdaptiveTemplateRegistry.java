@@ -308,6 +308,12 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
     }
 
     @Override
+    public TemplateMatch matchStructural(String namespaceName, String input) {
+        return super.match(namespaceName, input);
+    }
+
+
+    @Override
     public MatchTraceResult matchWithTrace(String namespaceName, String input) {
         MatchTraceResult structuralResult = super.matchWithTrace(namespaceName, input);
         if (structuralResult.result() instanceof TemplateMatch.Matched) {

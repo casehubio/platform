@@ -133,19 +133,21 @@ public class ClassificationCache {
 
     public void putPositive(CacheKey key, ClassificationResult.Matched matched) {
         evictIfNeeded();
-        cache.put(key, new Entry(matched, Instant.now()));
+        Instant now = Instant.now();
+        cache.put(key, new Entry(matched, now));
         asyncStore(() -> cacheStore.saveClassification(
                 key.namespace(), key.input(),
                 matched.templateName(), matched.fields(),
                 matched.confidence(), matched.suggestedVariation(),
-                Instant.now()));
+                now));
     }
 
     public void putNegative(CacheKey key) {
         evictIfNeeded();
-        cache.put(key, new Entry(null, Instant.now()));
+        Instant now = Instant.now();
+        cache.put(key, new Entry(null, now));
         asyncStore(() -> cacheStore.saveClassificationNegative(
-                key.namespace(), key.input(), Instant.now()));
+                key.namespace(), key.input(), now));
     }
 
     public EmbeddingEntry getEmbedding(CacheKey key) {
@@ -164,17 +166,19 @@ public class ClassificationCache {
     public void putEmbeddingPositive(CacheKey key, String templateName, int patternIndex,
                                      Map<String, String> fields, double similarity) {
         evictIfNeeded();
-        embeddingCache.put(key, new EmbeddingEntry(templateName, patternIndex, fields, similarity, Instant.now()));
+        Instant now = Instant.now();
+        embeddingCache.put(key, new EmbeddingEntry(templateName, patternIndex, fields, similarity, now));
         asyncStore(() -> cacheStore.saveEmbedding(
                 key.namespace(), key.input(),
-                templateName, patternIndex, fields, similarity, Instant.now()));
+                templateName, patternIndex, fields, similarity, now));
     }
 
     public void putEmbeddingNegative(CacheKey key) {
         evictIfNeeded();
-        embeddingCache.put(key, new EmbeddingEntry(null, -1, Map.of(), -1.0, Instant.now()));
+        Instant now = Instant.now();
+        embeddingCache.put(key, new EmbeddingEntry(null, -1, Map.of(), -1.0, now));
         asyncStore(() -> cacheStore.saveEmbeddingNegative(
-                key.namespace(), key.input(), Instant.now()));
+                key.namespace(), key.input(), now));
     }
 
 

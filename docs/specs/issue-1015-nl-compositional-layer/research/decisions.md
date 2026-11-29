@@ -296,6 +296,10 @@ Two earlier decisions are superseded by D2 and are kept here for the record only
 - **Repository rule.** The platform repository has no dependencies on other casehub repositories (D18).
 - **Drools sequencing is upcoming.** Known shape: a sequence is one logic circuit followed by another; a circuit is an AND / NAND / OR / XOR combination of event patterns; windows and absence windows are placed over these; sub-sequences nest; repetition counts apply to sequence elements. To confirm when the feature lands: events inside one circuit match in any order; a window can scope a whole sequence or a single step; NAND and absence are meaningful only within a window or between two steps.
 
+## Later stages
+
+- **Stage 2 — inference built up over time.** A rule defines a policy; evaluating it establishes something that other rules can use. The first stage already has the surface seed of this: a `Definition:` names a condition and other rules use the term as a clause or modifier. Stage 2 would design what stage 1 leaves out: how established conclusions are held and withdrawn (derived facts with truth maintenance versus queries evaluated on demand); definitions that depend on other definitions, in layers; conclusions that persist or expire over time; recursion; rules reacting to the effects of other rules; and how a reader is shown why a conclusion holds (the chain of policies behind it). Not designed or tested in stage 1. Known inputs: the external corpus has 28 definition examples and 5 recursive ones; the Drools module currently lacks the truth-maintenance dependency (experiments-round2.md §C.1).
+
 ## Open items
 
 These are not decisions. Each needs design or an experiment.

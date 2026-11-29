@@ -18,7 +18,7 @@ This folder is the record of how the design was reached. The specs that follow f
 
 | File | What it is |
 |---|---|
-| decisions.md | Decision log D1–D11 with alternatives, rationale and status, plus standing constraints. Superseded decisions are kept and marked. |
+| decisions.md | Decision log D1–D19: the agreed and tested positions, each with alternatives (rejected proposals are recorded with the reason), rationale, trade-offs, sources, evidence (experiment, code reading, or argument only) and status. Ends with a short note on superseded approaches, standing constraints and open items. |
 | D6-exploration.md | Prior art for the structural-outer / natural-language-inner hybrid (IBM ODM, Overnight, constrained language models as parsers, NASA FRET, Catala, Gherkin studies, CNL survey). Contains two summaries later corrected in D6-risk-mitigations.md. |
 | D6-risk-mitigations.md | Evidence on three risks — stiff canonical text, readable-but-unchecked rules, vocabulary proliferation — with corrections to the earlier summaries, graded mitigations and source read-depth. |
 | code-verification.md | What the existing template registry, expression engines and ras-drools actually do, checked against the code; gaps and risks for this design. |

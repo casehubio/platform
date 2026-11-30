@@ -24,6 +24,10 @@ public final class PlaybookCapabilities {
     public static final String MCP_INVOKE = "mcp-invoke";
     public static final String GRAPHQL_INVOKE = "graphql-invoke";
     public static final String CODEGEN = "codegen";
+    // Goal/desired-state capabilities
+    public static final String DESIRED_STATE = "desired-state";
+    public static final String CONDITION_PROBES = "condition-probes";
+
 
     // Risk-bearing capabilities (excluded from assisted authoring context)
     public static final String PROCESS_EXECUTION = "process-execution";

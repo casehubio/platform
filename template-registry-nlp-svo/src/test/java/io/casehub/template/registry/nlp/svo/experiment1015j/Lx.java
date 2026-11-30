@@ -142,11 +142,38 @@ final class Lx {
 
     private static final Map<String, Lx> CACHE = new HashMap<>();
 
-    static synchronized Lx of(M m, Aliases al) {
-        String key = m.name + "@" + System.identityHashCode(al);
-        return CACHE.computeIfAbsent(key, k -> new Lx(m, al));
+    static synchronized Lx of(M m, Aliases al) { return of(m, al, false); }
+
+    /** fix: round 11 FIX stage on (the model-independent GENERAL entries below are added). */
+    static synchronized Lx of(M m, Aliases al, boolean fix) {
+        String key = m.name + "@" + System.identityHashCode(al) + "@" + fix;
+        return CACHE.computeIfAbsent(key, k -> new Lx(m, al, fix));
     }
 
+    /**
+     * Round 11 FIX, GENERAL entries (model-independent; each is an exact paraphrase, see implementation-report.md):
+     * `equal` = `the same` (only reachable where the longer CRITICAL phrase `equal to` does not match: `have equal ages`).
+     */
+    static final Map<String, String> CRIT_FIX = Map.of("equal", "SAMEP:SAME");
+
+    /** number words above twenty (round 11 FIX): tens and hyphenated compounds (`thirty`, `forty-five`). */
+    static final List<String> TENS = List.of("twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety");
+
+    static String tensValue(String lw) {
+        String[] p = lw.split("-");
+        int t = TENS.indexOf(p[0]);
+        if (t < 0 || p.length > 2) return null;
+        int v = (t + 2) * 10;
+        if (p.length == 2) {
+            int u = NUMWORDS.indexOf(p[1]);
+            if (u < 1 || u > 9) return null;
+            v += u;
+        }
+        return String.valueOf(v);
+    }
+
+    final boolean fix;
+    final Map<String, String> crit = new LinkedHashMap<>(CRIT);
     final M                       m;
     /** phrase -> model / alias meanings. */
     final Map<String, List<Atom>> model = new LinkedHashMap<>();
@@ -156,8 +183,10 @@ final class Lx {
     /** relation property -> {owner, target, kind}. */
     final Map<String, String[]> rel = new LinkedHashMap<>();
 
-    private Lx(M m, Aliases al) {
+    private Lx(M m, Aliases al, boolean fix) {
         this.m = m;
+        this.fix = fix;
+        if (fix) crit.putAll(CRIT_FIX);
         for (String t : m.props.keySet()) {
             String w = m.word.get(t);
             if (w == null) w = t.toLowerCase();
@@ -179,7 +208,7 @@ final class Lx {
         add("occur", new Atom(K.OCCURS, 'M', null, List.of(), false, null, null, false, false));
         if (al != null) for (Aliases.A a : al.of(m.name)) alias(a);
         for (String p : model.keySet()) maxLen = Math.max(maxLen, p.split(" ").length);
-        for (String p : CRIT.keySet()) maxLen = Math.max(maxLen, p.split(" ").length);
+        for (String p : crit.keySet()) maxLen = Math.max(maxLen, p.split(" ").length);
     }
 
     private void addProp(String phrase, String owner, String ph, String kind, String cls, char c) {
@@ -305,7 +334,7 @@ final class Lx {
 
     private static final Atom GLUEATOM = new Atom(K.GLUE, 'G', null, List.of(), false, null, null, false, false);
 
-    boolean known(String low) { return model.containsKey(low) || CRIT.containsKey(low) || GLUE.contains(low) || UNITS.contains(low) || NUMWORDS.contains(low); }
+    boolean known(String low) { return model.containsKey(low) || crit.containsKey(low) || GLUE.contains(low) || UNITS.contains(low) || NUMWORDS.contains(low); }
 
     /** classify a statement: longest phrase first over model / alias / critical / glue phrases, literals by form. */
     List<Item> classify(String text) {
@@ -324,8 +353,17 @@ final class Lx {
             if (w.matches("^\\d[\\d,]*(\\.\\d+)?%$")) { out.add(new Item(i, i + 1, w, List.of(lit("pct", w)))); i++; continue; }
             if (w.matches("^\\d[\\d,]*(\\.\\d+)?$")) num = w.replace(",", "");
             else if (NUMWORDS.contains(lw) && !lw.equals("one")) num = String.valueOf(NUMWORDS.indexOf(lw));
+            else if (fix && tensValue(lw) != null) num = tensValue(lw);
             if (num != null) {
-                if (i + 1 < t.size() && UNITS.contains(low.get(i + 1))) {
+                // FIX (GENERAL): `<N> dollars` is the amount $N
+                if (fix && i + 1 < t.size() && (low.get(i + 1).equals("dollars") || low.get(i + 1).equals("dollar"))) {
+                    out.add(new Item(i, i + 2, w + " " + t.get(i + 1), List.of(lit("money", "$" + num))));
+                    i += 2;
+                    continue;
+                }
+                // FIX (GENERAL): `<N> years old` is an age, not a duration: the number, then the phrase `years old` is looked up as written
+                boolean old = fix && i + 2 < t.size() && (low.get(i + 1).equals("years") || low.get(i + 1).equals("year")) && low.get(i + 2).equals("old");
+                if (!old && i + 1 < t.size() && UNITS.contains(low.get(i + 1))) {
                     String u = low.get(i + 1);
                     if (!u.endsWith("s") && !num.equals("1")) u = u + "s";
                     out.add(new Item(i, i + 2, w + " " + t.get(i + 1), List.of(lit("dur", num + " " + u))));
@@ -351,16 +389,21 @@ final class Lx {
             if (w.length() >= 2 && Character.isUpperCase(w.charAt(0)) && w.substring(1).chars().allMatch(Character::isLowerCase) && !known(lw)) {
                 if (!m.naming.isEmpty()) { out.add(new Item(i, i + 1, w, List.of(lit("name", w)))); i++; continue; }
             }
+            // FIX (GENERAL): `own` directly after a possessive pronoun adds nothing (`its own total` = `its total`)
+            if (fix && lw.equals("own") && i > 0 && List.of("its", "his", "her", "their").contains(low.get(i - 1))) { out.add(new Item(i, i + 1, w, List.of(GLUEATOM))); i++; continue; }
+            // FIX (GENERAL): `inclusive` directly after `between <v> and <v>` (between is already inclusive)
+            if (fix && lw.equals("inclusive") && out.size() >= 4 && out.get(out.size() - 1).alts().get(0).k() == K.LIT && out.get(out.size() - 3).alts().get(0).k() == K.LIT
+                    && out.get(out.size() - 2).surface().equalsIgnoreCase("and") && out.get(out.size() - 4).surface().equalsIgnoreCase("between")) { out.add(new Item(i, i + 1, w, List.of(GLUEATOM))); i++; continue; }
             // phrases, longest first
             boolean done = false;
             for (int len = Math.min(maxLen, t.size() - i); len >= 1 && !done; len--) {
                 String p = String.join(" ", low.subList(i, i + len));
                 List<Atom> alts = new ArrayList<>();
                 if (model.containsKey(p)) alts.addAll(model.get(p));
-                if (CRIT.containsKey(p)) {
+                if (crit.containsKey(p)) {
                     if (p.equals("in the past") && i + len < t.size() && (t.get(i + len).matches("^\\d.*") || NUMWORDS.contains(low.get(i + len)))) alts.add(crit("TIME:LAST"));
                     else if (p.equals("in the past")) alts.add(crit("TIME:AGO"));
-                    else alts.add(crit(CRIT.get(p)));
+                    else alts.add(crit(crit.get(p)));
                 }
                 if (GLUE.contains(p)) alts.add(GLUEATOM);
                 if (alts.isEmpty()) continue;

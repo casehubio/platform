@@ -138,8 +138,15 @@ final class Asm {
 
     // ------------------------------------------------------------------ entry
 
-    static Result run(M m, String text, Aliases al, boolean trace) {
-        Lx           lx      = Lx.of(m, al);
+    static Result run(M m, String text, Aliases al, boolean trace) { return run(m, text, al, trace, false, null); }
+
+    /**
+     * Round 11: fix = the FIX stage's assembler changes (safety-rules.md sections 2 and 4); verify = a check applied to every
+     * candidate tree that L0 accepts (CONS and / or FIX tree checks): it returns null to keep the reading or the reason it is
+     * discarded. A discarded reading does not count; the statement is accepted iff exactly one reading remains.
+     */
+    static Result run(M m, String text, Aliases al, boolean trace, boolean fix, java.util.function.Function<String, String> verify) {
+        Lx           lx      = Lx.of(m, al, fix);
         List<Item>   items   = lx.classify(text);
         String       classes = Lx.classes(items);
         List<String> unk     = Lx.unknown(items);
@@ -153,7 +160,8 @@ final class Asm {
             combos = next;
             if (combos.size() > MAX_MEANINGS) return new Result("REJECT", 0, 0, classes, "-", "-", "-", "-", "meaning cap: more than " + MAX_MEANINGS + " combinations of meanings", tr);
         }
-        Asm asm = new Asm(m, lx);
+        Asm asm = new Asm(m, lx, fix);
+        Map<String, String> discarded = new LinkedHashMap<>();
         Map<String, String[]> fps = new LinkedHashMap<>();
         List<String> amb = new ArrayList<>();
         Set<String> fatal = new LinkedHashSet<>(), whyNot = new LinkedHashSet<>();
@@ -182,21 +190,28 @@ final class Asm {
                 Ev e = Chk.eval(m, lines);
                 if (trace) tr.add("candidate `" + key + "` -> " + e.status() + " " + (e.fp() == null ? e.diag() : e.fp() + " " + e.norm()));
                 if (e.ambiguous()) amb.add("`" + key + "`: " + e.diag());
-                else if (e.accepted()) fps.putIfAbsent(e.fp(), new String[] {e.canon(), e.norm()});
+                else if (e.accepted()) {
+                    String why = verify == null || fps.containsKey(e.fp()) || discarded.containsKey(e.fp()) ? null : verify.apply(e.norm());
+                    if (discarded.containsKey(e.fp())) continue;
+                    if (why != null) { discarded.put(e.fp(), why + " `" + e.canon() + "`"); if (trace) tr.add("  discarded: " + why); continue; }
+                    fps.putIfAbsent(e.fp(), new String[] {e.canon(), e.norm()});
+                }
                 else whyNot.add(e.diag());
             }
         }
-        if (!fatal.isEmpty()) return new Result("REJECT", 0, cands, classes, "-", "-", "-", "-", "not assembled: " + String.join("; ", fatal), tr);
+        String dd = discarded.isEmpty() ? "" : " || discarded: " + String.join(" ;; ", discarded.values());
+        if (!fatal.isEmpty()) return new Result("REJECT", 0, cands, classes, "-", "-", "-", "-", "not assembled: " + String.join("; ", fatal) + dd, tr);
         if (!amb.isEmpty() || fps.size() > 1) {
             List<String> rs = new ArrayList<>();
             for (var e : fps.entrySet()) rs.add(e.getKey() + " `" + e.getValue()[0] + "`");
             rs.addAll(amb);
-            return new Result("REJECT", Math.max(2, fps.size() + amb.size()), cands, classes, "-", "-", "-", "-", "ambiguous: " + String.join(" || ", rs), tr);
+            return new Result("REJECT", Math.max(2, fps.size() + amb.size()), cands, classes, "-", "-", "-", "-", "ambiguous: " + String.join(" || ", rs) + dd, tr);
         }
         if (fps.size() == 1) {
             var e = fps.entrySet().iterator().next();
-            return new Result("ACCEPT", 1, cands, classes, "-", e.getValue()[0], e.getKey(), e.getValue()[1], "candidates " + cands, tr);
+            return new Result("ACCEPT", 1, cands, classes, "-", e.getValue()[0], e.getKey(), e.getValue()[1], "candidates " + cands + dd, tr);
         }
+        if (!discarded.isEmpty()) return new Result("REJECT", 0, cands, classes, "-", "-", "-", "-", "every reading discarded:" + dd.substring(" || discarded:".length()), tr);
         List<String> w = new ArrayList<>(whyNot);
         String why = w.isEmpty() ? "no reading" : String.join("; ", w.subList(0, Math.min(3, w.size())));
         return new Result("REJECT", 0, cands, classes, "-", "-", "-", "-", (cands == 0 ? "no reading assembled: " : "no candidate accepted by L0: ") + why, tr);
@@ -207,7 +222,73 @@ final class Asm {
     final M  m;
     final Lx lx;
 
-    Asm(M m, Lx lx) {this.m = m;this.lx = lx; }
+    /** round 11 FIX: the assembler changes of safety-rules.md sections 2 and 4 (off: round 10 behaviour exactly). */
+    final boolean fix;
+
+    Asm(M m, Lx lx) { this(m, lx, false); }
+
+    Asm(M m, Lx lx, boolean fix) { this.m = m; this.lx = lx; this.fix = fix; }
+
+    /** FIX 4: names whose type the statement states (filled per meaning combination by {@link #stateNames}). */
+    final Map<String, String> nameType = new LinkedHashMap<>();
+
+    private static final Set<String> SENT_END = Set.of(".", ";", "!", "|");
+
+    private String namingType(Atom a) {
+        if (a.k() != K.NOUN || a.plural() || relOnly(a)) return null;
+        String ty = a.t().get(0).type();
+        return m.naming.containsKey(ty) ? ty : null;
+    }
+
+    private void stateName(String name, String type) {
+        String old = nameType.put(name, type);
+        if (old != null && !old.equals(type)) throw new Fail("!two types stated for the name " + name);
+    }
+
+    /**
+     * FIX 4: the forms that state a name's type: `Globex is a company` (a sentence of its own), `the pet Max` / `pet "Max"` /
+     * `the person named Iris`, and the apposition `Max, a pet, ...` (whose items are returned, to be dropped: an apposition
+     * types the name, it does not introduce a second thing).
+     */
+    private Set<Integer> stateNames(List<Item> items, List<Atom> combo) {
+        nameType.clear();
+        Set<Integer> skip = new LinkedHashSet<>();
+        int n = items.size();
+        for (int i = 0; i < n; i++) {
+            Atom a = combo.get(i);
+            String low = items.get(i).surface().toLowerCase();
+            if (a.k() == K.LIT && "name".equals(a.lk())) {
+                String name = items.get(i).surface();
+                // apposition
+                if (i + 3 < n && items.get(i + 1).surface().equals(",")) {
+                    int j = i + 2;
+                    if (combo.get(j).k() == K.GLUE && List.of("a", "an", "the").contains(items.get(j).surface().toLowerCase())) j++;
+                    String ty = j < n ? namingType(combo.get(j)) : null;
+                    if (ty != null && (j + 1 == n || items.get(j + 1).surface().equals(",") || SENT_END.contains(items.get(j + 1).surface()))) {
+                        stateName(name, ty);
+                        for (int q = i + 1; q <= j; q++) skip.add(q);
+                        if (j + 1 < n && items.get(j + 1).surface().equals(",")) skip.add(j + 1);
+                        continue;
+                    }
+                }
+                // `Globex is a company.` as a sentence of its own
+                boolean start = i == 0 || SENT_END.contains(items.get(i - 1).surface());
+                if (start && i + 3 < n && items.get(i + 1).surface().equalsIgnoreCase("is") && List.of("a", "an").contains(items.get(i + 2).surface().toLowerCase())) {
+                    String ty = namingType(combo.get(i + 3));
+                    if (ty != null && (i + 4 == n || SENT_END.contains(items.get(i + 4).surface()))) stateName(name, ty);
+                }
+                continue;
+            }
+            String ty = namingType(a);
+            if (ty == null || i + 1 >= n) continue;
+            int ni = i + 1;
+            if (List.of("named", "called").contains(items.get(ni).surface().toLowerCase()) && combo.get(ni).k() == K.PROP && ni + 1 < n) ni++;
+            Atom nx = combo.get(ni);
+            if (nx.k() == K.LIT && "name".equals(nx.lk())) stateName(items.get(ni).surface(), ty);
+            else if (nx.k() == K.LIT && "text".equals(nx.lk())) stateName(items.get(ni).surface().replace("\"", ""), ty);
+        }
+        return skip;
+    }
 
     String word(String type) { String w = m.word.get(type); return w == null ? type.toLowerCase() : w; }
 
@@ -259,7 +340,9 @@ final class Asm {
         List<List<A>> conj = new ArrayList<>();
         List<A> cur = new ArrayList<>();
         List<String> pre = new ArrayList<>();
+        Set<Integer> skip = fix ? stateNames(items, combo) : Set.of();
         for (int i = 0; i < items.size(); i++) {
+            if (skip.contains(i)) continue;
             Atom a = combo.get(i);
             String s = items.get(i).surface();
             String low = s.toLowerCase();
@@ -470,6 +553,37 @@ final class Asm {
                     i++;
                 }
                 case VALUE, NOUN -> {
+                    // FIX 4: `the pet Max`, `pet "Max"`, `the person named Iris`: a named thing whose type is stated
+                    if (fix && x.k() == K.NOUN && !relOnly(x.a()) && !x.a().plural() && m.naming.containsKey(x.a().t().get(0).type()) && i + 1 < n) {
+                        int ni = i + 1;
+                        if (as.get(ni).k() == K.PROP && List.of("named", "called").contains(as.get(ni).surface().toLowerCase()) && as.get(ni).pre().isEmpty() && ni + 1 < n) ni++;
+                        A nx = as.get(ni);
+                        if (nx.pre().isEmpty() && nx.k() == K.LIT && ("name".equals(nx.a().lk()) || "text".equals(nx.a().lk()))) {
+                            String nm = "text".equals(nx.a().lk()) ? nx.surface().replace("\"", "") : nx.surface();
+                            A nameA = new A(new Atom(K.LIT, 'L', null, List.of(), false, "name", nm, false, false), List.of(), nm);
+                            T np = new T(); np.tk = TK.NP; np.head = nameA; np.firstPre = new ArrayList<>(x.pre());
+                            det(np, x.pre());
+                            possessive(seq, np, x);
+                            seq.add(np);
+                            i = ni + 1;
+                            continue;
+                        }
+                    }
+                    // FIX 2.3: after a possessive, a kind word introduces a new related thing (`Mark's dog`, `Mark's black dog`)
+                    if (fix && x.k() == K.VALUE && x.pre().contains("'s")) {
+                        int j = i;
+                        while (j + 1 < n && as.get(j + 1).k() == K.VALUE && as.get(j + 1).pre().isEmpty()) j++;
+                        if (valueNounType(as.get(j).a()) != null) {
+                            T np = new T(); np.tk = TK.NP; np.firstPre = new ArrayList<>(x.pre());
+                            det(np, x.pre());
+                            for (int q = i; q < j; q++) np.mods.add(as.get(q));
+                            np.head = as.get(j);
+                            possessive(seq, np, x);
+                            seq.add(np);
+                            i = j + 1;
+                            continue;
+                        }
+                    }
                     // `have different employers`: a relation of both things compared like a property
                     if (x.k() == K.NOUN && !seq.isEmpty() && isOp(seq.get(seq.size() - 1), K.SAMEP)) {
                         List<Tgt> ts = new ArrayList<>();
@@ -526,6 +640,9 @@ final class Asm {
                     i++;
                 }
                 case PROP -> {
+                    // FIX 2.3: `has a kind dog`: a kind word right after `has a <property>` would introduce a new thing, which is not assembled
+                    if (fix && x.preHas("has", "have") && x.preHas("a", "an") && i + 1 < n && as.get(i + 1).k() == K.VALUE && as.get(i + 1).pre().isEmpty() && valueNounType(as.get(i + 1).a()) != null)
+                        throw new Fail("!a kind word right after `has a " + x.surface() + "`");
                     T t = new T(); t.tk = TK.PROP; t.head = x; t.firstPre = x.pre();
                     det(t, x.pre());
                     T last = seq.isEmpty() ? null : seq.get(seq.size() - 1);
@@ -693,7 +810,9 @@ final class Asm {
         while (j < as.size() && as.get(j).k() == K.VALUE && (j == i || as.get(j).pre().isEmpty())) j++;
         if (j < as.size() && (j == i || as.get(j).pre().isEmpty()) && (as.get(j).k() == K.NOUN || (j == i && nameOrLabel(as.get(j))))) {
             j++;
-            if (j < as.size() && as.get(j).k() == K.NOUN && as.get(j).pre().isEmpty() && as.get(j - 1).k() == K.NOUN && as.get(j).a().t().get(0).type().equals(as.get(j - 1).a().t().get(0).type())) j++;
+            // FIX 2.1: a relation word (`employs`, `works for`) is never absorbed into the noun before it as a compound
+            if (j < as.size() && as.get(j).k() == K.NOUN && as.get(j).pre().isEmpty() && as.get(j - 1).k() == K.NOUN && as.get(j).a().t().get(0).type().equals(as.get(j - 1).a().t().get(0).type())
+                    && !(fix && relOnly(as.get(j).a()))) j++;
             if (j < as.size() && as.get(j).k() == K.LIT && "label".equals(as.get(j).a().lk()) && as.get(j).pre().isEmpty()) j++;
             return j - i;
         }
@@ -753,10 +872,13 @@ final class Asm {
         }
         List<St> sts = new ArrayList<>();
         if (gapped) {
-            for (int k = s0.sentStart; k < s0.th.size(); k++) {
+            // FIX 2.2: a relative clause after a comma (`..., which is not paid`) attaches to the noun it follows: the last thing mentioned
+            boolean rel = fix && modMark(terms.get(0).firstPre) && !terms.get(0).firstPre.contains("with");
+            for (int k = rel ? s0.th.size() - 1 : s0.sentStart; k < s0.th.size() && k >= s0.sentStart; k += rel ? -1 : 1) {
                 Th x = s0.t(k);
                 if (x.mode == COLL) continue;
                 St s = s0.copy(); s.elided = k; sts.add(s);
+                if (rel) break;
             }
             if (sts.isEmpty()) throw new Fail("!no subject for `" + text(raw) + "`");
         } else { St s = s0.copy(); s.elided = -1; sts.add(s); }
@@ -865,6 +987,46 @@ final class Asm {
         return false;
     }
 
+    // ------------------------------------------------------------------ FIX 2.2: attachment of modifiers
+
+    static final Set<String> MODMARK = Set.of("with", "whose", "that", "which", "who", "where");
+
+    private static boolean modMark(List<String> pre) { for (String w : pre) if (MODMARK.contains(w)) return true; return false; }
+
+    /**
+     * The noun phrase (term index) a modifier term attaches to, or -1 when the term is not a modifier: a term written after
+     * `with`, `whose`, `that`, `which`, `who`, `where` (or a state word after such a negation: `that is not paid`) attaches to
+     * the noun phrase it follows.
+     */
+    private static int anchor(List<T> terms, int k) {
+        T t = terms.get(k);
+        int q = k;
+        if (!modMark(t.firstPre)) {
+            if (t.tk != TK.VAL && t.tk != TK.PROP) return -1;
+            q = k - 1;
+            while (q >= 0 && terms.get(q).tk == TK.OP && terms.get(q).head.k() == K.NEG && !modMark(terms.get(q).firstPre)) q--;
+            if (q < 0 || terms.get(q).tk != TK.OP || terms.get(q).head.k() != K.NEG || !modMark(terms.get(q).firstPre)) return -1;
+        }
+        for (int a = q - 1; a >= 0; a--) if (terms.get(a).tk == TK.NP && !terms.get(a).det.equals("SUBJPRON")) return a;
+        return -1;
+    }
+
+    /**
+     * The things a modifier attached to noun phrase `a` may describe: that noun phrase's thing; and, where English allows
+     * the attachment to an earlier noun (`the invoice of the customer whose ...`: the noun phrase is the possessor in an
+     * of-phrase), the thing it is the possessor of as a rival reading (both must agree, else the statement is ambiguous).
+     */
+    private static List<Integer> anchorThings(St s, List<T> terms, int a) {
+        List<Integer> out = new ArrayList<>();
+        int id = s.termTh[a];
+        if (id < 0) return out;
+        out.add(id);
+        T t = terms.get(a);
+        Th x = s.t(id);
+        if (t.poss != null && t.poss.firstPre.contains("of") && x.owner >= 0 && !out.contains(x.owner)) out.add(x.owner);
+        return out;
+    }
+
     /** the things of a conjunct before term `upto` (resolved), with the elided subject first. */
     private static List<Integer> conjThings(St s, int upto) {
         List<Integer> out = new ArrayList<>();
@@ -941,7 +1103,10 @@ final class Asm {
             if (t.neg || t.quantOp != null || t.poss != null || t.pronPoss) throw new Fail("!a name in this position");
             Integer ex = s0.names.get(h.surface());
             if (ex != null) { St s = s0.copy(); s.termTh[k] = ex; out.add(s); return out; }
+            // FIX 4: a stated type (`Globex is a company`, `the pet Max`, `Max, a pet,`) is the only one tried; otherwise generate-and-test
+            String stated = fix ? nameType.get(h.surface()) : null;
             for (String ty : m.naming.keySet()) {
+                if (stated != null && !stated.equals(ty)) continue;
                 St s = s0.copy();
                 Th x = s.add(ty);
                 x.mode = ROOT; x.name = h.surface();
@@ -974,6 +1139,8 @@ final class Asm {
             return out;
         }
         if (t.neg || t.quantOp != null) {
+            // FIX 2.5: `No driver of an open rental ...`: the indefinite stays inside the negation; that scope is not assembled
+            if (fix && t.poss != null && t.poss.tk == TK.NP && t.poss.det.equals("INDEF")) throw new Fail("!an indefinite inside a negated or quantified noun phrase (`" + t.head.surface() + "`)");
             if (t.poss != null || t.pronPoss) {
                 for (St s : ownerCands(s0, t.poss, t.pronPoss, terms, k)) {
                     int ow = s.termTh[k];
@@ -983,6 +1150,7 @@ final class Asm {
                 return out;
             }
             List<Integer> owners = conjThings(s0, k);
+            if (fix && !owners.isEmpty() && modMark(t.firstPre)) { int anc = anchor(terms, k); if (anc >= 0) owners = anchorThings(s0, terms, anc); }
             if (owners.isEmpty() && t.neg && t.firstPre.contains("there")) return negRoot(s0, t, k, type, mods);
             if (owners.isEmpty()) throw new Fail("!`" + h.surface() + "`: a count or negation without an owner");
             return collOrNeg(s0, t, k, type, owners, mods);
@@ -1039,6 +1207,8 @@ final class Asm {
         // indefinite: a new thing, connected to a thing of its conjunct unless it opens the conjunct
         // the object of a relation word in verb position is related by that word (relVerb), not by any relation
         List<Integer> others = k > 0 && terms.get(k - 1).relVerb ? List.of() : conjThings(s0, k);
+        // FIX 2.2: `a customer with an overdue invoice`, `... that has an invoice`: related to the noun phrase it follows
+        if (fix && !others.isEmpty() && modMark(t.firstPre)) { int anc = anchor(terms, k); if (anc >= 0) others = anchorThings(s0, terms, anc); }
         if (others.isEmpty()) {
             if (relOnly) throw new Fail("!`" + h.surface() + "` with no owner");
             St s = s0.copy();
@@ -1081,7 +1251,9 @@ final class Asm {
     private List<St> ownerCands(St s0, T poss, boolean pron, List<T> terms, int k) {
         List<St> out = new ArrayList<>();
         if (pron && poss == null) {
-            for (int c : pronounCands(s0)) { St s = s0.copy(); s.termTh[k] = c; out.add(s); }
+            // FIX 2.2: `whose` attaches to the noun phrase it follows (not to any earlier thing, as a pronoun would)
+            int anc = fix && terms.get(k).firstPre.contains("whose") ? anchor(terms, k) : -1;
+            for (int c : anc >= 0 ? anchorThings(s0, terms, anc) : pronounCands(s0)) { St s = s0.copy(); s.termTh[k] = c; out.add(s); }
             return out;
         }
         List<T> one = new ArrayList<>(terms);
@@ -1264,7 +1436,9 @@ final class Asm {
     private List<St> resolveProp(St s0, List<T> terms, int k) {
         T t = terms.get(k);
         List<St> owners = new ArrayList<>();
+        int anc = fix && t.poss == null && (!t.pronPoss || t.firstPre.contains("whose")) ? anchor(terms, k) : -1;
         if (t.poss != null) owners.addAll(ownerCands(s0, t.poss, false, terms, k));
+        else if (anc >= 0) for (int c : anchorThings(s0, terms, anc)) { St s = s0.copy(); s.termTh[k] = c; owners.add(s); }
         else if (t.pronPoss) for (int c : pronounCands(s0)) { St s = s0.copy(); s.termTh[k] = c; owners.add(s); }
         else for (int c : conjThings(s0, terms.size())) { St s = s0.copy(); s.termTh[k] = c; owners.add(s); }
         List<St> out = new ArrayList<>();
@@ -1741,7 +1915,8 @@ final class Asm {
                 continue;
             }
             if (t.tk == TK.VAL) {
-                for (St x : sts) { boolean ng = neg(x, negated, k); for (int c : conjThings(x, n)) next.addAll(withState(x, c, t.head, ng)); }
+                int anc = fix ? anchor(terms, k) : -1;
+                for (St x : sts) { boolean ng = neg(x, negated, k); for (int c : anc >= 0 ? anchorThings(x, terms, anc) : conjThings(x, n)) next.addAll(withState(x, c, t.head, ng)); }
                 used[k] = true;
                 sts = next;
                 continue;

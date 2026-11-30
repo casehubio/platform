@@ -229,6 +229,12 @@ final class H9 {
         // accepted at L0, an L1 ambiguity over the type of a name in that same (unlabelled) text is decided by them.
         Set<String> exactGroups = new LinkedHashSet<>();
         for (P9.Cand c : g.cands()) if (c.group() != null && base(m, c.text(), f.l0()).accepted()) exactGroups.add(c.group());
+        // the item as written, read by round 6 as one compound item, binds names across its sentences; a rewritten candidate
+        // that cuts it into lines can make a name's type ambiguous line by line. That ambiguity is not final when the whole
+        // item, read as written, has exactly one reading.
+        boolean wholeItemRead = false;
+        if (f.l1fix()) for (P9.Cand c : g.cands()) if (c.text().equals(item) && c.tags().isEmpty()) { Ev e0 = base(m, item, f); wholeItemRead = e0.accepted() && e0.layer().equals("L1"); }
+        if (wholeItemRead) for (P9.Cand c : g.cands()) if (c.nameKey() != null) exactGroups.add(c.nameKey());
         for (P9.Cand c : g.cands()) {
             Ev e = base(m, c.text(), c.group() != null ? f.l0() : f);
             if (c.group() != null && !e.layer().equals("L0")) continue;

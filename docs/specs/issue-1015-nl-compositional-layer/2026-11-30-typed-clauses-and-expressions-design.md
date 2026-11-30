@@ -1,6 +1,6 @@
 # Typed clauses and expressions — design (sub-project 1 of casehubio/platform#1015)
 
-Status: draft for review. Decisions referred to as D1 to D24 are in `research/decisions.md`; experiment write-ups are in `research/`.
+Status: approved 2026-11-30. Decisions referred to as D1 to D24 are in `research/decisions.md`; experiment write-ups are in `research/`.
 
 ## 1. Purpose
 

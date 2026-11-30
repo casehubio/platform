@@ -180,7 +180,11 @@ Only minor variations of the same clause are accepted (listed alternate patterns
 - Failure kinds: a noun or property word in the wording dropped by the rendering; an invented pronoun; one relation word mapped to another relation; a thing accepted in a date slot; a rendering that lands on a defect of the layer beneath.
 - Reach: a variation rewrites one line. 288 of 504 run-time misses spanned more than one clause and learners declined 282 of 377 misses as beyond the format. 433 seeds added 22 correct matches; 28 learned variations added 47.
 **Revision after round 8:** the plug-in point stands. Automatic admission as the default does not stand with the present checks. Seven further checks are proposed (experiments-round8.md) and are neither built nor attacked. Until they are, the default is one of: review, or a variation limited to the exact wording that prompted it. Variations are kept for one-clause synonymy only; structural variety is handled by D24.
-**Status:** revised (default admission strategy open)
+**Default admission, decided after rounds 10 and 11:** what may be admitted automatically is set by how far one wrong judgement spreads.
+- **Exact-statement entry** (one statement, its literal values free, mapped to canonical text by a model once): admitted automatically by default. An error affects that statement only; normalisation of this kind changed meaning in 0 of 207 cases (round 7).
+- **Anything that generalises** (a lexicon alias, a pattern with slots): goes through the review strategy in every environment, until a re-attack shows a class of them to be safe.
+- Governed environments may put exact-statement entries through review as well.
+**Status:** captured
 
 ## D12: Persistence — no new durable stores now
 
@@ -387,7 +391,7 @@ Only the strict tier is established as fit where a wrong reading has consequence
 **Depends on:** D3, D20, D24, D26
 **Sources:** experiments-round10.md; experiments-round11.md; exp3/assembler/concept.md; exp3/assembler/eval/miss-analysis-r10.md
 **Evidence:** Measured on two unseen statement sets and two blind attack sets. Unseen statements matched: 44% → 54% (round 9 set), 49% → 59% (round 11 set). Attack sets: 14 of the assembler's 33 own accepts wrong or ambiguous in round 10; 10 of 41 accepts wrong in round 11 after the D26 additions.
-**Status:** provisional (flexible tier not yet safe under attack)
+**Status:** captured for the three tiers and for the flexible tier being off for consequential use until re-attacked; the assembler itself is provisional
 
 ## D26: Safety — verify the result independently; do not rely on each rule being right
 
@@ -456,7 +460,7 @@ These are not decisions. Each needs design or an experiment.
 - Default admission strategy for variations (D11): review, or exact-wording variations only, until the further checks are built and attacked.
 - The structural pre-pass (D24): implement the construction rules and re-attack.
 - Flexible tier (D25, D26): build "no invented things" and the consistency check, complete the conservation word list and tree reading, then re-measure on new statements and a new blind attack set. Until then the flexible tier is not used where a wrong reading has consequences.
-- Default admission (D11), recommendation awaiting confirmation: automatic admission only for exact-statement entries (a statement, with its literal values free, mapped to canonical text by a model once); anything that generalises (aliases, patterns) goes through review.
+- How often run-time statements repeat, which decides how far exact-statement entries (D11) raise the mechanical share: not measured.
 - A form for stating the type of a named thing (`Globex is a company`); whether an event noun without an event clause denotes the event.
 - Perfect tense read as a state (`has departed`); a gendered pronoun bound against gender; a one-word property match across types.
 - Subscription-engine findings from the round 9 expression probe (MVEL variable typing from first event, missing imports, lambda cache corruption, JQ and `java.time`, a throwing filter failing `publish`): to be raised as issues.

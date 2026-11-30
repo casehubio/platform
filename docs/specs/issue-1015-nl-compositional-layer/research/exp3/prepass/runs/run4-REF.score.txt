@@ -1,0 +1,21 @@
+run run4-REF.tsv  key items: 79 (key-ALL.tsv 2, key-FP.tsv 77)
+  ALL         n= 960 hit= 610 ( 63.5%)  other=  5 nokey= 2 rejected=318 ambiguous= 22 timeout= 3
+  FREE        n= 480 hit= 179 ( 37.3%)  other=  2 nokey= 0 rejected=285 ambiguous= 13 timeout= 1
+  SCHEMA      n= 480 hit= 431 ( 89.8%)  other=  3 nokey= 2 rejected= 33 ambiguous=  9 timeout= 2
+  phrasing-a  n= 480 hit= 345 ( 71.9%)  other=  1 nokey= 1 rejected=121 ambiguous= 10 timeout= 2
+  phrasing-b  n= 480 hit= 265 ( 55.2%)  other=  4 nokey= 1 rejected=197 ambiguous= 12 timeout= 1
+  FREE/a      n= 240 hit= 118 ( 49.2%)  other=  1 nokey= 0 rejected=114 ambiguous=  6 timeout= 1
+  FREE/b      n= 240 hit=  61 ( 25.4%)  other=  1 nokey= 0 rejected=171 ambiguous=  7 timeout= 0
+  SCHEMA/a    n= 240 hit= 227 ( 94.6%)  other=  0 nokey= 1 rejected=  7 ambiguous=  4 timeout= 1
+  SCHEMA/b    n= 240 hit= 204 ( 85.0%)  other=  3 nokey= 1 rejected= 26 ambiguous=  5 timeout= 1
+  W1          n= 160 hit=  45 ( 28.1%)  other=  0 nokey= 0 rejected=110 ambiguous=  4 timeout= 1
+  W2          n= 160 hit=  68 ( 42.5%)  other=  1 nokey= 0 rejected= 86 ambiguous=  5 timeout= 0
+  W3          n= 160 hit=  66 ( 41.2%)  other=  1 nokey= 0 rejected= 89 ambiguous=  4 timeout= 0
+  W4          n= 160 hit= 146 ( 91.2%)  other=  0 nokey= 0 rejected= 10 ambiguous=  4 timeout= 0
+  W5          n= 160 hit= 142 ( 88.8%)  other=  3 nokey= 2 rejected= 12 ambiguous=  0 timeout= 1
+  W6          n= 160 hit= 143 ( 89.4%)  other=  0 nokey= 0 rejected= 11 ambiguous=  5 timeout= 1
+  near-miss ALL    n=157 rejected= 45 accepted-other=112 accepted-with-a-intent-tree=0
+  near-miss FREE   n= 78 rejected= 40 accepted-other= 38 accepted-with-a-intent-tree=0
+  near-miss SCHEMA n= 79 rejected=  5 accepted-other= 74 accepted-with-a-intent-tree=0
+  round 8 run1 accepts now rejected or changed: 106 {'now REJECTED': 31, 'changed: was another tree, now key tree': 71, 'accepted with another tree both times': 4}
+  written runs/run4-REF-other.tsv (7), runs/run4-REF-nwrong.tsv (0), runs/run4-REF-lost.tsv (106)

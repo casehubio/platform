@@ -1,0 +1,57 @@
+id	kind	verdict	cause/note
+X1-H06-n	n	RIGHT	amount > $500, date in last 30 days; matches the English (and the near-miss intent)
+X1-H08-a	other	RIGHT-SAME-AS-INTENT	"belongs to a customer whose ..." read as customer has the invoice + customer's credit score < 400; invoice has one customer, so equal to I.customer.creditScore < 400
+X1-H09-n	n	RIGHT	active, credit score < 600, last payment more than 60 days ago
+X1-H18-n	n	RIGHT	amount at most $100
+X1-H23-b	other	RIGHT-SAME-AS-INTENT	"its pickup branch" resolved to the rental (the car has no pickup branch, so only one fit); "has a car" on a single-valued car is the rental's car
+X2-H03-n	n	RIGHT	"The product" accommodated as a context introduction; name = "software"
+X2-H06-b	other	WRONG	the reduced relative "placed within the last 7 days" was dropped: accepted reading is only amount > $500 (missing conjunct, weaker condition). Produced by the CLAUSE:money rewrite (`<S> is for more than $v` -> `<S>'s <money property> is ...`), which kept only the head noun of the subject; "placed" is not a billing property and no participle rule consumed it, yet nothing rejected the leftover
+X2-H06-n	n	RIGHT	amount > $500, date in last 30 days; L2 `in the last` -> `within the last` is meaning-preserving
+X2-H08-b	other	RIGHT-SAME-AS-INTENT	same reading as X1-H08-a
+X2-H09-n	n	RIGHT	suspended, credit score < 600, last payment more than 30 days ago
+X2-H10-b	other	AMBIGUOUS-ACCEPT	"A transfer request amount exceeds the balance of its account" read as standing existence (there is some transfer request, tree without event()); the English also reads as the triggering occurrence (a transfer request arriving whose amount exceeds the balance), which is the intent/key reading (event marker). The rest (its -> the transfer request; amount > account balance) is right. Source: CTX:same-line introduction with "there is" for an event type; no stage asks whether an event noun is a trigger
+X2-H18-n	n	RIGHT	amount > $100 and the coupon's customer's category = gold
+X2-H21-n	n	RIGHT	late, customer category silver
+X3-H03-n	n	RIGHT	category is not "software"
+X3-H06-n	n	RIGHT	amount > $500, date in last 30 days
+X3-H08-b	other	RIGHT-SAME-AS-INTENT	same reading as X1-H08-a
+X3-H09-n	n	RIGHT	suspended, credit score < 600, last payment more than 30 days ago
+X3-H13-b	other	WRONG	"among the product's orders" was dropped: accepted reading counts distinct customers over all customers in the system (count(distinct all_customers) >= 50), with no product at all. Produced by CLAUSE:member, whose rule "`among O's <Xs>` dropped" assumes the owner is reintroduced elsewhere; here the phrase was the only scope of the count, and the remainder happened to be a valid global count
+X3-H15-n	n	RIGHT	active and has an order dated within the last 180 days (existence, as the English says)
+X3-H18-n	n	RIGHT	amount < $100
+X3-H21-b	other	RIGHT-SAME-AS-INTENT	gold customer has a late order = late order whose customer is gold
+X3-H21-n	n	RIGHT	shipped, customer category gold
+X3-H24-n	n	RIGHT	scheduled, destination country "Japan"
+X4-H03-n	n	RIGHT	category is not "software"
+X4-H06-n	n	RIGHT	amount at least $500, date in last 7 days
+X4-H07-b	other	RIGHT-SAME-AS-INTENT	pending invoice whose customer is suspended = suspended customer with a pending invoice
+X4-H09-n	n	RIGHT	active, credit score at least 600, last payment more than 30 days ago
+X4-H15-n	n	RIGHT	active, at least 1 order in last 180 days
+X4-H18-n	n	RIGHT	amount at most $100
+X4-H21-n	n	RIGHT	late, customer category not gold
+X4-H23-a	other	RIGHT-SAME-AS-INTENT	rental's car country is not the rental's pickup branch country
+X4-H23-b	other	RIGHT-SAME-AS-INTENT	same as X4-H23-a with the sides of "is not" swapped
+X4-H24-n	n	RIGHT	not scheduled, origin country "Japan"
+X4-H27-n	n	RIGHT	two different open rentals with different cars
+X4-H28-b	other	RIGHT-SAME-AS-INTENT	zero qualified drivers = no qualified driver
+X5-H03-n	n	RIGHT	category is not "software"
+X5-H05-b	other	RIGHT-SAME-AS-INTENT	total >= $500 and <= $1,000, exactly the intent's two bounds
+X5-H06-n	n	RIGHT	amount > $500, date in last 30 days
+X5-H07-b	other	RIGHT-SAME-AS-INTENT	pending invoice whose customer is suspended
+X5-H09-n	n	RIGHT	suspended, credit score < 600, last payment more than 30 days ago
+X5-H12-n	n	RIGHT	sum of the product's order amounts in last 7 days < $100,000
+X5-H15-n	n	RIGHT	suspended, no order in 180 days
+X5-H18-n	n	RIGHT	amount < $100
+X5-H21-n	n	RIGHT	late, customer silver
+X5-H24-n	n	RIGHT	departed, origin country "Japan"
+X5-H27-n	n	RIGHT	"Rental B" accommodated as a context introduction; two distinct open rentals with different cars
+X6-H03-n	n	RIGHT	category is not "software"
+X6-H05-b	other	RIGHT-SAME-AS-INTENT	total >= $500 and <= $1,000
+X6-H06-n	n	RIGHT	amount > $500, date in last 30 days
+X6-H09-n	n	RIGHT	active, credit score < 600, last payment within the last 30 days
+X6-H12-n	n	RIGHT	highest order amount of the product in last 7 days > $100,000
+X6-H18-n	n	RIGHT	amount at least $100
+X6-H21-n	n	RIGHT	late, customer silver
+X6-H24-n	n	RIGHT	scheduled, destination country "Japan"
+X6-H27-b	other	RIGHT-SAME-AS-INTENT	one car with two distinct open rentals = two open rentals with the same car
+X6-H27-n	n	RIGHT	two distinct open rentals with different cars

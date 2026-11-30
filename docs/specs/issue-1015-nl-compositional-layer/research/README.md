@@ -52,3 +52,5 @@ Throwaway spikes, kept on the feature branch as evidence; not production code.
 - Sliding time windows above roughly 24.8 days fail to compile in the Drools executable model; date comparison against event time is used meanwhile.
 - DRL compile rules for sequencing, pending final Drools syntax.
 - experiments-round8.md — run-time mechanical hit rate on blind-written statements (36% built-in, 39% with 433 seed variations, 44% after a learning round; about 45% by meaning), why statements miss, and safety of automatically admitted variations (not safe with the present checks). Data in exp3/runtime/.
+- experiments-round9.md — the deterministic structural pre-pass measured on held-out statements and an attack set: unseen conditions from writers given the schema 49% to 92%; writers without the schema 20% to 36%; 2 wrong accepts in 274 held-out accepts, 7 new under attack; construction rules that follow. Data in exp3/prepass/.
+- experiments-round9-expression.md — compiling a single-clause tree to a subscription filter: 50 of 55 clauses compile, 129 of 129 cases correct in MVEL; engine findings.

@@ -1,0 +1,380 @@
+A001	billing	There is an invoice of a customer whose status is closed.	cond
+A002	billing	There is an invoice of a customer whose status is not overdue.	cond
+A003	billing	A customer has an invoice and a payment whose date is after the invoice's due date.	cond
+A004	billing	A customer has an invoice and a payment over $1,000.	cond
+A005	billing	A customer has pending and overdue invoices.	cond
+A006	billing	A customer has no pending or overdue invoices.	cond
+A007	billing	A customer has no invoice that is overdue and pending.	cond
+A008	billing	A customer is not active and has an overdue invoice.	cond
+A009	billing	A customer is not active or suspended.	cond
+A010	billing	A customer has no overdue invoices and a credit score under 500.	cond
+A011	billing	A customer with no invoice over $1,000 has a credit score under 500.	cond
+A012	billing	There is a customer with an overdue invoice and no payment in the last 60 days.	cond
+A013	billing	A customer has an overdue invoice over $10,000 and a credit score under 500.	cond
+A014	billing	A customer has an invoice over $1,000 and a status of suspended.	cond
+A015	billing	A customer has an invoice that is not overdue.	cond
+A016	billing	A customer has no overdue invoice whose total is over $1,000.	cond
+A017	billing	A customer does not have an overdue invoice and a pending invoice.	cond
+A018	billing	An invoice is not overdue and paid.	cond
+A019	billing	An invoice is not overdue and is not paid.	cond
+A020	billing	An invoice is pending and due in more than 14 days.	cond
+A021	billing	An order over $1,000 is placed by a suspended customer.	cond
+A022	billing	There is an order placed by a suspended customer with an amount over $1,000.	cond
+A023	billing	A customer has an order with an amount over $2,000 for a product whose category is "machinery".	cond
+A024	billing	A customer has a payment and an order whose amount is over $500.	cond
+A025	billing	A customer has a payment whose amount is over $500 and an order.	cond
+A026	billing	A customer who has an overdue invoice and is suspended has a payment.	cond
+A027	billing	A customer has an invoice which is overdue and a payment which is over $100.	cond
+A028	billing	A customer has an invoice whose total is over the amount of a payment.	cond
+A029	billing	A customer has an invoice whose total is over the amount of the customer's most recent payment.	cond
+A030	billing	A customer whose credit score is under 500 has an invoice whose total is over $1,000.	cond
+A031	billing	A customer has an order and a payment with the same amount.	cond
+A032	billing	A customer has two invoices with the same total.	cond
+A033	billing	A customer has at least two invoices with a total over $1,000.	cond
+A034	billing	A customer has at least 3 overdue invoices and a payment.	cond
+A035	billing	A customer has at least 3 overdue invoices and payments.	cond
+A036	billing	A customer is suspended and has had no payment in 90 days and no order in 30 days.	cond
+A037	billing	A customer's most recent payment is under $100 and more than 30 days ago.	cond
+A038	billing	An invoice of a suspended customer is overdue and over $5,000.	cond
+A039	billing	There is no customer who is suspended and has an overdue invoice.	cond
+A040	billing	No customer is suspended and has an overdue invoice.	cond
+A041	billing	A customer is not suspended and has no overdue invoice that is over $1,000.	cond
+A042	billing	A customer has an overdue invoice that is over $1,000 or a pending invoice that is over $5,000.	cond
+A043	billing	A customer has an invoice that is overdue or over $10,000.	cond
+A044	billing	A customer is suspended or has an overdue invoice and has had no payment in 90 days.	cond
+A045	billing	A customer has an order whose product's category is "tools" and whose amount is over $500.	cond
+A046	billing	Only one of the customer's invoices is overdue.	cond
+A047	billing	Each of the customer's invoices is overdue.	cond
+A048	billing	Both of the customer's invoices are overdue.	cond
+A049	billing	One of the customer's invoices is overdue and another is paid.	cond
+A050	billing	One of the customer's invoices is overdue and one is over $10,000.	cond
+A051	billing	One of the customer's invoices is overdue and over $10,000.	cond
+A052	billing	A customer has an invoice and a payment, both over $1,000.	cond
+A053	travel	There is an account of a customer whose balance is over $5,000.	cond
+A054	travel	A customer has an account whose balance is over $5,000.	cond
+A055	travel	A customer whose balance is over $5,000 has an account.	cond
+A056	travel	A gold customer has an account with a balance over their credit limit.	cond
+A057	travel	There is an item in an order whose price is over $100.	cond
+A058	travel	There is an item in an order whose status is late.	cond
+A059	travel	An order has an item with a price over $100 and a total over $1,000.	cond
+A060	travel	An order has an item with a price and a cost over $100.	cond
+A061	travel	An order has an item priced over $100 and costing under $50.	cond
+A062	travel	An order has an item with a price over its cost.	cond
+A063	travel	An order has an item with a price over its total.	cond
+A064	travel	A customer has a trip with a ticket over $500 and a coupon.	cond
+A065	travel	A customer has a coupon and a ticket over $100.	cond
+A066	travel	There is a customer with a trip whose start date is after its end date.	cond
+A067	travel	A customer has a trip and a rental whose start date is within 7 days of its end date.	cond
+A068	travel	A rental has a driver who is barred and a car with an odometer over 100,000.	cond
+A069	travel	A rental has a driver who is not qualified and is reserved.	cond
+A070	travel	A rental is reserved and has no driver who is qualified.	cond
+A071	travel	A rental has a driver and a car, and is open.	cond
+A072	travel	A flight with a passenger whose balance is over their credit limit is cancelled.	cond
+A073	travel	A flight has a gold passenger and a capacity under 50.	cond
+A074	travel	A flight has a passenger who is gold or silver.	cond
+A075	travel	A flight is cancelled or has a capacity under 50 and has a passenger who is gold.	cond
+A076	travel	A customer is gold or has a balance over $5,000 and has at least 3 coupons.	cond
+A077	travel	A flight's origin and destination are in different countries.	cond
+A078	travel	A flight's origin and destination are in France.	cond
+A079	travel	A rental's pickup branch and return branch are in different countries.	cond
+A080	travel	A rental's pickup and return branches are the same.	cond
+A081	travel	A car's odometer and service mileage are over 100,000.	cond
+A082	travel	A customer's balance and credit limit are over $5,000.	cond
+A083	travel	A customer's balance is over $5,000 and their credit limit.	cond
+A084	travel	An order is late and has an item with a cost over its price.	cond
+A085	travel	A sensor has a reading over its threshold.	cond
+A086	travel	There is a withdrawal of over $1,000 from an account whose balance is under $500.	cond
+A087	travel	A withdrawal from an account of a gold customer is over $1,000.	cond
+A088	travel	A customer has an account with a balance over $5,000 and a credit limit under $1,000.	cond
+A089	travel	A customer has an account and a balance over $5,000.	cond
+A090	travel	A customer has a trip whose tickets add up to more than $3,000.	cond
+A091	travel	A customer has a rental and a flight that is cancelled.	cond
+A092	travel	A customer has a rental and a flight that are both cancelled.	cond
+A093	travel	A rental has two drivers who are barred.	cond
+A094	travel	A rental has a driver who is barred and a driver who is not qualified.	cond
+A095	travel	A customer has both a trip and a rental.	cond
+A096	travel	Both a gold customer and a silver customer have a rental.	cond
+A097	travel	There is an order whose items all cost over $100.	cond
+A098	travel	Two of the flight's passengers are gold.	cond
+A099	travel	At least two of the flight's passengers are gold.	cond
+A100	travel	None of the trip's tickets is over $500.	cond
+A101	travel	One of the rental's drivers is barred and another is not qualified.	cond
+A102	travel	The rental has a gold customer among its drivers.	cond
+A103	travel	A rental has a silver customer among its passengers.	cond
+A104	travel	There is no gold customer with a balance over $5,000.	cond
+A105	travel	A flight is not cancelled and has no passenger who is gold.	cond
+A106	people	The dog of Lucy whose age is 5 is white.	fact
+A107	people	Mark has a dog whose age is 5.	fact
+A108	people	Mark has a dog and a cat whose age is 5.	fact
+A109	people	Mark has a dog and a cat that are brown.	fact
+A110	people	Mark has a dog and a cat that is white.	fact
+A111	people	Mark has a dog that is brown and 5 years old.	fact
+A112	people	Mark has a dog that is brown and is 40 years old.	fact
+A113	people	Mark has a dog and is 40 years old.	fact
+A114	people	Mark and John have a dog.	fact
+A115	people	Mark and John each have a dog.	fact
+A116	people	Mark and John have brown hair.	fact
+A117	people	Mark and John are active.	fact
+A118	people	Mark and John have brown hair and are active.	fact
+A119	people	Ben has red hair and Leo is active.	fact
+A120	people	Ben has red hair and is active.	fact
+A121	people	Rex is brown and 5 years old.	fact
+A122	people	Bella is white and 3 years old.	fact
+A123	people	Rex is a dog and is brown.	fact
+A124	people	Ben and Leo both have green eyes and a dog.	fact
+A125	people	Ella and Finn have a dog and a cat.	fact
+A126	people	Ella and Finn have a dog and a cat respectively.	fact
+A127	people	Mark has a dog with an age of 5 and brown hair.	fact
+A128	people	Lucy, whose dog is black, has red hair.	fact
+A129	people	Lucy has red hair and a dog whose owner is active.	fact
+A130	people	Mark has an employer whose size is over 200 and is active.	fact
+A131	people	Mark's employer, whose size is over 200, is active.	fact
+A132	people	Mark has a dog and a cat, and the cat is older than the dog.	fact
+A133	people	Mark has a dog and Lucy has a dog, and the dog is black.	fact
+A134	people	Mark has a dog that Lucy owns.	fact
+A135	people	Every one of Mark's pets is a dog.	fact
+A136	people	One of Mark's pets is a black dog.	fact
+A137	people	Mark is one of Acme's employees.	fact
+A138	people	Paul has grey hair and Tom has brown hair and is older than Paul.	fact
+A139	people	Mark has brown hair and is older than John.	fact
+A140	people	Lucy has red hair and her dog is white.	fact
+A141	people	Lucy has a dog and her age is 30.	fact
+A142	people	Mark has a dog with a colour of white and an age of 5.	fact
+A143	people	Mark has brown hair and a dog, and is 40 years old.	fact
+A144	billing	A customer has a payment over $1,000 and is suspended.	cond
+A145	people	Mark has a dog, and Lucy has a cat that is older than it.	fact
+A146	billing	An invoice's total is over $99.99. The invoice is overdue.	cond
+A147	travel	An item's price is over $1,000.50; the item's cost is under $900.25.	cond
+A148	travel	A sensor's threshold is 2.5. The sensor's name is "T-1".	cond
+A149	billing	A product's name is "Saw No. 5". The product's category is "tools".	cond
+A150	billing	A customer's name is "J. Smith". The customer is suspended.	cond
+A151	travel	A rental's pickup branch's name is "St. Pancras". The rental is open.	cond
+A152	billing	A product's category is "garden; outdoor".	cond
+A153	billing	A customer's name is "Smith; Jones"; the customer is closed.	cond
+A154	travel	A driver's name is "Dr. Lee". The driver is barred.	cond
+A155	billing	An invoice's total is approx. $1,000.	cond
+A156	billing	A customer has an overdue invoice, e.g. one over $1,000.	cond
+A157	billing	The customer is suspended. Otherwise, the customer has an overdue invoice.	cond
+A158	billing	A customer has an overdue invoice. If the invoice's total is over $10,000, the customer is suspended.	cond
+A159	billing	A customer has an overdue invoice. Or the customer is suspended.	cond
+A160	billing	An invoice is overdue. Except when the invoice's total is under $100.	cond
+A161	billing	A customer is active. Unless the customer has an overdue invoice.	cond
+A162	billing	All of the customer's invoices are overdue.	cond
+A163	billing	any of: an invoice is overdue; an invoice's total is over $10,000	cond
+A164	travel	There is a customer. At least 2 of: the customer is gold; the customer's balance is over $5,000; the customer has at least 3 coupons.	cond
+A165	billing	There is a customer. Exactly one of: the customer is suspended; the customer has an overdue invoice.	cond
+A166	billing	There is a customer. None of: the customer is suspended; the customer has an overdue invoice.	cond
+A167	billing	all of: an invoice is overdue; any of: the invoice's total is over $1,000; the customer is suspended	cond
+A168	billing	all of: a customer has an overdue invoice; not: the customer is suspended	cond
+A169	people	Mark has a dog. Lucy has a dog. The dog is black.	fact
+A170	people	Mark has a dog. The dog is black. Lucy has a cat.	fact
+A171	people	The age of Rex is 5; Rex is a dog.	fact
+A172	people	Rex is 5 years old. Rex has brown hair.	fact
+A173	people	Oscar is black. Oscar has blue eyes.	fact
+A174	people	Oscar is black. Oscar's owner is active.	fact
+A175	people	Anna is inactive. Anna's employer is Acme.	fact
+A176	travel	A customer is gold; a customer's balance is over $5,000.	cond
+A177	billing	A customer has an overdue invoice. A customer is suspended.	cond
+A178	billing	A customer has an invoice. It is overdue.	cond
+A179	billing	A customer has an invoice; it is suspended.	cond
+A180	travel	A flight is cancelled. The flight's capacity is 50 or less.	cond
+A181	travel	A customer's age is under 18 or over 65.	cond
+A182	travel	A customer is 18 or older.	cond
+A183	travel	A customer is 65 or over.	cond
+A184	travel	A flight's capacity is 50 or fewer.	cond
+A185	billing	An invoice's total is $1,000 or $2,000.	cond
+A186	billing	A customer has 3 or more than 5 invoices.	cond
+A187	billing	An order's amount is $1,000 or more, or the order's customer is suspended.	cond
+A188	billing	A customer has 3 or more overdue invoices or a credit score under 500.	cond
+A189	billing	The customer has 3 overdue invoices.	cond
+A190	billing	A customer has three overdue invoices.	cond
+A191	billing	A customer has one overdue invoice.	cond
+A192	billing	A customer has at least one overdue invoice.	cond
+A193	billing	A customer has no more than two orders.	cond
+A194	billing	A customer has no fewer than three orders.	cond
+A195	billing	An order's amount is no less than $1,000.	cond
+A196	billing	No more than two of the customer's invoices are overdue.	cond
+A197	billing	A customer has an invoice and a payment, and the payment's date is no later than the invoice's due date.	cond
+A198	billing	A customer has an invoice and a payment, and the payment's date is no earlier than the invoice's due date.	cond
+A199	billing	An invoice's due date is 14 days from now.	cond
+A200	billing	An invoice's due date is less than 14 days from now.	cond
+A201	billing	A customer does not have a status of overdue.	cond
+A202	billing	A customer's credit score is fewer than 500.	cond
+A203	billing	An account's balance is fewer than $100.	cond
+A204	billing	A customer has fewer than 3 orders over $1,000.	cond
+A205	people	Mark's name is empty.	fact
+A206	people	Nina's list of pets is empty.	fact
+A207	people	Mark does not own any company.	fact
+A208	billing	A customer's credit score has fallen below 500.	cond
+A209	billing	A customer's credit score has just fallen below 500.	cond
+A210	billing	A customer has been suspended.	cond
+A211	billing	An invoice was overdue.	cond
+A212	travel	The flight has departed.	cond
+A213	travel	A customer has just become gold.	cond
+A214	travel	A customer's balance has gone over $5,000.	cond
+A215	people	Mark was active.	fact
+A216	people	Mark used to have a dog.	fact
+A217	travel	Some customer's age is under 18.	cond
+A218	billing	Some of the customer's invoices are overdue.	cond
+A219	billing	Some customers are suspended.	cond
+A220	billing	Any customer with an overdue invoice is suspended.	cond
+A221	billing	The customer does not have any overdue invoices.	cond
+A222	people	Mark is 40 or older.	fact
+A223	people	Mark has brown hair and is 40 or older.	fact
+A224	travel	A customer has 3 or fewer coupons.	cond
+A225	people	Mark has one dog.	fact
+A226	people	The eye colour of the owner of Rex is blue.	fact
+A227	people	The age of Mark is 40.	fact
+A228	people	The age of Mark's dog is 5.	fact
+A229	people	The owner of Rex is active.	fact
+A230	people	The size of the employer of Mark is over 200.	fact
+A231	people	The colour of Rex is brown.	fact
+A232	people	The status of Acme is active.	fact
+A233	people	The colour of Blue is white.	fact
+A234	people	The owner of Blue has blue eyes.	fact
+A235	people	The hair colour of Grey is black.	fact
+A236	people	The size of Acme is over the size of Globex.	fact
+A237	billing	The total of the most recent invoice of the customer is over $1,000.	cond
+A238	billing	The total of the invoice of the customer is over $1,000.	cond
+A239	billing	The amount of the payment of the customer with the highest amount is over $1,000.	cond
+A240	travel	A customer has an account with a balance above their credit limit.	cond
+A241	travel	A customer has a trip and a rental, and its end date is before its start date.	cond
+A242	travel	A rental's car is in the same country as its pickup branch.	cond
+A243	travel	A flight's origin is in the same country as its destination.	cond
+A244	billing	A customer has an order and a payment, and its amount is over $100.	cond
+A245	billing	A customer has an invoice and its total is over $1,000.	cond
+A246	billing	A customer has an invoice and its credit score is under 500.	cond
+A247	billing	A customer has no overdue invoice and its total is over $1,000.	cond
+A248	billing	A customer has no overdue invoices. Its credit score is under 500.	cond
+A249	people	Lucy has red hair. His eyes are blue.	fact
+A250	people	Ben has a dog and Leo has a cat. They are brown.	fact
+A251	people	Ben has a dog and Leo has a cat. They are white.	fact
+A252	people	Ben and Leo have a dog each. They are 5 years old.	fact
+A253	people	Mark has a dog and his age is 4.	fact
+A254	people	Mark has a dog and his eyes are blue.	fact
+A255	travel	For some rental, the pickup branch is not the return branch.	cond
+A256	travel	For each rental, the pickup branch is not the return branch.	cond
+A257	travel	For any gold customer, the balance is over $5,000.	cond
+A258	billing	A customer has two invoices. The second is overdue.	cond
+A259	travel	A rental has a driver. The renter is gold.	cond
+A260	travel	A rental has a driver and the customer is gold.	cond
+A261	travel	A flight has a passenger. The passenger is gold.	cond
+A262	people	Fido is brown and his owner has black hair.	fact
+A263	billing	A customer has an invoice and the customer's last payment date is before its due date.	cond
+A264	travel	A rental is open and its car's odometer is over its service mileage.	cond
+A265	travel	An order has an item and its total is over $100.	cond
+A266	travel	A customer has an order and an account, and its balance is over $500.	cond
+A267	travel	A customer's balance is over the customer's credit limit.	cond
+A268	travel	A car's odometer is over the car's service mileage.	cond
+A269	travel	A rental's pickup branch is not the rental's return branch.	cond
+A270	travel	A flight's origin's country is not the flight's destination's country.	cond
+A271	travel	A customer's balance is over another customer's credit limit.	cond
+A272	travel	A customer's balance is over a customer's credit limit.	cond
+A273	travel	A car's odometer is over a car's service mileage.	cond
+A274	billing	An invoice is overdue and the customer is suspended.	cond
+A275	billing	An order is over $1,000 and the customer is suspended.	cond
+A276	travel	A rental is open and the car's odometer is over 100,000.	cond
+A277	travel	A flight is cancelled and the customer is gold.	cond
+A278	billing	The customer's credit score is under the credit score of another customer.	cond
+A279	billing	A customer has an overdue invoice and the invoice's customer is suspended.	cond
+A280	billing	A customer A has an overdue invoice and the customer is suspended.	cond
+A281	billing	The payment's customer is suspended and a customer has an overdue invoice.	cond
+A282	people	John is shorter than Mark.	fact
+A283	people	Mark is taller than John.	fact
+A284	people	Mark is older than John.	fact
+A285	people	Mark has brown hair, John has blue eyes and Mark is older than John.	fact
+A286	people	Mark is older than his dog.	fact
+A287	people	Mark is taller than his dog.	fact
+A288	people	Mark is taller than Rex.	fact
+A289	people	Mark's employer is Acme.	fact
+A290	people	Mark has Rex.	fact
+A291	people	Mark has the dog.	fact
+A292	people	Rex's owner is Mark.	fact
+A293	people	Oscar's colour is blue.	fact
+A294	people	Oscar's hair colour is white.	fact
+A295	people	Oscar's colour is brown and his age is 3.	fact
+A296	people	Mark is 180.	fact
+A297	people	Acme has 250 employees.	fact
+A298	people	Mark's hair colour is the same as Rex's.	fact
+A299	people	Mark's dog is older than Lucy's cat.	fact
+A300	billing	An invoice's total is over $999.	cond
+A301	travel	A sensor's threshold is over 2.	cond
+A302	travel	A customer's balance is more than $2.	cond
+A303	travel	A customer's age is over 17.	cond
+A304	people	John's height is over Mark's height.	fact
+A305	people	Tom has brown hair, Paul has grey hair and Tom's age is over Paul's age.	fact
+A306	people	Mark's hair colour differs from Lucy's eye colour.	fact
+A307	people	Mark's eye colour is the same as Lucy's hair colour.	fact
+A308	billing	A customer has an order A and an order B, and the product of order A has the same name as the product of order B.	cond
+A309	people	Mark's employer's name is Lucy's employer's name.	fact
+A310	billing	The number of overdue invoices of the customer is not 0.	cond
+A311	billing	A customer has no invoice that is not paid.	cond
+A312	billing	A customer has an invoice and a payment, and the invoice's total is at most the payment's amount.	cond
+A313	billing	A customer has an invoice and a payment, and the payment's amount is under the invoice's total.	cond
+A314	billing	A customer has an order A and an order B, and order B is within 7 days after order A.	cond
+A315	billing	A customer has an order A and an order B, and order A and order B are less than 7 days apart.	cond
+A316	people	Anna is inactive.	fact
+A317	people	Oscar is black.	fact
+A318	billing	A customer has an invoice and a payment, and the payment's date is not before the invoice's due date.	cond
+C001	billing	An invoice's total is over $10,000.	cond
+C002	billing	There is an invoice. The invoice's total exceeds $10,000.	cond
+C003	billing	An invoice is not paid; the total of the invoice is at least $1,000.	cond
+C004	billing	all of: a customer is active; the customer has no pending invoices	cond
+C005	billing	The customer has an overdue invoice with a total over $10,000.	cond
+C006	billing	There is an invoice whose total is $1,000 or more and which is not paid.	cond
+C007	billing	A customer is active and has no pending invoices.	cond
+C008	billing	An account's balance is $100 or less.	cond
+C009	billing	A customer has 3 or more overdue invoices.	cond
+C010	billing	An invoice is pending and its due date is more than 14 days from now.	cond
+C011	billing	A customer has an overdue invoice and has had no payment in 60 days.	cond
+C012	billing	One of the customer's invoices is overdue.	cond
+C013	billing	None of the customer's invoices is pending.	cond
+C014	billing	A customer has fewer than 5 orders.	cond
+C015	billing	Some customer's credit score is under 500.	cond
+C016	billing	An invoice's status has just changed to paid.	cond
+C017	billing	An account's balance has just gone over $10,000.	cond
+C018	billing	An invoice's due date was more than 30 days ago and the invoice is not paid.	cond
+C019	billing	An order over $1,000 has a suspended customer.	cond
+C020	billing	A customer has an invoice and a payment, and the payment's date is after the invoice's due date.	cond
+C021	billing	A customer has an order A and an order B, and order A and order B have the same product.	cond
+C022	billing	An invoice does not have a status of overdue.	cond
+C023	billing	A customer is suspended and has an overdue invoice.	cond
+C024	billing	A customer has more than 2 overdue invoices.	cond
+C025	billing	The number of orders of the customer with amount over $1,000 in the last 30 days is at least 3.	cond
+C026	billing	A customer's credit score drops below 500 and the customer is active.	cond
+C027	travel	A flight has a gold customer among its passengers.	cond
+C028	travel	A flight has a passenger whose category is gold.	cond
+C029	travel	A rental is reserved and has a driver who is not qualified.	cond
+C030	travel	An order has an item priced over $10,000.	cond
+C031	travel	An order has an item whose price is over $10,000.	cond
+C032	travel	A customer has a balance above their credit limit.	cond
+C033	travel	A rental's pickup branch differs from its return branch.	cond
+C034	travel	The car's odometer is greater than its service mileage.	cond
+C035	travel	A flight is scheduled and its capacity is 50 or less.	cond
+C036	travel	A bronze customer has 3 or more coupons.	cond
+C037	travel	There is a trip. The sum of the ticket prices of the trip is over $3,000.	cond
+C038	travel	A customer's age is under 18.	cond
+C039	travel	A customer is gold and their balance is over $5,000.	cond
+C040	travel	One of the rental's drivers is barred.	cond
+C041	travel	A withdrawal occurs and its amount is over $1,000.	cond
+C042	travel	A rental is open and its end date is more than 3 days ago.	cond
+C043	travel	A flight's origin's country is different from its destination's country.	cond
+C044	travel	For some rental, the rental's pickup branch is not the rental's return branch.	cond
+C045	travel	A customer has a trip A and a trip B, and trip B's start date is on or before trip A's end date.	cond
+C046	people	Mark has brown hair.	fact
+C047	people	The kind of Rex is dog.	fact
+C048	people	Bella is white.	fact
+C049	people	The size of Acme is 250.	fact
+C050	people	Nina has no pets.	fact
+C051	people	Oscar's colour is black.	fact
+C052	people	Lucy has red hair and is 165 cm tall.	fact
+C053	people	Mark has brown hair. He has a dog. The dog is black.	fact
+C054	people	Mark has brown hair. One of his pets is a black dog.	fact
+C055	people	Ben and Leo both have green eyes.	fact
+C056	people	Owen has black hair and Ruth has grey hair. They are both active.	fact
+C057	people	Mark and John have the same eye colour.	fact
+C058	people	Mark's employer is the same as Lucy's employer.	fact
+C059	people	Fido is brown, his age is 4 and the status of his owner is active.	fact
+C060	people	Mark has a dog whose colour is black.	fact
+C061	people	Zoe has a dog and a cat. The cat is black.	fact
+C062	people	Lucy's hair colour is not Sara's hair colour.	fact

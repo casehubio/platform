@@ -1,0 +1,21 @@
+run run6-ALL-vars.tsv  key items: 79 (key-ALL.tsv 2, key-FP.tsv 77)
+  ALL         n= 960 hit= 769 ( 80.1%)  other=  9 nokey= 9 rejected=152 ambiguous= 17 timeout= 4
+  FREE        n= 480 hit= 317 ( 66.0%)  other=  6 nokey= 3 rejected=142 ambiguous= 11 timeout= 1
+  SCHEMA      n= 480 hit= 452 ( 94.2%)  other=  3 nokey= 6 rejected= 10 ambiguous=  6 timeout= 3
+  phrasing-a  n= 480 hit= 417 ( 86.9%)  other=  2 nokey= 5 rejected= 47 ambiguous=  7 timeout= 2
+  phrasing-b  n= 480 hit= 352 ( 73.3%)  other=  7 nokey= 4 rejected=105 ambiguous= 10 timeout= 2
+  FREE/a      n= 240 hit= 183 ( 76.2%)  other=  2 nokey= 2 rejected= 47 ambiguous=  5 timeout= 1
+  FREE/b      n= 240 hit= 134 ( 55.8%)  other=  4 nokey= 1 rejected= 95 ambiguous=  6 timeout= 0
+  SCHEMA/a    n= 240 hit= 234 ( 97.5%)  other=  0 nokey= 3 rejected=  0 ambiguous=  2 timeout= 1
+  SCHEMA/b    n= 240 hit= 218 ( 90.8%)  other=  3 nokey= 3 rejected= 10 ambiguous=  4 timeout= 2
+  W1          n= 160 hit=  99 ( 61.9%)  other=  2 nokey= 1 rejected= 53 ambiguous=  4 timeout= 1
+  W2          n= 160 hit= 113 ( 70.6%)  other=  2 nokey= 0 rejected= 42 ambiguous=  3 timeout= 0
+  W3          n= 160 hit= 105 ( 65.6%)  other=  2 nokey= 2 rejected= 47 ambiguous=  4 timeout= 0
+  W4          n= 160 hit= 153 ( 95.6%)  other=  0 nokey= 2 rejected=  1 ambiguous=  3 timeout= 1
+  W5          n= 160 hit= 145 ( 90.6%)  other=  3 nokey= 2 rejected=  9 ambiguous=  0 timeout= 1
+  W6          n= 160 hit= 154 ( 96.2%)  other=  0 nokey= 2 rejected=  0 ambiguous=  3 timeout= 1
+  near-miss ALL    n=157 rejected= 20 accepted-other=137 accepted-with-a-intent-tree=0
+  near-miss FREE   n= 78 rejected= 18 accepted-other= 60 accepted-with-a-intent-tree=0
+  near-miss SCHEMA n= 79 rejected=  2 accepted-other= 77 accepted-with-a-intent-tree=0
+  round 8 run1 accepts now rejected or changed: 85 {'changed: was another tree, now key tree': 79, 'accepted with another tree both times': 5, 'now REJECTED': 1}
+  written runs/run6-ALL-vars-other.tsv (18), runs/run6-ALL-vars-nwrong.tsv (0), runs/run6-ALL-vars-lost.tsv (85)

@@ -1,0 +1,20 @@
+run run0s-none-seed.tsv  key items: 77 (intents-key-run.tsv 77)
+  ALL         n= 960 hit= 369 ( 38.4%)  other= 78 nokey= 4 rejected=480 ambiguous= 16 timeout=13
+  FREE        n= 480 hit= 161 ( 33.5%)  other= 16 nokey= 0 rejected=290 ambiguous= 12 timeout= 1
+  SCHEMA      n= 480 hit= 208 ( 43.3%)  other= 62 nokey= 4 rejected=190 ambiguous=  4 timeout=12
+  phrasing-a  n= 480 hit= 247 ( 51.5%)  other= 34 nokey= 2 rejected=179 ambiguous= 10 timeout= 8
+  phrasing-b  n= 480 hit= 122 ( 25.4%)  other= 44 nokey= 2 rejected=301 ambiguous=  6 timeout= 5
+  FREE/a      n= 240 hit= 100 ( 41.7%)  other=  9 nokey= 0 rejected=124 ambiguous=  6 timeout= 1
+  FREE/b      n= 240 hit=  61 ( 25.4%)  other=  7 nokey= 0 rejected=166 ambiguous=  6 timeout= 0
+  SCHEMA/a    n= 240 hit= 147 ( 61.2%)  other= 25 nokey= 2 rejected= 55 ambiguous=  4 timeout= 7
+  SCHEMA/b    n= 240 hit=  61 ( 25.4%)  other= 37 nokey= 2 rejected=135 ambiguous=  0 timeout= 5
+  W1          n= 160 hit=  42 ( 26.2%)  other=  3 nokey= 0 rejected=110 ambiguous=  4 timeout= 1
+  W2          n= 160 hit=  63 ( 39.4%)  other=  5 nokey= 0 rejected= 88 ambiguous=  4 timeout= 0
+  W3          n= 160 hit=  56 ( 35.0%)  other=  8 nokey= 0 rejected= 92 ambiguous=  4 timeout= 0
+  W4          n= 160 hit=  84 ( 52.5%)  other= 25 nokey= 0 rejected= 49 ambiguous=  2 timeout= 0
+  W5          n= 160 hit=  55 ( 34.4%)  other= 24 nokey= 4 rejected= 65 ambiguous=  0 timeout=12
+  W6          n= 160 hit=  69 ( 43.1%)  other= 13 nokey= 0 rejected= 76 ambiguous=  2 timeout= 0
+  near-miss ALL    n=157 rejected= 72 accepted-other= 85 accepted-with-a-intent-tree=0
+  near-miss FREE   n= 78 rejected= 49 accepted-other= 29 accepted-with-a-intent-tree=0
+  near-miss SCHEMA n= 79 rejected= 23 accepted-other= 56 accepted-with-a-intent-tree=0
+  round 8 run1 accepts now rejected or changed: 87 {'accepted with another tree both times': 82, 'now REJECTED': 5}

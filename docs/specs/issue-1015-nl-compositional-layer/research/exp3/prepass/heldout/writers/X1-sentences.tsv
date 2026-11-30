@@ -1,0 +1,93 @@
+X1-H01-a	billing	A customer has status closed.
+X1-H01-b	billing	Some customer's status is closed.
+X1-H02-a	billing	A payment has an amount greater than $5,000.
+X1-H02-b	billing	Some payment is for more than 5,000 dollars.
+X1-H03-a	billing	A product has category software.
+X1-H03-b	billing	Some product's category is software.
+X1-H03-n	billing	A product has a category other than software.
+X1-H04-a	billing	A password reset is requested.
+X1-H04-b	billing	Someone requests a password reset.
+X1-H05-a	billing	An invoice has a total that is at least $500 and at most $1,000.
+X1-H05-b	billing	Some invoice's total is no less than 500 dollars and no more than 1,000 dollars.
+X1-H06-a	billing	An order has an amount above $500 and a date within the last 7 days.
+X1-H06-b	billing	Some order is worth more than 500 dollars and was dated in the last seven days.
+X1-H06-n	billing	An order has an amount above $500 and a date within the last 30 days.
+X1-H07-a	billing	A suspended customer has an invoice whose status is pending.
+X1-H07-b	billing	Some invoice with pending status belongs to a customer whose status is suspended.
+X1-H08-a	billing	An overdue invoice belongs to a customer whose credit score is below 400.
+X1-H08-b	billing	Some invoice is overdue and its customer has a credit score under 400.
+X1-H09-a	billing	An active customer has a credit score below 600 and a last payment date more than 30 days in the past.
+X1-H09-b	billing	Some customer who is active has a credit score under 600, and that customer's last payment was over 30 days ago.
+X1-H09-n	billing	An active customer has a credit score below 600 and a last payment date more than 60 days in the past.
+X1-H10-a	billing	A transfer request is made for an amount greater than the balance of its account.
+X1-H10-b	billing	Whenever a transfer is requested, its amount exceeds the account balance.
+X1-H11-a	billing	A customer has at least four payments dated within the last 30 days.
+X1-H11-b	billing	Some customer made four or more payments in the last thirty days.
+X1-H12-a	billing	A product's orders dated within the last 7 days add up to more than $100,000.
+X1-H12-b	billing	Some product has orders in the past seven days whose amounts total over 100,000 dollars.
+X1-H12-n	billing	A product's orders dated within the last 7 days add up to no more than $100,000.
+X1-H13-a	billing	A product has been ordered by at least 50 different customers.
+X1-H13-b	billing	Some product has 50 or more distinct customers who ordered it.
+X1-H14-a	billing	A customer's status has just switched to suspended, and no invoice of that customer is overdue.
+X1-H14-b	billing	At the moment a customer changes to suspended status, none of that customer's invoices is overdue.
+X1-H15-a	billing	An active customer has placed no orders in the last 180 days.
+X1-H15-b	billing	Some active customer has no order dated within the last 180 days.
+X1-H15-n	billing	An active customer has placed no orders in the last 90 days.
+X1-H16-a	billing	A customer has two different invoices with the same total and the same due date.
+X1-H16-b	billing	Some customer owns a pair of distinct invoices that match on both total and due date.
+X1-H17-a	travel	A rental has status returned.
+X1-H17-b	travel	Some rental is returned.
+X1-H18-a	travel	A coupon has an amount greater than $100.
+X1-H18-b	travel	Some coupon is worth more than 100 dollars.
+X1-H18-n	travel	A coupon has an amount of at most $100.
+X1-H19-a	travel	A branch's country is France.
+X1-H19-b	travel	Some branch is located in France.
+X1-H20-a	travel	An item has a cost greater than its price.
+X1-H20-b	travel	Some item costs more than its own price.
+X1-H21-a	travel	A late order belongs to a gold customer.
+X1-H21-b	travel	Some order whose status is late was placed by a customer in the gold category.
+X1-H21-n	travel	A late order belongs to a silver customer.
+X1-H22-a	travel	A rental is reserved and its start date is more than two days in the past.
+X1-H22-b	travel	Some rental is still in reserved status, with a start date over two days ago.
+X1-H23-a	travel	A rental's car is in a different country from the rental's pickup branch.
+X1-H23-b	travel	Some rental has a car whose country is not the country of its pickup branch.
+X1-H24-a	travel	A scheduled flight has its origin airport in Japan.
+X1-H24-b	travel	Some flight whose status is scheduled departs from an airport located in Japan.
+X1-H24-n	travel	A scheduled flight has its destination airport in Japan.
+X1-H25-a	travel	A flight has more passengers than its capacity.
+X1-H25-b	travel	Some flight carries a passenger count larger than its capacity.
+X1-H26-a	travel	The costs of an order's items add up to more than the order's total.
+X1-H26-b	travel	Some order has items whose combined cost is greater than its total.
+X1-H27-a	travel	Two different rentals are both open and share the same car.
+X1-H27-b	travel	Some pair of distinct open rentals involves one car.
+X1-H27-n	travel	Two different rentals are both open and have different cars.
+X1-H28-a	travel	An open rental has no driver who is qualified.
+X1-H28-b	travel	Some rental with status open has no driver whose qualified value is yes.
+X1-H29-a	people	The company Globex has status inactive.
+X1-H29-b	people	Globex, which is a company, is inactive.
+X1-H30-a	people	The pet named Max is 12 years old.
+X1-H30-b	people	Max, a pet, has age 12.
+X1-H30-n	people	The pet named Max is not 12 years old.
+X1-H31-a	people	The person named Iris is 27 years old.
+X1-H31-b	people	Iris, a person, has age 27.
+X1-H32-a	people	The company Wonka has no employees.
+X1-H32-b	people	Wonka, a company, employs nobody.
+X1-H33-a	people	The person Kate has the company Initech as her employer.
+X1-H33-b	people	Initech, a company, is the employer of the person Kate.
+X1-H33-n	people	The person Kate does not have the company Initech as her employer.
+X1-H34-a	people	The pet Luna is a cat. Its colour is brown. Its owner's hair colour is red.
+X1-H34-b	people	Luna is a cat with brown colour, and the hair colour of Luna's owner is red.
+X1-H35-a	people	The person Hugo is 52 years old and has status inactive. Hugo's employer has size 30.
+X1-H35-b	people	Hugo, a person, has age 52 and inactive status, and his employer's size is 30.
+X1-H36-a	people	The company Vandelay has size 40 and status active.
+X1-H36-b	people	Vandelay, a company, has a size of 40 and is active.
+X1-H36-n	people	The company Vandelay has size 40 and status inactive.
+X1-H37-a	people	The person Hugo has exactly three pets whose kind is cat.
+X1-H37-b	people	Among the pets of the person Hugo, exactly three have kind cat.
+X1-H38-a	people	The person Dan has black hair, and none of Dan's pets is a dog.
+X1-H38-b	people	Dan, a person, has black hair, and no pet of his is a dog.
+X1-H39-a	people	The pet Luna is a cat, the pet Max is a dog, and Luna and Max have the same owner.
+X1-H39-b	people	Luna, a cat, and Max, a dog, share one owner.
+X1-H39-n	people	The pet Luna is a cat, the pet Max is a dog, and Luna and Max have different owners.
+X1-H40-a	people	The pet named Bruno has owner Ivy. Ivy's employer is the company Hooli. Hooli has size 500.
+X1-H40-b	people	Bruno, a pet, is owned by the person Ivy, who works for the company Hooli, which has a size of 500.

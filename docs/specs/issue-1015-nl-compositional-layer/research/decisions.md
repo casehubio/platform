@@ -114,7 +114,7 @@ Only minor variations of the same clause are accepted (listed alternate patterns
 **Sources:** exp3/schema-v1.md; exp3/authored-round2.md; experiments-round1.md (experiment 2, reference rules); experiments-round2.md (§A, §B); external-rule-corpus.md (§2.2, §4 items 1 and 4)
 **Evidence:** Confirmed by experiment: authors used letters unprompted for 2 to 3 entities; the 3 mis-binds in the matching baseline were all a label "A" read as the article, fixed by the label rule; block scope and two-candidate rejection ran in the experiment 2 parser.
 **Amended by:** D22 (pronouns and names are accepted within one item when exactly one reading remains; never across lines).
-**Not settled:** whether one line may introduce a thing and refer back to it (`a car's odometer is over the car's service mileage`). Round 8: the experimental context rule read the reference as a second thing, giving 20 wrong accepts. The reference must bind to the thing introduced on that line, or the line must be rejected; under test in round 9.
+**Not settled:** whether one line may introduce a thing and refer back to it (`a car's odometer is over the car's service mileage`). Round 8: the experimental context rule read the reference as a second thing, giving 20 wrong accepts. Round 9: binding the reference to the thing introduced on that line removed all 20 and the statements then matched their intended meaning. A second unlettered `a <type>` on a line that already introduced one is still accepted as a second thing and should be rejected unless `another` is used.
 **Status:** captured
 
 ## D8: Firing — a thing is for-each only if an action refers to it
@@ -359,8 +359,17 @@ Surface noise is accepted: a trailing full stop, repeated spaces, capitalisation
 **Trade-offs:** Mechanical coverage today is about 45% of blind-written statements, and about 60% for first-choice phrasing from writers given the schema. Clause splitting is the riskiest deterministic step under the no-ambiguity rule (attachment and scope), and must generate every attachment and reject on disagreement.
 **Depends on:** D4, D11, D20, D22
 **Sources:** experiments-round8.md; exp3/runtime/runs/miss-analysis.md
-**Evidence:** The layering and the measurements are from round 8. The pre-pass is an estimate from classifying misses (80 to 88% reachable); it is being built and measured on held-out statements and an attack set in round 9.
-**Status:** provisional (pre-pass under test)
+**Evidence:** The layering and the measurements are from round 8. Round 9 built the pre-pass and measured it on 480 held-out statements and 318 attacks.
+- Unseen conditions from writers given the schema: 49% without the pre-pass, 92% with it (83 of 84 first-choice phrasings). Writers without the schema: 20% to 36%, and their misses do not converge on a finite set of rules.
+- Facts about named things other than people failed (4 of 144) for want of a form that states a name's type.
+- Safety: 2 wrong accepts in 274 accepted held-out statements; 7 new wrong accepts and 3 new ambiguous accepts in 192 accepted attack statements. All are unique readings.
+**Rules of construction added after round 9** (not yet implemented or re-attacked):
+- A rewrite must account for every word of its input. Dropping a word outside the closed ignorable list fails the rewrite.
+- Coordination, negation and attachment must each generate every scope, so that disagreement rejects; a construct whose rival readings are not generated is rejected.
+- The context rule (adding `there is a <type>` for an unintroduced `the <type>`) does not apply when that type is reachable by a relation from a thing already in the item, nor to a definite phrase produced by a rewrite.
+- Each rewriting layer is accepted only on held-out and attack results; results on the statements it was developed against overstate (80% against 45%).
+**Scope after round 9:** the pre-pass targets writers that hold the schema. Coverage for writers without it is not a goal of the deterministic layer.
+**Status:** captured (construction rules provisional until re-attacked)
 
 ## Superseded approaches
 
@@ -409,7 +418,10 @@ These are not decisions. Each needs design or an experiment.
 - Symmetry detection for the ordering chain (D9).
 - Collapsing boundary examples for large rules (D14).
 - Default admission strategy for variations (D11): review, or exact-wording variations only, until the further checks are built and attacked.
-- The structural pre-pass (D24): under test in round 9.
+- The structural pre-pass (D24): implement the construction rules and re-attack.
+- A form for stating the type of a named thing (`Globex is a company`); whether an event noun without an event clause denotes the event.
+- Perfect tense read as a state (`has departed`); a gendered pronoun bound against gender; a one-word property match across types.
+- Subscription-engine findings from the round 9 expression probe (MVEL variable typing from first event, missing imports, lambda cache corruption, JQ and `java.time`, a throwing filter failing `publish`): to be raised as issues.
 - Experiment not yet run: the authoring loop with reject-and-retry against a real parser (D1).
 - Drools defect to report: an inline `over window:time(T)` above Integer.MAX_VALUE milliseconds fails to compile in the executable model; the classic compiler builds it.
 - Drools defect to report: a binding shared across `or` branches of different patterns crashes the executable-model compiler (ArrayIndexOutOfBoundsException).

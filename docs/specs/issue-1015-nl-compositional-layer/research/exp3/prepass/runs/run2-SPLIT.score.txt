@@ -1,0 +1,21 @@
+run run2-SPLIT.tsv  key items: 79 (key-ALL.tsv 2, key-FP.tsv 77)
+  ALL         n= 960 hit= 529 ( 55.1%)  other=  5 nokey= 2 rejected=404 ambiguous= 17 timeout= 3
+  FREE        n= 480 hit= 143 ( 29.8%)  other=  2 nokey= 0 rejected=321 ambiguous= 13 timeout= 1
+  SCHEMA      n= 480 hit= 386 ( 80.4%)  other=  3 nokey= 2 rejected= 83 ambiguous=  4 timeout= 2
+  phrasing-a  n= 480 hit= 321 ( 66.9%)  other=  1 nokey= 1 rejected=145 ambiguous= 10 timeout= 2
+  phrasing-b  n= 480 hit= 208 ( 43.3%)  other=  4 nokey= 1 rejected=259 ambiguous=  7 timeout= 1
+  FREE/a      n= 240 hit=  98 ( 40.8%)  other=  1 nokey= 0 rejected=134 ambiguous=  6 timeout= 1
+  FREE/b      n= 240 hit=  45 ( 18.8%)  other=  1 nokey= 0 rejected=187 ambiguous=  7 timeout= 0
+  SCHEMA/a    n= 240 hit= 223 ( 92.9%)  other=  0 nokey= 1 rejected= 11 ambiguous=  4 timeout= 1
+  SCHEMA/b    n= 240 hit= 163 ( 67.9%)  other=  3 nokey= 1 rejected= 72 ambiguous=  0 timeout= 1
+  W1          n= 160 hit=  33 ( 20.6%)  other=  0 nokey= 0 rejected=122 ambiguous=  4 timeout= 1
+  W2          n= 160 hit=  57 ( 35.6%)  other=  1 nokey= 0 rejected= 97 ambiguous=  5 timeout= 0
+  W3          n= 160 hit=  53 ( 33.1%)  other=  1 nokey= 0 rejected=102 ambiguous=  4 timeout= 0
+  W4          n= 160 hit= 124 ( 77.5%)  other=  0 nokey= 0 rejected= 34 ambiguous=  2 timeout= 0
+  W5          n= 160 hit= 141 ( 88.1%)  other=  3 nokey= 2 rejected= 13 ambiguous=  0 timeout= 1
+  W6          n= 160 hit= 121 ( 75.6%)  other=  0 nokey= 0 rejected= 36 ambiguous=  2 timeout= 1
+  near-miss ALL    n=157 rejected= 57 accepted-other=100 accepted-with-a-intent-tree=0
+  near-miss FREE   n= 78 rejected= 50 accepted-other= 28 accepted-with-a-intent-tree=0
+  near-miss SCHEMA n= 79 rejected=  7 accepted-other= 72 accepted-with-a-intent-tree=0
+  round 8 run1 accepts now rejected or changed: 109 {'now REJECTED': 36, 'changed: was another tree, now key tree': 69, 'accepted with another tree both times': 4}
+  written runs/run2-SPLIT-other.tsv (7), runs/run2-SPLIT-nwrong.tsv (0), runs/run2-SPLIT-lost.tsv (109)

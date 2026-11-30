@@ -1,0 +1,21 @@
+run run3-EQ.tsv  key items: 79 (key-ALL.tsv 2, key-FP.tsv 77)
+  ALL         n= 960 hit= 558 ( 58.1%)  other=  5 nokey= 2 rejected=375 ambiguous= 17 timeout= 3
+  FREE        n= 480 hit= 170 ( 35.4%)  other=  2 nokey= 0 rejected=294 ambiguous= 13 timeout= 1
+  SCHEMA      n= 480 hit= 388 ( 80.8%)  other=  3 nokey= 2 rejected= 81 ambiguous=  4 timeout= 2
+  phrasing-a  n= 480 hit= 337 ( 70.2%)  other=  1 nokey= 1 rejected=129 ambiguous= 10 timeout= 2
+  phrasing-b  n= 480 hit= 221 ( 46.0%)  other=  4 nokey= 1 rejected=246 ambiguous=  7 timeout= 1
+  FREE/a      n= 240 hit= 114 ( 47.5%)  other=  1 nokey= 0 rejected=118 ambiguous=  6 timeout= 1
+  FREE/b      n= 240 hit=  56 ( 23.3%)  other=  1 nokey= 0 rejected=176 ambiguous=  7 timeout= 0
+  SCHEMA/a    n= 240 hit= 223 ( 92.9%)  other=  0 nokey= 1 rejected= 11 ambiguous=  4 timeout= 1
+  SCHEMA/b    n= 240 hit= 165 ( 68.8%)  other=  3 nokey= 1 rejected= 70 ambiguous=  0 timeout= 1
+  W1          n= 160 hit=  43 ( 26.9%)  other=  0 nokey= 0 rejected=112 ambiguous=  4 timeout= 1
+  W2          n= 160 hit=  67 ( 41.9%)  other=  1 nokey= 0 rejected= 87 ambiguous=  5 timeout= 0
+  W3          n= 160 hit=  60 ( 37.5%)  other=  1 nokey= 0 rejected= 95 ambiguous=  4 timeout= 0
+  W4          n= 160 hit= 125 ( 78.1%)  other=  0 nokey= 0 rejected= 33 ambiguous=  2 timeout= 0
+  W5          n= 160 hit= 142 ( 88.8%)  other=  3 nokey= 2 rejected= 12 ambiguous=  0 timeout= 1
+  W6          n= 160 hit= 121 ( 75.6%)  other=  0 nokey= 0 rejected= 36 ambiguous=  2 timeout= 1
+  near-miss ALL    n=157 rejected= 49 accepted-other=108 accepted-with-a-intent-tree=0
+  near-miss FREE   n= 78 rejected= 42 accepted-other= 36 accepted-with-a-intent-tree=0
+  near-miss SCHEMA n= 79 rejected=  7 accepted-other= 72 accepted-with-a-intent-tree=0
+  round 8 run1 accepts now rejected or changed: 106 {'now REJECTED': 31, 'changed: was another tree, now key tree': 71, 'accepted with another tree both times': 4}
+  written runs/run3-EQ-other.tsv (7), runs/run3-EQ-nwrong.tsv (0), runs/run3-EQ-lost.tsv (106)

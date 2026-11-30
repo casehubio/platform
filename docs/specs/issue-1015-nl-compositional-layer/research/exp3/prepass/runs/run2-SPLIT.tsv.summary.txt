@@ -1,0 +1,1 @@
+1117 sentences, stages FP,CTX,SPLIT, variations -: ACCEPT 636, REJECT 481 (TIMEOUT 3, CRASH 0), missing 0, 30 s wall

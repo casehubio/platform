@@ -1,0 +1,13 @@
+X4-H03-n	product P: P.category ≠ "software"
+X4-H06-n	order O: O.amount ≥ $500 ∧ O.date ∈ last(7 days)
+X4-H09-n	customer C: C.status = active ∧ C.creditScore ≥ 600 ∧ now − C.lastPaymentDate > 30 days
+X4-H12-n	product P: Σ{O.amount : O ∈ P.orders ∧ O.date ∈ last(30 days)} > $100,000
+X4-H15-n	customer C: C.status = active ∧ #{O : O.customer = C ∧ O.date ∈ last(180 days)} ≥ 1
+X4-H18-n	coupon K: K.amount ≤ $100
+X4-H21-n	order O: O.status = late ∧ O.customer.category ≠ gold
+X4-H24-n	flight F: F.status ≠ scheduled ∧ F.origin.country = "Japan"
+X4-H27-n	rental A, rental B: A.status = open ∧ B.status = open ∧ A.car ≠ B.car
+X4-H30-n	pet M [name = "Max"]: M.age ≠ 12
+X4-H33-n	person K [name = "Kate"], company I [name = "Initech"]: K.employer ≠ I
+X4-H36-n	company V [name = "Vandelay"]: V.size = 40; V.status = inactive
+X4-H39-n	pet L [name = "Luna"], pet M [name = "Max"]: L.kind = cat; M.kind = cat; L.owner = M.owner

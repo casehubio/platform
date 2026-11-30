@@ -1,0 +1,21 @@
+run run5b-L1FIX.tsv  key items: 79 (key-ALL.tsv 2, key-FP.tsv 77)
+  ALL         n= 960 hit= 738 ( 76.9%)  other=  8 nokey= 7 rejected=189 ambiguous= 15 timeout= 3
+  FREE        n= 480 hit= 283 ( 59.0%)  other=  5 nokey= 1 rejected=179 ambiguous= 11 timeout= 1
+  SCHEMA      n= 480 hit= 455 ( 94.8%)  other=  3 nokey= 6 rejected= 10 ambiguous=  4 timeout= 2
+  phrasing-a  n= 480 hit= 399 ( 83.1%)  other=  2 nokey= 3 rejected= 67 ambiguous=  7 timeout= 2
+  phrasing-b  n= 480 hit= 339 ( 70.6%)  other=  6 nokey= 4 rejected=122 ambiguous=  8 timeout= 1
+  FREE/a      n= 240 hit= 165 ( 68.8%)  other=  2 nokey= 0 rejected= 67 ambiguous=  5 timeout= 1
+  FREE/b      n= 240 hit= 118 ( 49.2%)  other=  3 nokey= 1 rejected=112 ambiguous=  6 timeout= 0
+  SCHEMA/a    n= 240 hit= 234 ( 97.5%)  other=  0 nokey= 3 rejected=  0 ambiguous=  2 timeout= 1
+  SCHEMA/b    n= 240 hit= 221 ( 92.1%)  other=  3 nokey= 3 rejected= 10 ambiguous=  2 timeout= 1
+  W1          n= 160 hit=  89 ( 55.6%)  other=  2 nokey= 0 rejected= 64 ambiguous=  4 timeout= 1
+  W2          n= 160 hit=  99 ( 61.9%)  other=  1 nokey= 0 rejected= 57 ambiguous=  3 timeout= 0
+  W3          n= 160 hit=  95 ( 59.4%)  other=  2 nokey= 1 rejected= 58 ambiguous=  4 timeout= 0
+  W4          n= 160 hit= 155 ( 96.9%)  other=  0 nokey= 2 rejected=  1 ambiguous=  2 timeout= 0
+  W5          n= 160 hit= 145 ( 90.6%)  other=  3 nokey= 2 rejected=  9 ambiguous=  0 timeout= 1
+  W6          n= 160 hit= 155 ( 96.9%)  other=  0 nokey= 2 rejected=  0 ambiguous=  2 timeout= 1
+  near-miss ALL    n=157 rejected= 24 accepted-other=133 accepted-with-a-intent-tree=0
+  near-miss FREE   n= 78 rejected= 22 accepted-other= 56 accepted-with-a-intent-tree=0
+  near-miss SCHEMA n= 79 rejected=  2 accepted-other= 77 accepted-with-a-intent-tree=0
+  round 8 run1 accepts now rejected or changed: 94 {'now REJECTED': 11, 'changed: was another tree, now key tree': 78, 'accepted with another tree both times': 5}
+  written runs/run5b-L1FIX-other.tsv (15), runs/run5b-L1FIX-nwrong.tsv (0), runs/run5b-L1FIX-lost.tsv (94)

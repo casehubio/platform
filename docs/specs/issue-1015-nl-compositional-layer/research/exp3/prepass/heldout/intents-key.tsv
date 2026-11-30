@@ -1,0 +1,40 @@
+H01	billing	a customer is closed	cond
+H02	billing	a payment's amount is over $5,000	cond
+H03	billing	a product's category is "software"	cond
+H04	billing	a password reset is requested	cond
+H05	billing	an invoice's total is between $500 and $1,000	cond
+H06	billing	an order's amount is over $500 | the order's date is within the last 7 days	cond
+H07	billing	a customer is suspended | the customer has a pending invoice	cond
+H08	billing	an invoice is overdue | the invoice's customer's credit score is under 400	cond
+H09	billing	a customer is active | the customer's credit score is under 600 | the customer's last payment date is more than 30 days ago	cond
+H10	billing	a transfer is requested | the transfer request's amount is over the transfer request's account's balance	cond
+H11	billing	there is a customer | the number of payments of the customer in the last 30 days is at least 4	cond
+H12	billing	there is a product | the sum of the order amounts of the product in the last 7 days is over $100,000	cond
+H13	billing	there is a product | the number of distinct customers of the orders of the product is at least 50	cond
+H14	billing	a customer becomes suspended | the customer has no overdue invoices	cond
+H15	billing	a customer is active | the customer has had no order in 180 days	cond
+H16	billing	a customer has an invoice A | the customer has an invoice B | invoice A and invoice B have the same total | invoice A and invoice B have the same due date	cond
+H17	travel	a rental is returned	cond
+H18	travel	a coupon's amount is over $100	cond
+H19	travel	a branch's country is "France"	cond
+H20	travel	there is an item | the item's cost is over the item's price	cond
+H21	travel	an order is late | the order's customer is gold	cond
+H22	travel	a rental is reserved | the rental's start date is more than 2 days ago	cond
+H23	travel	there is a rental | the rental's car's country is not the rental's pickup branch's country	cond
+H24	travel	a flight is scheduled | the flight's origin's country is "Japan"	cond
+H25	travel	there is a flight | the number of passengers of the flight is over the flight's capacity	cond
+H26	travel	there is an order | the sum of the item costs of the order is over the order's total	cond
+H27	travel	a rental A is open | a rental B is open | the car of rental A is the car of rental B	cond
+H28	travel	a rental is open | the rental has no qualified drivers	cond
+H29	people	there is a company G | company G's name is "Globex" | company G is inactive	fact
+H30	people	there is a pet M | pet M's name is "Max" | pet M's age is 12	fact
+H31	people	there is a person I | person I's name is "Iris" | person I's age is 27	fact
+H32	people	there is a company W | company W's name is "Wonka" | company W has no employees	fact
+H33	people	there is a person K | person K's name is "Kate" | there is a company I | company I's name is "Initech" | person K's employer is company I	fact
+H34	people	there is a pet L | pet L's name is "Luna" | pet L's kind is cat | pet L is brown | pet L's owner's hair colour is red	fact
+H35	people	there is a person H | person H's name is "Hugo" | person H's age is 52 | person H is inactive | person H's employer's size is 30	fact
+H36	people	there is a company V | company V's name is "Vandelay" | company V's size is 40 | company V is active	fact
+H37	people	there is a person H | person H's name is "Hugo" | person H has exactly 3 cat pets	fact
+H38	people	there is a person D | person D's name is "Dan" | person D's hair colour is black | person D has no dog pets	fact
+H39	people	there is a pet L | pet L's name is "Luna" | there is a pet M | pet M's name is "Max" | pet L's kind is cat | pet M's kind is dog | pet L and pet M have the same owner	fact
+H40	people	there is a person I | person I's name is "Ivy" | there is a pet B | pet B's name is "Bruno" | there is a company H | company H's name is "Hooli" | pet B's owner is person I | person I's employer is company H | company H's size is 500	fact

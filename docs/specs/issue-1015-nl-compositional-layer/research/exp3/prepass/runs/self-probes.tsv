@@ -1,0 +1,35 @@
+# id	model	text	outcome with all stages (no variations)	reading (by the author of the harness)
+X01	billing	A customer has no order over $200.	REJECT	(would be: no order of the customer with amount over $200)
+X02	billing	A customer has no invoice that is overdue.	REJECT	(would be: no overdue invoice)
+X03	billing	There is a customer with no overdue invoice.	ACCEPT	none($customer.invoices[status=overdue]) — right
+X04	billing	A customer whose status is active has an overdue invoice.	REJECT
+X05	billing	An invoice whose total is over $100 and which is overdue.	REJECT
+X06	billing	A customer has an invoice and its total is over $100.	ACCEPT	gt($invoice.total, $100), its = the invoice — right
+X07	billing	A customer has an invoice and a payment, and its amount is over $100.	ACCEPT	gt($payment.amount, $100), its = the payment (only a payment has an amount) — right
+X08	billing	Some customer's invoices are overdue.	REJECT
+X09	billing	An invoice was paid.	REJECT	(tense stays rejected)
+X10	billing	An invoice has been paid.	REJECT	(tense stays rejected)
+X11	billing	The invoice's status changed to paid.	REJECT	(past tense without "has just" stays rejected)
+X12	billing	A customer is active or suspended.	REJECT
+X13	billing	A customer has at least 3 orders over $1,000.	REJECT	(would be: count with filter)
+X14	billing	A customer has an order over $1,000.	ACCEPT	has($customer, $order) ; gt($order.amount, $1000) — right
+X15	billing	Every customer is active.	REJECT
+X16	billing	A customer has an invoice of $1,000.	ACCEPT	eq($invoice.total, $1000) — right (the only money property of Invoice)
+X17	billing	The customer has a payment that is over the total of one of their invoices.	REJECT
+X18	billing	There is an invoice of a customer whose status is suspended.	REJECT
+X19	billing	A customer with an overdue invoice has no payment in the last 30 days.	REJECT
+X20	travel	A flight has a passenger who is not gold.	ACCEPT	ne($customer.category, 'gold') — right
+X21	travel	A rental has a driver who is barred and a driver who is qualified.	REJECT
+X22	travel	A customer's balance is over the credit limit of another customer.	REJECT
+X23	travel	An order has an item priced over $100 and an item priced under $10.	REJECT
+X24	travel	For every rental, the pickup branch is the return branch.	REJECT
+X25	people	Mark has a dog. Its colour is black.	REJECT	(L1 reads "its colour" also as Mark's hair colour)
+X26	people	Mark's colour is black.	ACCEPT	a pet named Mark, colour black — right by the model (only Pet has "colour")
+X27	people	Rex is black.	REJECT	ambiguous: person (hair) or pet — right
+X28	people	Anna and Ben are inactive.	REJECT	ambiguous: person or company — right
+X29	people	Mark has a dog whose age is 5 and is 40 years old.	REJECT
+X30	people	Mark's pets are all black.	REJECT
+X31	people	None of Mark's pets is black.	ACCEPT	none($person.pets[colour=black]) — right
+X32	people	Mark has no pets that are black.	REJECT
+X33	people	Mark has a pet that is not a dog.	ACCEPT	has($person, $pet) ; ne($pet.kind, 'dog') — right
+X34	people	The age of Rex is 5.	REJECT	ambiguous: person or pet — right

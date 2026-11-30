@@ -1,0 +1,21 @@
+run run5-CLAUSE.tsv  key items: 79 (key-ALL.tsv 2, key-FP.tsv 77)
+  ALL         n= 960 hit= 702 ( 73.1%)  other=  8 nokey= 2 rejected=221 ambiguous= 24 timeout= 3
+  FREE        n= 480 hit= 266 ( 55.4%)  other=  5 nokey= 0 rejected=193 ambiguous= 15 timeout= 1
+  SCHEMA      n= 480 hit= 436 ( 90.8%)  other=  3 nokey= 2 rejected= 28 ambiguous=  9 timeout= 2
+  phrasing-a  n= 480 hit= 387 ( 80.6%)  other=  2 nokey= 1 rejected= 77 ambiguous= 11 timeout= 2
+  phrasing-b  n= 480 hit= 315 ( 65.6%)  other=  6 nokey= 1 rejected=144 ambiguous= 13 timeout= 1
+  FREE/a      n= 240 hit= 159 ( 66.2%)  other=  2 nokey= 0 rejected= 71 ambiguous=  7 timeout= 1
+  FREE/b      n= 240 hit= 107 ( 44.6%)  other=  3 nokey= 0 rejected=122 ambiguous=  8 timeout= 0
+  SCHEMA/a    n= 240 hit= 228 ( 95.0%)  other=  0 nokey= 1 rejected=  6 ambiguous=  4 timeout= 1
+  SCHEMA/b    n= 240 hit= 208 ( 86.7%)  other=  3 nokey= 1 rejected= 22 ambiguous=  5 timeout= 1
+  W1          n= 160 hit=  83 ( 51.9%)  other=  2 nokey= 0 rejected= 69 ambiguous=  5 timeout= 1
+  W2          n= 160 hit=  94 ( 58.8%)  other=  1 nokey= 0 rejected= 60 ambiguous=  5 timeout= 0
+  W3          n= 160 hit=  89 ( 55.6%)  other=  2 nokey= 0 rejected= 64 ambiguous=  5 timeout= 0
+  W4          n= 160 hit= 147 ( 91.9%)  other=  0 nokey= 0 rejected=  9 ambiguous=  4 timeout= 0
+  W5          n= 160 hit= 145 ( 90.6%)  other=  3 nokey= 2 rejected=  9 ambiguous=  0 timeout= 1
+  W6          n= 160 hit= 144 ( 90.0%)  other=  0 nokey= 0 rejected= 10 ambiguous=  5 timeout= 1
+  near-miss ALL    n=157 rejected= 29 accepted-other=128 accepted-with-a-intent-tree=0
+  near-miss FREE   n= 78 rejected= 24 accepted-other= 54 accepted-with-a-intent-tree=0
+  near-miss SCHEMA n= 79 rejected=  5 accepted-other= 74 accepted-with-a-intent-tree=0
+  round 8 run1 accepts now rejected or changed: 95 {'now REJECTED': 12, 'changed: was another tree, now key tree': 78, 'accepted with another tree both times': 5}
+  written runs/run5-CLAUSE-other.tsv (10), runs/run5-CLAUSE-nwrong.tsv (0), runs/run5-CLAUSE-lost.tsv (95)

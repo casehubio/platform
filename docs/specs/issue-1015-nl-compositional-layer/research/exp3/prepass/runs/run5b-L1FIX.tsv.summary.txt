@@ -1,0 +1,1 @@
+1117 sentences, stages ALL, variations -: ACCEPT 886, REJECT 231 (TIMEOUT 3, CRASH 0), missing 0, 28 s wall

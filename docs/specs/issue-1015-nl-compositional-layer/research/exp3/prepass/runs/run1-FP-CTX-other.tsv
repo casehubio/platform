@@ -1,0 +1,5 @@
+id	text	canonical reading	tree	key canonical	key tree	stages
+W2-T20-a	The withdrawal amount is more than $1,000.	there is a withdrawal   [context] | The withdrawal amount is more than $1,000.	all of{new[$withdrawal#1] gt($withdrawal#1.amount, $1000)}	a withdrawal occurs | the withdrawal's amount is over $1,000	all of{new[$withdrawal#1] event($withdrawal#1) ; gt($withdrawal#1.amount, $1000)}	-
+W3-B22-b	an invoice is paid	an invoice is paid	all of{new[$invoice#1] eq($invoice#1.status, 'paid')}	an invoice becomes paid	all of{new[$invoice#1] becomes($invoice#1[status=paid])}	-
+W5-B05-b	not: an account's balance is over $100	not: an account's balance is over $100	all of{not{new[$account#1] gt($account#1.balance, $100)}}	an account's balance is at most $100	all of{new[$account#1] le($account#1.balance, $100)}	-
+W5-T20-b	the amount of a withdrawal is more than $1,000	the amount of a withdrawal is more than $1,000	all of{new[$withdrawal#1] gt($withdrawal#1.amount, $1000)}	a withdrawal occurs | the withdrawal's amount is over $1,000	all of{new[$withdrawal#1] event($withdrawal#1) ; gt($withdrawal#1.amount, $1000)}	-

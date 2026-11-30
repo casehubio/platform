@@ -1,0 +1,558 @@
+id	outcome	layer	variations	canonical	fingerprint	readings	diagnostic	ms	kind	tree	stages
+X1-H01-a	ACCEPT	L1	-	a customer's status is closed   [round 5: attribute]	fp:2088aa4bc3ab	1	candidates 1, agreeing 1	90	cond	all of{new[$customer#1] eq($customer#1.status, 'closed')}	-
+X1-H01-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	75	cond	-	-
+X1-H02-a	ACCEPT	L2	S-gt.h.more.b	A payment's amount is over $5,000	fp:9f1ce3ecc627	1	candidates 1, agreeing 1	122	cond	all of{new[$payment#1] gt($payment#1.amount, $5000)}	L2
+X1-H02-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	95	cond	-	-
+X1-H03-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	65	cond	-	-
+X1-H03-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	74	cond	-	-
+X1-H03-n	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'category other than software' is not something a product has	34	cond	-	-
+X1-H04-a	ACCEPT	L1	-	A password reset is requested.	fp:2a45ba76f2a7	1	candidates 1, agreeing 1	52	cond	all of{new[$password_reset#1] event($password_reset#1)}	-
+X1-H04-b	ACCEPT	L2	S-ev.reset.b	a password reset is requested	fp:2a45ba76f2a7	1	candidates 1, agreeing 1	34	cond	all of{new[$password_reset#1] event($password_reset#1)}	L2
+X1-H05-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	193	cond	-	-
+X1-H05-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	58	cond	-	-
+X1-H06-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	140	cond	-	-
+X1-H06-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	62	cond	-	-
+X1-H06-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	139	cond	-	-
+X1-H07-a	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	38	cond	-	-
+X1-H07-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	29	cond	-	-
+X1-H08-a	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	67	cond	-	-
+X1-H08-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	369	cond	-	-
+X1-H09-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	180	cond	-	-
+X1-H09-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	90	cond	-	-
+X1-H09-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	121	cond	-	-
+X1-H10-a	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	400	cond	-	-
+X1-H10-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	300	cond	-	-
+X1-H11-a	REJECT	-	-	-	-	0	L1 [TYPE_MISMATCH]: 'four' is not a whole number	41	cond	-	-
+X1-H11-b	REJECT	-	-	-	-	0	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'	32	cond	-	-
+X1-H12-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	96	cond	-	-
+X1-H12-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	60	cond	-	-
+X1-H12-n	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	76	cond	-	-
+X1-H13-a	REJECT	-	-	-	-	0	L1 [TENSE]: clauses state what holds now, in the present tense, without modal or aspect words: write 'is' instead of 'has been'	38	cond	-	-
+X1-H13-b	REJECT	-	-	-	-	0	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'	100	cond	-	-
+X1-H14-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	142	cond	-	-
+X1-H14-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	84	cond	-	-
+X1-H15-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	16	cond	-	-
+X1-H15-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	59	cond	-	-
+X1-H15-n	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	18	cond	-	-
+X1-H16-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	51	cond	-	-
+X1-H16-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	222	cond	-	-
+X1-H17-a	ACCEPT	L1	-	a rental's status is returned   [round 5: attribute]	fp:1b45ec5bb8bf	1	candidates 1, agreeing 1	47	cond	all of{new[$rental#1] eq($rental#1.status, 'returned')}	-
+X1-H17-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	30	cond	-	-
+X1-H18-a	ACCEPT	L2	S-gt.h.more.t	A coupon's amount is over $100	fp:0fa3281d8ddd	1	candidates 1, agreeing 1	78	cond	all of{new[$coupon#1] gt($coupon#1.amount, $100)}	L2
+X1-H18-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	29	cond	-	-
+X1-H18-n	ACCEPT	L2	S-le.h.t	A coupon's amount is at most $100	fp:6a32aca485de	1	candidates 1, agreeing 1	62	cond	all of{new[$coupon#1] le($coupon#1.amount, $100)}	L2
+X1-H19-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: unknown word ['france'] in 'france'	29	cond	-	-
+X1-H19-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	19	cond	-	-
+X1-H20-a	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	459	cond	-	-
+X1-H20-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	208	cond	-	-
+X1-H21-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	38	cond	-	-
+X1-H21-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	49	cond	-	-
+X1-H21-n	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	41	cond	-	-
+X1-H22-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	544	cond	-	-
+X1-H22-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	36	cond	-	-
+X1-H23-a	REJECT	-	-	-	-	0	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2	45	cond	-	-
+X1-H23-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	287	cond	-	-
+X1-H24-a	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	155	cond	-	-
+X1-H24-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	37	cond	-	-
+X1-H24-n	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	99	cond	-	-
+X1-H25-a	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	93	cond	-	-
+X1-H25-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	193	cond	-	-
+X1-H26-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	57	cond	-	-
+X1-H26-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	360	cond	-	-
+X1-H27-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	626	cond	-	-
+X1-H27-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	8	cond	-	-
+X1-H27-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	517	cond	-	-
+X1-H28-a	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('who') inside a clause: a clause must be flat	25	cond	-	-
+X1-H28-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	25	cond	-	-
+X1-H29-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	9	fact	-	-
+X1-H29-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	22	fact	-	-
+X1-H30-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'named max' is not a property of Pet (in 'the pet named max') (context: there is a pet)	34	fact	-	-
+X1-H30-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	29	fact	-	-
+X1-H30-n	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'named max' is not a property of Pet (in 'the pet named max') (context: there is a pet)	21	fact	-	-
+X1-H31-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'named iris' is not a property of Person (in 'the person named iris') (context: there is a person)	42	fact	-	-
+X1-H31-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	15	fact	-	-
+X1-H32-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'wonka' is not a property of Company (in 'the company wonka') (context: there is a company)	8	fact	-	-
+X1-H32-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	18	fact	-	-
+X1-H33-a	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'her' is a pronoun; a reference must name its noun. Nothing in scope fits 'her' in this clause	60	fact	-	-
+X1-H33-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	63	fact	-	-
+X1-H33-n	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'her' is a pronoun; a reference must name its noun. Nothing in scope fits 'her' in this clause	166	fact	-	-
+X1-H34-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a pet)	111	fact	-	-
+X1-H34-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	96	fact	-	-
+X1-H35-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked) (context: there is a person)	181	fact	-	-
+X1-H35-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	118	fact	-	-
+X1-H36-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	25	fact	-	-
+X1-H36-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	29	fact	-	-
+X1-H36-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	32	fact	-	-
+X1-H37-a	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	32	fact	-	-
+X1-H37-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	72	fact	-	-
+X1-H38-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	69	fact	-	-
+X1-H38-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	72	fact	-	-
+X1-H39-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked) (context: there is a pet)	295	fact	-	-
+X1-H39-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	16	fact	-	-
+X1-H39-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked) (context: there is a pet)	174	fact	-	-
+X1-H40-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked) (context: there is a pet)	178	fact	-	-
+X1-H40-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	300	fact	-	-
+X2-H01-a	ACCEPT	L1	-	there is a customer   [context] | The customer's status is closed.	fp:2088aa4bc3ab	1	candidates 1, agreeing 1	18	cond	all of{new[$customer#1] eq($customer#1.status, 'closed')}	-
+X2-H01-b	ACCEPT	L1	-	A customer is closed.	fp:2088aa4bc3ab	1	candidates 1, agreeing 1	40	cond	all of{new[$customer#1] eq($customer#1.status, 'closed')}	-
+X2-H02-a	ACCEPT	L1	-	there is a payment   [context] | The payment amount is greater than $5,000.	fp:9f1ce3ecc627	1	candidates 1, agreeing 1	25	cond	all of{new[$payment#1] gt($payment#1.amount, $5000)}	-
+X2-H02-b	REJECT	-	-	-	-	0	L1 [TYPE_MISMATCH]: type mismatch: 'a payment' is a payment, not a number or an amount	34	cond	-	-
+X2-H03-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: unknown word ['.'] in '"software".' (context: there is a product)	27	cond	-	-
+X2-H03-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	24	cond	-	-
+X2-H04-a	ACCEPT	L1	-	A password reset is requested.	fp:2a45ba76f2a7	1	candidates 1, agreeing 1	14	cond	all of{new[$password_reset#1] event($password_reset#1)}	-
+X2-H04-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'request' is not a property of password reset (in 'a password reset request')	18	cond	-	-
+X2-H05-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)	56	cond	-	-
+X2-H05-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'total between $500 and $1,000 inclusive' is not something a invoice has	23	cond	-	-
+X2-H06-a	ACCEPT	L2	S-wl.inlast.b	there is an order   [context] | the order amount is greater than $500 | the order date is within the last 7 days	fp:1f84942b155a	1	candidates 1, agreeing 1	117	cond	all of{new[$order#1] gt($order#1.amount, $500) ; within_last($order#1.date, 7 day)}	L2
+X2-H06-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'placed within the last 7 days' is not a property of Order (in 'an order placed within the last 7 days')	10	cond	-	-
+X2-H07-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	140	cond	-	-
+X2-H07-b	ACCEPT	L1	-	A suspended customer has a pending invoice.	fp:ce557fcc9166	1	candidates 1, agreeing 1	18	cond	all of{new[$customer#1[status=suspended]; $invoice#1 in $customer#1.invoices[status=pending]] has($customer#1, $invoice#1)}	-
+X2-H08-a	ACCEPT	L2	S-lt.h.below.b	there is an invoice   [context] | the invoice status is overdue | the invoice's customer's credit score is under 400	fp:f836970be8f8	1	candidates 1, agreeing 1	81	cond	all of{new[$invoice#1] eq($invoice#1.status, 'overdue') ; lt($invoice#1.customer.credit_score, 400)}	L2
+X2-H08-b	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	29	cond	-	-
+X2-H09-a	ACCEPT	L1	-	there is a customer   [context] | the customer's status is active | the customer's credit score is below 600 | the customer's last payment date is more than 30 days ago	fp:4b24a8558799	1	candidates 1, agreeing 1	118	cond	all of{new[$customer#1] eq($customer#1.status, 'active') ; lt($customer#1.credit_score, 600) ; more_than_ago($customer#1.last_payment_date, 30 day)}	-
+X2-H09-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	47	cond	-	-
+X2-H10-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'a transfer' cannot be resolved to a thing, property or value here	25	cond	-	-
+X2-H10-b	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	79	cond	-	-
+X2-H11-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'payments with a date in the last 30 days' is not something a customer has (context: there is a customer)	27	cond	-	-
+X2-H11-b	REJECT	-	-	-	-	0	L1 [SPLIT]: 'or' joins two statements inside one clause	18	cond	-	-
+X2-H12-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'orders with a date in the last 7 days' is not a property of Product (in 'the product's orders with a date in the last 7 days') (context: there is a product)	61	cond	-	-
+X2-H12-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	22	cond	-	-
+X2-H13-a	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('who') inside a clause: a clause must be flat	24	cond	-	-
+X2-H13-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	15	cond	-	-
+X2-H14-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	89	cond	-	-
+X2-H14-b	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('while') inside a clause: a clause must be flat	12	cond	-	-
+X2-H15-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	160	cond	-	-
+X2-H15-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	0	cond	-	-
+X2-H16-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	35	cond	-	-
+X2-H16-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	61	cond	-	-
+X2-H17-a	ACCEPT	L1	-	there is a rental   [context] | The rental status is returned.	fp:1b45ec5bb8bf	1	candidates 1, agreeing 1	22	cond	all of{new[$rental#1] eq($rental#1.status, 'returned')}	-
+X2-H17-b	REJECT	-	-	-	-	0	L1 [TENSE]: clauses state what holds now, in the present tense, without modal or aspect words: write 'is' instead of 'has been'	10	cond	-	-
+X2-H18-a	ACCEPT	L1	-	there is a coupon   [context] | The coupon amount is greater than $100.	fp:0fa3281d8ddd	1	candidates 1, agreeing 1	26	cond	all of{new[$coupon#1] gt($coupon#1.amount, $100)}	-
+X2-H18-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'worth more than $100' is not a state word, yes/no property or defined term of Coupon	14	cond	-	-
+X2-H19-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: unknown word ['.'] in '"France".' (context: there is a branch)	27	cond	-	-
+X2-H19-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'in france' is not a state word, yes/no property or defined term of Branch	21	cond	-	-
+X2-H20-a	ACCEPT	L1	-	there is an item   [context] | The item cost is greater than the item price.	fp:6be6102af6a9	1	candidates 1, agreeing 1	15	cond	all of{new[$item#1] gt($item#1.cost, $item#1.price)}	-
+X2-H20-b	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	147	cond	-	-
+X2-H21-a	ACCEPT	L1	-	there is an order   [context] | the order status is late | the order's customer category is gold	fp:211231b6f2d0	1	candidates 1, agreeing 1	66	cond	all of{new[$order#1] eq($order#1.customer.category, 'gold') ; eq($order#1.status, 'late')}	-
+X2-H21-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	25	cond	-	-
+X2-H22-a	ACCEPT	L1	-	there is a rental   [context] | the rental status is reserved | the rental start date is more than 2 days ago	fp:0ce36e231086	1	candidates 1, agreeing 1	83	cond	all of{new[$rental#1] eq($rental#1.status, 'reserved') ; more_than_ago($rental#1.start_date, 2 day)}	-
+X2-H22-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	24	cond	-	-
+X2-H23-a	REJECT	-	-	-	-	0	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2 (context: there is a rental)	46	cond	-	-
+X2-H23-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: unknown words ['as', 'for'] in 'the same as the country of the pickup branch for the rental' (context: there is a car)	37	cond	-	-
+X2-H24-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a flight)	79	cond	-	-
+X2-H24-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	22	cond	-	-
+X2-H25-a	REJECT	-	-	-	-	0	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2	33	cond	-	-
+X2-H25-b	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	102	cond	-	-
+X2-H26-a	REJECT	-	-	-	-	0	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 3 (context: there is an item)	73	cond	-	-
+X2-H26-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	15	cond	-	-
+X2-H27-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	53	cond	-	-
+X2-H27-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'on two open rentals at once' is not a state word, yes/no property or defined term of Car	35	cond	-	-
+X2-H28-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a rental)	79	cond	-	-
+X2-H28-b	ACCEPT	L1	-	An open rental has no qualified driver.	fp:3ab2b83ecd54	1	candidates 1, agreeing 1	16	cond	all of{new[$rental#1[status=open]] none($rental#1.drivers[qualified])}	-
+X2-H29-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	20	fact	-	-
+X2-H29-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	17	fact	-	-
+X2-H30-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'max' is not a property of Pet (in 'the pet max') (context: there is a pet)	22	fact	-	-
+X2-H30-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	0	fact	-	-
+X2-H31-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'iris' is not a property of Person (in 'the person iris') (context: there is a person)	17	fact	-	-
+X2-H31-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	42	fact	-	-
+X2-H32-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'wonka' is not a property of Company (in 'the company wonka') (context: there is a company)	32	fact	-	-
+X2-H32-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	14	fact	-	-
+X2-H33-a	REJECT	-	-	-	-	0	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2	66	fact	-	-
+X2-H33-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	29	fact	-	-
+X2-H34-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked) (context: there is a pet)	202	fact	-	-
+X2-H34-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	81	fact	-	-
+X2-H35-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a person)	351	fact	-	-
+X2-H35-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	50	fact	-	-
+X2-H36-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a company)	177	fact	-	-
+X2-H36-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	38	fact	-	-
+X2-H37-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'hugo' is not a property of Person (in 'the person hugo') (context: there is a person)	31	fact	-	-
+X2-H37-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	27	fact	-	-
+X2-H38-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked) (context: there is a person)	42	fact	-	-
+X2-H38-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	35	fact	-	-
+X2-H39-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked) (context: there is a pet)	222	fact	-	-
+X2-H39-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	155	fact	-	-
+X2-H40-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked) (context: there is a pet)	1057	fact	-	-
+X2-H40-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	64	fact	-	-
+X2-H03-n	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: unknown word ['.'] in '"software".' (context: there is a product)	13	cond	-	-
+X2-H06-n	ACCEPT	L2	S-wl.inlast.b	there is an order   [context] | the order amount is greater than $500 | the order date is within the last 30 days	fp:3b4104cbde7d	1	candidates 1, agreeing 1	209	cond	all of{new[$order#1] gt($order#1.amount, $500) ; within_last($order#1.date, 30 day)}	L2
+X2-H09-n	ACCEPT	L1	-	there is a customer   [context] | the customer's status is suspended | the customer's credit score is below 600 | the customer's last payment date is more than 30 days ago	fp:6570d9c3b65d	1	candidates 1, agreeing 1	72	cond	all of{new[$customer#1] eq($customer#1.status, 'suspended') ; lt($customer#1.credit_score, 600) ; more_than_ago($customer#1.last_payment_date, 30 day)}	-
+X2-H12-n	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'orders with a date in the last 7 days' is not a property of Product (in 'the product's orders with a date in the last 7 days') (context: there is a product)	79	cond	-	-
+X2-H15-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	71	cond	-	-
+X2-H18-n	ACCEPT	L1	-	there is a coupon   [context] | the coupon amount is greater than $100 | the coupon's customer category is gold	fp:647b8948cd08	1	candidates 1, agreeing 1	126	cond	all of{new[$coupon#1] eq($coupon#1.customer.category, 'gold') ; gt($coupon#1.amount, $100)}	-
+X2-H21-n	ACCEPT	L1	-	there is an order   [context] | the order status is late | the order's customer category is silver	fp:54a5cadce49f	1	candidates 1, agreeing 1	57	cond	all of{new[$order#1] eq($order#1.customer.category, 'silver') ; eq($order#1.status, 'late')}	-
+X2-H24-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a flight)	135	cond	-	-
+X2-H27-n	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	21	cond	-	-
+X2-H30-n	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'max' is not a property of Person (in 'the person max') (context: there is a person)	38	fact	-	-
+X2-H33-n	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	23	fact	-	-
+X2-H36-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a company)	149	fact	-	-
+X2-H39-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked) (context: there is a pet)	136	fact	-	-
+X3-H01-a	ACCEPT	L0	-	there is a customer   [context] | the customer's status is closed	fp:2088aa4bc3ab	1	candidates 1, agreeing 1	14	cond	all of{new[$customer#1] eq($customer#1.status, 'closed')}	-
+X3-H01-b	ACCEPT	L1	-	a customer's status is closed   [round 5: attribute]	fp:2088aa4bc3ab	1	candidates 1, agreeing 1	15	cond	all of{new[$customer#1] eq($customer#1.status, 'closed')}	-
+X3-H02-a	ACCEPT	L0	-	there is a payment   [context] | the payment's amount is greater than $5,000	fp:9f1ce3ecc627	1	candidates 1, agreeing 1	30	cond	all of{new[$payment#1] gt($payment#1.amount, $5000)}	-
+X3-H02-b	ACCEPT	L2	S-gt.h.more.b	a payment's amount is over $5,000	fp:9f1ce3ecc627	1	candidates 1, agreeing 1	15	cond	all of{new[$payment#1] gt($payment#1.amount, $5000)}	L2
+X3-H03-a	ACCEPT	L0	-	there is a product   [context] | the product's category is "software"	fp:7e2d2763c7db	1	candidates 1, agreeing 1	15	cond	all of{new[$product#1] eq($product#1.category, "software")}	-
+X3-H03-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'in the category "software"' is not a state word, yes/no property or defined term of Product	10	cond	-	-
+X3-H03-n	ACCEPT	L0	-	there is a product   [context] | the product's category is not "software"	fp:d4187a490e0b	1	candidates 1, agreeing 1	31	cond	all of{new[$product#1] ne($product#1.category, "software")}	-
+X3-H04-a	ACCEPT	L0	-	a password reset is requested	fp:2a45ba76f2a7	1	candidates 1, agreeing 1	6	cond	all of{new[$password_reset#1] event($password_reset#1)}	-
+X3-H04-b	ACCEPT	L2	S-ev.reset.b	a password reset is requested	fp:2a45ba76f2a7	1	candidates 1, agreeing 1	10	cond	all of{new[$password_reset#1] event($password_reset#1)}	L2
+X3-H05-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: unknown word ['inclusive'] in '$1,000 inclusive' (context: there is an invoice)	60	cond	-	-
+X3-H05-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	67	cond	-	-
+X3-H06-a	ACCEPT	L2	S-wl.inlast.b	there is an order   [context] | the order's amount is greater than $500 | the order's date is within the last 7 days	fp:1f84942b155a	1	candidates 1, agreeing 1	77	cond	all of{new[$order#1] gt($order#1.amount, $500) ; within_last($order#1.date, 7 day)}	L2
+X3-H06-b	REJECT	-	-	-	-	0	L1 [TENSE]: clauses state what holds now, in the present tense, without modal or aspect words: write 'is' instead of 'was'	22	cond	-	-
+X3-H06-n	ACCEPT	L2	S-wl.inlast.b	there is an order   [context] | the order's amount is greater than $500 | the order's date is within the last 30 days	fp:3b4104cbde7d	1	candidates 1, agreeing 1	98	cond	all of{new[$order#1] gt($order#1.amount, $500) ; within_last($order#1.date, 30 day)}	L2
+X3-H07-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	86	cond	-	-
+X3-H07-b	ACCEPT	L0	-	a suspended customer has a pending invoice	fp:ce557fcc9166	1	candidates 1, agreeing 1	9	cond	all of{new[$customer#1[status=suspended]; $invoice#1 in $customer#1.invoices[status=pending]] has($customer#1, $invoice#1)}	-
+X3-H08-a	ACCEPT	L1	-	there is an invoice   [context] | the invoice's status is overdue | the credit score of the invoice's customer is less than 400	fp:f836970be8f8	1	candidates 1, agreeing 1	75	cond	all of{new[$invoice#1] eq($invoice#1.status, 'overdue') ; lt($invoice#1.customer.credit_score, 400)}	-
+X3-H08-b	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	20	cond	-	-
+X3-H09-a	ACCEPT	L1	-	there is a customer   [context] | the customer's status is active | the customer's credit score is less than 600 | the customer's last payment date is more than 30 days ago	fp:4b24a8558799	1	candidates 1, agreeing 1	75	cond	all of{new[$customer#1] eq($customer#1.status, 'active') ; lt($customer#1.credit_score, 600) ; more_than_ago($customer#1.last_payment_date, 30 day)}	-
+X3-H09-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	368	cond	-	-
+X3-H09-n	ACCEPT	L1	-	there is a customer   [context] | the customer's status is suspended | the customer's credit score is less than 600 | the customer's last payment date is more than 30 days ago	fp:6570d9c3b65d	1	candidates 1, agreeing 1	106	cond	all of{new[$customer#1] eq($customer#1.status, 'suspended') ; lt($customer#1.credit_score, 600) ; more_than_ago($customer#1.last_payment_date, 30 day)}	-
+X3-H10-a	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	222	cond	-	-
+X3-H10-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'a transfer' cannot be resolved to a thing, property or value here	43	cond	-	-
+X3-H11-a	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	13	cond	-	-
+X3-H11-b	REJECT	-	-	-	-	0	L1 [SPLIT]: 'or' joins two statements inside one clause	17	cond	-	-
+X3-H12-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'orders in the last 7 days' is not a property of Product (in 'the product's orders in the last 7 days') (context: there is a product)	36	cond	-	-
+X3-H12-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: unknown words ['for', 'dated', 'within', 'days'] in 'the sum of the amounts of the orders for the product dated within the last 7 days'	27	cond	-	-
+X3-H12-n	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'orders in the last 7 days' is not a property of Product (in 'the product's orders in the last 7 days') (context: there is a product)	52	cond	-	-
+X3-H13-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	12	cond	-	-
+X3-H13-b	REJECT	-	-	-	-	0	L1 [SPLIT]: 'or' joins two statements inside one clause	24	cond	-	-
+X3-H14-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	47	cond	-	-
+X3-H14-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	45	cond	-	-
+X3-H15-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	96	cond	-	-
+X3-H15-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	9	cond	-	-
+X3-H15-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	61	cond	-	-
+X3-H16-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	18	cond	-	-
+X3-H16-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	113	cond	-	-
+X3-H17-a	ACCEPT	L0	-	there is a rental   [context] | the rental's status is returned	fp:1b45ec5bb8bf	1	candidates 1, agreeing 1	15	cond	all of{new[$rental#1] eq($rental#1.status, 'returned')}	-
+X3-H17-b	REJECT	-	-	-	-	0	L1 [TENSE]: clauses state what holds now, in the present tense, without modal or aspect words: write 'is' instead of 'has been'	13	cond	-	-
+X3-H18-a	ACCEPT	L0	-	there is a coupon   [context] | the coupon's amount is greater than $100	fp:0fa3281d8ddd	1	candidates 1, agreeing 1	8	cond	all of{new[$coupon#1] gt($coupon#1.amount, $100)}	-
+X3-H18-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'worth more than $100' is not a state word, yes/no property or defined term of Coupon	12	cond	-	-
+X3-H18-n	ACCEPT	L0	-	there is a coupon   [context] | the coupon's amount is less than $100	fp:d49ff1f7c51a	1	candidates 1, agreeing 1	29	cond	all of{new[$coupon#1] lt($coupon#1.amount, $100)}	-
+X3-H19-a	ACCEPT	L0	-	there is a branch   [context] | the branch's country is "France"	fp:70d41cfad844	1	candidates 1, agreeing 1	12	cond	all of{new[$branch#1] eq($branch#1.country, "France")}	-
+X3-H19-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'in france' is not a state word, yes/no property or defined term of Branch	8	cond	-	-
+X3-H20-a	ACCEPT	L0	-	there is an item   [context] | the item's cost is greater than the item's price	fp:6be6102af6a9	1	candidates 1, agreeing 1	30	cond	all of{new[$item#1] gt($item#1.cost, $item#1.price)}	-
+X3-H20-b	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	176	cond	-	-
+X3-H21-a	ACCEPT	L1	-	there is an order   [context] | the order's status is late | the category of the order's customer is gold	fp:211231b6f2d0	1	candidates 1, agreeing 1	36	cond	all of{new[$order#1] eq($order#1.customer.category, 'gold') ; eq($order#1.status, 'late')}	-
+X3-H21-b	ACCEPT	L2	S-has.belongs.t	a gold customer has a late order	fp:808b01b2a35a	1	candidates 1, agreeing 1	12	cond	all of{new[$customer#1[category=gold]; $order#1 in orders(customer=$customer#1)[status=late]] has($customer#1, $order#1)}	L2
+X3-H21-n	ACCEPT	L1	-	there is an order   [context] | the order's status is shipped | the category of the order's customer is gold	fp:c04358ddba42	1	candidates 1, agreeing 1	51	cond	all of{new[$order#1] eq($order#1.customer.category, 'gold') ; eq($order#1.status, 'shipped')}	-
+X3-H22-a	ACCEPT	L1	-	there is a rental   [context] | the rental's status is reserved | the rental's start date is more than 2 days ago	fp:0ce36e231086	1	candidates 1, agreeing 1	49	cond	all of{new[$rental#1] eq($rental#1.status, 'reserved') ; more_than_ago($rental#1.start_date, 2 day)}	-
+X3-H22-b	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('that') inside a clause: a clause must be flat	54	cond	-	-
+X3-H23-a	ACCEPT	L0	-	there is a rental   [context] | the country of the rental's car is not the country of the rental's pickup branch	fp:3bc504fe39c1	1	candidates 1, agreeing 1	83	cond	all of{new[$rental#1] ne($rental#1.car.country, $rental#1.pickup_branch.country)}	-
+X3-H23-b	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	158	cond	-	-
+X3-H24-a	ACCEPT	L1	-	there is a flight   [context] | the flight's status is scheduled | the country of the flight's origin is "Japan"	fp:965e07615f48	1	candidates 1, agreeing 1	49	cond	all of{new[$flight#1] eq($flight#1.origin.country, "Japan") ; eq($flight#1.status, 'scheduled')}	-
+X3-H24-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	26	cond	-	-
+X3-H24-n	ACCEPT	L1	-	there is a flight   [context] | the flight's status is scheduled | the country of the flight's destination is "Japan"	fp:e3249207064e	1	candidates 1, agreeing 1	54	cond	all of{new[$flight#1] eq($flight#1.destination.country, "Japan") ; eq($flight#1.status, 'scheduled')}	-
+X3-H25-a	REJECT	-	-	-	-	0	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2 (context: there is a flight)	40	cond	-	-
+X3-H25-b	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	302	cond	-	-
+X3-H26-a	REJECT	-	-	-	-	0	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2 (context: there is an order)	25	cond	-	-
+X3-H26-b	REJECT	-	-	-	-	0	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2	32	cond	-	-
+X3-H27-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	22	cond	-	-
+X3-H27-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'the same car' cannot be resolved to a thing, property or value here	5	cond	-	-
+X3-H27-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	47	cond	-	-
+X3-H28-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a rental)	90	cond	-	-
+X3-H28-b	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	11	cond	-	-
+X3-H29-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	9	fact	-	-
+X3-H29-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	60	fact	-	-
+X3-H30-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'max' is not a property of Pet (in 'the pet max') (context: there is a pet)	44	fact	-	-
+X3-H30-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	47	fact	-	-
+X3-H30-n	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'max' is not a property of Pet (in 'the pet max') (context: there is a pet)	30	fact	-	-
+X3-H31-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'iris' is not a property of Person (in 'the person iris') (context: there is a person)	15	fact	-	-
+X3-H31-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	66	fact	-	-
+X3-H32-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'wonka' is not a property of Company (in 'the company wonka') (context: there is a company)	16	fact	-	-
+X3-H32-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	52	fact	-	-
+X3-H33-a	REJECT	-	-	-	-	0	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2 (context: there is a person)	34	fact	-	-
+X3-H33-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	222	fact	-	-
+X3-H33-n	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'kate' is not a property of Person (in 'the person kate') (context: there is a person)	30	fact	-	-
+X3-H34-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked) (context: there is a pet)	63	fact	-	-
+X3-H34-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	86	fact	-	-
+X3-H35-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked) (context: there is a person)	699	fact	-	-
+X3-H35-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	189	fact	-	-
+X3-H36-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a company)	190	fact	-	-
+X3-H36-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	42	fact	-	-
+X3-H36-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a company)	175	fact	-	-
+X3-H37-a	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	9	fact	-	-
+X3-H37-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	46	fact	-	-
+X3-H38-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	105	fact	-	-
+X3-H38-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	409	fact	-	-
+X3-H39-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked) (context: there is a pet)	84	fact	-	-
+X3-H39-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	113	fact	-	-
+X3-H39-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked) (context: there is a pet)	171	fact	-	-
+X3-H40-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked) (context: there is a pet)	2308	fact	-	-
+X3-H40-b	REJECT	-	-	-	-	0	L1 [ITEM]: 'which' is not a word of the model; if it is a name, write it with a capital: 'Which'	88	fact	-	-
+X4-H01-a	ACCEPT	L0	-	a customer's status is closed	fp:2088aa4bc3ab	1	candidates 1, agreeing 1	96	cond	all of{new[$customer#1] eq($customer#1.status, 'closed')}	-
+X4-H01-b	ACCEPT	L0	-	a customer is closed	fp:2088aa4bc3ab	1	candidates 1, agreeing 1	12	cond	all of{new[$customer#1] eq($customer#1.status, 'closed')}	-
+X4-H02-a	ACCEPT	L0	-	a payment's amount is over $5,000	fp:9f1ce3ecc627	1	candidates 1, agreeing 1	5	cond	all of{new[$payment#1] gt($payment#1.amount, $5000)}	-
+X4-H02-b	ACCEPT	L0	-	a payment's amount exceeds $5,000	fp:9f1ce3ecc627	1	candidates 1, agreeing 1	10	cond	all of{new[$payment#1] gt($payment#1.amount, $5000)}	-
+X4-H03-a	ACCEPT	L0	-	a product's category is "software"	fp:7e2d2763c7db	1	candidates 1, agreeing 1	4	cond	all of{new[$product#1] eq($product#1.category, "software")}	-
+X4-H03-b	ACCEPT	L0	-	the category of a product is "software"	fp:7e2d2763c7db	1	candidates 1, agreeing 1	5	cond	all of{new[$product#1] eq($product#1.category, "software")}	-
+X4-H03-n	ACCEPT	L0	-	a product's category is not "software"	fp:d4187a490e0b	1	candidates 1, agreeing 1	9	cond	all of{new[$product#1] ne($product#1.category, "software")}	-
+X4-H04-a	ACCEPT	L0	-	a password reset is requested	fp:2a45ba76f2a7	1	candidates 1, agreeing 1	3	cond	all of{new[$password_reset#1] event($password_reset#1)}	-
+X4-H04-b	ACCEPT	L0	-	a password reset occurs	fp:2a45ba76f2a7	1	candidates 1, agreeing 1	4	cond	all of{new[$password_reset#1] event($password_reset#1)}	-
+X4-H05-a	ACCEPT	L0	-	an invoice's total is between $500 and $1,000	fp:6bf276753fcb	1	candidates 1, agreeing 1	41	cond	all of{new[$invoice#1] between($invoice#1.total, $500, $1000)}	-
+X4-H05-b	ACCEPT	L0	-	the total of an invoice is between $500 and $1,000	fp:6bf276753fcb	1	candidates 1, agreeing 1	14	cond	all of{new[$invoice#1] between($invoice#1.total, $500, $1000)}	-
+X4-H06-a	ACCEPT	L1	-	an order's amount is over $500 | the order's date is within the last 7 days	fp:1f84942b155a	1	candidates 1, agreeing 1	32	cond	all of{new[$order#1] gt($order#1.amount, $500) ; within_last($order#1.date, 7 day)}	-
+X4-H06-b	ACCEPT	L1	-	an order's date is within the last 7 days | the order's amount exceeds $500	fp:1f84942b155a	1	candidates 1, agreeing 1	36	cond	all of{new[$order#1] gt($order#1.amount, $500) ; within_last($order#1.date, 7 day)}	-
+X4-H06-n	ACCEPT	L1	-	an order's amount is at least $500 | the order's date is within the last 7 days	fp:3a652f348cff	1	candidates 1, agreeing 1	47	cond	all of{new[$order#1] ge($order#1.amount, $500) ; within_last($order#1.date, 7 day)}	-
+X4-H07-a	ACCEPT	L1	-	a customer's status is suspended | the customer has a pending invoice I	fp:d8f011ac2395	1	candidates 1, agreeing 1	47	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices[status=pending]] eq($customer#1.status, 'suspended') ; has($customer#1, $invoice#1)}	-
+X4-H07-b	ACCEPT	L1	-	an invoice's status is pending | the invoice's customer is suspended	fp:15dddfd9ed2d	1	candidates 1, agreeing 1	80	cond	all of{new[$invoice#1] eq($invoice#1.status, 'pending') ; is($invoice#1.customer[status=suspended])}	-
+X4-H08-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)	201	cond	-	-
+X4-H08-b	ACCEPT	L1	-	an invoice's status is overdue | the invoice's customer's credit score is under 400	fp:f836970be8f8	1	candidates 1, agreeing 1	29	cond	all of{new[$invoice#1] eq($invoice#1.status, 'overdue') ; lt($invoice#1.customer.credit_score, 400)}	-
+X4-H09-a	ACCEPT	L1	-	a customer is active | the customer's credit score is under 600 | the last payment date of the customer is more than 30 days ago	fp:4b24a8558799	1	candidates 1, agreeing 1	70	cond	all of{new[$customer#1] eq($customer#1.status, 'active') ; lt($customer#1.credit_score, 600) ; more_than_ago($customer#1.last_payment_date, 30 day)}	-
+X4-H09-b	ACCEPT	L1	-	a customer's status is active | the customer's credit score is under 600 | the last payment date of the customer is more than 30 days ago	fp:4b24a8558799	1	candidates 1, agreeing 1	64	cond	all of{new[$customer#1] eq($customer#1.status, 'active') ; lt($customer#1.credit_score, 600) ; more_than_ago($customer#1.last_payment_date, 30 day)}	-
+X4-H09-n	ACCEPT	L1	-	a customer's status is active | the customer's credit score is at least 600 | the last payment date of the customer is more than 30 days ago	fp:fa275d964eb7	1	candidates 1, agreeing 1	84	cond	all of{new[$customer#1] eq($customer#1.status, 'active') ; ge($customer#1.credit_score, 600) ; more_than_ago($customer#1.last_payment_date, 30 day)}	-
+X4-H10-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a transfer request)	133	cond	-	-
+X4-H10-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a transfer request)	148	cond	-	-
+X4-H11-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	51	cond	-	-
+X4-H11-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	107	cond	-	-
+X4-H12-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a product)	101	cond	-	-
+X4-H12-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a product)	56	cond	-	-
+X4-H13-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a product)	93	cond	-	-
+X4-H13-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a product)	58	cond	-	-
+X4-H14-a	ACCEPT	L1	-	a customer becomes suspended | the customer has no overdue invoices	fp:624449010bd5	1	candidates 1, agreeing 1	19	cond	all of{new[$customer#1] becomes($customer#1[status=suspended]) ; none($customer#1.invoices[status=overdue])}	-
+X4-H14-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	99	cond	-	-
+X4-H15-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	70	cond	-	-
+X4-H15-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	41	cond	-	-
+X4-H15-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	128	cond	-	-
+X4-H16-a	REJECT	-	-	-	-	0	TIMEOUT after 10000 ms	10322	cond	-	-
+X4-H16-b	REJECT	-	-	-	-	0	TIMEOUT after 10000 ms	10007	cond	-	-
+X4-H17-a	ACCEPT	L0	-	a rental's status is returned	fp:1b45ec5bb8bf	1	candidates 1, agreeing 1	8	cond	all of{new[$rental#1] eq($rental#1.status, 'returned')}	-
+X4-H17-b	ACCEPT	L0	-	a rental is returned	fp:1b45ec5bb8bf	1	candidates 1, agreeing 1	12	cond	all of{new[$rental#1] eq($rental#1.status, 'returned')}	-
+X4-H18-a	ACCEPT	L0	-	a coupon's amount is over $100	fp:0fa3281d8ddd	1	candidates 1, agreeing 1	6	cond	all of{new[$coupon#1] gt($coupon#1.amount, $100)}	-
+X4-H18-b	ACCEPT	L0	-	a coupon's amount exceeds $100	fp:0fa3281d8ddd	1	candidates 1, agreeing 1	68	cond	all of{new[$coupon#1] gt($coupon#1.amount, $100)}	-
+X4-H18-n	ACCEPT	L0	-	a coupon's amount is at most $100	fp:6a32aca485de	1	candidates 1, agreeing 1	80	cond	all of{new[$coupon#1] le($coupon#1.amount, $100)}	-
+X4-H19-a	ACCEPT	L0	-	a branch's country is "France"	fp:70d41cfad844	1	candidates 1, agreeing 1	86	cond	all of{new[$branch#1] eq($branch#1.country, "France")}	-
+X4-H19-b	ACCEPT	L0	-	the country of a branch is "France"	fp:70d41cfad844	1	candidates 1, agreeing 1	71	cond	all of{new[$branch#1] eq($branch#1.country, "France")}	-
+X4-H20-a	ACCEPT	L0	-	there is an item   [context] | an item's cost is over the price of the item	fp:abff2ea084d4	1	candidates 1, agreeing 1	15	cond	all of{new[$item#1; $item#2] gt($item#2.cost, $item#1.price)}	-
+X4-H20-b	ACCEPT	L0	-	there is an item   [context] | the price of an item is under the cost of the item	fp:24f3419f8acd	1	candidates 1, agreeing 1	14	cond	all of{new[$item#1; $item#2] lt($item#2.price, $item#1.cost)}	-
+X4-H21-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)	156	cond	-	-
+X4-H21-b	ACCEPT	L1	-	an order's status is late | the order's customer's category is gold	fp:211231b6f2d0	1	candidates 1, agreeing 1	147	cond	all of{new[$order#1] eq($order#1.customer.category, 'gold') ; eq($order#1.status, 'late')}	-
+X4-H21-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)	313	cond	-	-
+X4-H22-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a rental)	157	cond	-	-
+X4-H22-b	ACCEPT	L1	-	a rental's status is reserved | the rental's start date is more than 2 days ago	fp:0ce36e231086	1	candidates 1, agreeing 1	66	cond	all of{new[$rental#1] eq($rental#1.status, 'reserved') ; more_than_ago($rental#1.start_date, 2 day)}	-
+X4-H23-a	ACCEPT	L1	-	a rental has a car C | the country of the car is not the country of the pickup branch of the rental	fp:517b1a319926	1	candidates 1, agreeing 1	33	cond	all of{new[$car#1 in $rental#1.car; $rental#1] has($rental#1, $car#1) ; ne($car#1.country, $rental#1.pickup_branch.country)}	-
+X4-H23-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a rental)	231	cond	-	-
+X4-H24-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a flight)	587	cond	-	-
+X4-H24-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a flight)	591	cond	-	-
+X4-H24-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a flight)	187	cond	-	-
+X4-H25-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a flight)	63	cond	-	-
+X4-H25-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a flight)	108	cond	-	-
+X4-H26-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)	195	cond	-	-
+X4-H26-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)	170	cond	-	-
+X4-H27-a	ACCEPT	L1	-	a rental A's status is open | a rental B's status is open | rental A and rental B have the same car	fp:b5fdc6df2f48	1	candidates 1, agreeing 1	202	cond	all of{new[$rental#1; $rental#2] eq($rental#1.status, 'open') ; eq($rental#2.status, 'open') ; same($rental#1.car, $rental#2.car)}	-
+X4-H27-b	ACCEPT	L1	-	a rental A is open | a rental B is open | rental A and rental B have the same car	fp:b5fdc6df2f48	1	candidates 1, agreeing 1	122	cond	all of{new[$rental#1; $rental#2] eq($rental#1.status, 'open') ; eq($rental#2.status, 'open') ; same($rental#1.car, $rental#2.car)}	-
+X4-H27-n	ACCEPT	L1	-	a rental A's status is open | a rental B's status is open | rental A and rental B have different cars	fp:a94128b54666	1	candidates 1, agreeing 1	127	cond	all of{new[$rental#1; $rental#2] different($rental#1.car, $rental#2.car) ; eq($rental#1.status, 'open') ; eq($rental#2.status, 'open')}	-
+X4-H28-a	ACCEPT	L1	-	a rental's status is open | the rental has no qualified drivers	fp:d7a1eebc41a2	1	candidates 1, agreeing 1	103	cond	all of{new[$rental#1] eq($rental#1.status, 'open') ; none($rental#1.drivers[qualified])}	-
+X4-H28-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a rental)	77	cond	-	-
+X4-H29-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	171	fact	-	-
+X4-H29-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	78	fact	-	-
+X4-H30-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	63	fact	-	-
+X4-H30-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	125	fact	-	-
+X4-H30-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	143	fact	-	-
+X4-H31-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	126	fact	-	-
+X4-H31-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	153	fact	-	-
+X4-H32-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	59	fact	-	-
+X4-H32-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	68	fact	-	-
+X4-H33-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	158	fact	-	-
+X4-H33-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	220	fact	-	-
+X4-H33-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	127	fact	-	-
+X4-H34-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	330	fact	-	-
+X4-H34-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	216	fact	-	-
+X4-H35-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	233	fact	-	-
+X4-H35-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	368	fact	-	-
+X4-H36-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	129	fact	-	-
+X4-H36-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	110	fact	-	-
+X4-H36-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	217	fact	-	-
+X4-H37-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	67	fact	-	-
+X4-H37-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	58	fact	-	-
+X4-H38-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	59	fact	-	-
+X4-H38-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	111	fact	-	-
+X4-H39-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	515	fact	-	-
+X4-H39-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	957	fact	-	-
+X4-H39-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	105	fact	-	-
+X4-H40-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (27 candidate reading(s) checked)	7506	fact	-	-
+X4-H40-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (27 candidate reading(s) checked)	8126	fact	-	-
+X5-H01-a	ACCEPT	L0	-	a customer is closed	fp:2088aa4bc3ab	1	candidates 1, agreeing 1	9	cond	all of{new[$customer#1] eq($customer#1.status, 'closed')}	-
+X5-H01-b	ACCEPT	L0	-	there is a closed customer	fp:4badac9c900b	1	candidates 1, agreeing 1	4	cond	all of{new[$customer#1[status=closed]] exists($customer#1)}	-
+X5-H02-a	ACCEPT	L0	-	a payment's amount is over $5,000	fp:9f1ce3ecc627	1	candidates 1, agreeing 1	30	cond	all of{new[$payment#1] gt($payment#1.amount, $5000)}	-
+X5-H02-b	ACCEPT	L0	-	the amount of a payment exceeds $5,000	fp:9f1ce3ecc627	1	candidates 1, agreeing 1	29	cond	all of{new[$payment#1] gt($payment#1.amount, $5000)}	-
+X5-H03-a	ACCEPT	L0	-	a product's category is "software"	fp:7e2d2763c7db	1	candidates 1, agreeing 1	8	cond	all of{new[$product#1] eq($product#1.category, "software")}	-
+X5-H03-b	ACCEPT	L0	-	the category of a product equals "software"	fp:7e2d2763c7db	1	candidates 1, agreeing 1	74	cond	all of{new[$product#1] eq($product#1.category, "software")}	-
+X5-H04-a	ACCEPT	L0	-	a password reset is requested	fp:2a45ba76f2a7	1	candidates 1, agreeing 1	3	cond	all of{new[$password_reset#1] event($password_reset#1)}	-
+X5-H04-b	ACCEPT	L0	-	a password reset occurs	fp:2a45ba76f2a7	1	candidates 1, agreeing 1	26	cond	all of{new[$password_reset#1] event($password_reset#1)}	-
+X5-H05-a	ACCEPT	L0	-	an invoice's total is between $500 and $1,000	fp:6bf276753fcb	1	candidates 1, agreeing 1	68	cond	all of{new[$invoice#1] between($invoice#1.total, $500, $1000)}	-
+X5-H05-b	ACCEPT	L1	-	an invoice's total is at least $500 | the invoice's total is at most $1,000	fp:2c873099c738	1	candidates 1, agreeing 1	70	cond	all of{new[$invoice#1] ge($invoice#1.total, $500) ; le($invoice#1.total, $1000)}	-
+X5-H06-a	ACCEPT	L1	-	an order's amount is over $500 | the order's date is within the last 7 days	fp:1f84942b155a	1	candidates 1, agreeing 1	96	cond	all of{new[$order#1] gt($order#1.amount, $500) ; within_last($order#1.date, 7 day)}	-
+X5-H06-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)	73	cond	-	-
+X5-H07-a	ACCEPT	L1	-	a customer is suspended | the customer has a pending invoice I	fp:d8f011ac2395	1	candidates 1, agreeing 1	53	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices[status=pending]] eq($customer#1.status, 'suspended') ; has($customer#1, $invoice#1)}	-
+X5-H07-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)	46	cond	-	-
+X5-H08-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)	136	cond	-	-
+X5-H08-b	ACCEPT	L2	S-ex.exists2.b	there is an overdue invoice | the invoice's customer's credit score is less than 400	fp:3ea39b579f11	1	candidates 1, agreeing 1	122	cond	all of{new[$invoice#1[status=overdue]] lt($invoice#1.customer.credit_score, 400)}	L2
+X5-H09-a	ACCEPT	L1	-	a customer is active | the customer's credit score is under 600 | the customer's last payment date is more than 30 days ago	fp:4b24a8558799	1	candidates 1, agreeing 1	62	cond	all of{new[$customer#1] eq($customer#1.status, 'active') ; lt($customer#1.credit_score, 600) ; more_than_ago($customer#1.last_payment_date, 30 day)}	-
+X5-H09-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	297	cond	-	-
+X5-H10-a	ACCEPT	L1	-	a transfer request occurs | the transfer request's amount is over the balance of the account of the transfer request	fp:f3653b905dcc	1	candidates 1, agreeing 1	23	cond	all of{new[$transfer_request#1] event($transfer_request#1) ; gt($transfer_request#1.amount, $transfer_request#1.account.balance)}	-
+X5-H10-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a transfer request)	57	cond	-	-
+X5-H11-a	ACCEPT	L0	-	the number of payments of a customer in the last 30 days is at least 4	fp:a41007a9c9dc	1	candidates 1, agreeing 1	10	cond	all of{new[$customer#1] ge(count($customer#1.payments[date within last 30 day]), 4)}	-
+X5-H11-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'payments in the last 30 days' is not something a customer has	14	cond	-	-
+X5-H12-a	ACCEPT	L0	-	the sum of the order amounts of a product in the last 7 days is over $100,000	fp:8ef35996b975	1	candidates 1, agreeing 1	12	cond	all of{new[$product#1] gt(sum($product#1.orders[date within last 7 day] . amount), $100000)}	-
+X5-H12-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a product)	346	cond	-	-
+X5-H13-a	ACCEPT	L0	-	the number of distinct customers of the orders of a product is at least 50	fp:3fce2d2bc8ae	1	candidates 1, agreeing 1	43	cond	all of{new[$product#1] ge(count(distinct $product#1.orders.customer), 50)}	-
+X5-H13-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a product)	114	cond	-	-
+X5-H14-a	ACCEPT	L1	-	a customer becomes suspended | the customer has no overdue invoices	fp:624449010bd5	1	candidates 1, agreeing 1	90	cond	all of{new[$customer#1] becomes($customer#1[status=suspended]) ; none($customer#1.invoices[status=overdue])}	-
+X5-H14-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	4933	cond	-	-
+X5-H15-a	ACCEPT	L1	-	a customer is active | the customer has had no order in 180 days	fp:48c0080ef668	1	candidates 1, agreeing 1	92	cond	all of{new[$customer#1] eq($customer#1.status, 'active') ; none(orders(customer=$customer#1)[date within last 180 day])}	-
+X5-H15-b	ACCEPT	L1	-	there is an active customer | the customer has had no order in the last 180 days	fp:65326fa35593	1	candidates 1, agreeing 1	21	cond	all of{new[$customer#1[status=active]] none(orders(customer=$customer#1)[date within last 180 day])}	-
+X5-H16-a	ACCEPT	L1	-	a customer has an invoice A | the customer has an invoice B | invoice A and invoice B have the same total | invoice A and invoice B have the same due date	fp:b5fba2a552bc	1	candidates 1, agreeing 1	4131	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices; $invoice#2 in $customer#1.invoices] has($customer#1, $invoice#1) ; has($customer#1, $invoice#2) ; same($invoice#1.due_date, $invoice#2.due_date) ; same($invoice#1.total, $invoice#2.total)}	-
+X5-H16-b	ACCEPT	L1	-	a customer has an invoice A | the customer has an invoice B | the total of invoice A is the total of invoice B | the due date of invoice A is the due date of invoice B	fp:60e9a85beb56	1	candidates 1, agreeing 1	487	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices; $invoice#2 in $customer#1.invoices] eq($invoice#1.due_date, $invoice#2.due_date) ; eq($invoice#1.total, $invoice#2.total) ; has($customer#1, $invoice#1) ; has($customer#1, $invoice#2)}	-
+X5-H17-a	ACCEPT	L0	-	a rental is returned	fp:1b45ec5bb8bf	1	candidates 1, agreeing 1	14	cond	all of{new[$rental#1] eq($rental#1.status, 'returned')}	-
+X5-H17-b	ACCEPT	L0	-	there is a returned rental	fp:8760bc9c18b9	1	candidates 1, agreeing 1	17	cond	all of{new[$rental#1[status=returned]] exists($rental#1)}	-
+X5-H18-a	ACCEPT	L0	-	a coupon's amount is over $100	fp:0fa3281d8ddd	1	candidates 1, agreeing 1	7	cond	all of{new[$coupon#1] gt($coupon#1.amount, $100)}	-
+X5-H18-b	ACCEPT	L0	-	the amount of a coupon is more than $100	fp:0fa3281d8ddd	1	candidates 1, agreeing 1	51	cond	all of{new[$coupon#1] gt($coupon#1.amount, $100)}	-
+X5-H19-a	ACCEPT	L0	-	a branch's country is "France"	fp:70d41cfad844	1	candidates 1, agreeing 1	11	cond	all of{new[$branch#1] eq($branch#1.country, "France")}	-
+X5-H19-b	ACCEPT	L0	-	the country of a branch equals "France"	fp:70d41cfad844	1	candidates 1, agreeing 1	17	cond	all of{new[$branch#1] eq($branch#1.country, "France")}	-
+X5-H20-a	ACCEPT	L0	-	there is an item   [context] | an item's cost is over the item's price	fp:abff2ea084d4	1	candidates 1, agreeing 1	16	cond	all of{new[$item#1; $item#2] gt($item#2.cost, $item#1.price)}	-
+X5-H20-b	ACCEPT	L0	-	there is an item   [context] | the cost of an item exceeds the price of the item	fp:abff2ea084d4	1	candidates 1, agreeing 1	7	cond	all of{new[$item#1; $item#2] gt($item#2.cost, $item#1.price)}	-
+X5-H21-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)	84	cond	-	-
+X5-H21-b	ACCEPT	L1	-	there is a late order | the order's customer is gold	fp:c3dc7e6d6651	1	candidates 1, agreeing 1	29	cond	all of{new[$order#1[status=late]] is($order#1.customer[category=gold])}	-
+X5-H22-a	ACCEPT	L1	-	a rental is reserved | the rental's start date is more than 2 days ago	fp:0ce36e231086	1	candidates 1, agreeing 1	587	cond	all of{new[$rental#1] eq($rental#1.status, 'reserved') ; more_than_ago($rental#1.start_date, 2 day)}	-
+X5-H22-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a rental)	125	cond	-	-
+X5-H23-a	ACCEPT	L0	-	there is a rental   [context] | the country of the car of a rental is not the country of the pickup branch of the rental	fp:fd06baeadab3	1	candidates 1, agreeing 1	81	cond	all of{new[$rental#1; $rental#2] ne($rental#2.car.country, $rental#1.pickup_branch.country)}	-
+X5-H23-b	ACCEPT	L0	-	there is a rental   [context] | a rental's car's country is not the rental's pickup branch's country	fp:fd06baeadab3	1	candidates 1, agreeing 1	12	cond	all of{new[$rental#1; $rental#2] ne($rental#2.car.country, $rental#1.pickup_branch.country)}	-
+X5-H24-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a flight)	360	cond	-	-
+X5-H24-b	ACCEPT	L1	-	there is a scheduled flight | the flight's origin's country is "Japan"	fp:6375c225fcc4	1	candidates 1, agreeing 1	214	cond	all of{new[$flight#1[status=scheduled]] eq($flight#1.origin.country, "Japan")}	-
+X5-H25-a	ACCEPT	L0	-	there is a flight   [context] | the number of passengers of a flight is over the flight's capacity	fp:22f89358be55	1	candidates 1, agreeing 1	25	cond	all of{new[$flight#1; $flight#2] gt(count($flight#2.passengers), $flight#1.capacity)}	-
+X5-H25-b	ACCEPT	L0	-	there is a flight   [context] | the number of passengers of a flight exceeds the capacity of the flight	fp:22f89358be55	1	candidates 1, agreeing 1	54	cond	all of{new[$flight#1; $flight#2] gt(count($flight#2.passengers), $flight#1.capacity)}	-
+X5-H26-a	ACCEPT	L0	-	there is an order   [context] | the sum of the item costs of an order is over the order's total	fp:dfd74295e41a	1	candidates 1, agreeing 1	37	cond	all of{new[$order#1; $order#2] gt(sum($order#2.items . cost), $order#1.total)}	-
+X5-H26-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)	154	cond	-	-
+X5-H27-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	487	cond	-	-
+X5-H27-b	ACCEPT	L1	-	there is an open rental A | there is an open rental B | rental A's car is rental B's car	fp:1d053dae23bb	1	candidates 1, agreeing 1	149	cond	all of{new[$rental#1[status=open]; $rental#2[status=open]] same($rental#1.car, $rental#2.car)}	-
+X5-H28-a	ACCEPT	L1	-	a rental is open | the rental has no qualified drivers	fp:d7a1eebc41a2	1	candidates 1, agreeing 1	141	cond	all of{new[$rental#1] eq($rental#1.status, 'open') ; none($rental#1.drivers[qualified])}	-
+X5-H28-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked) (context: there is a rental)	34	cond	-	-
+X5-H29-a	REJECT	-	-	-	-	0	L1 [REFERENCE]: 'company' needs an article or a letter	4	fact	-	-
+X5-H29-b	REJECT	-	-	-	-	0	L1 [REFERENCE]: 'company' needs an article or a letter	11	fact	-	-
+X5-H30-a	REJECT	-	-	-	-	0	L1 [REFERENCE]: 'pet' needs an article or a letter	5	fact	-	-
+X5-H30-b	REJECT	-	-	-	-	0	L1 [REFERENCE]: 'pet' needs an article or a letter	39	fact	-	-
+X5-H31-a	REJECT	-	-	-	-	0	L1 [REFERENCE]: 'person' needs an article or a letter	10	fact	-	-
+X5-H31-b	REJECT	-	-	-	-	0	L1 [REFERENCE]: 'person' needs an article or a letter	175	fact	-	-
+X5-H32-a	REJECT	-	-	-	-	0	L1 [REFERENCE]: 'company' needs an article or a letter	14	fact	-	-
+X5-H32-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	9	fact	-	-
+X5-H33-a	REJECT	-	-	-	-	0	L1 [REFERENCE]: 'person' needs an article or a letter	5	fact	-	-
+X5-H33-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	191	fact	-	-
+X5-H34-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	991	fact	-	-
+X5-H34-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	95	fact	-	-
+X5-H35-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	156	fact	-	-
+X5-H35-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	97	fact	-	-
+X5-H36-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	53	fact	-	-
+X5-H36-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	92	fact	-	-
+X5-H37-a	REJECT	-	-	-	-	0	L1 [REFERENCE]: 'person' needs an article or a letter	5	fact	-	-
+X5-H37-b	REJECT	-	-	-	-	0	L1 [REFERENCE]: 'person' needs an article or a letter	9	fact	-	-
+X5-H38-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	15	fact	-	-
+X5-H38-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	118	fact	-	-
+X5-H39-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	95	fact	-	-
+X5-H39-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	154	fact	-	-
+X5-H40-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	517	fact	-	-
+X5-H40-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	191	fact	-	-
+X5-H03-n	ACCEPT	L0	-	a product's category is not "software"	fp:d4187a490e0b	1	candidates 1, agreeing 1	8	cond	all of{new[$product#1] ne($product#1.category, "software")}	-
+X5-H06-n	ACCEPT	L1	-	an order's amount is over $500 | the order's date is within the last 30 days	fp:3b4104cbde7d	1	candidates 1, agreeing 1	30	cond	all of{new[$order#1] gt($order#1.amount, $500) ; within_last($order#1.date, 30 day)}	-
+X5-H09-n	ACCEPT	L1	-	a customer is suspended | the customer's credit score is under 600 | the customer's last payment date is more than 30 days ago	fp:6570d9c3b65d	1	candidates 1, agreeing 1	60	cond	all of{new[$customer#1] eq($customer#1.status, 'suspended') ; lt($customer#1.credit_score, 600) ; more_than_ago($customer#1.last_payment_date, 30 day)}	-
+X5-H12-n	ACCEPT	L0	-	the sum of the order amounts of a product in the last 7 days is under $100,000	fp:5ff5b6378df5	1	candidates 1, agreeing 1	9	cond	all of{new[$product#1] lt(sum($product#1.orders[date within last 7 day] . amount), $100000)}	-
+X5-H15-n	ACCEPT	L1	-	a customer is suspended | the customer has had no order in 180 days	fp:ea7c16886f06	1	candidates 1, agreeing 1	14	cond	all of{new[$customer#1] eq($customer#1.status, 'suspended') ; none(orders(customer=$customer#1)[date within last 180 day])}	-
+X5-H18-n	ACCEPT	L0	-	a coupon's amount is under $100	fp:d49ff1f7c51a	1	candidates 1, agreeing 1	7	cond	all of{new[$coupon#1] lt($coupon#1.amount, $100)}	-
+X5-H21-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)	70	cond	-	-
+X5-H24-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a flight)	185	cond	-	-
+X5-H27-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	155	cond	-	-
+X5-H30-n	REJECT	-	-	-	-	0	L1 [REFERENCE]: 'pet' needs an article or a letter	6	fact	-	-
+X5-H33-n	REJECT	-	-	-	-	0	L1 [REFERENCE]: 'person' needs an article or a letter	6	fact	-	-
+X5-H36-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	145	fact	-	-
+X5-H39-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	36	fact	-	-
+X6-H01-a	ACCEPT	L0	-	a customer is closed	fp:2088aa4bc3ab	1	candidates 1, agreeing 1	21	cond	all of{new[$customer#1] eq($customer#1.status, 'closed')}	-
+X6-H01-b	ACCEPT	L0	-	a customer's status is closed	fp:2088aa4bc3ab	1	candidates 1, agreeing 1	34	cond	all of{new[$customer#1] eq($customer#1.status, 'closed')}	-
+X6-H02-a	ACCEPT	L0	-	a payment's amount is over $5,000	fp:9f1ce3ecc627	1	candidates 1, agreeing 1	6	cond	all of{new[$payment#1] gt($payment#1.amount, $5000)}	-
+X6-H02-b	ACCEPT	L0	-	the amount of a payment exceeds $5,000	fp:9f1ce3ecc627	1	candidates 1, agreeing 1	5	cond	all of{new[$payment#1] gt($payment#1.amount, $5000)}	-
+X6-H03-a	ACCEPT	L0	-	a product's category is "software"	fp:7e2d2763c7db	1	candidates 1, agreeing 1	31	cond	all of{new[$product#1] eq($product#1.category, "software")}	-
+X6-H03-b	ACCEPT	L0	-	the category of a product is "software"	fp:7e2d2763c7db	1	candidates 1, agreeing 1	19	cond	all of{new[$product#1] eq($product#1.category, "software")}	-
+X6-H03-n	ACCEPT	L0	-	a product's category is not "software"	fp:d4187a490e0b	1	candidates 1, agreeing 1	133	cond	all of{new[$product#1] ne($product#1.category, "software")}	-
+X6-H04-a	ACCEPT	L0	-	a password reset is requested	fp:2a45ba76f2a7	1	candidates 1, agreeing 1	2	cond	all of{new[$password_reset#1] event($password_reset#1)}	-
+X6-H04-b	ACCEPT	L0	-	a password reset occurs	fp:2a45ba76f2a7	1	candidates 1, agreeing 1	3	cond	all of{new[$password_reset#1] event($password_reset#1)}	-
+X6-H05-a	ACCEPT	L0	-	an invoice's total is between $500 and $1,000	fp:6bf276753fcb	1	candidates 1, agreeing 1	14	cond	all of{new[$invoice#1] between($invoice#1.total, $500, $1000)}	-
+X6-H05-b	ACCEPT	L1	-	an invoice total is at least $500 | the invoice total is at most $1,000	fp:2c873099c738	1	candidates 1, agreeing 1	109	cond	all of{new[$invoice#1] ge($invoice#1.total, $500) ; le($invoice#1.total, $1000)}	-
+X6-H06-a	ACCEPT	L1	-	an order's amount is over $500 | the order's date is within the last 7 days	fp:1f84942b155a	1	candidates 1, agreeing 1	19	cond	all of{new[$order#1] gt($order#1.amount, $500) ; within_last($order#1.date, 7 day)}	-
+X6-H06-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)	40	cond	-	-
+X6-H06-n	ACCEPT	L1	-	an order's amount is over $500 | the order's date is within the last 30 days	fp:3b4104cbde7d	1	candidates 1, agreeing 1	60	cond	all of{new[$order#1] gt($order#1.amount, $500) ; within_last($order#1.date, 30 day)}	-
+X6-H07-a	ACCEPT	L1	-	a customer is suspended | the customer has a pending invoice I	fp:d8f011ac2395	1	candidates 1, agreeing 1	120	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices[status=pending]] eq($customer#1.status, 'suspended') ; has($customer#1, $invoice#1)}	-
+X6-H07-b	ACCEPT	L1	-	a customer's status is suspended | the customer has an invoice I | invoice I is pending	fp:bc9f429da3cf	1	candidates 1, agreeing 1	388	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices] eq($customer#1.status, 'suspended') ; eq($invoice#1.status, 'pending') ; has($customer#1, $invoice#1)}	-
+X6-H08-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)	100	cond	-	-
+X6-H08-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)	67	cond	-	-
+X6-H09-a	ACCEPT	L1	-	a customer is active | the customer's credit score is under 600 | the customer's last payment date is more than 30 days ago	fp:4b24a8558799	1	candidates 1, agreeing 1	122	cond	all of{new[$customer#1] eq($customer#1.status, 'active') ; lt($customer#1.credit_score, 600) ; more_than_ago($customer#1.last_payment_date, 30 day)}	-
+X6-H09-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	203	cond	-	-
+X6-H09-n	ACCEPT	L1	-	a customer is active | the customer's credit score is under 600 | the customer's last payment date is within the last 30 days	fp:6b8791705e02	1	candidates 1, agreeing 1	87	cond	all of{new[$customer#1] eq($customer#1.status, 'active') ; lt($customer#1.credit_score, 600) ; within_last($customer#1.last_payment_date, 30 day)}	-
+X6-H10-a	ACCEPT	L1	-	a transfer request occurs | the transfer request amount is over the balance of the account of the transfer request	fp:f3653b905dcc	1	candidates 1, agreeing 1	42	cond	all of{new[$transfer_request#1] event($transfer_request#1) ; gt($transfer_request#1.amount, $transfer_request#1.account.balance)}	-
+X6-H10-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a transfer request)	85	cond	-	-
+X6-H11-a	ACCEPT	L0	-	the number of payments of a customer in the last 30 days is at least 4	fp:a41007a9c9dc	1	candidates 1, agreeing 1	0	cond	all of{new[$customer#1] ge(count($customer#1.payments[date within last 30 day]), 4)}	-
+X6-H11-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	94	cond	-	-
+X6-H12-a	ACCEPT	L0	-	the sum of the order amounts of a product in the last 7 days is over $100,000	fp:8ef35996b975	1	candidates 1, agreeing 1	0	cond	all of{new[$product#1] gt(sum($product#1.orders[date within last 7 day] . amount), $100000)}	-
+X6-H12-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a product)	235	cond	-	-
+X6-H12-n	ACCEPT	L0	-	the highest order amount of a product in the last 7 days is over $100,000	fp:7dcde40003fc	1	candidates 1, agreeing 1	41	cond	all of{new[$product#1] gt(max($product#1.orders[date within last 7 day] . amount), $100000)}	-
+X6-H13-a	ACCEPT	L0	-	the number of distinct customers of the orders of a product is at least 50	fp:3fce2d2bc8ae	1	candidates 1, agreeing 1	102	cond	all of{new[$product#1] ge(count(distinct $product#1.orders.customer), 50)}	-
+X6-H13-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a product)	124	cond	-	-
+X6-H14-a	ACCEPT	L1	-	a customer becomes suspended | the customer has no overdue invoices	fp:624449010bd5	1	candidates 1, agreeing 1	60	cond	all of{new[$customer#1] becomes($customer#1[status=suspended]) ; none($customer#1.invoices[status=overdue])}	-
+X6-H14-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	251	cond	-	-
+X6-H15-a	ACCEPT	L1	-	a customer is active | the customer has had no order in the last 180 days	fp:48c0080ef668	1	candidates 1, agreeing 1	24	cond	all of{new[$customer#1] eq($customer#1.status, 'active') ; none(orders(customer=$customer#1)[date within last 180 day])}	-
+X6-H15-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)	560	cond	-	-
+X6-H15-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	213	cond	-	-
+X6-H16-a	ACCEPT	L1	-	a customer has an invoice A | the customer has an invoice B | invoice A and invoice B have the same total | invoice A and invoice B have the same due date	fp:b5fba2a552bc	1	candidates 1, agreeing 1	2331	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices; $invoice#2 in $customer#1.invoices] has($customer#1, $invoice#1) ; has($customer#1, $invoice#2) ; same($invoice#1.due_date, $invoice#2.due_date) ; same($invoice#1.total, $invoice#2.total)}	-
+X6-H16-b	ACCEPT	L1	-	a customer has an invoice A | the customer has an invoice B | the total of invoice A is the total of invoice B | the due date of invoice A is the due date of invoice B	fp:60e9a85beb56	1	candidates 1, agreeing 1	178	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices; $invoice#2 in $customer#1.invoices] eq($invoice#1.due_date, $invoice#2.due_date) ; eq($invoice#1.total, $invoice#2.total) ; has($customer#1, $invoice#1) ; has($customer#1, $invoice#2)}	-
+X6-H17-a	ACCEPT	L0	-	a rental is returned	fp:1b45ec5bb8bf	1	candidates 1, agreeing 1	4	cond	all of{new[$rental#1] eq($rental#1.status, 'returned')}	-
+X6-H17-b	ACCEPT	L0	-	a rental's status is returned	fp:1b45ec5bb8bf	1	candidates 1, agreeing 1	9	cond	all of{new[$rental#1] eq($rental#1.status, 'returned')}	-
+X6-H18-a	ACCEPT	L0	-	a coupon's amount is over $100	fp:0fa3281d8ddd	1	candidates 1, agreeing 1	0	cond	all of{new[$coupon#1] gt($coupon#1.amount, $100)}	-
+X6-H18-b	ACCEPT	L0	-	the amount of a coupon exceeds $100	fp:0fa3281d8ddd	1	candidates 1, agreeing 1	12	cond	all of{new[$coupon#1] gt($coupon#1.amount, $100)}	-
+X6-H18-n	ACCEPT	L0	-	a coupon's amount is at least $100	fp:d721f6f0c8ed	1	candidates 1, agreeing 1	13	cond	all of{new[$coupon#1] ge($coupon#1.amount, $100)}	-
+X6-H19-a	ACCEPT	L0	-	a branch's country is "France"	fp:70d41cfad844	1	candidates 1, agreeing 1	0	cond	all of{new[$branch#1] eq($branch#1.country, "France")}	-
+X6-H19-b	ACCEPT	L0	-	the country of a branch is "France"	fp:70d41cfad844	1	candidates 1, agreeing 1	0	cond	all of{new[$branch#1] eq($branch#1.country, "France")}	-
+X6-H20-a	ACCEPT	L0	-	there is an item   [context] | an item's cost is over the item's price	fp:abff2ea084d4	1	candidates 1, agreeing 1	12	cond	all of{new[$item#1; $item#2] gt($item#2.cost, $item#1.price)}	-
+X6-H20-b	ACCEPT	L0	-	there is an item   [context] | the cost of an item exceeds the price of the item	fp:abff2ea084d4	1	candidates 1, agreeing 1	12	cond	all of{new[$item#1; $item#2] gt($item#2.cost, $item#1.price)}	-
+X6-H21-a	ACCEPT	L1	-	an order is late | the order's customer is gold	fp:25bd77357d6b	1	candidates 1, agreeing 1	170	cond	all of{new[$order#1] eq($order#1.status, 'late') ; is($order#1.customer[category=gold])}	-
+X6-H21-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)	410	cond	-	-
+X6-H21-n	ACCEPT	L1	-	an order is late | the order's customer is silver	fp:f751d571068a	1	candidates 1, agreeing 1	29	cond	all of{new[$order#1] eq($order#1.status, 'late') ; is($order#1.customer[category=silver])}	-
+X6-H22-a	ACCEPT	L1	-	a rental is reserved | the rental's start date is more than 2 days ago	fp:0ce36e231086	1	candidates 1, agreeing 1	38	cond	all of{new[$rental#1] eq($rental#1.status, 'reserved') ; more_than_ago($rental#1.start_date, 2 day)}	-
+X6-H22-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a rental)	140	cond	-	-
+X6-H23-a	ACCEPT	L0	-	there is a rental   [context] | the country of a rental's car is not the country of the rental's pickup branch	fp:fd06baeadab3	1	candidates 1, agreeing 1	10	cond	all of{new[$rental#1; $rental#2] ne($rental#2.car.country, $rental#1.pickup_branch.country)}	-
+X6-H23-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a rental)	154	cond	-	-
+X6-H24-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a flight)	47	cond	-	-
+X6-H24-b	ACCEPT	L1	-	a flight's status is scheduled | the flight's origin's country is "Japan"	fp:965e07615f48	1	candidates 1, agreeing 1	47	cond	all of{new[$flight#1] eq($flight#1.origin.country, "Japan") ; eq($flight#1.status, 'scheduled')}	-
+X6-H24-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a flight)	191	cond	-	-
+X6-H25-a	ACCEPT	L0	-	there is a flight   [context] | the number of passengers of a flight is over the flight's capacity	fp:22f89358be55	1	candidates 1, agreeing 1	9	cond	all of{new[$flight#1; $flight#2] gt(count($flight#2.passengers), $flight#1.capacity)}	-
+X6-H25-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a flight)	461	cond	-	-
+X6-H26-a	ACCEPT	L0	-	there is an order   [context] | the sum of the item costs of an order is over the order total	fp:dfd74295e41a	1	candidates 1, agreeing 1	166	cond	all of{new[$order#1; $order#2] gt(sum($order#2.items . cost), $order#1.total)}	-
+X6-H26-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)	51	cond	-	-
+X6-H27-a	ACCEPT	L1	-	a rental A is open | A rental B is open | the car of rental A is the car of rental B	fp:b5fdc6df2f48	1	candidates 1, agreeing 1	213	cond	all of{new[$rental#1; $rental#2] eq($rental#1.status, 'open') ; eq($rental#2.status, 'open') ; same($rental#1.car, $rental#2.car)}	-
+X6-H27-b	ACCEPT	L1	-	a car has a rental A | the car has a rental B | rental A is open | rental B is open	fp:04c201d915a4	1	candidates 1, agreeing 1	156	cond	all of{new[$car#1; $rental#1 in rentals(car=$car#1); $rental#2 in rentals(car=$car#1)] eq($rental#1.status, 'open') ; eq($rental#2.status, 'open') ; has($car#1, $rental#1) ; has($car#1, $rental#2)}	-
+X6-H27-n	ACCEPT	L1	-	a rental A is open | A rental B is open | the car of rental A is not the car of rental B	fp:a94128b54666	1	candidates 1, agreeing 1	296	cond	all of{new[$rental#1; $rental#2] different($rental#1.car, $rental#2.car) ; eq($rental#1.status, 'open') ; eq($rental#2.status, 'open')}	-
+X6-H28-a	ACCEPT	L1	-	a rental is open | the rental has no qualified drivers	fp:d7a1eebc41a2	1	candidates 1, agreeing 1	15	cond	all of{new[$rental#1] eq($rental#1.status, 'open') ; none($rental#1.drivers[qualified])}	-
+X6-H28-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a rental)	366	cond	-	-
+X6-H29-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	14	fact	-	-
+X6-H29-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'globex' is not a property of Company (in 'the company globex') (context: there is a company)	8	fact	-	-
+X6-H30-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	0	fact	-	-
+X6-H30-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'max' is not a property of Pet (in 'the pet max') (context: there is a pet)	8	fact	-	-
+X6-H30-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	32	fact	-	-
+X6-H31-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	0	fact	-	-
+X6-H31-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'iris' is not a property of Person (in 'the person iris') (context: there is a person)	8	fact	-	-
+X6-H32-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	0	fact	-	-
+X6-H32-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'wonka' is not a property of Company (in 'the company wonka') (context: there is a company)	15	fact	-	-
+X6-H33-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	0	fact	-	-
+X6-H33-b	REJECT	-	-	-	-	0	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2 (context: there is a person)	99	fact	-	-
+X6-H33-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	6	fact	-	-
+X6-H34-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (4 candidate reading(s) checked)	35	fact	-	-
+X6-H34-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked) (context: there is a pet)	271	fact	-	-
+X6-H35-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	56	fact	-	-
+X6-H35-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked) (context: there is a person)	98	fact	-	-
+X6-H36-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	467	fact	-	-
+X6-H36-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a company)	296	fact	-	-
+X6-H36-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	18	fact	-	-
+X6-H37-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	127	fact	-	-
+X6-H37-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'hugo' is not a property of Person (in 'the person hugo') (context: there is a person)	6	fact	-	-
+X6-H38-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	87	fact	-	-
+X6-H38-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a person)	541	fact	-	-
+X6-H39-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	1187	fact	-	-
+X6-H39-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked) (context: there is a pet)	72	fact	-	-
+X6-H39-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	95	fact	-	-
+X6-H40-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (27 candidate reading(s) checked)	6208	fact	-	-
+X6-H40-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked) (context: there is a person)	409	fact	-	-

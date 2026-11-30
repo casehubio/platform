@@ -65,6 +65,8 @@ final class Asm {
         String quantOp; int quantN;
         boolean afterCopula;
         A aggOp; T coll; A aggProp;
+        boolean oneOf;          // NP: `one of X's Ys`
+        A pairVal;              // PROP: a state word written before it (`brown hair`)
         List<String> firstPre = List.of();
         public String toString() {
             return tk + "(" + (head == null ? "" : head.surface()) + (mods.isEmpty() ? "" : " mods=" + mods.size()) + (det.isEmpty() ? "" : " " + det) + (poss != null ? " poss=" + poss : "") + (pronPoss ? " pron" : "")
@@ -106,8 +108,10 @@ final class Asm {
         int sentStart, elided = -1;
         int[] termTh, termOwner;
         Tgt[] termPropT;
+        Set<Integer> negUsed = new LinkedHashSet<>();
         St copy() {
             St s = new St();
+            s.negUsed = new LinkedHashSet<>(negUsed);
             for (Th t : th) s.th.add(t.copy());
             s.lines = new ArrayList<>(lines);
             s.blocks = new ArrayList<>(blocks);
@@ -209,6 +213,12 @@ final class Asm {
 
     boolean isEvent(String type) { return Boolean.TRUE.equals(m.event.get(type)); }
 
+    boolean oneDate(String type) {
+        int n = 0;
+        for (String[] p : m.props.get(type).values()) if (p[0].equals("DATE")) n++;
+        return n == 1;
+    }
+
     record Rel(String key, String owner, String target, String kind) {
         String prop() { return key.substring(key.indexOf('.') + 1); }
     }
@@ -256,6 +266,8 @@ final class Asm {
                 pre = new ArrayList<>();
                 continue;
             }
+            // a leading `all of:` is the conjunction every item already is (schema group keyword)
+            if (a.k() == K.CONN && a.op().equals("allof") && i == 0) continue;
             if (a.k() == K.CONN) throw new Fail("!construct outside the assembler: `" + low + "`");
             if (a.k() == K.QUESTION) throw new Fail("!construct outside the assembler: question");
             cur.add(new A(a, pre, s));
@@ -312,7 +324,8 @@ final class Asm {
 
     List<T> chunk(List<A> as) {
         List<T> seq = new ArrayList<>();
-        int i = 0, n = as.size();
+        int i = 0, n = as.size(), oneOf = -1;
+        List<String> oneOfPre = List.of();
         while (i < n) {
             A x = as.get(i);
             // a subject pronoun (he / she / it) before the verb stands for an earlier thing
@@ -347,7 +360,13 @@ final class Asm {
                     seq.add(op(x));
                     i++;
                 }
-                case QW -> throw new Fail("!construct outside the assembler: `" + x.surface() + "`");
+                case QW -> {
+                    // `one of X's Ys`: one thing among X's Ys (an X that has a Y)
+                    if (!x.op().equals("oneof") || oneOf >= 0) throw new Fail("!construct outside the assembler: `" + x.surface() + "`");
+                    oneOf = seq.size();
+                    oneOfPre = x.pre();
+                    i++;
+                }
                 case CMP -> {
                     if (!x.a().postfix() && i + 2 < n && isNum(as.get(i + 1)) && startsNP(as, i + 2) && pluralNP(as, i + 2) && as.get(i + 2).pre().isEmpty()) {
                         T np = np(as, i + 2, x.pre());
@@ -390,9 +409,45 @@ final class Asm {
                     i++;
                 }
                 case VALUE, NOUN -> {
+                    // `have different employers`: a relation of both things compared like a property
+                    if (x.k() == K.NOUN && !seq.isEmpty() && isOp(seq.get(seq.size() - 1), K.SAMEP)) {
+                        List<Tgt> ts = new ArrayList<>();
+                        for (Tgt tg : x.a().t()) if (tg.phrase() != null && "ENTITY".equals(lx.rel.get(tg.phrase())[2])) {
+                            String own = tg.phrase().substring(0, tg.phrase().indexOf('.')), ph = tg.phrase().substring(tg.phrase().indexOf('.') + 1);
+                            ts.add(new Tgt(own, ph, "ENTITY", false));
+                        }
+                        if (!ts.isEmpty()) {
+                            T t = new T(); t.tk = TK.PROP; t.head = new A(new Atom(K.PROP, 'M', null, ts, x.a().plural(), null, null, false, false), x.pre(), x.surface()); t.firstPre = x.pre();
+                            seq.add(t);
+                            i++;
+                            continue;
+                        }
+                    }
+                    // `brown hair`: a state word directly before its property
+                    if (x.k() == K.VALUE && i + 1 < n && as.get(i + 1).k() == K.PROP && as.get(i + 1).pre().isEmpty()) {
+                        T t = new T(); t.tk = TK.PROP; t.head = as.get(i + 1); t.pairVal = x; t.firstPre = x.pre();
+                        det(t, x.pre());
+                        possessive(seq, t, x);
+                        seq.add(t);
+                        i += 2;
+                        continue;
+                    }
                     if (startsNP(as, i)) {
                         T np = np(as, i, List.of());
-                        possessive(seq, np, x);
+                        T last = seq.isEmpty() ? null : seq.get(seq.size() - 1);
+                        if (x.k() == K.NOUN && x.pre().isEmpty() && last != null && last.tk == TK.NP && last.head != null && last.head.k() == K.NOUN && !last.neg && last.quantOp == null
+                                && !last.head.a().plural() && viaFrom(x.a(), last.head.a().t().get(0).type())) {
+                            // compound: `the rental pickup branch` = the rental's pickup branch
+                            seq.remove(seq.size() - 1);
+                            np.poss = last;
+                            np.firstPre = last.firstPre;
+                        } else if (x.k() == K.NOUN && x.pre().contains("'s") && last != null && last.tk == TK.AGG && last.coll != null && last.coll.poss == null && x.a().plural()) {
+                            // `the number of the customer's orders`: the counted things are possessed by the noun phrase after `of`
+                            np.poss = last.coll;
+                            last.coll = np;
+                            i += npLen(as, i);
+                            continue;
+                        } else possessive(seq, np, x);
                         seq.add(np);
                         i += npLen(as, i);
                         continue;
@@ -442,22 +497,44 @@ final class Asm {
                     seq.add(t);
                     i += 1 + npLen(as, i + 1);
                 }
+                case CHG -> {
+                    // `becomes greater than` / `has just become less than` = rises above / drops below
+                    if (x.op().equals("TO") && i + 1 < n && as.get(i + 1).k() == K.CMP && as.get(i + 1).pre().isEmpty() && List.of("GT", "LT").contains(as.get(i + 1).op())) {
+                        Atom c = new Atom(K.CHG, 'C', as.get(i + 1).op().equals("GT") ? "UP" : "DOWN", List.of(), false, null, null, false, x.a().past());
+                        seq.add(op(new A(c, x.pre(), x.surface() + " " + as.get(i + 1).surface())));
+                        i += 2;
+                        continue;
+                    }
+                    seq.add(op(x));
+                    i++;
+                }
                 default -> { seq.add(op(x)); i++; }
             }
         }
         // `<property / thing / selection / aggregate> of <thing>` and `... belonging to <thing>`: the thing after possesses the one before
-        for (int k = 0; k + 1 < seq.size(); k++) {
+        // right to left, so that `the country of the origin of the flight` nests
+        T oneOfT = oneOf >= 0 && oneOf < seq.size() ? seq.get(oneOf) : null;
+        for (int k = seq.size() - 2; k >= 0; k--) {
             T a = seq.get(k), b = seq.get(k + 1);
             boolean link = b.firstPre.contains("of") || b.firstPre.contains("belonging to");
-            if (!link || b.tk != TK.NP || b.neg || b.quantOp != null || b.det.equals("SUBJPRON")) continue;
-            if (a.tk == TK.AGG && a.coll != null && a.coll.poss == null && !a.coll.pronPoss) { a.coll.poss = b; seq.remove(k + 1); k--; continue; }
-            if (a.tk == TK.AGG && a.coll == null) { a.coll = b; seq.remove(k + 1); k--; continue; }
-            if (a.tk == TK.SEL && a.coll.poss == null && !a.coll.pronPoss && a.poss == null) { a.coll.poss = b; seq.remove(k + 1); k--; continue; }
+            if (!link || !(b.tk == TK.NP || b.tk == TK.SEL) || b.neg || b.quantOp != null || b.det.equals("SUBJPRON") || b.oneOf) continue;
+            if (b.tk == TK.SEL && a.tk != TK.PROP) continue;
+            if (a.tk == TK.AGG && a.coll != null && a.coll.poss == null && !a.coll.pronPoss) { a.coll.poss = b; seq.remove(k + 1); continue; }
+            if (a.tk == TK.AGG && a.coll == null) { a.coll = b; seq.remove(k + 1); continue; }
+            if (a.tk == TK.SEL && a.coll.poss == null && !a.coll.pronPoss && a.poss == null) { a.coll.poss = b; seq.remove(k + 1); continue; }
             if ((a.tk == TK.PROP || a.tk == TK.NP) && a.poss == null && !a.pronPoss && (a.tk != TK.NP || (a.head != null && a.head.k() == K.NOUN))) {
                 a.poss = b;
                 seq.remove(k + 1);
-                k--;
             }
+        }
+        if (oneOf >= 0) {
+            T o = oneOfT != null && seq.contains(oneOfT) ? oneOfT : null;
+            if (o == null || o.tk != TK.NP || o.head == null || o.head.k() != K.NOUN || !o.head.a().plural() || (o.poss == null && !o.pronPoss) || o.neg || o.quantOp != null)
+                throw new Fail("!`one of` not before the possessed things of something");
+            o.oneOf = true;
+            List<String> fp = new ArrayList<>(oneOfPre);
+            fp.addAll(o.firstPre);
+            o.firstPre = fp;
         }
         for (int k = 0; k < seq.size(); k++) {
             T t = seq.get(k);
@@ -468,6 +545,12 @@ final class Asm {
     }
 
     private static T op(A x) { T t = new T(); t.tk = TK.OP; t.head = x; t.firstPre = x.pre(); return t; }
+
+    /** the noun names a relation property of `ownerType` (`pickup branch` of Rental). */
+    private static boolean viaFrom(Atom a, String ownerType) {
+        for (Tgt t : a.t()) if (t.phrase() != null && t.phrase().startsWith(ownerType + ".")) return true;
+        return false;
+    }
 
     private static boolean isNum(A a) { return a.k() == K.LIT && "num".equals(a.a().lk()); }
 
@@ -620,9 +703,41 @@ final class Asm {
         for (St s : sts) {
             try { out.addAll(predicate(s, terms)); } catch (Fail f) { if (f.fatal()) throw f; err = f.getMessage(); }
         }
+        for (St s : out) connected(s, terms, s0.lines.size(), raw);
         if (out.isEmpty() && err != null) throw new Fail(err);
         return out;
     }
+
+    /**
+     * every thing of a conjunct must be tied to the others by a relation or by a line of this conjunct; two things in one
+     * clause with nothing between them means a relation was said (`a person has the pet`) that no reading writes.
+     */
+    private void connected(St s, List<T> terms, int ln0, List<A> raw) {
+        Set<Integer> inv = new LinkedHashSet<>();
+        if (s.elided >= 0) inv.add(s.elided);
+        for (int k = 0; k < terms.size(); k++) {
+            if (s.termTh[k] >= 0) inv.add(s.termTh[k]);
+            if (s.termOwner[k] >= 0) inv.add(s.termOwner[k]);
+        }
+        if (inv.size() < 2) return;
+        int[] up = new int[s.th.size()];
+        for (int i = 0; i < up.length; i++) up[i] = i;
+        for (Th x : s.th) if (x.owner >= 0) union(up, x.id, x.owner);
+        for (int i = ln0; i < s.lines.size(); i++) {
+            List<Integer> ids = ids(s.lines.get(i).tpl());
+            for (int j = 1; j < ids.size(); j++) union(up, ids.get(0), ids.get(j));
+        }
+        Integer root = null;
+        for (int id : inv) {
+            int r = find(up, id);
+            if (root == null) root = r;
+            else if (root != r) throw new Fail("!two things of one clause with no relation written between them (`" + text(raw) + "`)");
+        }
+    }
+
+    private static int find(int[] up, int i) { while (up[i] != i) i = up[i] = up[up[i]]; return i; }
+
+    private static void union(int[] up, int a, int b) { up[find(up, a)] = find(up, b); }
 
     private static boolean hasVerb(List<String> pre) { for (String w : pre) if (VERBS.contains(w)) return true; return false; }
 
@@ -753,6 +868,15 @@ final class Asm {
             if (owners.isEmpty()) throw new Fail("!`" + h.surface() + "`: a count or negation without an owner");
             return collOrNeg(s0, t, k, type, owners, mods);
         }
+        if (t.oneOf) {
+            // `one of Mark's pets`: a new thing that Mark has (one relation per relation of the model)
+            for (St s : ownerCands(s0, t.poss, t.pronPoss, terms, k)) {
+                int ow = s.termTh[k];
+                s.termTh[k] = -1;
+                if (ow >= 0) out.addAll(related(s, ow, t, k, type, false, mods));
+            }
+            return out;
+        }
         if (plural) throw new Fail("!a plural thing without a count (`" + h.surface() + "`)");
         if (t.poss != null || t.pronPoss) {
             for (St s : ownerCands(s0, t.poss, t.pronPoss, terms, k)) {
@@ -767,7 +891,8 @@ final class Asm {
             List<Integer> ante = new ArrayList<>();
             for (Th x : s0.th) {
                 if (x.mode == COLL || !x.type.equals(type)) continue;
-                if (t.label != null ? t.label.equals(x.label) : (x.label == null && x.name == null)) ante.add(x.id);
+                // `the customer` refers back to any earlier customer (labelled or named ones too; several -> several readings)
+                if (t.label == null || t.label.equals(x.label)) ante.add(x.id);
             }
             if (!ante.isEmpty() && !relOnly) {
                 for (int a : ante) { St s = s0.copy(); s.termTh[k] = a; out.addAll(withMods(s, a, mods, null)); }
@@ -1030,7 +1155,7 @@ final class Asm {
             Th o = s.t(ow);
             for (Tgt tg : t.head.a().t()) {
                 if (!tg.type().equals(o.type)) continue;
-                if (o.mode == COLL && o.aggOp != null) continue;
+                if (o.mode == COLL && o.aggOp != null && !o.aggOp.equals("COUNT")) continue;   // a filter of a count, not of a sum
                 St s2 = s.copy();
                 s2.termOwner[k] = ow;
                 s2.termPropT[k] = tg;
@@ -1056,7 +1181,7 @@ final class Asm {
         for (int k = 0; k < n; k++) {
             T t = terms.get(k);
             if (t.tk == TK.NP || t.tk == TK.SEL) used[k] = true;
-            if (t.tk == TK.OP && (t.head.k() == K.JUST || (t.head.k() == K.CONN))) used[k] = true;
+            if (t.tk == TK.OP && t.head.k() == K.JUST) used[k] = true;
         }
         // predicate negation: `not` before a state word, a comparison, a value or a thing after the copula
         for (int k = 0; k < n; k++) {
@@ -1137,7 +1262,16 @@ final class Asm {
         for (T t : terms) if (t.tk == TK.OP) { if (t.head.k() == K.JUST) just = true; if (t.head.k() == K.CHG) { chg = true; past |= t.head.a().past(); } }
         if (just && !chg) throw new Fail("!`just` without a change");
         if (past && !just) throw new Fail("!a past change form without `just` (tense)");
+        // every negation must have been written into the reading
+        for (St x : res) for (int k = 0; k < n; k++) if (negated[k] && !x.negUsed.contains(k)) throw new Fail("!a negation that no reading writes (before `" + terms.get(k) + "`)");
         return res;
+    }
+
+    /** read a negation flag, recording that the reading wrote it. */
+    private static boolean neg(St s, boolean[] negated, int k) {
+        if (k < 0 || k >= negated.length || !negated[k]) return false;
+        s.negUsed.add(k);
+        return true;
     }
 
     /** an operand: a property path, an aggregate, a selected thing or a thing, or a literal. */
@@ -1182,14 +1316,17 @@ final class Asm {
         int li = -1;
         for (int k = main - 1; k >= 0; k--) {
             T t = terms.get(k);
-            if (t.tk == TK.PROP || t.tk == TK.AGG) { if (!used[k]) li = k; break; }
+            if (t.tk == TK.PROP && used[k]) continue;   // a filter of a counted thing
+            if (t.tk == TK.PROP || t.tk == TK.AGG) { li = k; break; }
             if (t.tk == TK.NP || t.tk == TK.SEL) { li = k; break; }
         }
         if (li < 0) throw new Fail("no left operand before `" + op.head.surface() + "`");
         Opd l = operand(s, terms, li);
         if (l == null) throw new Fail("the left operand of `" + op.head.surface() + "` is not a value");
         used[li] = true;
-        boolean neg = negated[main];
+        // `not` before the comparison word, or before its property (`does not have a total over $500`)
+        if (negated[main] && negated[li]) throw new Fail("!two negations on one comparison");
+        boolean neg = neg(s, negated, main) | neg(s, negated, li);
         String line;
         int block = l.block();
         if (op.head.k() == K.BETWEEN) {
@@ -1241,7 +1378,12 @@ final class Asm {
             if (rv == null) throw new Fail("the right operand of `" + op.head.surface() + "` is not a value");
             used[main + 1] = true;
             block = join(block, rv.block());
-            if (l.kind().equals("THING") != rv.kind().equals("THING")) throw new Fail("a thing compared with a value");
+            boolean dateOp = List.of("BEFORE", "AFTER", "ONBEFORE", "ONAFTER").contains(o);
+            if (l.kind().equals("THING") != rv.kind().equals("THING")) {
+                // schema: a thing with exactly one date or time property may stand for that date (`the payment is after the invoice's due date`)
+                Opd th = l.kind().equals("THING") ? l : rv, ot = th == l ? rv : l;
+                if (!dateOp || !ot.kind().equals("DATE") || !oneDate(s.t(th.thing()).type)) throw new Fail("a thing compared with a value");
+            }
             if (l.kind().equals("THING") && !List.of("EQ", "NE", "BEFORE", "AFTER", "ONBEFORE", "ONAFTER").contains(o)) throw new Fail("things compared with `" + op.head.surface() + "`");
             line = l.text() + " " + OPW.get(o) + " " + rv.text();
         }
@@ -1324,6 +1466,7 @@ final class Asm {
         int pk = main + 1;
         Th a = s.t(s.termTh[things.get(0)]), b = s.t(s.termTh[things.get(1)]);
         if (a.id == b.id) throw new Fail("the same thing twice");
+        for (int k = things.get(0) + 1; k < things.get(1); k++) if (isOp(terms.get(k), K.CONN)) used[k] = true;
         for (Tgt tg : terms.get(pk).head.a().t()) {
             if (!tg.type().equals(a.type) || !hasProp(b.type, tg.phrase())) continue;
             St c = s.copy();
@@ -1343,14 +1486,49 @@ final class Asm {
             if (used[k]) continue;
             T t = terms.get(k);
             List<St> next = new ArrayList<>();
+            if (t.tk == TK.PROP && t.pairVal != null) {
+                // `has brown hair`: the state word before the property is its value
+                for (St x : sts) {
+                    boolean ng = neg(x, negated, k);
+                    Opd l = operand(x, terms, k);
+                    if (l == null) continue;
+                    Tgt pt = x.termPropT[k];
+                    for (Tgt vt : t.pairVal.a().t()) {
+                        if (!vt.type().equals(pt.type()) || !vt.phrase().equals(pt.phrase())) continue;
+                        St y = x.copy();
+                        y.lines.add(new Ln(l.block(), l.text() + " is " + ((ng ^ vt.neg()) ? "not " : "") + vt.value()));
+                        next.add(y);
+                    }
+                }
+                used[k] = true;
+                sts = next;
+                continue;
+            }
             if (t.tk == TK.PROP) {
                 int ri = k + 1;
                 if (ri < n && isOp(terms.get(ri), K.NEG)) ri++;
                 if (ri >= n || (used[ri] && !(terms.get(ri).tk == TK.NP && terms.get(ri).afterCopula))) throw new Fail("a property with nothing said of it (`" + t.head.surface() + "`)");
                 T r = terms.get(ri);
-                boolean neg = negated[ri];
+                if (negated[k] && negated[ri]) throw new Fail("!two negations on one property");
                 final int rk = ri;
                 for (St x : sts) {
+                    // `does not have a status of overdue` (negation before the property) = `the status is not overdue`
+                    boolean neg = neg(x, negated, k) | neg(x, negated, ri);
+                    int ow = x.termOwner[k];
+                    if (ow >= 0 && r.tk == TK.VAL && (x.t(ow).mode == COLL || x.negThing(x.t(ow)))) {
+                        // `at least 3 invoices with status overdue`, `no invoice with status pending`: a state word of the counted things
+                        Tgt pt = x.termPropT[k];
+                        for (Tgt vt : r.head.a().t()) {
+                            if (!vt.type().equals(pt.type()) || !vt.phrase().equals(pt.phrase()) || (neg ^ vt.neg())) continue;
+                            St y = x.copy();
+                            Th c = y.t(ow);
+                            if (sameProp(c, vt)) continue;
+                            c.mods.add(vt.value());
+                            c.filters.add("#" + vt.phrase());
+                            next.add(y);
+                        }
+                        continue;
+                    }
                     Opd l = operand(x, terms, k);
                     if (l == null) continue;
                     if (r.tk == TK.VAL) {
@@ -1374,7 +1552,7 @@ final class Asm {
                 continue;
             }
             if (t.tk == TK.VAL) {
-                for (St x : sts) for (int c : conjThings(x, n)) next.addAll(withState(x, c, t.head, negated[k]));
+                for (St x : sts) { boolean ng = neg(x, negated, k); for (int c : conjThings(x, n)) next.addAll(withState(x, c, t.head, ng)); }
                 used[k] = true;
                 sts = next;
                 continue;
@@ -1407,7 +1585,23 @@ final class Asm {
                 continue;
             }
             if (t.tk == TK.LIT) throw new Fail("a value with nothing it is said of (`" + t.head.surface() + "`)");
-            if (t.tk == TK.AGG) throw new Fail("an aggregate with no comparison");
+            if (t.tk == TK.AGG) {
+                // `the number of pets of Nina is 0`
+                int ri = k + 1;
+                if (ri < n && isOp(terms.get(ri), K.NEG)) ri++;
+                if (ri >= n || used[ri] || terms.get(ri).tk != TK.LIT || !terms.get(ri).afterCopula) throw new Fail("an aggregate with no comparison");
+                for (St x : sts) {
+                    boolean ng = neg(x, negated, ri);
+                    Opd l = operand(x, terms, k);
+                    if (l == null) continue;
+                    St y = x.copy();
+                    y.lines.add(new Ln(l.block(), l.text() + (ng ? " is not " : " is ") + terms.get(ri).head.a().lv()));
+                    next.add(y);
+                }
+                used[k] = used[ri] = true;
+                sts = next;
+                continue;
+            }
             throw new Fail("not every piece is used: " + t);
         }
         // things after the copula: `the destination of flight A is the origin of flight B` (definite: identity of two things)
@@ -1424,7 +1618,7 @@ final class Asm {
                 Opd a = operand(y, terms, j), b = operand(y, terms, k);
                 if (a == null || b == null || a.thing() == b.thing()) { ok = false; break; }
                 y = y.copy();
-                y.lines.add(new Ln(join(a.block(), b.block()), a.text() + (negated[k] ? " is not " : " is ") + b.text()));
+                y.lines.add(new Ln(join(a.block(), b.block()), a.text() + (neg(y, negated, k) ? " is not " : " is ") + b.text()));
             }
             if (ok) fin.add(y);
         }

@@ -80,6 +80,8 @@ final class Lx {
         c("QW:other", "other");
         c("QW:either", "either");
         c("QW:neither", "neither");
+        c("QW:oneof", "one of");
+        c("CONN:allof", "all of :");
         c("CMP:GT", "over", "above", "more than", "greater than", "higher than", "larger than", "exceeds", "exceed");
         c("CMP:LT", "under", "below", "less than", "fewer than", "lower than", "smaller than");
         c("CMP:GE", "at least", "no less than", "no fewer than", "not less than", "not fewer than", "greater than or equal to", "more than or equal to",
@@ -181,6 +183,7 @@ final class Lx {
             case "ENTITY" -> {
                 rel.put(owner + "." + ph, new String[] {owner, cls, "ENTITY"});
                 add(phrase, new Atom(K.NOUN, c, null, List.of(new Tgt(cls, owner + "." + ph, null, false)), false, null, null, false, false));
+                add(pluralPhrase(phrase), new Atom(K.NOUN, c, null, List.of(new Tgt(cls, owner + "." + ph, null, false)), true, null, null, false, false));
             }
             case "LIST" -> {
                 if (!m.props.containsKey(cls)) return;
@@ -192,6 +195,7 @@ final class Lx {
             case "BOOL" -> add(phrase, new Atom(K.VALUE, c, null, List.of(new Tgt(owner, ph, "yes", false)), false, null, null, false, false));
             case "ENUM" -> {
                 add(phrase, new Atom(K.PROP, c, null, List.of(new Tgt(owner, ph, kind, false)), false, null, null, false, false));
+                add(pluralPhrase(phrase), new Atom(K.PROP, c, null, List.of(new Tgt(owner, ph, kind, false)), true, null, null, false, false));
                 if (c == 'M') for (String v : m.enums.getOrDefault(cls, List.of()))
                     add(v, new Atom(K.VALUE, 'M', null, List.of(new Tgt(owner, ph, v, false)), false, null, null, false, false));
             }
@@ -374,8 +378,17 @@ final class Lx {
     }
 
     static List<String> unknown(List<Item> items) {
+        // consecutive UNKNOWN words are reported as one phrase (`add up to`)
         List<String> u = new ArrayList<>();
-        for (Item it : items) if (it.cls() == 'U') u.add(it.surface().toLowerCase());
+        int last = -2;
+        for (int i = 0; i < items.size(); i++) {
+            Item it = items.get(i);
+            if (it.cls() != 'U') continue;
+            String w = it.surface().toLowerCase();
+            if (last == i - 1 && !u.isEmpty()) u.set(u.size() - 1, u.get(u.size() - 1) + " " + w);
+            else u.add(w);
+            last = i;
+        }
         return u;
     }
 }

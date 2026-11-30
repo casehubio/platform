@@ -1,0 +1,70 @@
+Y3-R01-a	billing	the order's date is more than 2 years ago
+Y3-R01-b	billing	the order was placed over two years ago
+Y3-R02-a	billing	the customer has no invoices
+Y3-R02-b	billing	there are no invoices for the customer
+Y3-R03-a	billing	the account number is "CH-0042"
+Y3-R03-b	billing	the account's number equals "CH-0042"
+Y3-R03-n	billing	the account number is not "CH-0042"
+Y3-R04-a	billing	the order's product is named "Gizmo"
+Y3-R04-b	billing	the order is for the product called "Gizmo"
+Y3-R05-a	billing	the product's category is "subscription" and one of its orders has a customer whose status is closed
+Y3-R05-b	billing	an order for a product in the "subscription" category belongs to a closed customer
+Y3-R06-a	billing	the invoice is pending and its due date is before the customer's last payment date
+Y3-R06-b	billing	the invoice's status is pending and the invoice's customer last paid after the invoice's due date
+Y3-R06-n	billing	the invoice is overdue and its due date is before the customer's last payment date
+Y3-R07-a	billing	the payment was made in the last 24 hours by a customer whose status is closed
+Y3-R07-b	billing	the payment's date is within the last 24 hours and the payment's customer is closed
+Y3-R08-a	billing	a password reset is requested after at least 3 login failures on the same account in the previous 10 minutes
+Y3-R08-b	billing	a password reset is requested and the account has had 3 or more login failures in the 10 minutes before it
+Y3-R09-a	billing	the customer has an overdue invoice whose total is more than the sum of all the customer's payments
+Y3-R09-b	billing	one of the customer's invoices is overdue and its total exceeds the total amount of the customer's payments
+Y3-R09-n	billing	the customer has a pending invoice whose total is more than the sum of all the customer's payments
+Y3-R10-a	billing	an invoice becomes overdue and its customer's status is closed
+Y3-R10-b	billing	the invoice's status changes to overdue while the invoice's customer is closed
+Y3-R11-a	billing	the customer is suspended and has made no payments over $1,000 in the last 90 days
+Y3-R11-b	billing	the customer's status is suspended and none of the customer's payments in the last 90 days has an amount greater than $1,000
+Y3-R12-a	travel	the trip's end date is before its start date
+Y3-R12-b	travel	the trip ends before it starts
+Y3-R12-n	travel	the trip's end date is after its start date
+Y3-R13-a	travel	the flight's scheduled departure is within the next 2 hours
+Y3-R13-b	travel	the flight is scheduled to depart 2 hours or less from now and has not yet reached its scheduled departure
+Y3-R14-a	travel	the rental has no drivers
+Y3-R14-b	travel	no driver is listed on the rental
+Y3-R15-a	travel	a reading's value is above its sensor's threshold
+Y3-R15-b	travel	a sensor reports a reading greater than the sensor's threshold
+Y3-R15-n	travel	a reading's value is below its sensor's threshold
+Y3-R16-a	travel	the rental is open and its drop-off branch is "Central"
+Y3-R16-b	travel	the rental's status is open and the rental's drop-off branch has the name "Central"
+Y3-R17-a	travel	a ticket on one of the customer's trips has a price greater than the customer's balance
+Y3-R17-b	travel	the customer has a trip with a ticket that costs more than the customer's balance
+Y3-R18-a	travel	the flight has departed and its scheduled arrival was more than 90 minutes ago
+Y3-R18-b	travel	the flight's status is departed and more than 90 minutes have passed since its scheduled arrival
+Y3-R18-n	travel	the flight has arrived and its scheduled arrival was more than 90 minutes ago
+Y3-R19-a	travel	a withdrawal occurs and there has been no login on the same account in the previous 30 days
+Y3-R19-b	travel	a withdrawal is made from an account that has not had a login in the 30 days before the withdrawal
+Y3-R20-a	travel	the customer's returns in the last 30 days total more than the customer's purchases in the last 30 days
+Y3-R20-b	travel	over the last 30 days, the total amount the customer returned exceeds the total amount the customer purchased
+Y3-R21-a	travel	a flight is cancelled and at least 10 of its passengers are gold
+Y3-R21-b	travel	the flight's status changes to cancelled and the flight has 10 or more passengers whose category is gold
+Y3-R21-n	travel	a flight is cancelled and at least 10 of its passengers are silver
+Y3-R22-a	people	Greta's eye colour is not brown.
+Y3-R22-b	people	Greta does not have brown eyes.
+Y3-R23-a	people	Northwind's size is greater than 1000.
+Y3-R23-b	people	The company Northwind has a size of more than 1000.
+Y3-R24-a	people	Biscuit is a pet younger than 1 year.
+Y3-R24-b	people	The pet Biscuit's age is less than 1.
+Y3-R24-n	people	The pet Biscuit's age is more than 1.
+Y3-R25-a	people	Kiwi is a bird. Kiwi's owner works for a company whose status is inactive.
+Y3-R25-b	people	The pet Kiwi is a bird, and the employer of Kiwi's owner is inactive.
+Y3-R26-a	people	Shadow is a black pet owned by Nadia. Nadia's hair colour is black.
+Y3-R26-b	people	Nadia owns the pet Shadow. Shadow's colour is black and Nadia has black hair.
+Y3-R27-a	people	Victor is at least 190 cm tall. Victor is younger than 25.
+Y3-R27-b	people	Victor's height is 190 or more and his age is under 25.
+Y3-R27-n	people	Victor is at least 190 cm tall. Victor is older than 25.
+Y3-R28-a	people	Brightway has at least 2 inactive employees.
+Y3-R28-b	people	Two or more of the company Brightway's employees have the status inactive.
+Y3-R29-a	people	Omar owns the pets Pepper and Mochi. Pepper is older than Mochi.
+Y3-R29-b	people	Pepper and Mochi are both Omar's pets, and Pepper's age is greater than Mochi's age.
+Y3-R30-a	people	Felix works for Tyrell. Felix is Tyrell's only employee.
+Y3-R30-b	people	Tyrell is Felix's employer and has no employees other than Felix.
+Y3-R30-n	people	Felix works for Tyrell. Tyrell has no inactive employees.

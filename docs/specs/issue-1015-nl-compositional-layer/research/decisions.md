@@ -275,7 +275,7 @@ Only minor variations of the same clause are accepted (listed alternate patterns
 **Rationale:** The platform is first in build order and may not depend on other casehub repositories, so anything that needs RAS or the work-item product lives outside it.
 **Trade-offs:** Two repositories carry back ends. Each consumer context needs its own accessor derivation (D6).
 **Sources:** code-verification.md (DRL text target; closed engine switches); experiments-round1.md (experiment 2); platform/CLAUDE.md (build order, dependency rule)
-**Evidence:** The DRL text target is confirmed by experiment 2. Placement is by code reading. Compilation to an expression language has not been exercised by an experiment.
+**Evidence:** The DRL text target is confirmed by experiment 2. Placement is by code reading. Compilation to an expression language was exercised in the round 9 expression probe: 50 of 55 single-line clauses compiled to MVEL subscription filters and 129 of 129 cases evaluated correctly through `SubscriptionEngine` (experiments-round9-expression.md).
 **Status:** captured
 
 ## D19: Method and decomposition — iterative, experiment-led, five sub-projects
@@ -368,8 +368,44 @@ Surface noise is accepted: a trailing full stop, repeated spaces, capitalisation
 - Coordination, negation and attachment must each generate every scope, so that disagreement rejects; a construct whose rival readings are not generated is rejected.
 - The context rule (adding `there is a <type>` for an unintroduced `the <type>`) does not apply when that type is reachable by a relation from a thing already in the item, nor to a definite phrase produced by a rewrite.
 - Each rewriting layer is accepted only on held-out and attack results; results on the statements it was developed against overstate (80% against 45%).
-**Scope after round 9:** the pre-pass targets writers that hold the schema. Coverage for writers without it is not a goal of the deterministic layer.
+**Scope after round 9:** the pre-pass targets writers that hold the schema. Writers without it are the subject of D25.
 **Status:** captured (construction rules provisional until re-attacked)
+
+## D25: Flexibility beyond the schema — type-driven assembly, in strictness tiers
+
+**Choice:** Text from writers who do not hold the schema is handled by type-driven assembly, not by further wording rules. Every word is classified as a model word (or a model alias), a literal, a critical word, a member of a short closed glue list, or unknown. An unknown word rejects the statement and is reported. Otherwise every well-typed tree using each classified item once is generated, and the statement is accepted if exactly one results. Synonyms attach to model members as aliases; an alias may have several targets and the types decide. Matching is offered in tiers that a consumer selects per namespace:
+- **Strict:** the canonical form and the word classes of D20.
+- **Schema:** strict, plus the structural forms the schema permits (D24).
+- **Flexible:** schema, plus assembly and aliases. Not for use where a wrong reading has consequences until the conditions under D26 are met.
+Only the strict tier is established as fit where a wrong reading has consequences. The schema tier's pre-pass produced 7 new wrong accepts under attack in round 9 and its construction rules have not been re-attacked (D24). A statement that no tier matches takes the miss path of D11: a model normalises it once, and an exact-statement entry makes the same statement match mechanically afterwards.
+**Alternatives:**
+- More wording-keyed rewrite rules — measured: do not converge for these writers; each rule adds wrong-accept risk.
+- No flexibility beyond the schema — safe; rejects about two thirds of first-choice phrasing from writers without the schema.
+- A model normalising every statement at run time — contradicts the constraint.
+**Rationale:** The meaning side is closed (a finite model, a finite set of clause shapes); wording is open. A mechanism driven by the closed side has fewer parts, matched more unseen statements than seven rule stages, and turns a miss into a named word or construct.
+**Trade-offs:** Coverage for these writers does not converge on a list: on unseen conditions it is about 60% for first-choice phrasing on one set and 40% on a harder one, and 20% for deliberately varied phrasing. Vocabulary entries barely transfer between meanings (25%). The assembler produced wrong unique readings wherever it connected pieces without generating the rival (relation direction, attachment, possessives, names).
+**Depends on:** D3, D20, D24, D26
+**Sources:** experiments-round10.md; experiments-round11.md; exp3/assembler/concept.md; exp3/assembler/eval/miss-analysis-r10.md
+**Evidence:** Measured on two unseen statement sets and two blind attack sets. Unseen statements matched: 44% → 54% (round 9 set), 49% → 59% (round 11 set). Attack sets: 14 of the assembler's 33 own accepts wrong or ambiguous in round 10; 10 of 41 accepts wrong in round 11 after the D26 additions.
+**Status:** provisional (flexible tier not yet safe under attack)
+
+## D26: Safety — verify the result independently; do not rely on each rule being right
+
+**Choice:** Every reading produced by any layer above the canonical checker is verified by checks that use only the statement text, the lexicon and the final tree.
+- **Conservation:** every model word, literal and critical word of the text is in the tree, the same number of times, with the same polarity; every name is a name in the tree; an unknown word rejects. The check can only remove an accept.
+- **Construction rules:** a relation verb has a direction; a modifier attaches to the noun it follows, or both attachments are generated; coordination, negation and attachment generate every scope or the construct is rejected; every part of a statement has a verb; questions, commands and perfect-tense forms are rejected.
+- **No invented things:** a definite phrase with no antecedent is resolved through the single model relation to a thing already in the statement, or the statement is rejected. The earlier context rule, which introduced a new unrelated thing, is withdrawn.
+- **Consistency:** a tree that gives one thing two values of a single-valued property is rejected.
+- **Acceptance of a layer:** a rewriting layer is admitted to a tier only on unseen statements and a blind attack set, judged from the trees. Results on the statements it was developed against are not evidence.
+**Alternatives:**
+- Trust "exactly one reading" — every wrong accept found in rounds 8 to 11 was a unique reading.
+- Fix each rule as defects are found — three successive layers each produced new ones.
+**Rationale:** A check on the result catches errors without knowing how they arose. On the earlier sets (in-sample for these fixes) conservation removed 10 wrong or ambiguous accepts produced by three different layers. It adds none provided a failing reading rejects the whole statement: discarding only the failing reading and accepting what was left produced 6 new accepts, all wrong, so that form is excluded.
+**Trade-offs:** Conservation sees missing and surplus words, not words connected to the wrong thing; it is necessary and not sufficient. Its own word list and tree reading must be complete: gaps both hide wrong accepts and reject right ones (19 right accepts lost on fresh statements, 17 through such gaps). "No invented things" and "consistency" are specified from the round 11 residue and are not yet built.
+**Depends on:** D4, D7, D25
+**Sources:** experiments-round8.md; experiments-round9.md; experiments-round10.md; experiments-round11.md; exp3/round11/safety-rules.md; exp3/round11/eval/judgement-r11.md
+**Evidence:** Round 11, fresh statements, conservation and construction rules together: wrong accepts 16 → 5 (5.4% → 1.8% of accepted). Only 3 of the 11 removals were by design (dropped names); 8 went because the check's word list lacked `in`, and are the context rule again, as are 4 of the remaining 5. Fresh attack set: 14 → 10 wrong of 51 → 41 accepted, with 1 wrong accept added by a construction rule. In-sample: of 97 earlier wrong or ambiguous accepts, 17 remain.
+**Status:** captured for conservation and the construction rules; provisional for "no invented things" and consistency
 
 ## Superseded approaches
 
@@ -419,6 +455,8 @@ These are not decisions. Each needs design or an experiment.
 - Collapsing boundary examples for large rules (D14).
 - Default admission strategy for variations (D11): review, or exact-wording variations only, until the further checks are built and attacked.
 - The structural pre-pass (D24): implement the construction rules and re-attack.
+- Flexible tier (D25, D26): build "no invented things" and the consistency check, complete the conservation word list and tree reading, then re-measure on new statements and a new blind attack set. Until then the flexible tier is not used where a wrong reading has consequences.
+- Default admission (D11), recommendation awaiting confirmation: automatic admission only for exact-statement entries (a statement, with its literal values free, mapped to canonical text by a model once); anything that generalises (aliases, patterns) goes through review.
 - A form for stating the type of a named thing (`Globex is a company`); whether an event noun without an event clause denotes the event.
 - Perfect tense read as a state (`has departed`); a gendered pronoun bound against gender; a one-word property match across types.
 - Subscription-engine findings from the round 9 expression probe (MVEL variable typing from first event, missing imports, lambda cache corruption, JQ and `java.time`, a throwing filter failing `publish`): to be raised as issues.

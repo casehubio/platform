@@ -1,0 +1,10 @@
+Y4-R03-n	account A: A.number ≠ "CH-0042"
+Y4-R06-n	invoice I: I.status = pending ∧ I.dueDate ≤ I.customer.lastPaymentDate
+Y4-R09-n	customer C, invoice I: I ∈ C.invoices ∧ I.status = overdue ∧ I.total ≤ Σ{P.amount : P ∈ C.payments}
+Y4-R12-n	trip T: T.endDate ≤ T.startDate
+Y4-R15-n	event reading W: W.value ≥ W.sensor.threshold
+Y4-R18-n	flight F: F.status = departed ∧ now − F.scheduledArrival ≤ 90 minutes
+Y4-R21-n	flight F: ↑(F.status = cancelled) ∧ #{C ∈ F.passengers : C.category = gold} ≤ 9
+Y4-R24-n	pet B [name = "Biscuit"]: B.age ≥ 1
+Y4-R27-n	person V [name = "Victor"]: V.height ≥ 190; V.age > 25
+Y4-R30-n	person F [name = "Felix"], company T [name = "Tyrell"]: F.employer = T; ∃ E ∈ T.employees : E ≠ F

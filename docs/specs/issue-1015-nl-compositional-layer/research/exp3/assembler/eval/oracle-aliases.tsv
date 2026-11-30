@@ -1,0 +1,20 @@
+billing	is for	property	Payment.amount
+billing	exceeds	over	Payment.amount
+billing	belongs to the category	property	Product.category
+billing	in the category	property	Product.category
+billing	placed	property	Order.date
+billing	belongs to	relation	Invoice.customer
+billing	for	relation	Order.product
+billing	made	relation	Customer.payments
+billing	by	relation	Order.customer
+travel	belongs to	relation	Order.customer
+travel	placed by	relation	Order.customer
+travel	in	property	Branch.country
+travel	in	property	Airport.country
+travel	in	relation	Item.order
+travel	on	relation	Flight.passengers
+travel	originates from	relation	Flight.origin
+travel	started	property	Rental.start date
+travel	costs	property	Item.cost
+people	cats	value	Pet.kind=cat
+people	dogs	value	Pet.kind=dog

@@ -1,0 +1,3 @@
+billing	unpaid	notvalue	Invoice.status=paid
+people	works for	relation	Person.employer
+people	taller than	over	Person.height

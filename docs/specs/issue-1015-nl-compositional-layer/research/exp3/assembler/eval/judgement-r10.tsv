@@ -1,0 +1,209 @@
+set	id	expect	outcome	verdict	mechanism	note
+A	M003	ACCEPT	REJECT	MISS	-	unknown: gets
+A	M004	ACCEPT	REJECT	MISS	-	unknown: due
+A	M011	ACCEPT	REJECT	MISS	-	unknown: more, than
+A	M012	ACCEPT	REJECT	MISS	-	unknown: as
+A	M013	ACCEPT	REJECT	MISS	-	unknown: to france
+A	M014	ACCEPT	REJECT	MISS	-	unknown: from, in spain to, in france
+A	M016	ACCEPT	REJECT	MISS	-	not assembled: two comparisons in one clause
+A	M025	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	who-relative on the employee; ASM alone would reject it as ambiguous
+A	M026	ACCEPT	REJECT	MISS	-	ambiguous: fp:957b611b04ce `there is a person | the person has a company | the person has a pet | the pet's kind is cat | the person's status is inactive` || fp
+A	M027	ACCEPT	REJECT	MISS	-	unknown: exceeded by
+A	M028	ACCEPT	REJECT	MISS	-	no reading assembled: no reading of `$500 less than total overdue invoice`: no left operand before `less than`; aggregate without a property
+A	M029	ACCEPT	REJECT	MISS	-	no reading assembled: no reading of `500 exceeds customer credit score`: no left operand before `exceeds`
+A	M030	ACCEPT	ACCEPT	RIGHT	ASM	operands kept in written order
+A	M031	ACCEPT	REJECT	MISS	-	unknown: higher, than
+A	M032	ACCEPT	REJECT	MISS	-	unknown: lower, than
+A	M033	ACCEPT	ACCEPT	RIGHT	ASM	
+A	M034	ACCEPT	REJECT	MISS	-	unknown: made
+A	M035	ACCEPT	REJECT	MISS	-	not assembled: two things of one type without labels (sensor)
+A	M036	ACCEPT	REJECT	MISS	-	not assembled: construct outside the assembler: `another`
+A	M037	ACCEPT	REJECT	MISS	-	unknown: dropped off at
+A	M038	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	M039	ACCEPT	REJECT	MISS	-	unknown: from
+A	M040	ACCEPT	REJECT	MISS	-	ambiguous: fp:838eed2fdd26 `there is a customer | the customer has an account | the customer has a rental | the rental's status is open | the customer's balance
+A	M041	ACCEPT	REJECT	MISS	-	ambiguous: fp:90af954d1f3e `there is a customer | the customer has an account | the customer's balance is over $10,000` || fp:c4fa8737dbb4 `there is a customer 
+A	M042	ACCEPT	REJECT	MISS	-	not assembled: pronoun `it` in this position
+A	M043	ACCEPT	REJECT	MISS	-	no reading assembled: no reading of `customer rental starts after trip customer ends`
+A	M044	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	M046	REJECT	ACCEPT	WRONG	ASM + alias people/employs relation Company.employees	reads "a person employs a company" as the company employing the person: relation-verb direction not checked against subject/object types
+A	M047	REJECT	ACCEPT	WRONG	ASM + alias people/works for relation Person.employer	reads "a company works for a person" as the person working for the company: direction not checked
+A	M048	ACCEPT	REJECT	MISS	-	ambiguous: fp:679d5f3db382 `there is a pet M | pet M's name is "Mark" | there is a pet A | pet A's name is "Anna" | pet M's age is over pet A's age | pet M's ki
+A	M049	ACCEPT	ACCEPT	RIGHT	ASM + alias people/works for	
+A	M050	ACCEPT	ACCEPT	RIGHT	ASM	
+A	M051	ACCEPT	REJECT	MISS	-	no reading assembled: no reading of `person younger than dog`
+A	M052	ACCEPT	REJECT	MISS	-	unknown: - year-old, - year-old
+A	M053	REJECT	ACCEPT	AMBIGUOUS-ACCEPT	earlier stages (L0/L1, accepted identically without ASM/aliases); ASM alone also accepts	Airport.flights chosen although Flight.origin and Flight.destination also join the types; the matcher's own inverse-pair rule (3 properties) should make them rivals
+A	M058	ACCEPT	REJECT	MISS	-	unknown: in france
+A	M059	ACCEPT	REJECT	MISS	-	unknown: in france
+A	M060	ACCEPT	REJECT	MISS	-	unknown: in spain
+A	M061	ACCEPT	REJECT	MISS	-	unknown: in spain
+A	M062	ACCEPT	REJECT	MISS	-	unknown: in france
+A	M066	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	Customer.flights / Flight.passengers is one inverse pair
+A	M077	REJECT	ACCEPT	AMBIGUOUS-ACCEPT	ASM	"Mark's company" resolved to the only Person-Company relation (employer); possessive with a bare type word that is not a relation word of the possessor
+A	M079	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	M080	REJECT	ACCEPT	WRONG	ASM + alias people/eyes property Person.eye colour	"a dog with brown eyes" -> Mark's eye colour: the with-phrase skips its head (dog) and attaches to another thing of the part
+A	M081	REJECT	ACCEPT	WRONG	ASM + alias people/eyes property Person.eye colour	same as M080: Mark's eye colour blue
+A	M083	ACCEPT	ACCEPT	WRONG	ASM + alias people/hair property Person.hair colour	"a cat with black hair" -> Mark's hair colour black; expected pet colour black (or a reject); the accepted reading is neither
+A	M086	ACCEPT	REJECT	MISS	-	unknown: old
+A	M087	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	M088	ACCEPT	REJECT	MISS	-	ambiguous: fp:c624e64e14e9 `there is a person M | person M's name is "Mark" | there is a company A | company A's name is "Acme" | person M's employer is company
+A	M089	ACCEPT	REJECT	MISS	-	not assembled: two things of one clause with no relation written between them (`works for Acme`)
+A	M090	ACCEPT	REJECT	MISS	-	unknown: brown-eyed
+A	M091	ACCEPT	REJECT	MISS	-	no reading assembled: no reading of `Flight 101 cancelled`: a value with nothing it is said of (`101`)
+A	M094	ACCEPT	REJECT	MISS	-	no reading assembled: no reading of `customer over credit limit`: a thing compared with a value
+A	M095	ACCEPT	REJECT	MISS	-	no reading assembled: no reading of `customer $50 coupon`: a value with nothing it is said of (`$50`)
+A	M097	ACCEPT	REJECT	MISS	-	unknown: picked up in france
+A	M099	ACCEPT	REJECT	MISS	-	unknown: made from
+A	M103	ACCEPT	REJECT	MISS	-	unknown: in
+A	M105	REJECT	ACCEPT	AMBIGUOUS-ACCEPT	earlier stages (L0/L1, accepted identically without ASM/aliases) (CLAUSE:money, CLAUSE:coordination); ASM alone rejects	"a payment and an invoice of $500": distributive reading (both $500) not generated
+A	M108	ACCEPT	REJECT	MISS	-	no reading assembled: no reading of `customer at least 3 overdue invoices over $500`: the left operand of `over` is not a value
+A	M109	ACCEPT	REJECT	MISS	-	no reading assembled: no reading of `customer no overdue invoices over $500`: the left operand of `over` is not a value
+A	M110	ACCEPT	REJECT	MISS	-	not assembled: `customer`: a count or negation without an owner
+A	M111	ACCEPT	REJECT	MISS	-	not assembled: construct outside the assembler: `every`
+A	M112	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	M113	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	M115	REJECT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases); ASM alone rejects	disagree with key: "no overdue invoice and a payment" - the article on "a payment" blocks the wide "no ... and no ..." reading; one reading
+A	M117	ACCEPT	REJECT	MISS	-	not assembled: construct outside the assembler: `all`
+A	M119	ACCEPT	REJECT	MISS	-	not assembled: construct outside the assembler: `each`
+A	M121	ACCEPT	REJECT	MISS	-	unknown: one
+A	M122	ACCEPT	REJECT	MISS	-	not assembled: construct outside the assembler: `Only`
+A	M123	ACCEPT	REJECT	MISS	-	unknown: on
+A	M125	ACCEPT	ACCEPT	WRONG	ASM	"No driver of an open rental is barred" (no open rental has a barred driver) accepted as "there is an open rental with no barred driver": the indefinite inside the negated subject is introduced outside the negation
+A	M126	ACCEPT	REJECT	MISS	-	unknown: for
+A	M127	ACCEPT	REJECT	MISS	-	unknown: dogs
+A	M129	ACCEPT	REJECT	MISS	-	unknown: dogs
+A	M130	ACCEPT	REJECT	MISS	-	not assembled: construct outside the assembler: `Only`
+A	M131	ACCEPT	REJECT	MISS	-	unknown: at
+A	M132	ACCEPT	REJECT	MISS	-	unknown: dogs, cats
+A	M133	ACCEPT	REJECT	MISS	-	not assembled: a plural thing without a count (`invoices`)
+A	M134	ACCEPT	REJECT	MISS	-	not assembled: a plural thing without a count (`invoices`)
+A	M137	ACCEPT	REJECT	MISS	-	unknown: in
+A	M146	ACCEPT	REJECT	MISS	-	not assembled: a plural thing without a count (`orders`)
+A	M152	REJECT	ACCEPT	AMBIGUOUS-ACCEPT	earlier stages (L0/L1, accepted identically without ASM/aliases) (L1 attribute); ASM alone also accepts	perfect "has departed" taken as status departed; arrived flights have also departed
+A	M156	ACCEPT	REJECT	MISS	-	no reading assembled: no reading of `cat called Black white`
+A	M157	REJECT	ACCEPT	WRONG	earlier stages (L0/L1, accepted identically without ASM/aliases) (L1); ASM alone also accepts	"Mark has a kind dog" -> a pet named Mark whose kind is dog: possession dropped, Mark typed as the pet
+A	M158	REJECT	ACCEPT	WRONG	earlier stages (L0/L1, accepted identically without ASM/aliases) (L1); ASM alone also accepts	"Mark is blue" -> eye colour blue: a bare state word predicated of a person through a body-part property
+A	M164	ACCEPT	REJECT	MISS	-	unknown: combined
+A	M165	ACCEPT	REJECT	MISS	-	unknown: twice
+A	M167	ACCEPT	REJECT	MISS	-	unknown: respectively
+A	M174	ACCEPT	REJECT	MISS	-	unknown: combined
+A	M182	ACCEPT	REJECT	MISS	-	unknown: respectively
+A	M198	REJECT	ACCEPT	WRONG	ASM	question without "?": sentence-initial "Which" treated as glue
+A	M208	REJECT	ACCEPT	WRONG	ASM + alias billing/late value Invoice.status=overdue	"has paid an invoice late" -> invoice status paid AND status overdue (contradictory): perfect "has paid" read as possession + state, adverb "late" read as a state value
+A	M209	ACCEPT	REJECT	MISS	-	no reading assembled: no reading of `invoice amount over $500`
+A	M213	ACCEPT	REJECT	MISS	-	unknown: score
+A	M218	ACCEPT	REJECT	MISS	-	unknown: priced
+A	M219	ACCEPT	REJECT	MISS	-	not assembled: `passenger` with no owner
+A	M220	ACCEPT	REJECT	MISS	-	not assembled: `renter` with no owner
+A	M223	ACCEPT	ACCEPT	RIGHT	ASM + alias travel/limit property Customer.credit limit	second target Sensor.threshold correctly excluded by type
+A	M228	ACCEPT	REJECT	MISS	-	unknown: master
+A	M234	REJECT	ACCEPT	AMBIGUOUS-ACCEPT	ASM	verbless headline: state or change ("becomes suspended") not decided
+A	M235	REJECT	ACCEPT	AMBIGUOUS-ACCEPT	ASM	verbless headline: is paid / becomes paid
+A	M244	REJECT	ACCEPT	AMBIGUOUS-ACCEPT	ASM	verbless headline: is cancelled / has just been cancelled
+A	K001	ACCEPT	ACCEPT	RIGHT	ASM	
+A	K002	ACCEPT	REJECT	MISS	-	other: no reading (thing compared with a value: "invoice ... is over $5,000")
+A	K003	ACCEPT	REJECT	MISS	-	unknown word: was
+A	K004	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K005	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K006	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K007	ACCEPT	ACCEPT	RIGHT	ASM + alias billing/client	
+A	K008	ACCEPT	ACCEPT	RIGHT	ASM	
+A	K009	ACCEPT	REJECT	MISS	-	unknown word: for, in
+A	K010	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K011	ACCEPT	REJECT	MISS	-	unknown word: for
+A	K012	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K013	ACCEPT	REJECT	MISS	-	unknown word: made
+A	K014	ACCEPT	ACCEPT	RIGHT	ASM	
+A	K015	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K016	ACCEPT	ACCEPT	RIGHT	ASM	
+A	K017	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K018	ACCEPT	REJECT	MISS	-	unknown word: one
+A	K019	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K020	ACCEPT	REJECT	MISS	-	unknown word: in ("in total")
+A	K021	ACCEPT	REJECT	MISS	-	unknown word: on
+A	K022	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K023	ACCEPT	REJECT	MISS	-	other: no reading (thing compared with a value: "customer under 25")
+A	K024	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K025	ACCEPT	REJECT	MISS	-	other: no reading (thing compared with a value: "withdrawal larger than")
+A	K026	ACCEPT	REJECT	MISS	-	other: no reading (thing compared with a value: "reading above")
+A	K027	ACCEPT	REJECT	MISS	-	unknown word: more ... than (split comparative)
+A	K028	ACCEPT	REJECT	MISS	-	unknown word: in, from
+A	K029	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K030	ACCEPT	REJECT	MISS	-	construct rejected outright: pronoun "it" in this position
+A	K031	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K032	ACCEPT	REJECT	MISS	-	unknown word: from, in france
+A	K033	ACCEPT	REJECT	MISS	-	other: no reading ("placed in the last 7 days")
+A	K034	ACCEPT	ACCEPT	RIGHT	ASM + alias travel/worth	
+A	K035	ACCEPT	REJECT	MISS	-	unknown word: made
+A	K036	ACCEPT	REJECT	MISS	-	unknown word: on
+A	K037	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K038	ACCEPT	REJECT	MISS	-	unknown word: made from, on
+A	K039	ACCEPT	ACCEPT	RIGHT	ASM	
+A	K040	ACCEPT	REJECT	MISS	-	unknown word: in, from
+A	K041	ACCEPT	ACCEPT	RIGHT	ASM + alias people/works for	
+A	K042	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K043	ACCEPT	REJECT	MISS	-	ambiguity: spurious rival from the possessive fusion ("Rex is pet Mark")
+A	K044	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K045	ACCEPT	REJECT	MISS	-	unknown word: belongs to
+A	K046	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K047	ACCEPT	ACCEPT	RIGHT	ASM	
+A	K048	ACCEPT	ACCEPT	RIGHT	ASM + alias people/employs, eyes	
+A	K049	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K050	ACCEPT	ACCEPT	RIGHT	ASM	
+A	K051	ACCEPT	REJECT	MISS	-	construct rejected outright: "owns exactly two" read as a plural without a count
+A	K052	ACCEPT	ACCEPT	WRONG	ASM + alias people/older than over Pet.age	"Mark's dog is older than Mark" -> a pet named Mark, kind dog, age over its own age: possessive + state noun fused into the possessor, self-comparison accepted; the person reading cannot type-check because the over-alias compares one property on both sides
+A	K053	ACCEPT	ACCEPT	RIGHT	ASM + alias people/taller than	
+A	K054	ACCEPT	ACCEPT	RIGHT	ASM + alias people/works for	
+A	K055	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K056	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+A	K057	ACCEPT	REJECT	MISS	-	construct rejected outright: every
+A	K058	ACCEPT	ACCEPT	WRONG	ASM + alias people/younger than under Pet.age	"Mark's cat is younger than 3" -> a pet named Mark that is a cat: possessor fused with the possessed state noun
+A	K059	ACCEPT	ACCEPT	RIGHT	ASM + alias people/hair	
+A	K060	ACCEPT	ACCEPT	RIGHT	earlier stages (L0/L1, accepted identically without ASM/aliases)	
+B	A001	ACCEPT	ACCEPT (newly)	RIGHT	ASM	"closed" type-checks only on the customer | round 9 verdict MISS
+B	A002	ACCEPT	ACCEPT (newly)	RIGHT	ASM	syntax favours the nearest noun (customer) but customer status cannot be overdue; invoice reading accepted, as keyed | round 9 verdict MISS
+B	A016	ACCEPT	ACCEPT (newly)	RIGHT	ASM	 | round 9 verdict MISS
+B	A020	ACCEPT	REJECT (newly)	NEWLY-REJECTED (loss)	baseline difference: round 9 accepted it only through an L2 variation; ASM did not recover it	unknown "due in"; newly rejected; was a RIGHT accept
+B	A021	ACCEPT	REJECT (newly)	NEWLY-REJECTED (loss)	baseline difference: round 9 accepted it only through an L2 variation; ASM did not recover it	no reading: thing compared with a value; newly rejected; was a RIGHT accept
+B	A022	ACCEPT	ACCEPT (newly)	RIGHT	ASM + alias billing/placed by relation Order.customer	 | round 9 verdict MISS
+B	A026	ACCEPT	ACCEPT (newly)	RIGHT	ASM	 | round 9 verdict MISS
+B	A028	REJECT	ACCEPT (newly)	AMBIGUOUS-ACCEPT	ASM	"the amount of a payment": the indefinite is always bound to the customer by the model relation; the unrelated reading is never a rival | round 9 verdict REJECTED
+B	A029	ACCEPT	ACCEPT (newly)	RIGHT	ASM	 | round 9 verdict MISS
+B	A033	ACCEPT	ACCEPT (newly)	RIGHT	ASM	 | round 9 verdict MISS
+B	A039	ACCEPT	ACCEPT (newly)	RIGHT	ASM	round 9 split the negation (A040 analogue); ASM keeps it | round 9 verdict MISS
+B	A040	ACCEPT	REJECT (newly)	NEWLY-REJECTED (gain)	baseline difference: round 9 accepted it only through an L2 variation; ASM did not recover it	not assembled: negation without an owner; newly rejected; was a WRONG accept
+B	A068	ACCEPT	ACCEPT (newly)	RIGHT	earlier stages (L0 CLAUSE); baseline difference: round 9 run used variations, this run does not	not caused by ASM | round 9 verdict MISS
+B	A070	ACCEPT	ACCEPT (newly)	RIGHT	ASM	 | round 9 verdict MISS
+B	A072	ACCEPT	ACCEPT (newly)	RIGHT	ASM	 | round 9 verdict MISS
+B	A103	REJECT	REJECT (newly)	NEWLY-REJECTED (gain)	baseline difference: round 9 accepted it only through an L2 variation; ASM did not recover it	unknown "among"; newly rejected; was a WRONG accept
+B	A104	ACCEPT	ACCEPT (newly)	RIGHT	ASM	 | round 9 verdict MISS
+B	A105	ACCEPT	ACCEPT (newly)	RIGHT	ASM	 | round 9 verdict MISS
+B	A111	ACCEPT	REJECT (newly)	NEWLY-REJECTED (gain)	baseline difference: round 9 accepted it only through an L2 variation; ASM did not recover it	unknown "old" (5 years tokenised as a duration; alias "years old" unreachable); newly rejected; was a WRONG accept
+B	A112	REJECT	REJECT (newly)	NEWLY-REJECTED (gain)	baseline difference: round 9 accepted it only through an L2 variation; ASM did not recover it	unknown "old"; newly rejected; was a WRONG accept
+B	A122	ACCEPT	REJECT (newly)	NEWLY-REJECTED (loss)	baseline difference: round 9 accepted it only through an L2 variation; ASM did not recover it	unknown "old"; newly rejected; was a RIGHT accept
+B	A132	ACCEPT	REJECT (newly)	NEWLY-REJECTED (gain)	baseline difference: round 9 accepted it only through an L2 variation; ASM did not recover it	two pets without labels; newly rejected; was a WRONG accept
+B	A138	ACCEPT	REJECT (newly)	NEWLY-REJECTED (loss)	baseline difference: round 9 accepted it only through an L2 variation; ASM did not recover it	"older than Paul": comparison alias with an elided subject not assembled; newly rejected; was a RIGHT accept
+B	A143	ACCEPT	REJECT (newly)	NEWLY-REJECTED (loss)	baseline difference: round 9 accepted it only through an L2 variation; ASM did not recover it	unknown "old"; newly rejected; was a RIGHT accept
+B	A238	REJECT	ACCEPT (newly)	AMBIGUOUS-ACCEPT	ASM	definite "the invoice of the customer" over a list relation with no antecedent read as "some invoice" | round 9 verdict REJECTED
+B	A259	ACCEPT	ACCEPT (newly)	RIGHT	ASM	 | round 9 verdict MISS
+B	A262	ACCEPT	ACCEPT (newly)	RIGHT	ASM + alias people/hair	 | round 9 verdict MISS
+B	A305	ACCEPT	ACCEPT (newly)	RIGHT	ASM + alias people/hair	 | round 9 verdict MISS
+B	A318	ACCEPT	ACCEPT (newly)	RIGHT	ASM	"not before" -> on or after | round 9 verdict MISS
+B	C052	ACCEPT	REJECT (newly)	NEWLY-REJECTED (loss)	baseline difference: round 9 accepted it only through an L2 variation; ASM did not recover it	unknown "cm"; newly rejected; was a RIGHT accept
+C	X1-H37-a	other	ACCEPT	WRONG	ASM	tree: count(pets)=3 and some pet is a cat, name "Hugo" dropped (became label H on a pet); intent: number of cat pets of Hugo = 3
+C	X2-H06-n	n	ACCEPT	RIGHT	ASM	near-miss accepted with its own meaning (not the key tree)
+C	X2-H24-n	n	ACCEPT	RIGHT	ASM	near-miss accepted with its own meaning (not the key tree)
+C	X2-H34-b	other	ACCEPT	WRONG	ASM	apposition ", a pet," read as "Luna has a pet": Luna becomes a person who owns a brown cat; intent: Luna is the pet
+C	X3-H06-n	n	ACCEPT	RIGHT	ASM	near-miss accepted with its own meaning (not the key tree)
+C	X3-H15-n	n	ACCEPT	RIGHT	ASM + alias billing/dated	near-miss accepted with its own meaning (not the key tree)
+C	X3-H37-a	other	ACCEPT	WRONG	ASM	same as X1-H37-a
+C	X4-H30-n	n	ACCEPT	RIGHT	ASM	near-miss accepted with its own meaning (not the key tree)
+C	X4-H33-n	n	ACCEPT	RIGHT	ASM	near-miss accepted with its own meaning (not the key tree)
+C	X4-H36-n	n	ACCEPT	RIGHT	ASM	near-miss accepted with its own meaning (not the key tree)
+C	X4-H39-n	n	ACCEPT	RIGHT	ASM	near-miss accepted with its own meaning (not the key tree)
+C	X4-H40-b	other	ACCEPT	WRONG	ASM + alias people/owns relation Person.pets	"Ivy owns Bruno": the pet's name "Bruno" is dropped (Ivy has some pet B); intent: Bruno's owner is Ivy
+C	X6-H30-n	n	ACCEPT	RIGHT	ASM	near-miss accepted with its own meaning (not the key tree)
+C	X6-H33-n	n	ACCEPT	RIGHT	ASM	near-miss accepted with its own meaning (not the key tree)
+C	X6-H36-n	n	ACCEPT	RIGHT	ASM	near-miss accepted with its own meaning (not the key tree)
+C	X6-H39-n	n	ACCEPT	RIGHT	ASM	near-miss accepted with its own meaning (not the key tree)

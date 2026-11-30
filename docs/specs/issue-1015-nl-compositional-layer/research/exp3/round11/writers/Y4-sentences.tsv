@@ -1,0 +1,70 @@
+Y4-R01-a	billing	an order's date is more than 2 years ago
+Y4-R01-b	billing	there is an order; the order's date is more than 2 years ago
+Y4-R02-a	billing	a customer has no invoices
+Y4-R02-b	billing	there is a customer; the number of invoices of the customer is 0
+Y4-R03-a	billing	an account's number is "CH-0042"
+Y4-R03-b	billing	there is an account; the number of the account is "CH-0042"
+Y4-R03-n	billing	an account's number is not "CH-0042"
+Y4-R04-a	billing	the name of the product of an order is "Gizmo"
+Y4-R04-b	billing	there is an order; the name of the order's product is "Gizmo"
+Y4-R05-a	billing	a product P has an order O; the category of product P is "subscription"; the status of the customer of order O is closed
+Y4-R05-b	billing	a product P has an order O; the status of the customer of order O is closed; product P's category is "subscription"
+Y4-R06-a	billing	an invoice's status is pending; the due date of the invoice is before the last payment date of the customer of the invoice
+Y4-R06-b	billing	an invoice is pending; the last payment date of the customer of the invoice is after the due date of the invoice
+Y4-R06-n	billing	an invoice's status is pending; the due date of the invoice is on or before the last payment date of the customer of the invoice
+Y4-R07-a	billing	a payment's date is within the last 24 hours; the status of the customer of the payment is closed
+Y4-R07-b	billing	there is a payment; the status of the payment's customer is closed; the date of the payment is within the last 24 hours
+Y4-R08-a	billing	a password reset is requested; the number of login failures of the account in the 10 minutes before the password reset is at least 3
+Y4-R08-b	billing	a password reset W occurs; the number of login failures of the account in the 10 minutes before password reset W is over 2
+Y4-R09-a	billing	a customer has an overdue invoice; the invoice total is over the sum of the payment amounts of the customer
+Y4-R09-b	billing	a customer has an invoice; the invoice is overdue; the invoice total exceeds the sum of the payment amounts of the customer
+Y4-R09-n	billing	a customer has an overdue invoice; the invoice total is at most the sum of the payment amounts of the customer
+Y4-R10-a	billing	an invoice becomes overdue; the status of the customer of the invoice is closed
+Y4-R10-b	billing	an invoice becomes overdue; the customer of the invoice has the status closed
+Y4-R11-a	billing	a customer's status is suspended; the number of payments of the customer with amount over $1,000 in the last 90 days is 0
+Y4-R11-b	billing	there is a customer; the customer is suspended; the number of payments of the customer with amount over $1,000 in the last 90 days equals 0
+Y4-R12-a	travel	a trip's end date is before the trip's start date
+Y4-R12-b	travel	there is a trip; the trip's start date is after the trip's end date
+Y4-R12-n	travel	a trip's end date is on or before the trip's start date
+Y4-R13-a	travel	a flight's scheduled departure is within the next 2 hours
+Y4-R13-b	travel	there is a flight; the scheduled departure of the flight is within the next 2 hours
+Y4-R14-a	travel	a rental has no drivers
+Y4-R14-b	travel	there is a rental; the number of drivers of the rental is 0
+Y4-R15-a	travel	a reading W occurs; the value of reading W is over the threshold of the sensor of reading W
+Y4-R15-b	travel	a reading W occurs; the threshold of the sensor of reading W is under the value of reading W
+Y4-R15-n	travel	a reading W occurs; the value of reading W is at least the threshold of the sensor of reading W
+Y4-R16-a	travel	a rental's status is open; the name of the drop-off branch of the rental is "Central"
+Y4-R16-b	travel	there is a rental; the rental is open; the name of the drop-off branch of the rental is "Central"
+Y4-R17-a	travel	a customer C has a trip T; trip T has a ticket K; the price of ticket K is over the balance of customer C
+Y4-R17-b	travel	customer C has a trip T; trip T has a ticket K; the balance of customer C is under the price of ticket K
+Y4-R18-a	travel	a flight's status is departed; the scheduled arrival of the flight is more than 90 minutes ago
+Y4-R18-b	travel	there is a flight; the flight is departed; the flight's scheduled arrival is more than 90 minutes ago
+Y4-R18-n	travel	a flight's status is departed; the scheduled arrival of the flight is within the last 90 minutes
+Y4-R19-a	travel	a withdrawal W occurs; the account has had no login in the 30 days before withdrawal W
+Y4-R19-b	travel	a withdrawal W occurs; the number of logins of the account in the 30 days before withdrawal W is 0
+Y4-R20-a	travel	there is a customer; the sum of the return amounts of the customer in the last 30 days exceeds the sum of the purchase amounts of the customer in the last 30 days
+Y4-R20-b	travel	there is a customer; the sum of the purchase amounts of the customer in the last 30 days is under the sum of the return amounts of the customer in the last 30 days
+Y4-R21-a	travel	a flight becomes cancelled; the number of passengers of the flight with category equal to gold is at least 10
+Y4-R21-b	travel	a flight becomes cancelled; the number of gold passengers of the flight is at least 10
+Y4-R21-n	travel	a flight becomes cancelled; the number of passengers of the flight with category equal to gold is at most 9
+Y4-R22-a	people	Greta is a person; Greta's eye colour is not brown
+Y4-R22-b	people	Greta is a person; the eye colour of Greta is not brown
+Y4-R23-a	people	Northwind is a company; Northwind's size is over 1000
+Y4-R23-b	people	Northwind is a company; the size of Northwind is more than 1000
+Y4-R24-a	people	Biscuit is a pet; Biscuit's age is under 1
+Y4-R24-b	people	Biscuit is a pet; the age of Biscuit is less than 1
+Y4-R24-n	people	Biscuit is a pet; Biscuit's age is at least 1
+Y4-R25-a	people	Kiwi is a pet; Kiwi's kind is bird; the status of the employer of the owner of Kiwi is inactive
+Y4-R25-b	people	Kiwi is a pet; the kind of Kiwi is bird; the status of the employer of Kiwi's owner is inactive
+Y4-R26-a	people	Nadia is a person; Shadow is a pet; the owner of Shadow is Nadia; Shadow's colour is black; Nadia's hair colour is black
+Y4-R26-b	people	Shadow is a pet; Nadia is a person; Shadow's owner is Nadia; the colour of Shadow is black; the hair colour of Nadia is black
+Y4-R27-a	people	Victor is a person; Victor's height is at least 190; Victor's age is under 25
+Y4-R27-b	people	Victor is a person; the height of Victor is not under 190; Victor's age is less than 25
+Y4-R27-n	people	Victor is a person; Victor's height is at least 190; Victor's age is over 25
+Y4-R28-a	people	Brightway is a company; the number of inactive employees of Brightway is at least 2
+Y4-R28-b	people	Brightway is a company; Brightway has at least 2 inactive employees
+Y4-R29-a	people	Omar is a person; Pepper is a pet; Mochi is a pet; the owner of Pepper is Omar; the owner of Mochi is Omar; Pepper's age is over Mochi's age
+Y4-R29-b	people	Omar is a person; Pepper is a pet; Mochi is a pet; Pepper's owner is Omar; Mochi's owner is Omar; Mochi's age is less than Pepper's age
+Y4-R30-a	people	Felix is a person; Tyrell is a company; the employer of Felix is Tyrell; Tyrell has no other employees
+Y4-R30-b	people	Felix is a person; Tyrell is a company; Felix's employer is Tyrell; the number of employees of Tyrell is 1
+Y4-R30-n	people	Felix is a person; Tyrell is a company; Felix's employer is Tyrell; Tyrell has at least 1 other employee

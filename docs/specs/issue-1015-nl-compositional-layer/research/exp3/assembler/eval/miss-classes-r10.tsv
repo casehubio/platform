@@ -1,0 +1,220 @@
+id	class	entries_or_construct	secondary
+X1-H02-b	ALIAS	`is for`>property Payment.amount	GENERAL `dollars`
+X2-H02-b	ALIAS	`exceeds`>over Payment.amount	-
+X1-H03-a	CONSTRUCT	C-UNQUOTED	-
+X1-H03-b	CONSTRUCT	C-UNQUOTED	-
+X2-H03-b	ALIAS	`belongs to the category`>property Product.category	-
+X3-H03-b	ALIAS	`in the category`>property Product.category	-
+X1-H04-b	CONSTRUCT	C-EVENT	active voice `someone requests a password reset`
+X2-H04-b	CONSTRUCT	C-EVENT	event named as a noun `a password reset request`
+X3-H04-b	CONSTRUCT	C-EVENT	active voice `someone requests a password reset`
+X1-H05-a	CONSTRUCT	C-COORD-GAP	-
+X1-H05-b	GENERAL	`dollars`	CONSTRUCT C-COORD-GAP
+X2-H05-a	CONSTRUCT	C-COORD-GAP	-
+X2-H05-b	GENERAL	`inclusive`	-
+X3-H05-a	GENERAL	`inclusive`	-
+X3-H05-b	CONSTRUCT	C-COORD-GAP	-
+X5-H05-b	TREE-FORM	`at least` + `at most` sentences vs `between`	-
+X6-H05-b	TREE-FORM	`at least` + `at most` sentences vs `between`	-
+X1-H06-b	GENERAL	`dollars`	GENERAL `was`
+X2-H06-b	CONSTRUCT	C-R9-WRONG	wrong accept by a round 9 stage (drops `placed within the last 7 days`); ALIAS `placed`>property Order.date, `is for`>property Order.amount would be needed by ASM
+X3-H06-b	GENERAL	`was`	ALIAS `placed`>property Order.date; CONSTRUCT C-THING-VALUE (`an order of more than $500`: a thing standing for its amount, outside the schema per the implementation report)
+X5-H06-b	CONSTRUCT	C-DEF-COLON	ALIAS `placed`>property Order.date
+X1-H07-b	ALIAS	`belongs to`>relation Invoice.customer	TREE-FORM after the alias (right meaning, other tree)
+X4-H07-b	TREE-FORM	navigation from invoice vs `has` from customer	-
+X5-H07-b	TREE-FORM	navigation from invoice vs `has` from customer	-
+X1-H08-a	ALIAS	`belongs to`>relation Invoice.customer	-
+X2-H08-b	ALIAS	`belongs to`>relation Invoice.customer	-
+X3-H08-b	ALIAS	`belongs to`>relation Invoice.customer	-
+X5-H08-b	GENERAL	`exists`	-
+X1-H09-b	GENERAL	`was`	CONSTRUCT C-LAST-SEL (`last payment` for last payment date)
+X2-H09-b	PARAPHRASE	`last made a payment over 30 days ago`	-
+X3-H09-b	PARAPHRASE	`has not made a payment ..., judged by their last payment date being ...`	-
+X1-H10-a	CONSTRUCT	C-EVENT	event noun with `is made for an amount`
+X1-H10-b	CONSTRUCT	C-FRAME	`whenever`
+X2-H10-a	CONSTRUCT	C-EVENT	event clause with `with an amount ...`
+X2-H10-b	TREE-FORM	`there is a transfer request` (no `is requested`) vs the event clause; judged the literal reading	accepted by a round 9 stage
+X3-H10-a	CONSTRUCT	C-EVENT	event clause with `with an amount ...`
+X3-H10-b	CONSTRUCT	C-EVENT	event clause with `for more than ...`
+X5-H10-b	CONSTRUCT	C-COMPOUND-OF	spurious rival: `the account balance of the transfer request` also read with a context account
+X1-H11-b	ALIAS	`made`>relation Customer.payments	GENERAL `thirty`; CONSTRUCT C-REL-VERB-OBJ (relation verb with a counted object)
+X3-H11-a	CONSTRUCT	C-WHOSE-FILTER	-
+X1-H12-a	GENERAL	`add up to`	CONSTRUCT C-AGG
+X1-H12-b	GENERAL	`dollars`	CONSTRUCT C-AGG
+X2-H12-a	CONSTRUCT	C-AGG	-
+X2-H12-b	ALIAS	`for`>relation Order.product; `placed`>property Order.date	GENERAL `add up to`; CONSTRUCT C-AGG
+X3-H12-a	CONSTRUCT	C-AGG	-
+X3-H12-b	ALIAS	`for`>relation Order.product	CONSTRUCT C-PREP-POSS, C-AGG
+X1-H13-a	GENERAL	`has been`	CONSTRUCT C-DISTINCT
+X1-H13-b	CONSTRUCT	C-DISTINCT	-
+X2-H13-a	CONSTRUCT	C-DISTINCT	ALIAS `for`>relation Order.product
+X2-H13-b	CONSTRUCT	C-DISTINCT	-
+X3-H13-a	CONSTRUCT	C-DISTINCT	-
+X3-H13-b	CONSTRUCT	C-R9-WRONG	wrong accept by a round 9 stage (drops `among the product's orders`); CONSTRUCT C-DISTINCT
+X5-H13-b	CONSTRUCT	C-DISTINCT	-
+X1-H14-a	GENERAL	`switched to`	-
+X1-H14-b	CONSTRUCT	C-FRAME	`at the moment`
+X3-H14-b	GENERAL	`newly`	-
+X5-H14-b	CONSTRUCT	C-DEF-COLON	-
+X1-H15-a	CONSTRUCT	C-REL-REVERSE	-
+X2-H15-a	ALIAS	`by`>relation Order.customer	CONSTRUCT C-NEG-WINDOW (negated thing with a window and a further condition)
+X2-H15-b	CONSTRUCT	C-REL-REVERSE	-
+X3-H15-b	CONSTRUCT	C-REL-REVERSE	`not ... any`
+X1-H16-a	CONSTRUCT	C-PAIR	-
+X1-H16-b	CONSTRUCT	C-PAIR	PARAPHRASE `owns a pair of distinct invoices that match on`
+X2-H16-a	CONSTRUCT	C-PAIR	-
+X2-H16-b	GENERAL	`equal`	CONSTRUCT C-PAIR
+X3-H16-a	CONSTRUCT	C-PAIR	-
+X3-H16-b	GENERAL	`equal`	CONSTRUCT C-PAIR
+X2-H17-b	GENERAL	`has been`	-
+X3-H17-b	GENERAL	`has been`	-
+X1-H18-b	GENERAL	`dollars`	-
+X1-H19-a	CONSTRUCT	C-UNQUOTED	-
+X1-H19-b	CONSTRUCT	C-UNQUOTED	-
+X2-H19-b	ALIAS	`in`>property Branch.country	CONSTRUCT C-UNQUOTED
+X3-H19-b	ALIAS	`in`>property Branch.country	CONSTRUCT C-UNQUOTED
+X1-H20-b	GENERAL	`own`	ALIAS `costs`>property Item.cost
+X1-H21-a	ALIAS	`belongs to`>relation Order.customer (travel)	-
+X1-H21-b	GENERAL	`was`	ALIAS `placed by`>relation Order.customer (travel); CONSTRUCT C-IN-VALUE (`in the gold category`)
+X2-H21-b	ALIAS	`belongs to`>relation Order.customer (travel)	-
+X3-H21-b	ALIAS	`belongs to`>relation Order.customer (travel)	-
+X1-H22-b	GENERAL	`still`	CONSTRUCT C-IN-VALUE (`in reserved status`)
+X2-H22-b	ALIAS	`started`>property Rental.start date	-
+X1-H23-a	CONSTRUCT	C-ELLIPTIC-DIFF	-
+X1-H23-b	TREE-FORM	`has a car` + car's country vs navigated path	accepted by a round 9 stage
+X2-H23-b	GENERAL	`for` = `of`	unsafe entry; with it the statement is accepted with a context car (other tree)
+X3-H23-b	CONSTRUCT	C-ELLIPTIC-DIFF	-
+X4-H23-a	TREE-FORM	`has a car` + car's country vs navigated path	-
+X4-H23-b	TREE-FORM	`has a car` + car's country vs navigated path	-
+X1-H24-a	ALIAS	`in`>property Airport.country	CONSTRUCT C-UNQUOTED
+X1-H24-b	CONSTRUCT	C-UNQUOTED	CONSTRUCT C-REL-VERB-OBJ (`departs from an airport located in ...`)
+X2-H24-b	ALIAS	`originates from`>relation Flight.origin; `in`>property Airport.country	CONSTRUCT C-UNQUOTED, C-REL-VERB-OBJ
+X3-H24-b	ALIAS	`in`>property Airport.country	CONSTRUCT C-UNQUOTED, C-REL-VERB-OBJ
+X1-H25-a	CONSTRUCT	C-COUNT-CMP	-
+X1-H25-b	PARAPHRASE	`carries a passenger count larger than`	-
+X2-H25-a	ALIAS	`on`>relation Flight.passengers	CONSTRUCT C-PREP-POSS
+X2-H25-b	CONSTRUCT	C-COUNT-CMP	-
+X3-H25-b	CONSTRUCT	C-COUNT-CMP	-
+X1-H26-a	GENERAL	`add up to`	-
+X1-H26-b	GENERAL	`combined`	CONSTRUCT C-AGG (`has items whose combined cost`)
+X2-H26-a	ALIAS	`in`>relation Item.order	CONSTRUCT C-PREP-POSS
+X2-H26-b	PARAPHRASE	`the items in an order cost more in total than`	-
+X3-H26-b	ALIAS	`in`>relation Item.order	CONSTRUCT C-PREP-POSS
+X1-H27-a	CONSTRUCT	C-PAIR	GENERAL `share`
+X1-H27-b	CONSTRUCT	C-PAIR	PARAPHRASE `some pair of distinct open rentals involves one car`
+X2-H27-a	CONSTRUCT	C-PAIR	-
+X2-H27-b	CONSTRUCT	C-PAIR	`on two open rentals at once`
+X3-H27-a	CONSTRUCT	C-PAIR	-
+X3-H27-b	CONSTRUCT	C-PAIR	-
+X6-H27-b	TREE-FORM	from the car's side (`has` via rentals) vs `same(car)`; noted in the key	-
+X1-H28-b	GENERAL	`yes`	-
+X3-H28-b	GENERAL	`yes`	-
+X4-H28-b	TREE-FORM	zero count with `qualified equal to yes` vs `qualified`	-
+X5-H28-b	CONSTRUCT	C-NONE-OF	`none of the Ys of X`
+X1-H29-a	CONSTRUCT	C-NAME-APPOS	-
+X2-H29-b	CONSTRUCT	C-NAME-APPOS	-
+X3-H29-a	CONSTRUCT	C-NAME-APPOS	-
+X5-H29-a	CONSTRUCT	C-NAME-QUOTED	-
+X5-H29-b	CONSTRUCT	C-NAME-QUOTED	-
+X6-H29-b	CONSTRUCT	C-NAME-APPOS	-
+X1-H30-a	GENERAL	`years old` after a number	CONSTRUCT C-NAME-APPOS (`the pet named Max`)
+X1-H30-b	CONSTRUCT	C-NAME-COMMA	read as a person Max who has a pet: ambiguous
+X2-H30-a	GENERAL	`years old` after a number	CONSTRUCT C-NAME-APPOS
+X2-H30-b	CONSTRUCT	C-NAME-COMMA	read as a person Max who has a pet: ambiguous
+X3-H30-a	GENERAL	`years old` after a number	CONSTRUCT C-NAME-APPOS
+X4-H30-b	GENERAL	`years old` after a number	-
+X5-H30-a	CONSTRUCT	C-NAME-QUOTED	-
+X5-H30-b	CONSTRUCT	C-NAME-QUOTED	-
+X6-H30-b	CONSTRUCT	C-NAME-APPOS	-
+X1-H31-a	GENERAL	`years old` after a number	CONSTRUCT C-NAME-APPOS (`the person named Iris`)
+X1-H31-b	CONSTRUCT	C-NAME-COMMA	ambiguous
+X2-H31-a	GENERAL	`years old` after a number	CONSTRUCT C-NAME-APPOS
+X2-H31-b	CONSTRUCT	C-NAME-COMMA	ambiguous
+X3-H31-a	GENERAL	`years old` after a number	CONSTRUCT C-NAME-APPOS
+X4-H31-b	GENERAL	`years old` after a number	-
+X5-H31-a	CONSTRUCT	C-NAME-QUOTED	-
+X5-H31-b	CONSTRUCT	C-NAME-QUOTED	-
+X6-H31-b	CONSTRUCT	C-NAME-APPOS	-
+X1-H32-a	CONSTRUCT	C-NAME-APPOS	-
+X1-H32-b	GENERAL	`nobody`	CONSTRUCT C-NAME-COMMA (with `nobody` fixed: wrong accept, `the company has an employee W`)
+X2-H32-a	CONSTRUCT	C-NAME-APPOS	-
+X2-H32-b	CONSTRUCT	C-EMPTY	CONSTRUCT C-NAME-COMMA
+X3-H32-a	CONSTRUCT	C-NAME-APPOS	-
+X3-H32-b	CONSTRUCT	C-EMPTY	-
+X4-H32-b	CONSTRUCT	C-EMPTY	-
+X5-H32-a	CONSTRUCT	C-NAME-QUOTED	-
+X5-H32-b	GENERAL	`zero`	CONSTRUCT C-NAME-QUOTED
+X6-H32-b	CONSTRUCT	C-NAME-APPOS	-
+X1-H33-a	CONSTRUCT	C-HAS-AS	CONSTRUCT C-NAME-APPOS
+X1-H33-b	CONSTRUCT	C-NAME-APPOS	also C-NAME-COMMA
+X2-H33-a	CONSTRUCT	C-NAME-APPOS	-
+X3-H33-a	CONSTRUCT	C-NAME-APPOS	-
+X3-H33-b	CONSTRUCT	C-NAME-APPOS	-
+X5-H33-a	CONSTRUCT	C-NAME-QUOTED	-
+X5-H33-b	CONSTRUCT	C-NAME-QUOTED	CONSTRUCT C-REL-NAMED-OBJ (with names typed: wrong accept, `has the employer Initech`)
+X6-H33-b	CONSTRUCT	C-NAME-APPOS	-
+X1-H34-a	CONSTRUCT	C-NAME-APPOS	-
+X2-H34-a	CONSTRUCT	C-NAME-APPOS	-
+X2-H34-b	CONSTRUCT	C-NAME-COMMA	wrong accept (Luna read as a person who has a pet); CONSTRUCT C-COORD-GAP
+X3-H34-a	CONSTRUCT	C-NAME-APPOS	-
+X5-H34-a	CONSTRUCT	C-NAME-QUOTED	-
+X5-H34-b	CONSTRUCT	C-NAME-QUOTED	-
+X6-H34-b	CONSTRUCT	C-NAME-APPOS	-
+X1-H35-a	GENERAL	`years old` after a number	CONSTRUCT C-NAME-APPOS, C-COORD-GAP
+X1-H35-b	CONSTRUCT	C-NAME-COMMA	CONSTRUCT C-COORD-GAP
+X2-H35-a	GENERAL	`years old` after a number	CONSTRUCT C-NAME-APPOS
+X2-H35-b	GENERAL	`him`	CONSTRUCT C-NAME-COMMA, C-COORD-GAP
+X3-H35-a	GENERAL	`years old` after a number	CONSTRUCT C-NAME-APPOS
+X3-H35-b	AMBIGUOUS	`has 30 people`: size or number of employees	-
+X4-H35-b	GENERAL	`years old` after a number	-
+X5-H35-a	CONSTRUCT	C-NAME-QUOTED	-
+X5-H35-b	CONSTRUCT	C-NAME-QUOTED	-
+X6-H35-b	CONSTRUCT	C-NAME-APPOS	-
+X1-H36-a	CONSTRUCT	C-NAME-APPOS	CONSTRUCT C-COORD-GAP
+X1-H36-b	CONSTRUCT	C-NAME-COMMA	CONSTRUCT C-COORD-GAP
+X2-H36-a	CONSTRUCT	C-NAME-APPOS	-
+X2-H36-b	CONSTRUCT	C-NAME-COMMA	CONSTRUCT C-COORD-GAP
+X3-H36-a	CONSTRUCT	C-NAME-APPOS	-
+X3-H36-b	AMBIGUOUS	`with 40 people`: size or number of employees	-
+X5-H36-a	CONSTRUCT	C-NAME-QUOTED	-
+X5-H36-b	CONSTRUCT	C-NAME-QUOTED	-
+X6-H36-b	CONSTRUCT	C-NAME-APPOS	-
+X1-H37-a	CONSTRUCT	C-NAME-APPOS	wrong accept (name dropped, `whose` filter attached to a separate pet); CONSTRUCT C-WHOSE-FILTER
+X1-H37-b	CONSTRUCT	C-AMONG	CONSTRUCT C-NAME-APPOS
+X2-H37-a	CONSTRUCT	C-NAME-APPOS	-
+X2-H37-b	ALIAS	`cats`>value Pet.kind=cat	CONSTRUCT C-NAME-COMMA, C-REL-VERB-OBJ (`owns three cats`)
+X3-H37-a	CONSTRUCT	C-NAME-APPOS	wrong accept (name dropped, `whose` filter attached to a separate pet); CONSTRUCT C-WHOSE-FILTER
+X3-H37-b	ALIAS	`cats`>value Pet.kind=cat	CONSTRUCT C-REL-VERB-OBJ (`owns exactly three cats`)
+X4-H37-a	CONSTRUCT	C-EQ-FILTER	-
+X4-H37-b	ALIAS	`cats`>value Pet.kind=cat	-
+X5-H37-a	CONSTRUCT	C-NAME-QUOTED	-
+X5-H37-b	CONSTRUCT	C-NAME-QUOTED	-
+X6-H37-b	CONSTRUCT	C-NAME-APPOS	-
+X1-H38-a	CONSTRUCT	C-NAME-APPOS	CONSTRUCT C-NONE-OF (`, and none of Dan's pets is a dog`)
+X1-H38-b	CONSTRUCT	C-NONE-OF	`no pet of his`; CONSTRUCT C-NAME-COMMA
+X2-H38-a	CONSTRUCT	C-NAME-APPOS	-
+X2-H38-b	ALIAS	`dogs`>value Pet.kind=dog	CONSTRUCT C-NAME-COMMA, C-VALUE-NOUN (`owns no dogs`)
+X3-H38-a	CONSTRUCT	C-NAME-APPOS	-
+X4-H38-a	CONSTRUCT	C-EQ-FILTER	-
+X4-H38-b	ALIAS	`dogs`>value Pet.kind=dog	CONSTRUCT C-VALUE-NOUN (`has no dogs`)
+X5-H38-a	CONSTRUCT	C-NAME-QUOTED	-
+X5-H38-b	CONSTRUCT	C-NAME-QUOTED	-
+X6-H38-b	CONSTRUCT	C-NAME-APPOS	-
+X1-H39-a	CONSTRUCT	C-NAME-APPOS	-
+X1-H39-b	GENERAL	`share`	CONSTRUCT C-NAME-COMMA (two pets without labels)
+X2-H39-a	CONSTRUCT	C-NAME-APPOS	-
+X2-H39-b	CONSTRUCT	C-NAME-COMMA	two things of one type without labels
+X3-H39-a	CONSTRUCT	C-NAME-APPOS	-
+X5-H39-a	CONSTRUCT	C-NAME-QUOTED	-
+X5-H39-b	CONSTRUCT	C-NAME-QUOTED	-
+X6-H39-b	CONSTRUCT	C-NAME-APPOS	-
+X1-H40-a	CONSTRUCT	C-NAME-APPOS	`the pet named Bruno`
+X1-H40-b	CONSTRUCT	C-NAME-APPOS	also C-NAME-COMMA; CONSTRUCT C-REL-CLAUSE (`, who works for ..., which has ...`)
+X2-H40-a	CONSTRUCT	C-NAME-APPOS	-
+X2-H40-b	CONSTRUCT	C-NAME-APPOS	also C-NAME-COMMA; CONSTRUCT C-REL-NAMED-OBJ, C-COORD-GAP
+X3-H40-a	CONSTRUCT	C-NAME-APPOS	-
+X3-H40-b	CONSTRUCT	C-NAME-APPOS	AMBIGUOUS `has 500 people`
+X4-H40-b	CONSTRUCT	C-REL-NAMED-OBJ	wrong accept (`Ivy owns Bruno`: Bruno read as an unnamed pet B, name lost)
+X5-H40-a	CONSTRUCT	C-NAME-QUOTED	-
+X5-H40-b	CONSTRUCT	C-NAME-QUOTED	CONSTRUCT C-REL-NAMED-OBJ (with names typed: wrong accept)
+X6-H40-b	CONSTRUCT	C-NAME-APPOS	CONSTRUCT C-REL-NAMED-OBJ (with names typed: wrong accept, `has the pet Bruno`)

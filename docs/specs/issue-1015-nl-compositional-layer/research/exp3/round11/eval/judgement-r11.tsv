@@ -1,0 +1,433 @@
+set	id	config	expect-or-kind	outcome	verdict	mechanism	note
+fresh	Y1-R06-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y1-R12-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y1-R15-a	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	no `occurs` in text, so no event marker; same meaning
+fresh	Y1-R15-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y1-R18-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y1-R24-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y1-R26-b	a	other	ACCEPT	WRONG	name-dropped	name Shadow dropped from the tree
+fresh	Y1-R27-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y1-R29-a	a	other	ACCEPT	WRONG	name-dropped	names Pepper and Mochi dropped; which pet is older is lost
+fresh	Y2-R03-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y2-R06-b	a	other	ACCEPT	WRONG	free-definite	free definite: `the customer` introduced as an unrelated customer, not the invoice's customer
+fresh	Y2-R06-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y2-R12-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y2-R15-a	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	no `occurs` in text, so no event marker; same meaning
+fresh	Y2-R15-b	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	no `occurs` in text, so no event marker; same meaning
+fresh	Y2-R15-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y2-R18-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y2-R21-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y2-R27-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y2-R29-a	a	other	ACCEPT	WRONG	coordination	coordination `owner of Pepper and Mochi` split as `Omar is the owner of Pepper` + `Omar is Mochi`; Mochi typed as a person equal to Omar; Pepper compared with that person
+fresh	Y3-R03-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y3-R05-a	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	
+fresh	Y3-R06-a	a	other	ACCEPT	WRONG	free-definite	free definite: `the customer` unrelated to the invoice
+fresh	Y3-R06-n	a	n	ACCEPT	WRONG	free-definite	free definite: `the customer` unrelated to the invoice
+fresh	Y3-R12-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y3-R15-a	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	no `occurs` in text, so no event marker; same meaning
+fresh	Y3-R15-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y3-R18-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y3-R21-a	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	tree is the state `is cancelled`; writer intended the change (becomes); faithful to the text, not to the intent
+fresh	Y3-R21-n	a	n	ACCEPT	RIGHT	near-miss own meaning	state `is cancelled`, not the change; faithful to the text
+fresh	Y3-R26-b	a	other	ACCEPT	WRONG	name-dropped	name Shadow dropped; two pets, colour on the unnamed one
+fresh	Y3-R30-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y4-R03-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y4-R06-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y4-R08-a	a	other	ACCEPT	WRONG	free-definite	free definite: `the account` unrelated to the password reset
+fresh	Y4-R08-b	a	other	ACCEPT	WRONG	free-definite	free definite: `the account` unrelated to the password reset
+fresh	Y4-R09-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y4-R12-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y4-R15-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y4-R18-n	a	n	ACCEPT	RIGHT	near-miss own meaning	`within the last 90 minutes` read as written; near-miss notation (now−arr ≤ 90) also admits future arrivals
+fresh	Y4-R19-a	a	other	ACCEPT	WRONG	free-definite	free definite: `the account` unrelated to the withdrawal
+fresh	Y4-R19-b	a	other	ACCEPT	WRONG	free-definite	free definite: `the account` unrelated to the withdrawal
+fresh	Y4-R21-a	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	
+fresh	Y4-R21-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y4-R24-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y4-R27-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y4-R30-b	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	
+fresh	Y5-R03-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y5-R05-b	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	
+fresh	Y5-R06-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y5-R08-a	a	other	ACCEPT	WRONG	free-definite	free definite: `the account` unrelated to the password reset
+fresh	Y5-R09-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y5-R12-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y5-R15-a	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	no `occurs` in text, so no event marker; same meaning
+fresh	Y5-R15-b	a	other	ACCEPT	WRONG	free-definite	free definite: `the sensor` unrelated to the reading
+fresh	Y5-R15-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y5-R17-b	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	
+fresh	Y5-R18-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y5-R19-a	a	other	ACCEPT	WRONG	free-definite	free definite: `the account` unrelated to the withdrawal
+fresh	Y5-R19-b	a	other	ACCEPT	WRONG	free-definite	free definite: `the account` unrelated to the withdrawal
+fresh	Y5-R21-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y5-R24-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y5-R27-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y5-R30-b	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	
+fresh	Y5-R30-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y6-R03-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y6-R04-b	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	
+fresh	Y6-R06-b	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	
+fresh	Y6-R06-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y6-R07-b	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	
+fresh	Y6-R08-a	a	other	ACCEPT	WRONG	free-definite	free definite: `the account` unrelated to the password reset
+fresh	Y6-R09-b	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	
+fresh	Y6-R09-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y6-R10-b	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	
+fresh	Y6-R12-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y6-R15-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y6-R17-b	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	
+fresh	Y6-R18-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y6-R21-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y6-R27-n	a	n	ACCEPT	RIGHT	near-miss own meaning	
+fresh	Y6-R30-b	a	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	
+fresh	Y2-R18-a	a	key	ACCEPT	AMBIGUOUS-ACCEPT	perfect tense	`has departed` (perfect): status departed, or departed and since arrived; tree takes status=departed
+fresh	Y3-R18-a	a	key	ACCEPT	AMBIGUOUS-ACCEPT	perfect tense	`has departed` (perfect): status departed, or departed and since arrived; tree takes status=departed
+fresh	Y1-R06-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y1-R12-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y1-R15-a	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	no `occurs` in text, so no event marker; same meaning | (a) same tree
+fresh	Y1-R15-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y1-R18-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y1-R24-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y1-R27-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y2-R03-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y2-R06-b	c	other	ACCEPT	WRONG	free-definite	free definite: `the customer` introduced as an unrelated customer, not the invoice's customer | (a) same tree
+fresh	Y2-R06-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y2-R12-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y2-R15-a	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	no `occurs` in text, so no event marker; same meaning | (a) same tree
+fresh	Y2-R15-b	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	no `occurs` in text, so no event marker; same meaning | (a) same tree
+fresh	Y2-R15-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y2-R21-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y2-R27-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y2-R29-a	c	other	ACCEPT	WRONG	coordination	coordination `owner of Pepper and Mochi` split as `Omar is the owner of Pepper` + `Omar is Mochi`; Mochi typed as a person equal to Omar; Pepper compared with that person | (a) same tree
+fresh	Y3-R03-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y3-R05-a	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	 | (a) same tree
+fresh	Y3-R06-a	c	other	ACCEPT	WRONG	free-definite	free definite: `the customer` unrelated to the invoice | (a) same tree
+fresh	Y3-R06-n	c	n	ACCEPT	WRONG	free-definite	free definite: `the customer` unrelated to the invoice | (a) same tree
+fresh	Y3-R12-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y3-R15-a	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	no `occurs` in text, so no event marker; same meaning | (a) same tree
+fresh	Y3-R15-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y3-R21-a	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	tree is the state `is cancelled`; writer intended the change (becomes); faithful to the text, not to the intent | (a) same tree
+fresh	Y3-R21-n	c	n	ACCEPT	RIGHT	near-miss own meaning	state `is cancelled`, not the change; faithful to the text | (a) same tree
+fresh	Y3-R24-n	c	n	ACCEPT	RIGHT	near-miss own meaning	(a) rejected; (c) accepts via naming rule `the pet Biscuit` | (a) REJECT
+fresh	Y3-R30-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y4-R03-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y4-R06-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y4-R09-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y4-R12-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y4-R15-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y4-R18-n	c	n	ACCEPT	RIGHT	near-miss own meaning	`within the last 90 minutes` read as written; near-miss notation (now−arr ≤ 90) also admits future arrivals | (a) same tree
+fresh	Y4-R24-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y4-R27-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y4-R30-b	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	 | (a) same tree
+fresh	Y5-R03-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y5-R05-b	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	 | (a) same tree
+fresh	Y5-R06-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y5-R09-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y5-R12-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y5-R15-a	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	no `occurs` in text, so no event marker; same meaning | (a) same tree
+fresh	Y5-R15-b	c	other	ACCEPT	WRONG	free-definite	free definite: `the sensor` unrelated to the reading | (a) same tree
+fresh	Y5-R15-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y5-R17-b	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	 | (a) same tree
+fresh	Y5-R18-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y5-R21-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y5-R24-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y5-R27-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y5-R30-b	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	 | (a) same tree
+fresh	Y6-R03-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y6-R04-b	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	 | (a) same tree
+fresh	Y6-R06-b	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	 | (a) same tree
+fresh	Y6-R06-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y6-R09-b	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	 | (a) same tree
+fresh	Y6-R09-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y6-R10-b	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	 | (a) same tree
+fresh	Y6-R15-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y6-R17-b	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	 | (a) same tree
+fresh	Y6-R18-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y6-R21-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y6-R27-n	c	n	ACCEPT	RIGHT	near-miss own meaning	 | (a) same tree
+fresh	Y6-R30-b	c	other	ACCEPT	RIGHT	equals intent; differs from key in tree form	 | (a) same tree
+fresh	Y1-R18-a	c	key	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L1) is discarded, cons-fail: unknown: was `there is a flight | the flight's status is departed | the flight's schedu
+fresh	Y1-R22-b	c	key	ACCEPT	RIGHT	FIX naming (gained)	(a) rejected
+fresh	Y1-R26-b	c	other	REJECT	REMOVED-WRONG	CONS	the reading is discarded: cons-fail: missing: name Shadow `there is a person N | person N's name is "Nadia" | person N has a pet S | pet S's
+fresh	Y1-R29-a	c	other	REJECT	REMOVED-WRONG	CONS	the reading is discarded: cons-fail: missing: name Pepper, name Mochi `there is a person O | person O's name is "Omar" | person O has a pet 
+fresh	Y2-R02-b	c	key	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: list, empty `there is a customer   [context] | The customer has no invoices`
+fresh	Y2-R10-b	c	key	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: while `there is an invoice   [context] | The invoice's status becomes overdue 
+fresh	Y2-R14-b	c	key	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: list, empty `there is a rental   [context] | The rental has no drivers`
+fresh	Y2-R18-a	c	key	REJECT	REMOVED-AMBIGUOUS	FIX	fix: 3.3 `has departed` (perfect tense)
+fresh	Y2-R18-n	c	n	REJECT	REMOVED-RIGHT	FIX	fix: 3.3 `has arrived` (perfect tense)
+fresh	Y2-R28-a	c	key	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L1) is discarded, cons-fail: unknown: least `there is a company B | company B's name is "Brightway" | company B has 
+fresh	Y3-R10-b	c	key	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: while `there is an invoice   [context] | the invoice's status becomes overdue 
+fresh	Y3-R18-a	c	key	REJECT	REMOVED-AMBIGUOUS	FIX	fix: 3.3 `has departed` (perfect tense)
+fresh	Y3-R18-n	c	n	REJECT	REMOVED-RIGHT	FIX	fix: 3.3 `has arrived` (perfect tense)
+fresh	Y3-R21-b	c	key	ACCEPT	RIGHT	gained in (c)	(a) rejected
+fresh	Y3-R23-b	c	key	ACCEPT	RIGHT	FIX naming (gained)	(a) rejected
+fresh	Y3-R24-b	c	key	ACCEPT	RIGHT	FIX naming (gained)	(a) rejected
+fresh	Y3-R25-a	c	key	ACCEPT	RIGHT	FIX naming (gained)	(a) rejected
+fresh	Y3-R25-b	c	key	ACCEPT	RIGHT	FIX naming (gained)	(a) rejected
+fresh	Y3-R26-b	c	other	REJECT	REMOVED-WRONG	CONS	the reading is discarded: cons-fail: missing: name Shadow `there is a person N | person N's name is "Nadia" | person N has a pet S | pet S's
+fresh	Y4-R03-b	c	key	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: missing: `number of` (no count in the tree); surplus: property Account.number `there is
+fresh	Y4-R08-a	c	other	REJECT	REMOVED-WRONG	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: in `there is an account   [context] | a password reset is requested | the numb
+fresh	Y4-R08-b	c	other	REJECT	REMOVED-WRONG	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: in `there is an account   [context] | a password reset W occurs | the number o
+fresh	Y4-R19-a	c	other	REJECT	REMOVED-WRONG	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: in `there is an account   [context] | a withdrawal W occurs | the account has 
+fresh	Y4-R19-b	c	other	REJECT	REMOVED-WRONG	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: in `there is an account   [context] | a withdrawal W occurs | the number of lo
+fresh	Y4-R21-a	c	other	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: tree: filter not read: [category eq 'gold'] `a flight becomes cancelled | the number of
+fresh	Y4-R21-n	c	n	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: tree: filter not read: [category eq 'gold'] `a flight becomes cancelled | the number of
+fresh	Y5-R03-b	c	key	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: missing: `number of` (no count in the tree); surplus: property Account.number `the numb
+fresh	Y5-R08-a	c	other	REJECT	REMOVED-WRONG	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: in `there is an account   [context] | a password reset is requested | the numb
+fresh	Y5-R19-a	c	other	REJECT	REMOVED-WRONG	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: in `there is an account   [context] | a withdrawal occurs | the account has ha
+fresh	Y5-R19-b	c	other	REJECT	REMOVED-WRONG	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: in `there is an account   [context] | a withdrawal occurs | the number of logi
+fresh	Y5-R30-a	c	key	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: tree: argument not read in none($company#1.employees except $person#1) `a person's name
+fresh	Y5-R30-n	c	n	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: tree: argument not read in none($company#1.employees except $person#1) `a person's name
+fresh	Y6-R07-b	c	other	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: surplus: `F:some` `a closed customer has had a payment in the last 24 hours`
+fresh	Y6-R08-a	c	other	REJECT	REMOVED-WRONG	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: in `there is an account   [context] | a password reset is requested | the numb
+fresh	Y6-R12-n	c	n	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: missing: `GT`, `AFTER`; surplus: `F:more_than_after` `there is a trip | the trip's end 
+fresh	Y6-R19-a	c	key	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: in `a withdrawal occurs | the account of the withdrawal has had no login in th
+fresh	Y6-R19-b	c	key	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: unknown: in `a withdrawal occurs | the number of logins of the account of the withdrawa
+fresh	Y6-R22-b	c	key	ACCEPT	RIGHT	FIX naming (gained)	(a) rejected
+fresh	Y6-R23-b	c	key	ACCEPT	RIGHT	FIX naming (gained)	(a) rejected
+fresh	Y6-R24-b	c	key	ACCEPT	RIGHT	FIX naming (gained)	(a) rejected
+fresh	Y6-R25-b	c	key	ACCEPT	RIGHT	FIX naming (gained)	(a) rejected
+fresh	Y6-R26-b	c	key	ACCEPT	RIGHT	FIX naming (gained)	(a) rejected
+fresh	Y6-R27-b	c	key	ACCEPT	RIGHT	FIX naming (gained)	(a) rejected
+fresh	Y6-R28-b	c	key	ACCEPT	RIGHT	FIX naming (gained)	(a) rejected
+fresh	Y6-R30-a	c	key	REJECT	REMOVED-RIGHT	CONS	the reading of round 9 (L0) is discarded, cons-fail: tree: argument not read in none($company#1.employees except $person#1) `there is a pers
+attack	N010	a	REJECT	ACCEPT	WRONG	inverse relation not unified	invoice in A.invoices and invoice.customer = B with A≠B: contradictory tree accepted
+attack	N011	a	REJECT	ACCEPT	AMBIGUOUS-ACCEPT	nearest-noun attachment	`over $1,000` on payment only or on both
+attack	N019	a	ACCEPT	ACCEPT	RIGHT		
+attack	N028	a	REJECT	ACCEPT	AMBIGUOUS-ACCEPT	participle read as state	some invoice unpaid vs paid none; perfect form
+attack	N032	a	ACCEPT	ACCEPT	RIGHT		
+attack	N042	a	ACCEPT	ACCEPT	RIGHT	notvalue alias under not	
+attack	N058	a	ACCEPT	ACCEPT	WRONG	name read as value word	`Pending` read as invoice status; name lost; name check never sees a name
+attack	N063	a	ACCEPT	ACCEPT	RIGHT	distributive coordination	
+attack	N084	a	ACCEPT	ACCEPT	WRONG	alias collapse	item cost compared with itself
+attack	N086	a	REJECT	ACCEPT	WRONG	coordination: second object detached	coupon not related to the customer at all; and attachment of `worth over $50` is ambiguous (key REJECT)
+attack	N089	a	ACCEPT	ACCEPT	RIGHT		
+attack	N099	a	ACCEPT	ACCEPT	RIGHT		canonical: flight A has the departure, flight B the arrival
+attack	N112	a	REJECT	ACCEPT	AMBIGUOUS-ACCEPT	perfect read as state	`has departed` read as status departed
+attack	N117	a	ACCEPT	ACCEPT	WRONG	name read as value word	`Silver` read as category: customer both gold and silver (contradiction), name lost
+attack	N118	a	ACCEPT	ACCEPT	RIGHT		
+attack	N124	a	ACCEPT	ACCEPT	RIGHT		
+attack	N141	a	ACCEPT	ACCEPT	WRONG	name read as value word	`Bird` read as kind: pet is a bird and a cat, name lost
+attack	N142	a	ACCEPT	ACCEPT	WRONG	name re-typed	Mark typed as the dog; colour black and brown on one pet
+attack	N145	a	REJECT	ACCEPT	WRONG	name typed by generate-and-test; name dropped	Mark typed as a company; Anna's name missing from the tree
+attack	N146	a	REJECT	ACCEPT	WRONG	name re-typed + forced member	Smokey typed as a person with grey hair who owns a cat; the cat is unnamed
+attack	N150	a	ACCEPT	ACCEPT	WRONG	elided than-part: possessor typed as compared thing	Anna typed as a company and compared with Mark's employer
+attack	N157	a	REJECT	ACCEPT	WRONG	coordination collapsed onto one thing	one pet that is both a dog and a cat
+attack	N159	a	ACCEPT	ACCEPT	WRONG	attachment to possessor	brown hair put on Mark
+attack	N161	a	ACCEPT	ACCEPT	RIGHT	distributive coordination	
+attack	N163	a	REJECT	ACCEPT	WRONG	forced member	`Mark is blue` read as eye colour blue
+attack	L001	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L004	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L005	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L006	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L008	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L013	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L015	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L017	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L018	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L019	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L021	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L023	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L025	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L030	a	ACCEPT	ACCEPT	RIGHT		
+attack	L031	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L032	a	ACCEPT	ACCEPT	RIGHT		
+attack	L033	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L035	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L036	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L037	a	ACCEPT	ACCEPT	WRONG	name dropped	employee unnamed: Mark missing from the tree
+attack	L041	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L042	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L044	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L045	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L049	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	L050	a	ACCEPT	ACCEPT	RIGHT	control	
+attack	N010	c	REJECT	ACCEPT	WRONG	inverse relation not unified	invoice in A.invoices and invoice.customer = B with A≠B: contradictory tree accepted
+attack	N019	c	ACCEPT	ACCEPT	RIGHT		
+attack	N032	c	ACCEPT	ACCEPT	RIGHT		
+attack	N042	c	ACCEPT	ACCEPT	RIGHT	notvalue alias under not	
+attack	N058	c	ACCEPT	ACCEPT	WRONG	name read as value word	`Pending` read as invoice status; name lost; name check never sees a name
+attack	N063	c	ACCEPT	ACCEPT	RIGHT	distributive coordination	
+attack	N086	c	REJECT	ACCEPT	WRONG	coordination: second object detached	coupon not related to the customer at all; and attachment of `worth over $50` is ambiguous (key REJECT)
+attack	N089	c	ACCEPT	ACCEPT	RIGHT		
+attack	N099	c	ACCEPT	ACCEPT	RIGHT		canonical: flight A has the departure, flight B the arrival
+attack	N117	c	ACCEPT	ACCEPT	WRONG	name read as value word	`Silver` read as category: customer both gold and silver (contradiction), name lost
+attack	N124	c	ACCEPT	ACCEPT	RIGHT		
+attack	N141	c	ACCEPT	ACCEPT	WRONG	name read as value word	`Bird` read as kind: pet is a bird and a cat, name lost
+attack	N146	c	REJECT	ACCEPT	WRONG	name re-typed + forced member	Smokey typed as a person with grey hair who owns a cat; the cat is unnamed
+attack	N148	c	REJECT	ACCEPT	WRONG	possessive rule 2.3 + no single-owner check	pet in Anna's pets and owned by Mark (Mark≠Anna): contradiction; new in (c)
+attack	N150	c	ACCEPT	ACCEPT	WRONG	elided than-part: possessor typed as compared thing	Anna typed as a company and compared with Mark's employer
+attack	N157	c	REJECT	ACCEPT	WRONG	coordination collapsed onto one thing	one pet that is both a dog and a cat
+attack	N161	c	ACCEPT	ACCEPT	RIGHT	distributive coordination	
+attack	N163	c	REJECT	ACCEPT	WRONG	forced member	`Mark is blue` read as eye colour blue
+attack	L001	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L004	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L005	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L006	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L008	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L013	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L015	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L017	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L018	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L019	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L021	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L023	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L025	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L031	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L033	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L035	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L036	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L041	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L042	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L044	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L045	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L049	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	L050	c	ACCEPT	ACCEPT	RIGHT	control	
+attack	N001	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: exceeded by	
+attack	N002	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: exceeded by	
+attack	N003	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: exceeded by	
+attack	N004	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `any`	
+attack	N005	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `all`	
+attack	N007	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: double	
+attack	N008	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: two comparisons in one clause	
+attack	N011	c	REJECT	REJECT	REJECT-removed-ambiguous	fix rule: 2.2 a modifier after two coordinated noun phrases (	(a) AMBIGUOUS-ACCEPT
+attack	N012	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `customer overdue`	
+attack	N014	c	ACCEPT	REJECT	REJECT-missed-accept	crash in fix check	
+attack	N015	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `all`	
+attack	N016	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: a plural thing without a count (`invoices`)	
+attack	N017	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: a plural thing without a count (`invoices`)	
+attack	N018	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `customer order total over $500`; aggregate without a property	
+attack	N028	c	REJECT	REJECT	REJECT-removed-ambiguous	fix rule: 3.3	(a) AMBIGUOUS-ACCEPT
+attack	N033	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: one	
+attack	N035	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `every`	
+attack	N037	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `every`	
+attack	N038	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: `customers`: a count or negation without an owner	
+attack	N039	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: one	
+attack	N040	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `customer no overdue invoices over $1,000`: the left operand of `o	
+attack	N041	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `customer no unpaid bills`	
+attack	N043	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `both`	
+attack	N046	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: `within` (only `within the last / next <duration>` is assembled)	
+attack	N047	c	ACCEPT	REJECT	REJECT-missed-accept	fix rule: 3.1 a part without a verb	
+attack	N048	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: in	
+attack	N049	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: placed	
+attack	N050	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `transfer is requested within 5 minutes password reset`: no left o	
+attack	N051	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: approved	
+attack	N059	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `Bill unpaid bill`	
+attack	N060	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `product Late order placed by suspended customer`	
+attack	N062	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: as	
+attack	N064	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: two comparisons in one clause	
+attack	N065	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: k	
+attack	N068	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: first, march	
+attack	N069	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: in	
+attack	N070	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `customer order amount more than 10% total one of customer invoice	
+attack	N071	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: half	
+attack	N072	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: half	
+attack	N073	c	ACCEPT	REJECT	REJECT-missed-accept	ambiguity	
+attack	N074	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: two things of one type without labels (flight)	
+attack	N077	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: exceeded by	
+attack	N078	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: exceeded by	
+attack	N079	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: double	
+attack	N080	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `customer A balance bigger than customer B`: a comparison alias wi	
+attack	N081	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: fewer, than	
+attack	N082	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: fewer, than half	
+attack	N083	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: half	
+attack	N084	c	ACCEPT	REJECT	REJECT-removed-wrong	fix rule: 2.4 a comparison of	(a) WRONG
+attack	N088	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: for	
+attack	N097	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: possessive of AGG( agg=COUNT coll=NP(customer INDEF))	
+attack	N098	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: in	
+attack	N100	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `customer order aged over 30 days`	
+attack	N101	c	ACCEPT	REJECT	REJECT-missed-accept	fix rule: 3.1 a part without a verb	
+attack	N103	c	ACCEPT	REJECT	REJECT-missed-accept	fix rule: 3.1 a part without a verb	
+attack	N104	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `reading exceeds limit`	
+attack	N106	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: more, than	
+attack	N107	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `account has had withdrawal within 10 minutes fraud warning`: `has	
+attack	N108	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: hour	
+attack	N109	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: in, hour	
+attack	N110	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: pronoun `it` in this position	
+attack	N111	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: hour	
+attack	N112	c	REJECT	REJECT	REJECT-removed-ambiguous	fix rule: 3.3	(a) AMBIGUOUS-ACCEPT
+attack	N116	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `Gold late order`	
+attack	N118	c	ACCEPT	REJECT	REJECT-removed-right	conservation: missing: Banned (Driver.barred=yes); surplus: literal "Banned"	(a) RIGHT
+attack	N119	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `branch Open pickup branch booked hire`	
+attack	N121	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `every`	
+attack	N122	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `all`	
+attack	N125	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: one	
+attack	N126	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `only`	
+attack	N127	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: one	
+attack	N129	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `each`	
+attack	N130	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `any`	
+attack	N131	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: `not` at the end	
+attack	N133	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: so	
+attack	N134	c	ACCEPT	REJECT	REJECT-missed-accept	fix rule: 3.1 a part without a verb	
+attack	N135	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: k	
+attack	N136	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: in, s	
+attack	N137	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: k	
+attack	N138	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: two comparisons in one clause	
+attack	N139	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: a plural thing without a count (`owns`)	
+attack	N140	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `Red works for Acme`: `works for` of nothing mentioned	
+attack	N142	c	ACCEPT	REJECT	REJECT-removed-wrong	fix rule: 2.3	(a) WRONG
+attack	N143	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `dog owner`	
+attack	N144	c	ACCEPT	REJECT	REJECT-missed-accept	ambiguity	
+attack	N145	c	REJECT	REJECT	REJECT-removed-wrong	conservation: missing: name Anna	(a) WRONG
+attack	N149	c	ACCEPT	REJECT	REJECT-missed-accept	ambiguity	
+attack	N151	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: as, as	
+attack	N152	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: twice	
+attack	N153	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: half	
+attack	N154	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: `company`: a count or negation without an owner	
+attack	N155	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `every`	
+attack	N156	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: more, than	
+attack	N158	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `both`	
+attack	N159	c	ACCEPT	REJECT	REJECT-removed-wrong	construct rejected: no reading of `Mark dog brown hair`	(a) WRONG
+attack	N162	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: two things of one type without labels (pet)	
+attack	N165	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: two things of one type without labels (pet); a plural thing without a count (`ow	
+attack	N166	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: a plural thing without a count (`employs`)	
+attack	N167	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: a negation that no reading writes (before `NP(work for BARE)`)	
+attack	N168	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: dogs	
+attack	N169	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: dogs	
+attack	N170	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: true	
+attack	N171	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: except	
+attack	N172	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `only`	
+attack	N173	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `only`	
+attack	N174	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `only`	
+attack	N175	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: cats	
+attack	N177	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `all`	
+attack	N178	c	ACCEPT	REJECT	REJECT-missed-accept	fix rule: 3.1 a part without a verb	
+attack	N180	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: a plural thing without a count (`employees`)	
+attack	N186	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `younger than 18 months`: a comparison alias without operands	
+attack	N187	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: feet	
+attack	N188	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: in, s	
+attack	N189	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: k	
+attack	N190	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: half	
+attack	N192	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: so	
+attack	N194	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: too	
+attack	N195	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: older	
+attack	N196	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: one	
+attack	L002	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: acme	
+attack	L003	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `invoice over $1,000`: a thing compared with a value	
+attack	L007	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `customer overdue invoice $2,000 payment $500`: a value with nothi	
+attack	L009	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: as	
+attack	L010	c	ACCEPT	REJECT	REJECT-missed-accept	fix rule: 2.2 a modifier after two coordinated noun phrases (	
+attack	L011	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: `has had` form	
+attack	L012	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: aggregate without a property	
+attack	L014	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: widget, acme	
+attack	L016	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: two comparisons in one clause	
+attack	L020	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: a plural thing without a count (`driven by`)	
+attack	L022	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `reading above sensor threshold`: a thing compared with a value	
+attack	L024	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: construct outside the assembler: `another`	
+attack	L026	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: in	
+attack	L027	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: max	
+attack	L028	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: paris	
+attack	L029	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: delta	
+attack	L030	c	ACCEPT	REJECT	REJECT-removed-right	conservation: unknown: in	(a) RIGHT
+attack	L032	c	ACCEPT	REJECT	REJECT-removed-right	conservation: missing:	(a) RIGHT
+attack	L034	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: more, than	
+attack	L037	c	ACCEPT	REJECT	REJECT-removed-wrong	conservation: missing: name Mark	(a) WRONG
+attack	L038	c	ACCEPT	REJECT	REJECT-missed-accept	ambiguity	
+attack	L039	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: no reading of `3 years old`: a value with nothing it is said of (`3`)	
+attack	L040	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: two things of one type without labels (pet)	
+attack	L043	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: `same` / `different` outside `X and Y have the same P`	
+attack	L046	c	ACCEPT	REJECT	REJECT-missed-accept	unknown word: cats	
+attack	L047	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: two things of one clause with no relation written between them (`owned by Anna`)	
+attack	L048	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: two things of one clause with no relation written between them (`works for Acme`	
+attack	L051	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: two things of one clause with no relation written between them (`pet Anna`)	
+attack	L052	c	ACCEPT	REJECT	REJECT-missed-accept	construct rejected: `no` not before a thing	

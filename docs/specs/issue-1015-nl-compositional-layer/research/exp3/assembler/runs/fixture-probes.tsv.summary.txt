@@ -1,0 +1,1 @@
+14 sentences, stages ASM, aliases /Users/mdproctor/claude/casehub/slots/232/wksp/specs/issue-1015-nl-compositional-layer/explorations/exp3/assembler/runs/fixture-aliases.tsv, variations -: ACCEPT 11, REJECT 3 (TIMEOUT 0, CRASH 0), missing 0, 1 s wall

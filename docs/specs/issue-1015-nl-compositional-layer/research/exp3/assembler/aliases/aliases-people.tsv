@@ -1,0 +1,59 @@
+people	individual	type	Person
+people	individuals	type	Person
+people	hair	property	Person.hair colour
+people	hair color	property	Person.hair colour
+people	eyes	property	Person.eye colour
+people	eye	property	Person.eye colour
+people	eye color	property	Person.eye colour
+people	blonde	value	Person.hair colour=blond
+people	ginger	value	Person.hair colour=red
+people	gray	value	Person.hair colour=grey
+people	brunette	value	Person.hair colour=brown
+people	tall	property	Person.height
+people	taller than	over	Person.height
+people	shorter than	under	Person.height
+people	owns	relation	Person.pets
+people	own	relation	Person.pets
+people	works for	relation	Person.employer
+people	work for	relation	Person.employer
+people	works at	relation	Person.employer
+people	work at	relation	Person.employer
+people	employed by	relation	Person.employer
+people	employed at	relation	Person.employer
+people	animal	type	Pet
+people	animals	type	Pet
+people	species	property	Pet.kind
+people	color	property	Pet.colour
+people	fur	property	Pet.colour
+people	fur colour	property	Pet.colour
+people	fur color	property	Pet.colour
+people	owned by	relation	Pet.owner
+people	firm	type	Company
+people	firms	type	Company
+people	business	type	Company
+people	businesses	type	Company
+people	organisation	type	Company
+people	organisations	type	Company
+people	organization	type	Company
+people	organizations	type	Company
+people	employs	relation	Company.employees
+people	employ	relation	Company.employees
+people	headcount	property	Company.size
+people	head count	property	Company.size
+people	bigger than	over	Company.size
+people	larger than	over	Company.size
+people	smaller than	under	Company.size
+people	older than	over	Person.age
+people	older than	over	Pet.age
+people	younger than	under	Person.age
+people	younger than	under	Pet.age
+people	years old	property	Person.age
+people	years old	property	Pet.age
+people	aged	property	Person.age
+people	aged	property	Pet.age
+people	named	property	Person.name
+people	named	property	Pet.name
+people	named	property	Company.name
+people	called	property	Person.name
+people	called	property	Pet.name
+people	called	property	Company.name

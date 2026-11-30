@@ -1,0 +1,21 @@
+run run4-ALL-ASM.tsv  key items: 79
+  ALL         n= 960 hit= 768 ( 80.0%)  other=  8 nokey= 7 rejected=163 ambiguous= 13 timeout= 1
+  FREE        n= 480 hit= 301 ( 62.7%)  other=  5 nokey= 1 rejected=163 ambiguous=  9 timeout= 1
+  SCHEMA      n= 480 hit= 467 ( 97.3%)  other=  3 nokey= 6 rejected=  0 ambiguous=  4 timeout= 0
+  phrasing-a  n= 480 hit= 411 ( 85.6%)  other=  2 nokey= 3 rejected= 56 ambiguous=  7 timeout= 1
+  phrasing-b  n= 480 hit= 357 ( 74.4%)  other=  6 nokey= 4 rejected=107 ambiguous=  6 timeout= 0
+  FREE/a      n= 240 hit= 176 ( 73.3%)  other=  2 nokey= 0 rejected= 56 ambiguous=  5 timeout= 1
+  FREE/b      n= 240 hit= 125 ( 52.1%)  other=  3 nokey= 1 rejected=107 ambiguous=  4 timeout= 0
+  SCHEMA/a    n= 240 hit= 235 ( 97.9%)  other=  0 nokey= 3 rejected=  0 ambiguous=  2 timeout= 0
+  SCHEMA/b    n= 240 hit= 232 ( 96.7%)  other=  3 nokey= 3 rejected=  0 ambiguous=  2 timeout= 0
+  W1          n= 160 hit=  97 ( 60.6%)  other=  2 nokey= 0 rejected= 58 ambiguous=  2 timeout= 1
+  W2          n= 160 hit= 105 ( 65.6%)  other=  1 nokey= 0 rejected= 50 ambiguous=  4 timeout= 0
+  W3          n= 160 hit=  99 ( 61.9%)  other=  2 nokey= 1 rejected= 55 ambiguous=  3 timeout= 0
+  W4          n= 160 hit= 156 ( 97.5%)  other=  0 nokey= 2 rejected=  0 ambiguous=  2 timeout= 0
+  W5          n= 160 hit= 155 ( 96.9%)  other=  3 nokey= 2 rejected=  0 ambiguous=  0 timeout= 0
+  W6          n= 160 hit= 156 ( 97.5%)  other=  0 nokey= 2 rejected=  0 ambiguous=  2 timeout= 0
+  near-miss ALL    n=157 rejected= 21 accepted-other=136 accepted-with-the-intent-tree=0
+  near-miss FREE   n= 78 rejected= 19 accepted-other= 59 accepted-with-the-intent-tree=0
+  near-miss SCHEMA n= 79 rejected=  2 accepted-other= 77 accepted-with-the-intent-tree=0
+  written /Users/mdproctor/claude/casehub/slots/232/wksp/specs/issue-1015-nl-compositional-layer/explorations/exp3/assembler/runs/run4-ALL-ASM-other.tsv (15), /Users/mdproctor/claude/casehub/slots/232/wksp/specs/issue-1015-nl-compositional-layer/explorations/exp3/assembler/runs/run4-ALL-ASM-nwrong.tsv (0)
+  base run3-ALL.tsv: accepted there, different here: 0; accepted here, rejected there: 33 ({'hit': 30, 'near-miss': 3})

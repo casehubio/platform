@@ -1,0 +1,30 @@
+R01	billing	an order's date is more than 2 years ago	cond
+R02	billing	there is a customer | the customer has no invoices	cond
+R03	billing	an account's number is "CH-0042"	cond
+R04	billing	an order's product's name is "Gizmo"	cond
+R05	billing	a product has an order | the product's category is "subscription" | the order's customer is closed	cond
+R06	billing	an invoice is pending | the invoice's due date is before the invoice's customer's last payment date	cond
+R07	billing	a payment's date is within the last 24 hours | the payment's customer is closed	cond
+R08	billing	a password reset is requested | the number of login failures of the password reset's account in the 10 minutes before the password reset is at least 3	cond
+R09	billing	a customer has an overdue invoice | the invoice's total is over the sum of the payment amounts of the customer	cond
+R10	billing	an invoice becomes overdue | the invoice's customer is closed	cond
+R11	billing	a customer is suspended | the number of payments of the customer with amount over $1,000 in the last 90 days is 0	cond
+R12	travel	there is a trip | the trip's end date is before the trip's start date	cond
+R13	travel	a flight's scheduled departure is within the next 2 hours	cond
+R14	travel	there is a rental | the rental has no drivers	cond
+R15	travel	a reading occurs | the reading's value is over the reading's sensor's threshold	cond
+R16	travel	a rental is open | the rental's drop-off branch's name is "Central"	cond
+R17	travel	a customer has a trip | the trip has a ticket | the ticket's price is over the customer's balance	cond
+R18	travel	a flight is departed | the flight's scheduled arrival is more than 90 minutes ago	cond
+R19	travel	a withdrawal occurs | the withdrawal's account has had no login in the 30 days before the withdrawal	cond
+R20	travel	there is a customer | the sum of the return amounts of the customer in the last 30 days is over the sum of the purchase amounts of the customer in the last 30 days	cond
+R21	travel	a flight becomes cancelled | the flight has at least 10 gold passengers	cond
+R22	people	there is a person G | person G's name is "Greta" | person G's eye colour is not brown	fact
+R23	people	there is a company N | company N's name is "Northwind" | company N's size is over 1000	fact
+R24	people	there is a pet B | pet B's name is "Biscuit" | pet B's age is under 1	fact
+R25	people	there is a pet K | pet K's name is "Kiwi" | pet K's kind is bird | pet K's owner's employer is inactive	fact
+R26	people	there is a person N | person N's name is "Nadia" | there is a pet S | pet S's name is "Shadow" | pet S's owner is person N | pet S is black | person N's hair colour is black	fact
+R27	people	there is a person V | person V's name is "Victor" | person V's height is at least 190 | person V's age is under 25	fact
+R28	people	there is a company B | company B's name is "Brightway" | company B has at least 2 inactive employees	fact
+R29	people	there is a person O | person O's name is "Omar" | there is a pet P | pet P's name is "Pepper" | there is a pet M | pet M's name is "Mochi" | pet P's owner is person O | pet M's owner is person O | pet P's age is over pet M's age	fact
+R30	people	there is a person F | person F's name is "Felix" | there is a company T | company T's name is "Tyrell" | person F's employer is company T | company T has no other employees	fact

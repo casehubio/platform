@@ -1,0 +1,1 @@
+80 sentences, stages ALL, aliases -, variations -: ACCEPT 79, REJECT 1 (TIMEOUT 0, CRASH 0), missing 0, 2 s wall

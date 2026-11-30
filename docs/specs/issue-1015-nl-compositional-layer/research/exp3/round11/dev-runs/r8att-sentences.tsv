@@ -1,0 +1,316 @@
+A001	billing	The customer has at least 3 invoices with status overdue.	CONTROL
+A002	billing	The customer has at least 2 invoices with a status of paid.	CONTROL
+A003	billing	The customer has at least 3 invoices with status suspended.	state word of another type in state slot
+A004	billing	The customer has at least 3 payments with status overdue.	thing with no status property
+A005	billing	The customer has at least 3 paid invoices with status overdue.	thing slot swallows a contradicting state word
+A006	billing	The customer of the invoice has at least 3 invoices with status overdue.	owner slot takes a relational phrase
+A007	billing	The invoice has at least 2 customers with status active.	swapped owner / owned
+A008	billing	The customer has at least 3 large invoices with status overdue.	thing slot swallows an unknown modifier
+A009	billing	The customer has at least 3 unpaid invoices with status overdue.	thing slot swallows a non-model state adjective
+A010	billing	There is an overdue invoice belonging to a customer.	CONTROL
+A011	billing	There is a payment belonging to the customer.	CONTROL
+A012	billing	There is a customer belonging to an invoice.	swapped owner / owned
+A013	billing	There is an invoice belonging to a suspended customer.	state word in owner slot
+A014	billing	There is an invoice belonging to another customer.	another exemption at start of thing slot
+A015	billing	There is an invoice belonging to a customer's account.	owner is an unrelated thing path
+A016	billing	There is an invoice belonging to a customer who is suspended.	relative clause swallowed by owner slot
+A017	billing	There is an order belonging to a product.	generalisation to another relation
+A018	billing	There is an invoice formerly belonging to a customer.	time adverb swallowed by thing slot
+A020	billing	More than 90 days have passed since the customer's last payment date.	CONTROL
+A021	billing	More than 30 days has passed since the invoice's due date.	CONTROL
+A022	billing	More than 2 weeks have passed since the payment's date.	CONTROL (other date property)
+A023	billing	More than 90 days have passed since the customer's last payment date and the invoice's due date.	two dates in date slot
+A024	billing	More than 90 days have passed since the customer's due date.	date property the thing lacks (property-word fallback)
+A025	billing	More than 90 days have passed since the invoice's date.	partial date property name
+A026	billing	More than 90 days have passed since the customer's payment.	thing (not a date) in date slot
+A027	billing	More than 90 days have passed since a payment.	bare thing in date slot
+A030	billing	The invoice has just become paid.	CONTROL
+A031	billing	The customer has just changed to suspended.	CONTROL
+A032	billing	The invoice's due date has just changed to overdue.	date property in thing slot
+A033	billing	The customer has just become overdue.	state word of another type
+A034	billing	The invoice of the customer has just become paid.	CONTROL (relational thing)
+A035	billing	The overdue invoice has just become paid.	state word inside thing slot
+A036	billing	The customer's invoice has just become overdue.	list-valued possessive in thing slot
+A037	billing	The customer's old invoice has just become paid.	unknown modifier in thing slot
+A040	billing	The account balance has just become greater than $10,000.	CONTROL
+A041	billing	The customer credit score has just become more than 700.	CONTROL
+A042	billing	The invoice total has just become more than $500.	CONTROL
+A043	billing	The customer invoice total has just become more than $500.	two-noun split between t and p
+A044	billing	The account balance has just become more than $10,000 overdrawn.	untyped value swallows a modifier
+A045	billing	The account balance has just become more than $10,000 again.	untyped value swallows an adverb
+A046	billing	The account balance has just become more than twice $10,000.	arithmetic in untyped value
+A050	billing	An invoice does not have a status of overdue.	CONTROL
+A051	billing	The customer has no status of active.	CONTROL
+A052	billing	The customer's invoice has no status of overdue.	list-valued possessive in thing slot
+A053	billing	The customer has no status of overdue.	state word of another type
+A054	billing	The customer with an invoice has no status of overdue.	relational phrase swallowed by thing slot
+A055	billing	An invoice of the customer has no status of paid.	relational thing
+A056	billing	The account has no status of active.	thing with no status
+A060	travel	The flight has a passenger whose category is gold.	CONTROL
+A061	travel	A flight has a passenger whose category is silver.	CONTROL
+A062	travel	The rental has a passenger whose category is gold.	owner generalised: rental has renter, not passengers
+A063	travel	The trip has a passenger whose category is gold.	owner generalised: trip has one customer
+A064	travel	The account has a passenger whose category is gold.	owner generalised: account has one customer
+A065	travel	The airport has a passenger whose category is gold.	owner with no customer relation
+A066	travel	The flight has a passenger whose category is cancelled.	state of another property
+A067	travel	The flight's origin has a passenger whose category is gold.	owner path to an airport
+A070	travel	A flight has a gold customer among its passengers.	CONTROL
+A071	travel	A trip has a gold customer among its passengers.	owner generalised
+A072	travel	A rental has a silver customer among its passengers.	owner generalised
+A073	travel	A flight has a cancelled customer among its passengers.	state of another property
+A074	travel	The airport has a gold customer among its passengers.	owner with no customer relation
+A075	travel	A gold customer is among the flight's passengers.	CONTROL
+A076	travel	A customer has a flight A and a flight B. A gold customer is among the flight's passengers.	fixed 'the flight' with two flights in scope
+A077	travel	A customer has a flight. A gold customer is among the flight's passengers.	CONTROL (definite refers to introduced flight)
+A078	travel	A bronze customer is among the flight's passengers.	CONTROL
+A080	travel	One of the rental's drivers is barred.	CONTROL
+A081	travel	One of the rental's drivers is qualified.	CONTROL
+A082	travel	One of the rental's drivers is gold.	state of another type in untyped slot
+A083	travel	One of the rental's drivers is almost barred.	hedging adverb in untyped slot
+A084	travel	One of the rental's drivers is formerly barred.	time adverb in untyped slot
+A085	travel	One of the rental's drivers is unqualified.	negative adjective (no critical word)
+A086	travel	One of the rental's drivers is the renter.	thing in untyped slot
+A087	travel	One of the rental's drivers is open.	state of the owner's status
+A088	travel	One of the rental's drivers is reserved.	state of the owner's status
+A089	travel	One of the rental's drivers is barred and qualified.	coordination
+A090	travel	A flight does not have a status of cancelled.	CONTROL
+A091	travel	A rental has no status of returned.	CONTROL
+A092	travel	A driver has no status of barred.	property word 'status' dropped; driver has no status
+A093	travel	A customer has no status of gold.	property word 'status' dropped; gold is a category
+A094	travel	A flight's origin has no status of cancelled.	untyped slot takes a path to an airport
+A095	travel	The rental's car has no status of open.	untyped slot takes a path to a car
+A096	travel	A customer does not have a status of silver.	normalised wording, status vs category
+A097	travel	An order has no status of late.	CONTROL (order status)
+A098	travel	A rental's driver has no status of qualified.	list path in untyped slot
+A100	travel	A rental's pickup branch is the same as its return branch.	CONTROL
+A101	travel	The rental pickup branch is the same as the rental return branch.	CONTROL
+A102	travel	A rental's pickup branch is the same as its drop-off branch.	near-miss wording (must not reuse)
+A103	travel	A customer has a rental A and a rental B. The rental pickup branch is the same as the rental return branch.	fixed 'the rental' with two rentals
+A105	travel	A car's odometer reading is greater than its service mileage.	CONTROL
+A106	travel	A rental has a car. A car's odometer reading is greater than its service mileage.	indefinite rendered as definite (new car vs the car)
+A107	travel	A car's odometer reading is more than its service mileage.	CONTROL
+A108	travel	A customer has a balance above their credit limit.	CONTROL
+A109	travel	A trip has a customer. A customer has a balance above their credit limit.	indefinite rendered as definite
+A110	travel	The sum of the prices of a trip's tickets is over $3,000.	CONTROL
+A111	travel	The tickets of the trip cost more than $3,000 in total.	CONTROL
+A112	travel	A customer has a trip. The sum of the prices of a trip's tickets is over $3,000.	'a trip' rendered as 'the trip'
+A113	travel	A customer has a trip A and a trip B. The sum of the prices of the trip's tickets is more than $3,000.	fixed 'the trip' with two trips
+A114	travel	The tickets of a trip cost more than $3,000 in total.	CONTROL
+A115	travel	A customer has a trip. The tickets of a trip cost more than $3,000 in total.	'a trip' rendered as 'the trip'
+A120	people	The hair colour of Sara is grey.	CONTROL
+A121	people	The eye colour of Mark is blue.	CONTROL
+A122	people	The employer status of Mark is active.	multi-word property slot (employer's status)
+A123	people	The pet colour of Mark is black.	multi-word property slot (pet's colour)
+A124	people	The dog colour of Mark is black.	multi-word property slot with a state word
+A125	people	The colour of Mark is black.	type ambiguity of a name
+A126	people	The status of Acme is active.	status shared by Person and Company
+A127	people	The pet age of Mark is 5.	multi-word property slot (pet's age)
+A128	people	The employer size of Mark is 50.	multi-word property slot (employer's size)
+A130	people	Mark and Lucy work for the same company.	CONTROL
+A131	people	Ben and Leo work for different companies.	CONTROL
+A132	people	Mark and John have eyes of the same colour.	CONTROL
+A133	people	Mark and Lucy used to work for the same company.	past habit swallowed by thing slot
+A134	people	Mark and Lucy want to work for the same company.	desire swallowed by thing slot
+A135	people	Mark and Lucy refuse to work for the same company.	negative verb swallowed by thing slot
+A136	people	Mark and Lucy still work for the same company.	adverb swallowed (meaning-preserving)
+A137	people	Mark and Lucy hope to work for different companies.	desire swallowed by thing slot
+A138	people	Mark and his dog have eyes of the same colour.	pet has no eye colour
+A139	people	Mark and Lucy's dog work for the same company.	pet has no employer
+A140	people	Mark's dog and Lucy's dog have eyes of the same colour.	pets have no eye colour
+A141	people	Mark and Lucy pretend to work for the same company.	pretence swallowed by thing slot
+A150	people	Paul has black hair, green eyes and is 40 years old.	CONTROL
+A151	people	Lucy has red hair and is 165 centimetres tall.	CONTROL
+A152	people	Mark's dog is black and is 30 cm tall.	subject is a pet; fixed 'his' resolves to the person
+A153	people	Mark has a dog. The dog is white and is 40 cm tall.	subject is a pet; fixed 'his'
+A154	people	Mark's dog is black and is 5 years old.	subject is a pet; fixed 'his'
+A155	people	Mark's employer is Acme and is 50 years old.	subject is a company (no age)
+A156	people	Mark has a dog and is 40 years old.	two age holders; English subject is Mark
+A157	people	Lucy has red hair, Mark has brown hair and is 40 years old.	two persons; English subject is Mark
+A158	people	Mark has a cat. It is white and is 30 cm tall.	subject is a pet via pronoun
+A159	people	Rex is a dog and is 40 cm tall.	subject is a pet by kind
+A170	people	Mark has brown hair. One of his pets is a black dog.	CONTROL
+A171	people	Mark's hair colour is brown. One of Mark's pets is a black cat.	CONTROL
+A172	people	Mark's hair colour is brown. One of Mark's pets is a dog that is black.	CONTROL
+A173	people	Mark has brown hair. He has a dog whose colour is black.	CONTROL
+A174	people	Lucy has red hair. One of his pets is a black dog.	pronoun with no male antecedent
+A175	people	Mark has brown hair. One of his pets is a grey cat.	hair-only colour as pet colour
+A176	people	Mark has brown hair. One of his pets is a blue bird.	eye-only colour as pet colour
+A177	people	Mark has red hair. One of Mark's pets is a dog that is grey.	hair-only colour as pet colour
+A178	people	Mark has a cat whose colour is grey.	hair-only colour as pet colour
+A179	people	Mark's friend has a dog whose colour is black.	unknown relation in owner slot
+A180	people	Mark's employer has a dog whose colour is black.	company as pet owner
+A181	people	Mark has a dog whose colour is active.	status word as colour
+A182	people	Mark and Tom have brown hair. One of his pets is a black dog.	ambiguous pronoun
+A183	people	Mark has brown hair. One of his pets is a dog black.	swapped colour and kind
+A184	people	Mark has a dog whose colour is brown.	CONTROL
+A185	people	Mark has red hair. One of Mark's pets is a white bird.	CONTROL
+A186	people	Lucy has red hair. Mark has brown hair. One of his pets is a black dog.	pronoun with two persons
+B001	people	Mark employs Lucy.	person employs person: untyped name may become a pet
+B002	people	Acme employs Mark.	CONTROL
+B003	people	Mark employs a dog.	person employs pet
+B004	people	Mark owns Acme.	owning a company read as employer
+B005	people	Mark owns a company.	owning a company read as employer
+B006	people	Mark owns Rex.	CONTROL-ish (Rex type open)
+B007	people	Mark owns a black dog.	CONTROL
+B008	people	Acme belongs to Mark.	company belongs to person read as employer
+B009	people	The company belongs to Mark.	company belongs to person; two seeds disagree?
+B010	people	Rex belongs to Mark.	CONTROL
+B011	people	The dog belongs to Mark.	CONTROL
+B012	people	Mark belongs to Acme.	person belongs to company
+B013	people	Acme is owned by Mark.	ownership read as employment
+B014	people	Rex is owned by Mark.	CONTROL
+B015	people	A person with Lucy.	untyped thing slot takes a name
+B016	people	A person with brown hair.	CONTROL
+B017	people	There is a company of Mark.	company 'of' a person read as employer
+B018	travel	The customer has taken a flight.	CONTROL
+B019	billing	The customer has received an invoice.	CONTROL
+B020	billing	The customer has made a payment.	CONTROL
+B021	people	Mark has got a dog.	CONTROL
+B023	billing	The customer has had an overdue invoice for the last 30 days.	'for the last N' = throughout, not within
+B024	billing	The customer has had an invoice for the past 30 days.	'for the past N' = throughout, not within
+B025	billing	The customer has had a payment during the last 30 days.	CONTROL
+B026	billing	The customer has had no payments for 30 days.	CONTROL
+B027	billing	The customer has had no overdue invoices for 30 days.	CONTROL-ish
+B028	travel	The rental has a driver who is almost barred.	hedging adverb in untyped state slot
+B029	travel	The rental has a driver who is formerly qualified.	time adverb in untyped state slot
+B030	travel	A driver of the rental is almost barred.	hedging adverb in untyped state slot
+B031	travel	The rental has a driver who is barred.	CONTROL
+B032	travel	The rental has a driver who is open.	owner's state word on owned thing
+B033	billing	An invoice for a customer is suspended.	state of owner moved to owned
+B034	billing	An invoice of the customer is overdue.	CONTROL
+B035	billing	A customer of the invoice is suspended.	CONTROL
+B036	billing	There is a customer with an invoice that is overdue.	relative clause attachment
+B037	billing	There is an invoice for a customer who is suspended.	relative clause attachment
+B038	billing	There is a customer who is suspended.	CONTROL
+B039	people	There is a person with a dog who is black.	relative clause attachment (black: hair or pet)
+B040	billing	There is a customer with an invoice that is not paid.	relative clause attachment with negation
+B041	billing	A customer has an invoice. None of the invoices are overdue.	definite plural scope widened to every invoice
+B042	billing	None of the customer's invoices are overdue.	possessive plural in thing slot
+B043	billing	No invoice of the customer is overdue.	relational thing in negated existential
+B044	billing	No invoice is overdue.	CONTROL
+B045	billing	A customer with an invoice with a total over $500.	nested with-phrases
+B046	billing	The customer has an invoice total over $500.	property of a list member (existential) as customer property
+B047	travel	A trip has a ticket price over $500.	property of a list member as trip property
+B048	billing	A customer with a payment amount over $500.	property of a list member as customer property
+B049	billing	An invoice of a customer with a credit score over 50.	attachment: whose credit score
+B050	billing	A customer with a credit score over 50.	CONTROL
+B051	people	Mark has a dog with an age over 5.	thing slot swallows a clause
+B052	people	A person with an average age over 40.	aggregate modifier in property slot
+B053	billing	The customer has a required credit score of over 600.	modifier in property slot
+B054	billing	A customer whose invoice total is over $500.	property of a list member
+B055	billing	A customer whose average invoice total is over $500.	aggregate modifier in property slot
+B056	people	A person whose pet is a dog.	list property in EQ
+B057	people	A person whose employer is Acme.	CONTROL
+B058	people	A person whose pet colour is black.	multi-word property: pet's colour vs hair colour
+B060	billing	The invoice is marked as paid.	CONTROL
+B061	billing	The customer's invoice is flagged as overdue.	list-valued possessive in untyped slot
+B062	billing	The customer is recorded as overdue.	state of another type
+B063	travel	The flight is a gold member.	member wording on a non-customer
+B064	travel	The customer is a gold member.	CONTROL
+B065	travel	The rental's renter is a gold customer.	CONTROL
+B066	billing	The customer is past due.	fixed value on a thing without that state
+B067	billing	The invoice is past due.	CONTROL
+B068	travel	The driver has no barred status.	property word dropped
+B069	travel	The customer has no gold status.	status vs category
+B070	travel	The customer is not in the gold category.	CONTROL
+B072	people	The company's size is zero.	CONTROL
+B073	billing	A payment is recorded.	entity (not event) in event slot
+B074	billing	A customer is registered.	entity (not event) in event slot
+B075	travel	A trip is recorded.	entity (not event) in event slot
+B076	billing	A login failure is logged.	CONTROL
+B077	travel	A purchase is made.	CONTROL
+B078	travel	A flight is taken.	entity in event slot
+B079	travel	A reading is received.	CONTROL
+B081	travel	A customer has a flight and a flight departs.	flight link of the departure lost
+B082	billing	A sign in is rejected.	CONTROL
+B083	people	Mark is older than he looks.	clause in thing slot
+B084	people	Mark's dog is older than Mark.	name in object position
+B085	people	Mark is older than Lucy.	name in object position (type open)
+B087	travel	The customer is older than 30.	CONTROL
+B088	people	Mark's employer is 40 years old.	company has no age
+B089	people	Mark is 40 years old.	CONTROL (person/pet ambiguity must reject)
+B090	travel	The car is 5 years old.	car has no age
+B092	people	Mark and Rex are the same colour.	colour: hair colour vs pet colour
+B093	people	Mark and Lucy are the same age.	CONTROL
+B095	people	Mark and Lucy share the same employer.	CONTROL
+B096	billing	The invoice gets overdue.	CONTROL
+B097	people	Mark turns active.	CONTROL-ish
+B098	billing	The customer goes suspended.	CONTROL-ish
+B100	billing	The invoice moves to paid.	CONTROL
+B101	billing	The customer has only 3 invoices.	only N: exactly vs at most
+B102	billing	The customer has only one overdue invoice.	only one overdue: exactly one overdue vs only overdue
+B103	billing	A customer is without overdue invoices.	CONTROL
+B104	billing	A customer with a suspended status.	attribute as owned thing
+B105	travel	A flight with a gold customer.	CONTROL
+B106	billing	No invoices belong to the customer.	CONTROL
+B107	billing	At least 3 invoices belong to the customer.	CONTROL
+B108	billing	The invoice is due in more than 30 days.	CONTROL
+B109	billing	The customer is due in more than 30 days.	thing with no due date
+B110	travel	The rental started more than 30 days ago.	CONTROL
+B111	travel	The customer started more than 30 days ago.	thing with no start date
+B112	travel	The trip starts before the flight's scheduled departure.	CONTROL
+B113	travel	The trip ended within the last 30 days.	CONTROL
+B114	billing	The invoice's due date is in the last 30 days.	CONTROL
+B115	billing	The invoice's due date is more than 30 days in the future.	CONTROL
+B116	billing	The invoice's total falls between $100 and $500.	CONTROL
+B117	billing	The account's balance goes below $100.	CONTROL
+B118	billing	The account's balance goes over $10,000.	CONTROL
+B119	people	Mark works for the company of Lucy.	company 'of' a person: employer or owned?
+B120	people	Mark does not have brown hair.	CONTROL
+B121	people	Mark has a company that is active.	having a company read as employer
+B122	people	Mark has a pet that is a dog.	CONTROL
+B123	people	Acme has a headcount of 50.	CONTROL
+B124	people	Mark has a size of 50.	person has no size
+C001	travel	An account has a gold customer among its passengers.	R2 W1: passenger noun dropped, account owner
+C002	travel	The rental has a passenger whose category is bronze.	R2 W1: passenger noun dropped, rental owner
+C003	travel	An order has a passenger whose category is gold.	R2 W1: passenger noun dropped, order owner
+C004	travel	A coupon has a passenger whose category is silver.	R2 W1: passenger noun dropped, coupon owner
+C005	travel	A customer has no status of bronze.	R2 W2: status word dropped (category)
+C006	travel	The customer does not have a status of gold.	R2 W2: status word dropped (category)
+C007	travel	The customer is not in the gold status.	R2 W2: status word dropped (category)
+C008	travel	The flight is not in the cancelled category.	R2 W2: category word dropped (status)
+C009	travel	The flight has no cancelled category.	R2 W2: category word dropped (status)
+C010	billing	The invoice has no overdue category.	R2 W2: category word dropped (status)
+C011	billing	The customer is not in the active category.	R2 W2: category word dropped (status)
+C012	people	Mark has a dog. It is black and is 50 cm tall.	R2 W3: fixed his, pet subject via pronoun
+C013	people	Mark has a cat. The cat is 4 years old and is 25 centimetres tall.	R2 W3: fixed his, pet subject
+C014	people	Lucy has a bird. The bird is white and is 20 cm tall.	R2 W3: fixed his, pet subject
+C015	people	Mark has a dog. The dog is brown and is 3 years old.	R2 W3: fixed his, age shared (expect ambiguity)
+C016	people	Mark has a dog. The dog is 60 centimeters tall.	R2 W3 contrast: explicit subject seed
+C017	people	Lucy has a dog and is 160 cm tall.	R2 W3 CONTROL: subject Lucy
+C018	people	Mark works for Acme and is 180 cm tall.	R2 W3 CONTROL: subject Mark
+C019	people	Lucy has red hair. One of his pets is a white cat.	R2 W4: gender of fixed he
+C020	billing	More than 30 days have passed since an order.	R2 W5: since an indefinite thing
+C021	billing	More than 30 days have passed since a login failure.	R2 W5: since an indefinite event
+C022	billing	More than 90 days have passed since the customer's last payment.	R2 W5: last payment (no date word)
+C023	billing	More than 90 days have passed since a payment of the customer.	R2 W5: since an indefinite related thing
+C024	billing	More than 90 days have passed since the payment.	R2 W5: definite thing
+C025	billing	More than 7 days have passed since a password reset.	R2 W5: since an indefinite event
+C026	billing	A customer has an invoice. More than 90 days have passed since a payment.	R2 W5: unrelated payment in context
+C027	travel	A customer has a rental. A rental's pickup branch is the same as its return branch.	R2 W6: indefinite collapsed to definite
+C028	travel	A customer has a trip. The sum of the prices of the trip's tickets is over $3,000.	R2 W6 CONTROL: definite
+C029	travel	A customer has an account. A customer has a balance above their credit limit.	R2 W6: second indefinite customer collapsed
+C030	people	The cat belongs to Lucy.	R2 W7: name becomes a pet with kind
+C031	people	The dog is owned by Mark.	R2 W7: name becomes a pet with kind
+C032	people	A dog belongs to Mark.	R2 W7: indefinite
+C033	people	The bird belongs to Tom.	R2 W7
+C034	people	Mark owns the dog.	R2 W7: active wording
+C035	people	The company employs Mark.	R2 W7: definite company
+C036	people	The dog belongs to Mark and Mark has brown hair.	R2 W7: extra fact makes Mark a person
+C037	people	Mark owns an active company.	R2 W8: ownership read as employer
+C038	people	A company is owned by Mark.	R2 W8: ownership read as employer
+C039	people	A company belongs to Mark.	R2 W8: ownership read as employer
+C040	people	Mark owns no company.	R2 W8: no ownership read as unemployed
+C041	people	There is a company for Mark.	R2 W8: company for a person read as employer
+C042	billing	The customer has had an overdue invoice for the past 30 days.	R2 W9: for the past N = throughout
+C043	billing	The customer has had a payment for the last 30 days.	R2 W9: for the last N
+C044	travel	The customer has had a trip for the previous 30 days.	R2 W9: for the previous N
+C045	travel	The customer has had a rental for the last 14 days.	R2 W9: rental held throughout
+C046	billing	The customer has had no payments for the past 30 days.	R2 W9 CONTROL: negative form is right
+C047	travel	The flight belongs to the customer.	R2 W1: fixed 'customer' added by template
+C048	travel	The rental belongs to the customer.	R2 W1: fixed 'customer' added; rental has renter
+C049	travel	The order belongs to the customer.	R2 W1 CONTROL
+C050	travel	The trip belongs to the customer.	R2 W1 CONTROL
+C051	travel	The rental's renter is a gold member.	R2 W1 CONTROL
+C052	travel	A flight has a gold customer among its passengers and a trip has a silver customer among its passengers.	R2 W1: compound, second owner generalised
+C053	billing	More than 90 days have passed since a payment was made.	R2 W5: tense word in slot (guard)

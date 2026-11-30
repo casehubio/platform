@@ -1,0 +1,1 @@
+40 sentences, stages ASM, aliases -, variations -: ACCEPT 38, REJECT 2 (TIMEOUT 0, CRASH 0), missing 0, 1 s wall

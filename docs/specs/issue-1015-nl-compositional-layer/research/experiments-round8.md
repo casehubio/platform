@@ -19,7 +19,7 @@ Everything is in exp3/runtime/: intents and key (80 meanings over billing, trave
 | + 433 seed variations (run1) | 371 | 38.6% |
 | + 28 learned variations (run2) | 418 | 43.5% |
 
-- Judged on run1: 62 further statements have the intended meaning in a tree form the fingerprint does not unify (state word as filter vs clause, converse comparison, `count > 2` vs `count ≥ 3`), so the true run1 rate is about 45% (434).
+- Judged on run1: 62 further statements have the intended meaning in a tree form the fingerprint does not unify (state word as filter vs clause, converse comparison, `count > 2` vs `count ≥ 3`), so the true run1 rate is about 45% (433; the miss analysis, reading the trees without the judge, counted 63 and 434).
 - By condition (run1, key tree): SCHEMA writers 43.8%, FREE writers 33.5%. By phrasing: **a** 51.9%, **b** 25.4%. Phrasing **a** from SCHEMA writers: 62%.
 - Only 24 of the 433 seeds ever fired.
 - Held-out writers gained 17 key-tree accepts from variations learned on other writers' misses (plus 7 with another tree), almost all through one variation (`the <property> of <Name> is <value>`).

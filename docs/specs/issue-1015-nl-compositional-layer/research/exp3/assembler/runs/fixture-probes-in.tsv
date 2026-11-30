@@ -1,0 +1,14 @@
+F01	billing	An invoice is unpaid.	cond
+F02	billing	An unpaid invoice has a total over $500.	cond
+F03	billing	A customer has an unpaid invoice.	cond
+F04	billing	A customer has no unpaid invoices.	cond
+F05	billing	The invoice is not unpaid.	cond
+F06	people	Mark works for Acme.	cond
+F07	people	Mark works for a company that is active.	cond
+F08	people	Mark works for a company whose size is over 100.	cond
+F09	people	Mark does not work for Acme.	cond
+F10	people	Mark is taller than John.	cond
+F11	people	Mark is taller than 180.	cond
+F12	people	Rex is taller than Mark.	cond
+F13	people	Mark has brown hair colour.	cond
+F14	people	Mark works for Acme and Lucy works for Acme.	cond

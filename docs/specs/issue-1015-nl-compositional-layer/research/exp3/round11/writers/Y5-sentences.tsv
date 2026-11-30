@@ -1,0 +1,70 @@
+Y5-R01-a	billing	the date of an order is more than 2 years ago
+Y5-R01-b	billing	an order's date is more than 2 years ago
+Y5-R02-a	billing	a customer has no invoices
+Y5-R02-b	billing	the number of invoices of a customer is 0
+Y5-R03-a	billing	an account's number is "CH-0042"
+Y5-R03-b	billing	the number of an account equals "CH-0042"
+Y5-R03-n	billing	an account's number is not "CH-0042"
+Y5-R04-a	billing	the name of the product of an order is "Gizmo"
+Y5-R04-b	billing	an order's product's name equals "Gizmo"
+Y5-R05-a	billing	a product has an order. the category of the product is "subscription". the customer of the order is closed
+Y5-R05-b	billing	an order's product is a product. the product category equals "subscription". the order's customer is closed
+Y5-R06-a	billing	an invoice is pending. the due date of the invoice is before the last payment date of the customer of the invoice
+Y5-R06-b	billing	an invoice is pending. the invoice's customer's last payment date is after the invoice's due date
+Y5-R06-n	billing	an invoice is pending. the due date of the invoice is after the last payment date of the customer of the invoice
+Y5-R07-a	billing	a payment's date is within the last 24 hours. the customer of the payment is closed
+Y5-R07-b	billing	a payment has a date within the last 24 hours. the payment's customer is closed
+Y5-R08-a	billing	a password reset is requested. the number of login failures of the account in the 10 minutes before the password reset is at least 3
+Y5-R08-b	billing	in order: 3 or more times: a login fails, then a password reset is requested within 10 minutes for the same account
+Y5-R09-a	billing	a customer has an overdue invoice. the invoice total is over the sum of the payment amounts of the customer
+Y5-R09-b	billing	a customer has an invoice. the invoice is overdue. the invoice total exceeds the sum of the payment amounts of the customer
+Y5-R09-n	billing	a customer has an overdue invoice. the invoice total is under the sum of the payment amounts of the customer
+Y5-R10-a	billing	an invoice becomes overdue. the customer of the invoice is closed
+Y5-R10-b	billing	the customer of an invoice is closed. the invoice becomes overdue
+Y5-R11-a	billing	a customer is suspended. the number of payments of the customer with amount over $1,000 in the last 90 days is 0
+Y5-R11-b	billing	a customer is suspended. the customer has no payments with amount over $1,000 in the last 90 days
+Y5-R12-a	travel	the end date of a trip is before the start date of the trip
+Y5-R12-b	travel	a trip's start date is after the trip's end date
+Y5-R12-n	travel	the end date of a trip is after the start date of the trip
+Y5-R13-a	travel	the scheduled departure of a flight is within the next 2 hours
+Y5-R13-b	travel	a flight has a scheduled departure within the next 2 hours
+Y5-R14-a	travel	a rental has no drivers
+Y5-R14-b	travel	the number of drivers of a rental is 0
+Y5-R15-a	travel	a reading's value is over the threshold of the sensor of the reading
+Y5-R15-b	travel	a reading occurs. the reading value exceeds the sensor's threshold
+Y5-R15-n	travel	a reading's value is under the threshold of the sensor of the reading
+Y5-R16-a	travel	a rental is open. the name of the drop-off branch of the rental is "Central"
+Y5-R16-b	travel	a rental's drop-off branch name equals "Central". the rental is open
+Y5-R17-a	travel	a customer has a trip. the trip has a ticket. the ticket price is over the balance of the customer
+Y5-R17-b	travel	a ticket's price exceeds the balance of the customer of the trip of the ticket
+Y5-R18-a	travel	a flight is departed. the scheduled arrival of the flight is more than 90 minutes ago
+Y5-R18-b	travel	a flight's status is departed. the flight's scheduled arrival is more than 90 minutes in the past
+Y5-R18-n	travel	a flight is arrived. the scheduled arrival of the flight is more than 90 minutes ago
+Y5-R19-a	travel	a withdrawal occurs. the account has had no login in the 30 days before the withdrawal
+Y5-R19-b	travel	a withdrawal occurs. the number of logins of the account in the 30 days before the withdrawal is 0
+Y5-R20-a	travel	the sum of the return amounts of a customer in the last 30 days is over the sum of the purchase amounts of the customer in the last 30 days
+Y5-R20-b	travel	the sum of the purchase amounts of a customer in the last 30 days is under the sum of the return amounts of the customer in the last 30 days
+Y5-R21-a	travel	a flight becomes cancelled. the flight has at least 10 gold customers
+Y5-R21-b	travel	a flight becomes cancelled. the number of gold customers of the flight is at least 10
+Y5-R21-n	travel	a flight becomes cancelled. the flight has at least 10 silver customers
+Y5-R22-a	people	a person's name is "Greta". the person's eye colour is not brown
+Y5-R22-b	people	a person has name "Greta". the eye colour of the person is not brown
+Y5-R23-a	people	a company's name is "Northwind". the company's size is over 1000
+Y5-R23-b	people	a company has name "Northwind". the size of the company exceeds 1000
+Y5-R24-a	people	a pet's name is "Biscuit". the pet's age is under 1
+Y5-R24-b	people	a pet has name "Biscuit". the age of the pet is less than 1
+Y5-R24-n	people	a pet's name is "Biscuit". the pet's age is under 2
+Y5-R25-a	people	a pet's name is "Kiwi". the pet's kind is bird. the employer of the owner of the pet is inactive
+Y5-R25-b	people	a pet has name "Kiwi". the kind of the pet equals bird. the pet's owner's employer is inactive
+Y5-R26-a	people	a person's name is "Nadia". a pet's name is "Shadow". the owner of the pet is the person. the pet's colour is black. the person's hair colour is black
+Y5-R26-b	people	a pet has name "Shadow". a person has name "Nadia". the person is the owner of the pet. the colour of the pet is black. the hair colour of the person is black
+Y5-R27-a	people	a person's name is "Victor". the person's height is at least 190. the person's age is under 25
+Y5-R27-b	people	a person has name "Victor". the height of the person is not under 190. the age of the person is less than 25
+Y5-R27-n	people	a person's name is "Victor". the person's height is at least 190. the person's age is over 25
+Y5-R28-a	people	a company's name is "Brightway". the company has at least 2 inactive employees
+Y5-R28-b	people	a company has name "Brightway". the number of inactive employees of the company is at least 2
+Y5-R29-a	people	a person's name is "Omar". a pet A's name is "Pepper". a pet B's name is "Mochi". the owner of pet A is the person. the owner of pet B is the person. the age of pet A is over the age of pet B
+Y5-R29-b	people	a person has name "Omar". a pet A has name "Pepper". a pet B has name "Mochi". the person is the owner of pet A. the person is the owner of pet B. the age of pet B is under the age of pet A
+Y5-R30-a	people	a person's name is "Felix". a company's name is "Tyrell". the employer of the person is the company. the company has no other employees
+Y5-R30-b	people	a company has name "Tyrell". a person has name "Felix". the person's employer is the company. the number of employees of the company is 1
+Y5-R30-n	people	a person's name is "Felix". a company's name is "Tyrell". the employer of the person is not the company. the company has no other employees

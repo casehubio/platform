@@ -1,0 +1,316 @@
+id	outcome	layer	variations	canonical	fingerprint	readings	diagnostic	ms	kind	tree	stages	classes	unknown
+M001	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer has had overdue invoice`: `has had` without a window	10	cond	-	-	A/G customer/M has_had/C an/G overdue/M invoice/M ./G	-
+M002	REJECT	-	-	-	-	0	unknown: was	3	cond	-	-	A/G customer/M was/U suspended/M ./G	was
+M003	REJECT	-	-	-	-	0	unknown: gets	6	cond	-	-	An/G invoice/M gets/U paid/M ./G	gets
+M004	REJECT	-	-	-	-	0	unknown: due	15	cond	-	-	An/G invoice/M is/G due/U within/C 7_days/L ./G	due
+M005	REJECT	-	-	-	-	0	unknown: due	8	cond	-	-	An/G invoice/M is/G due/U in/C 30_days/L ./G	due
+M006	REJECT	-	-	-	-	0	unknown: drops by	10	cond	-	-	A/G customer/M 's/G credit_score/M drops/U by/U 100/L ./G	drops by
+M007	REJECT	-	-	-	-	0	unknown: drops to	0	cond	-	-	A/G customer/M 's/G credit_score/M drops/U to/U 500/L ./G	drops to
+M008	REJECT	-	-	-	-	0	unknown: to	1	cond	-	-	A/G transfer_is_requested/M to/U an/G account/M with/G a/G balance/M under/C $100/L ./G	to
+M009	REJECT	-	-	-	-	0	unknown: for	1	cond	-	-	A/G payment/M for/U an/G overdue/M invoice/M is/G over/C $500/L ./G	for
+M010	REJECT	-	-	-	-	0	unknown: for	8	cond	-	-	A/G customer/M is/G suspended/M for/U an/G overdue/M invoice/M ./G	for
+M011	REJECT	-	-	-	-	0	unknown: more, than	1	cond	-	-	A/G customer/M has/G more/U overdue/M invoices/M than/U payments/M ./G	more,than
+M012	REJECT	-	-	-	-	0	unknown: as	0	cond	-	-	A/G customer/M has/G the_same/C credit_score/M as/U another/C customer/M ./G	as
+M013	REJECT	-	-	-	-	0	unknown: to france	1	cond	-	-	A/G flight/M to/U France/U is/G cancelled/M ./G	to france
+M014	REJECT	-	-	-	-	0	unknown: from, in spain to, in france	8	cond	-	-	There/G is/G a/G flight/M from/U an/G airport/M in/U Spain/U to/U an/G airport/M in/U France/U ./G	from,in spain to,in france
+M015	REJECT	-	-	-	-	0	unknown: pays	0	cond	-	-	A/G customer/M pays/U with/G a/G coupon/M ./G	pays
+M016	REJECT	-	-	-	-	0	not assembled: two comparisons in one clause	4	cond	-	-	A/G flight/M departed/M more_than/C 2_hours/L after/C its/G scheduled_departure/M ./G	-
+M017	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer rental ends 3 days after trip customer starts`	5	cond	-	-	A/G customer/M has/G a/G rental/M that/G ends/M 3_days/L after/C a/G trip/M of/G the/G customer/M starts/M ./G	-
+M018	REJECT	-	-	-	-	0	unknown: started	3	cond	-	-	A/G rental/M started/U 30_days/L ago/C ./G	started
+M019	REJECT	-	-	-	-	0	unknown: in france	0	cond	-	-	A/G customer/M in/U France/U has/G an/G open/M rental/M ./G	in france
+M020	REJECT	-	-	-	-	0	unknown: had	0	fact	-	-	Mark/L had/U a/G dog/M ./G	had
+M021	REJECT	-	-	-	-	0	unknown: was	0	fact	-	-	Mark/L was/U employed_by/M Acme/L ./G	was
+M022	REJECT	-	-	-	-	2	ambiguous: fp:70589916fe06 `there is a pet M | pet M's name is "Mark" | there is a pet A | pet A's name is "Anna" | pet M's kind is dog | pet M is pet A` || fp:284930cf024e `there is a pet M | pet M's name is "Mark" | there is a pet A | pet A's name is "Anna" | pet A's kind is dog | pet M is pet A`	334	fact	-	-	Mark/L 's/G dog/M is/G with/G Anna/L ./G	-
+M023	REJECT	-	-	-	-	0	unknown: lives	18	fact	-	-	Mark/L lives/U with/G a/G cat/M ./G	lives
+M024	REJECT	-	-	-	-	2	ambiguous: fp:db080f87fb06 `there is a person M | person M's name is "Mark" | person M has a pet | there is a person A | person A's name is "Anna" | the pet's kind is dog | the pet's owner is person A` || fp:51ea1069b437 `there is a company A | company A's name is "Anna" | company A has an employee M | person M has a pet | the pet's kind is dog`	339	fact	-	-	Mark/L has/G a/G dog/M with/G Anna/L ./G	-
+M025	REJECT	-	-	-	-	2	ambiguous: fp:488bf08daaeb `there is a company | the company has an employee | the company's status is inactive` || fp:1f913d5e8cae `there is a company | the company has an employee | the person's status is inactive`	258	fact	-	-	A/G company/M has/G an/G employee/M who/G is/G inactive/M ./G	-
+M026	REJECT	-	-	-	-	2	ambiguous: fp:957b611b04ce `there is a person | the person has a company | the person has a pet | the pet's kind is cat | the person's status is inactive` || fp:eac7417f522c `there is a person | the person has a pet | the pet's kind is cat | the person's employer's status is inactive`	302	fact	-	-	A/G person/M whose/G employer/M is/G inactive/M has/G a/G cat/M ./G	-
+M027	REJECT	-	-	-	-	0	unknown: exceeded by	0	cond	-	-	A/G customer/M has/G an/G invoice/M whose/G total/M|C is/G exceeded/U by/U the/G amount/M of/G a/G payment/M of/G the/G customer/M ./G	exceeded by
+M028	REJECT	-	-	-	-	0	no reading assembled: no reading of `$500 less than total overdue invoice`: no left operand before `less than`; aggregate without a property	6	cond	-	-	$500/L is/G less_than/C the/G total/M|C of/G an/G overdue/M invoice/M ./G	-
+M029	REJECT	-	-	-	-	0	no reading assembled: no reading of `500 exceeds customer credit score`: no left operand before `exceeds`	6	cond	-	-	500/L exceeds/C a/G customer/M 's/G credit_score/M ./G	-
+M030	ACCEPT	ASM	-	there is a customer | the customer has an invoice | the invoice's status is overdue | the amount of the most recent payment of the customer is under the invoice's total	fp:68dd14c32925	1	candidates 1	41	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices] eq($invoice#1.status, 'overdue') ; gt($invoice#1.total, latest($customer#1.payments by date).amount) ; has($customer#1, $invoice#1)}	ASM	The/G amount/M of/G a/G customer/M 's/G most_recent/C payment/M is/G below/C the/G total/M|C of/G an/G overdue/M invoice/M of/G the/G customer/M ./G	-
+M031	REJECT	-	-	-	-	0	unknown: higher, than	3	cond	-	-	A/G customer/M A/L has/G a/G higher/U credit_score/M than/U a/G customer/M B/L ./G	higher,than
+M032	REJECT	-	-	-	-	0	unknown: lower, than	4	cond	-	-	A/G customer/M B/L has/G a/G lower/U credit_score/M than/U a/G customer/M A/L ./G	lower,than
+M033	ACCEPT	ASM	-	there is a customer | the most recent payment of the customer is after the earliest order of the customer	fp:ab7d574b8a54	1	candidates 1	252	cond	all of{new[$customer#1] after(latest($customer#1.payments by date).date, earliest(orders(customer=$customer#1) by date).date)}	ASM	A/G customer/M 's/G most_recent/C payment/M is/G after/C the/G customer/M 's/G earliest/C order/M ./G	-
+M034	REJECT	-	-	-	-	0	unknown: made	3	cond	-	-	Before/C the/G due_date/M of/G a/G customer/M 's/G overdue/M invoice/M ,/G the/G customer/M made/U a/G payment/M ./G	made
+M035	REJECT	-	-	-	-	0	not assembled: two things of one type without labels (sensor)	4	cond	-	-	The/G threshold/M of/G a/G sensor/M exceeds/C a/G reading/M of/G the/G sensor/M ./G	-
+M036	REJECT	-	-	-	-	0	not assembled: construct outside the assembler: `another`	2	cond	-	-	The/G destination/M of/G a/G flight/M is/G the/G origin/M of/G another/C flight/M ./G	-
+M037	REJECT	-	-	-	-	0	unknown: dropped off at	6	cond	-	-	A/G rental/M is/G dropped/U off/U at/U the/G pickup_branch/M of/G another/C rental/M ./G	dropped off at
+M038	ACCEPT	ASM	-	there is a customer | the customer's credit limit is under the customer's balance	fp:57d3b973f9cc	1	candidates 1	62	cond	all of{new[$customer#1] gt($customer#1.balance, $customer#1.credit_limit)}	ASM	A/G customer/M 's/G credit_limit/M is/G below/C the/G customer/M 's/G balance/M ./G	-
+M039	REJECT	-	-	-	-	0	unknown: from	1	cond	-	-	An/G account/M 's/G balance/M is/G less_than/C a/G withdrawal/M from/U it/G ./G	from
+M040	REJECT	-	-	-	-	2	ambiguous: fp:838eed2fdd26 `there is a customer | the customer has an account | the customer has a rental | the rental's status is open | the customer's balance is over $10,000` || fp:60782a345452 `there is a customer | the customer has an account | the customer has a rental | the rental's status is open | the account's balance is over $10,000`	37	cond	-	-	A/G customer/M whose/G account/M has/G a/G balance/M over/C $10,000/L has/G an/G open/M rental/M ./G	-
+M041	REJECT	-	-	-	-	2	ambiguous: fp:90af954d1f3e `there is a customer | the customer has an account | the customer's balance is over $10,000` || fp:c4fa8737dbb4 `there is a customer | the customer has an account | the account's balance is over $10,000`	237	cond	-	-	A/G customer/M with/G a/G balance/M over/C $10,000/L has/G an/G account/M ./G	-
+M042	REJECT	-	-	-	-	0	not assembled: pronoun `it` in this position	1	cond	-	-	A/G trip/M ends/M before/C it/G starts/M ./G	-
+M043	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer rental starts after trip customer ends`	6	cond	-	-	A/G customer/M has/G a/G rental/M that/G starts/M after/C a/G trip/M of/G the/G customer/M ends/M ./G	-
+M044	ACCEPT	ASM	-	there is an item | the item's price is under the item's cost	fp:6be6102af6a9	1	candidates 1	5	cond	all of{new[$item#1] gt($item#1.cost, $item#1.price)}	ASM	An/G item/M 's/G price/M is/G below/C its/G cost/M ./G	-
+M045	REJECT	-	-	-	-	0	no reading assembled: no reading of `cat owner person`	2	fact	-	-	A/G cat/M is/G the/G owner/M of/G a/G person/M ./G	-
+M046	ACCEPT	ASM	-	there is a company | the company has an employee	fp:b5c1ba5803e8	1	candidates 1	4	fact	all of{new[$company#1; $person#1 in $company#1.employees] has($company#1, $person#1)}	ASM	A/G person/M employs/M a/G company/M ./G	-
+M047	ACCEPT	ASM	-	there is a company | the company has an employee	fp:b5c1ba5803e8	1	candidates 1	9	fact	all of{new[$company#1; $person#1 in $company#1.employees] has($company#1, $person#1)}	ASM	A/G company/M works_for/M a/G person/M ./G	-
+M048	REJECT	-	-	-	-	4	ambiguous: fp:679d5f3db382 `there is a pet M | pet M's name is "Mark" | there is a pet A | pet A's name is "Anna" | pet M's age is over pet A's age | pet M's kind is dog | pet M's kind is cat` || fp:3efac776c1b0 `there is a pet M | pet M's name is "Mark" | there is a pet A | pet A's name is "Anna" | pet M's age is over pet A's age | pet M's kind is dog | pet A's kind is cat` || fp:604254321f3b `there is a pet M | pet M's name is "Mark" | there is a pet A | pet A's name is "Anna" | pet M's age is over pet A's age | pet A's kind is dog | pet M's kind is cat` || fp:78c6e1d0126c `there is a pet M | pet M's name is "Mark" | there is a pet A | pet A's name is "Anna" | pet M's age is over pet A's age | pet A's kind is dog | pet A's kind is cat`	52	fact	-	-	Mark/L 's/G dog/M is/G older_than/M Anna/L 's/G cat/M ./G	-
+M049	ACCEPT	ASM	-	there is a person | the person's status is inactive | the person's employer's status is active	fp:0c1b4ea2fdeb	1	candidates 1	15	fact	all of{new[$person#1] eq($person#1.employer.status, 'active') ; eq($person#1.status, 'inactive')}	ASM	An/G inactive/M person/M works_for/M an/G active/M company/M ./G	-
+M050	ACCEPT	ASM	-	there is a company | the company has an employee | the company's status is active | the person's status is inactive	fp:a7e07f64b964	1	candidates 1	9	fact	all of{new[$company#1; $person#1 in $company#1.employees] eq($company#1.status, 'active') ; eq($person#1.status, 'inactive') ; has($company#1, $person#1)}	ASM	An/G active/M company/M 's/G employee/M is/G inactive/M ./G	-
+M051	REJECT	-	-	-	-	0	no reading assembled: no reading of `person younger than dog`	1	fact	-	-	A/G person/M is/G younger_than/M their/G dog/M ./G	-
+M052	REJECT	-	-	-	-	0	unknown: - year-old, - year-old	0	fact	-	-	A/L 40/L -/U year-old/U person/M has/G a/G 5/L -/U year-old/U dog/M ./G	- year-old,- year-old
+M053	ACCEPT	ASM	-	there is an airport | the airport has a flight | the flight's status is cancelled	fp:0f00e87127eb	1	candidates 1	9	cond	all of{new[$airport#1; $flight#1 in $airport#1.flights] eq($flight#1.status, 'cancelled') ; has($airport#1, $flight#1)}	ASM	An/G airport/M has/G a/G cancelled/M flight/M ./G	-
+M054	REJECT	-	-	-	-	0	unknown: at, in france	0	cond	-	-	A/G rental/M at/U a/G branch/M in/U France/U is/G open/M ./G	at,in france
+M055	REJECT	-	-	-	-	0	unknown: in france	5	cond	-	-	A/G branch/M in/U France/U has/G an/G open/M rental/M ./G	in france
+M056	REJECT	-	-	-	-	0	unknown: end, in france	1	cond	-	-	A/G rental/M 's/G end/U branch/M is/G in/U France/U ./G	end,in france
+M057	REJECT	-	-	-	-	0	unknown: home, in france	0	cond	-	-	A/G rental/M 's/G home/U branch/M is/G in/U France/U ./G	home,in france
+M058	REJECT	-	-	-	-	0	unknown: in france	1	cond	-	-	A/G rental/M 's/G start/M branch/M is/G in/U France/U ./G	in france
+M059	REJECT	-	-	-	-	0	unknown: in france	0	cond	-	-	A/G flight/M 's/G departure/M airport/M is/G in/U France/U ./G	in france
+M060	REJECT	-	-	-	-	0	unknown: in spain	0	cond	-	-	A/G flight/M 's/G arrival/M airport/M is/G in/U Spain/U ./G	in spain
+M061	REJECT	-	-	-	-	0	unknown: in spain	1	cond	-	-	A/G flight/M arrives_at/M an/G airport/M in/U Spain/U ./G	in spain
+M062	REJECT	-	-	-	-	0	unknown: in france	1	cond	-	-	A/G flight/M that/G leaves_from/M an/G airport/M in/U France/U is/G cancelled/M ./G	in france
+M063	REJECT	-	-	-	-	0	no reading assembled: no reading of `rental driver under 25`: a thing compared with a value	1	cond	-	-	A/G rental/M 's/G driver/M is/G under/C 25/L ./G	-
+M064	REJECT	-	-	-	-	0	no reading assembled: no reading of `renter rental barred`	1	cond	-	-	The/G renter/M of/G a/G rental/M is/G barred/M ./G	-
+M065	REJECT	-	-	-	-	0	no candidate accepted by L0: L0 [TYPE_MISMATCH] type mismatch: 'the rental's renter' is a customer but 'the driver' is a driver	11	cond	-	-	A/G rental/M 's/G renter/M is/G one_of/C its/G drivers/M ./G	-
+M066	ACCEPT	ASM	-	there is a customer | the customer has a flight | the customer's category is gold | the flight's status is cancelled	fp:408f482dd51b	1	candidates 1	11	cond	all of{new[$customer#1; $flight#1 in $customer#1.flights] eq($customer#1.category, 'gold') ; eq($flight#1.status, 'cancelled') ; has($customer#1, $flight#1)}	ASM	A/G gold/M customer/M has/G a/G cancelled/M flight/M ./G	-
+M067	REJECT	-	-	-	-	0	no reading assembled: no reading of `order coupon over $50 late`	0	cond	-	-	An/G order/M with/G a/G coupon/M over/C $50/L is/G late/M ./G	-
+M068	REJECT	-	-	-	-	0	unknown: in	1	cond	-	-	A/G product/M of/G a/G suspended/M customer/M is/G in/U category/M "toys"/L ./G	in
+M069	REJECT	-	-	-	-	0	no reading assembled: no reading of `suspended customer account balance under $100`	3	cond	-	-	A/G suspended/M customer/M 's/G account/M has/G a/G balance/M under/C $100/L ./G	-
+M070	REJECT	-	-	-	-	0	unknown: for	0	cond	-	-	A/G login_fails/M for/U the/G account/M of/G a/G suspended/M customer/M ./G	for
+M071	REJECT	-	-	-	-	0	unknown: by	0	cond	-	-	An/G invoice/M is/G paid/M by/U a/G payment/M over/C $500/L ./G	by
+M072	REJECT	-	-	-	-	0	unknown: for	1	cond	-	-	An/G order/M 's/G customer/M has/G an/G overdue/M invoice/M for/U the/G order/M 's/G product/M ./G	for
+M073	REJECT	-	-	-	-	0	no reading assembled: no reading of `Mark owns company`	1	fact	-	-	Mark/L owns/M a/G company/M ./G	-
+M074	REJECT	-	-	-	-	0	no reading assembled: no reading of `person owner company`	1	fact	-	-	A/G person/M is/G the/G owner/M of/G a/G company/M ./G	-
+M075	REJECT	-	-	-	-	0	unknown: belongs to	2	fact	-	-	A/G company/M belongs/U to/U a/G person/M ./G	belongs to
+M076	REJECT	-	-	-	-	0	unknown: belongs to	1	fact	-	-	A/G person/M belongs/U to/U a/G company/M ./G	belongs to
+M077	ACCEPT	ASM	-	there is a person M | person M's name is "Mark" | person M's employer's status is inactive	fp:353ff0959a6d	1	candidates 1	4	fact	all of{new[$person#1] eq($person#1.employer.status, 'inactive') ; eq($person#1.name, "Mark")}	ASM	Mark/L 's/G company/M is/G inactive/M ./G	-
+M078	REJECT	-	-	-	-	0	not assembled: a bare count (`50 employees`): at least, at most or exactly?	0	fact	-	-	Acme/L has/G 50/L employees/M ./G	-
+M079	ACCEPT	ASM	-	there is a person M | person M's name is "Mark" | person M has a pet | the pet's colour is brown | the pet's kind is dog	fp:23d57b9b43cf	1	candidates 1	12	fact	all of{new[$person#1; $pet#1 in $person#1.pets] eq($person#1.name, "Mark") ; eq($pet#1.colour, 'brown') ; eq($pet#1.kind, 'dog') ; has($person#1, $pet#1)}	ASM	Mark/L has/G a/G brown/M dog/M ./G	-
+M080	ACCEPT	ASM	-	there is a person M | person M's name is "Mark" | person M has a pet | the pet's kind is dog | person M's eye colour is brown	fp:f13086006a51	1	candidates 1	15	fact	all of{new[$person#1; $pet#1 in $person#1.pets] eq($person#1.eye_colour, 'brown') ; eq($person#1.name, "Mark") ; eq($pet#1.kind, 'dog') ; has($person#1, $pet#1)}	ASM	Mark/L has/G a/G dog/M with/G brown/M eyes/M ./G	-
+M081	ACCEPT	ASM	-	there is a person M | person M's name is "Mark" | person M has a pet | the pet's kind is dog | person M's eye colour is blue	fp:ad0f2c9a636a	1	candidates 1	45	fact	all of{new[$person#1; $pet#1 in $person#1.pets] eq($person#1.eye_colour, 'blue') ; eq($person#1.name, "Mark") ; eq($pet#1.kind, 'dog') ; has($person#1, $pet#1)}	ASM	Mark/L has/G a/G dog/M with/G blue/M eyes/M ./G	-
+M082	REJECT	-	-	-	-	0	no reading assembled: no reading of `Mark grey dog`	0	fact	-	-	Mark/L has/G a/G grey/M dog/M ./G	-
+M083	ACCEPT	ASM	-	there is a person M | person M's name is "Mark" | person M has a pet | the pet's kind is cat | person M's hair colour is black	fp:eb104662da76	1	candidates 1	8	fact	all of{new[$person#1; $pet#1 in $person#1.pets] eq($person#1.hair_colour, 'black') ; eq($person#1.name, "Mark") ; eq($pet#1.kind, 'cat') ; has($person#1, $pet#1)}	ASM	Mark/L has/G a/G cat/M with/G black/M hair/M ./G	-
+M084	REJECT	-	-	-	-	3	ambiguous: fp:d8c53a521150 `there is a person R | person R's name is "Rex" | person R's hair colour is brown` || fp:c9028cef6279 `there is a person R | person R's name is "Rex" | person R's eye colour is brown` || fp:3b3e72cd35a8 `there is a pet R | pet R's name is "Rex" | pet R's colour is brown`	11	fact	-	-	Rex/L is/G brown/M ./G	-
+M085	REJECT	-	-	-	-	0	no reading assembled: no reading of `Mark 40`: a value with nothing it is said of (`40`)	1	fact	-	-	Mark/L is/G 40/L ./G	-
+M086	REJECT	-	-	-	-	0	unknown: old	1	fact	-	-	A/G person/M with/G a/G dog/M is/G 70_years/L old/U ./G	old
+M087	ACCEPT	ASM	-	there is a company A | company A's name is "Acme" | company A has an employee | the person's status is inactive	fp:7961b659eb5b	1	candidates 1	18	fact	all of{new[$company#1; $person#1 in $company#1.employees] eq($company#1.name, "Acme") ; eq($person#1.status, 'inactive') ; has($company#1, $person#1)}	ASM	Acme/L has/G an/G inactive/M employee/M ./G	-
+M088	REJECT	-	-	-	-	2	ambiguous: fp:c624e64e14e9 `there is a person M | person M's name is "Mark" | there is a company A | company A's name is "Acme" | person M's employer is company A | person M's status is inactive` || fp:533950f9faa8 `there is a person M | person M's name is "Mark" | there is a company A | company A's name is "Acme" | person M's employer is company A | company A's status is inactive`	12	fact	-	-	Mark/L works_for/M Acme/L ,/G which/G is/G inactive/M ./G	-
+M089	REJECT	-	-	-	-	0	not assembled: two things of one clause with no relation written between them (`works for Acme`)	1	fact	-	-	Mark/L ,/G who/G works_for/M Acme/L ,/G is/G inactive/M ./G	-
+M090	REJECT	-	-	-	-	0	unknown: brown-eyed	0	fact	-	-	A/G brown-eyed/U person/M has/G a/G brown/M dog/M ./G	brown-eyed
+M091	REJECT	-	-	-	-	0	no reading assembled: no reading of `Flight 101 cancelled`: a value with nothing it is said of (`101`)	0	cond	-	-	Flight/M 101/L is/G cancelled/M ./G	-
+M092	REJECT	-	-	-	-	0	not assembled: a bare count (`200 passengers`): at least, at most or exactly?	0	cond	-	-	A/G cancelled/M flight/M has/G 200/L passengers/M ./G	-
+M093	REJECT	-	-	-	-	0	unknown: mileage	0	cond	-	-	A/G car/M 's/G mileage/U is/G over/C 100,000/L ./G	mileage
+M094	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer over credit limit`: a thing compared with a value	1	cond	-	-	A/G customer/M is/G over/C their/G credit_limit/M ./G	-
+M095	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer $50 coupon`: a value with nothing it is said of (`$50`)	1	cond	-	-	A/G customer/M has/G a/G $50/L coupon/M and/C a/G balance/M under/C $10/L ./G	-
+M096	REJECT	-	-	-	-	0	no reading assembled: no reading of `order item over $50`: a thing compared with a value	1	cond	-	-	An/G order/M has/G an/G item/M over/C $50/L ./G	-
+M097	REJECT	-	-	-	-	0	unknown: picked up in france	1	cond	-	-	A/G rental/M picked/U up/U in/U France/U is/G open/M ./G	picked up in france
+M098	REJECT	-	-	-	-	0	unknown: in france	0	cond	-	-	An/G open/M rental/M is/G in/U France/U ./G	in france
+M099	REJECT	-	-	-	-	0	unknown: made from	1	cond	-	-	A/G withdrawal/M over/C $500/L is/G made/U from/U an/G account/M with/G a/G balance/M under/C $100/L ./G	made from
+M100	REJECT	-	-	-	-	0	no reading assembled: no reading of `sensor over 50`: a thing compared with a value	0	cond	-	-	A/G sensor/M is/G over/C 50/L ./G	-
+M101	REJECT	-	-	-	-	0	no candidate accepted by L0: L0 [TYPE_MISMATCH] 'has had ... in <duration>' needs the rental to have exactly one date property; it has 2	6	cond	-	-	A/G customer/M has_had/C a/G rental/M in_the_last/C 30_days/L ./G	-
+M102	REJECT	-	-	-	-	0	not assembled: `within` (only `within the last / next <duration>` is assembled)	0	cond	-	-	A/G customer/M has/G a/G rental/M within/C 3_days/L of/G a/G trip/M ./G	-
+M103	REJECT	-	-	-	-	0	unknown: in	0	cond	-	-	A/G customer/M has/G more_than/C $500/L in/U overdue/M invoices/M ./G	in
+M104	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer paid over $500`: a thing compared with a value	0	cond	-	-	A/G customer/M paid/M over/C $500/L ./G	-
+M105	REJECT	-	-	-	-	0	no reading assembled: no reading of `invoice $500`: a value with nothing it is said of (`$500`)	1	cond	-	-	A/G customer/M has/G a/G payment/M and/C an/G invoice/M of/G $500/L ./G	-
+M106	REJECT	-	-	-	-	0	not assembled: a bare count (`3 overdue`): at least, at most or exactly?	0	cond	-	-	A/G customer/M has/G 3/L overdue/M invoices/M ./G	-
+M107	REJECT	-	-	-	-	0	not assembled: a bare count (`3 overdue`): at least, at most or exactly?	0	cond	-	-	At_least/C 2/L customers/M have/G 3/L overdue/M invoices/M ./G	-
+M108	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer at least 3 overdue invoices over $500`: the left operand of `over` is not a value	0	cond	-	-	A/G customer/M has/G at_least/C 3/L overdue/M invoices/M over/C $500/L ./G	-
+M109	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer no overdue invoices over $500`: the left operand of `over` is not a value	1	cond	-	-	A/G customer/M has/G no/C overdue/M invoices/M over/C $500/L ./G	-
+M110	REJECT	-	-	-	-	0	not assembled: `customer`: a count or negation without an owner	0	cond	-	-	No/C customer/M has/G overdue/M invoices/M over/C $500/L ./G	-
+M111	REJECT	-	-	-	-	0	not assembled: construct outside the assembler: `every`	1	cond	-	-	Not/C every/C customer/M has/G a/G payment/M ./G	-
+M112	ACCEPT	ASM	-	there is a customer | the customer has at least 3 overdue invoices	fp:7a7e325da180	1	candidates 1	16	cond	all of{new[$customer#1] ge(count($customer#1.invoices[status=overdue]), 3)}	ASM	A/G customer/M has/G more_than/C 2/L overdue/M invoices/M ./G	-
+M113	ACCEPT	ASM	-	there is a customer | the customer has at most 1 payments	fp:a8bd64e8fa75	1	candidates 1	17	cond	all of{new[$customer#1] le(count($customer#1.payments), 1)}	ASM	A/G customer/M has/G fewer_than/C 2/L payments/M ./G	-
+M114	REJECT	-	-	-	-	0	no reading assembled: no reading of `no payment over $500`: the left operand of `over` is not a value	1	cond	-	-	A/G customer/M has/G an/G invoice/M and/C no/C payment/M over/C $500/L ./G	-
+M115	REJECT	-	-	-	-	0	not assembled: a negation followed by a coordinated part without its own verb (scope not assembled)	1	cond	-	-	A/G customer/M has/G no/C overdue/M invoice/M and/C a/G payment/M ./G	-
+M116	REJECT	-	-	-	-	0	not assembled: construct outside the assembler: `or`	1	cond	-	-	A/G customer/M is/G not/C suspended/M or/C has/G an/G overdue/M invoice/M ./G	-
+M117	REJECT	-	-	-	-	0	not assembled: construct outside the assembler: `all`	0	cond	-	-	Not/C all/C invoices/M of/G a/G customer/M are/G paid/M ./G	-
+M118	REJECT	-	-	-	-	0	not assembled: construct outside the assembler: `All`	1	cond	-	-	All/C invoices/M of/G a/G customer/M are/G not/C paid/M ./G	-
+M119	REJECT	-	-	-	-	0	not assembled: construct outside the assembler: `each`	0	cond	-	-	A/G customer/M 's/G invoices/M each/C total/M|C over/C $1,000/L ./G	-
+M120	REJECT	-	-	-	-	0	no reading assembled: no reading of `invoice totals customer over $10,000`: a thing compared with a value	1	cond	-	-	The/G invoice/M totals/M of/G a/G customer/M are/G over/C $10,000/L ./G	-
+M121	REJECT	-	-	-	-	0	unknown: one	0	cond	-	-	A/G customer/M has/G only/C one/U overdue/M invoice/M ./G	one
+M122	REJECT	-	-	-	-	0	not assembled: construct outside the assembler: `Only`	0	cond	-	-	Only/C suspended/M customers/M have/G overdue/M invoices/M ./G	-
+M123	REJECT	-	-	-	-	0	unknown: on	1	cond	-	-	Every/C passenger/M on/U a/G cancelled/M flight/M is/G gold/M ./G	on
+M124	REJECT	-	-	-	-	0	not assembled: a plural thing without a count (`tickets`)	0	cond	-	-	A/G trip/M 's/G tickets/M cost/M over/C $1,000/L ./G	-
+M125	ACCEPT	ASM	-	there is a rental | the rental's status is open | the rental has no barred drivers	fp:9bc27977ab27	1	candidates 1	4	cond	all of{new[$rental#1] eq($rental#1.status, 'open') ; none($rental#1.drivers[barred])}	ASM	No/C driver/M of/G an/G open/M rental/M is/G barred/M ./G	-
+M126	REJECT	-	-	-	-	0	unknown: for	0	cond	-	-	A/G customer/M has/G a/G ticket/M for/U each/C trip/M ./G	for
+M127	REJECT	-	-	-	-	0	unknown: dogs	0	fact	-	-	Not/C all/C of/G Mark/L 's/G pets/M are/G dogs/U ./G	dogs
+M128	REJECT	-	-	-	-	0	unknown: dogs	0	fact	-	-	All/C of/G Mark/L 's/G pets/M are/G not/C dogs/U ./G	dogs
+M129	REJECT	-	-	-	-	0	unknown: dogs	0	fact	-	-	Mark/L only/C has/G dogs/U ./G	dogs
+M130	REJECT	-	-	-	-	0	not assembled: construct outside the assembler: `Only`	1	fact	-	-	Only/C Mark/L has/G a/G dog/M ./G	-
+M131	REJECT	-	-	-	-	0	unknown: at	0	fact	-	-	No/C person/M at/U Acme/L has/G a/G dog/M ./G	at
+M132	REJECT	-	-	-	-	0	unknown: dogs, cats	0	fact	-	-	Mark/L has/G no/C dogs/U or/C cats/U ./G	dogs,cats
+M133	REJECT	-	-	-	-	0	not assembled: a plural thing without a count (`invoices`)	1	cond	-	-	A/G customer/M 's/G invoices/M total/M|C over/C $10,000/L ./G	-
+M134	REJECT	-	-	-	-	0	not assembled: a plural thing without a count (`invoices`)	1	cond	-	-	The/G total/M|C of/G a/G customer/M 's/G invoices/M is/G over/C $10,000/L ./G	-
+M135	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer total over $500`; aggregate without a property	0	cond	-	-	A/G customer/M 's/G total/M|C is/G over/C $500/L ./G	-
+M136	REJECT	-	-	-	-	0	unknown: in	0	cond	-	-	A/G customer/M 's/G payments/M are/G in/U order/M ./G	in
+M137	REJECT	-	-	-	-	0	unknown: in	0	cond	-	-	A/G customer/M orders/M a/G product/M in/U category/M "toys"/L ./G	in
+M138	REJECT	-	-	-	-	0	unknown: report	0	cond	-	-	A/G customer/M has/G an/G active/M status/M report/U ./G	report
+M139	REJECT	-	-	-	-	0	unknown: manager	0	cond	-	-	A/G customer/M has/G an/G account/M manager/U ./G	manager
+M140	REJECT	-	-	-	-	0	unknown: in collections	0	cond	-	-	A/G customer/M is/G in/U collections/U ./G	in collections
+M141	REJECT	-	-	-	-	0	unknown: review	1	cond	-	-	An/G account/M is/G under/C review/U ./G	review
+M142	REJECT	-	-	-	-	0	not assembled: aggregate over all things of a type (no owner)	1	cond	-	-	A/G customer/M has/G a/G number_of/C overdue/M invoices/M ./G	-
+M143	REJECT	-	-	-	-	0	unknown: to new	0	cond	-	-	A/G customer/M is/G closed/M to/U new/U orders/M ./G	to new
+M144	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer pending payment invoice`	1	cond	-	-	A/G customer/M with/G a/G pending/M payment/M has/G an/G invoice/M ./G	-
+M145	REJECT	-	-	-	-	0	unknown: credit	1	cond	-	-	A/G customer/M 's/G credit/U is/G suspended/M ./G	credit
+M146	REJECT	-	-	-	-	0	not assembled: a plural thing without a count (`orders`)	0	cond	-	-	A/G customer/M 's/G orders/M total/M|C over/C $5,000/L ./G	-
+M147	REJECT	-	-	-	-	0	unknown: mark, as	0	cond	-	-	Mark/U the/G order/M as/U late/M ./G	mark,as
+M148	REJECT	-	-	-	-	0	unknown: opens, at, in france	0	cond	-	-	A/G customer/M opens/U a/G rental/M at/U a/G branch/M in/U France/U ./G	opens,at,in france
+M149	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer gold coupon`	1	cond	-	-	A/G customer/M has/G a/G gold/M coupon/M ./G	-
+M150	REJECT	-	-	-	-	0	unknown: rents	0	cond	-	-	A/G customer/M rents/U a/G gold/M car/M ./G	rents
+M151	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer returned purchase`	0	cond	-	-	A/G customer/M has/G returned/M a/G purchase/M ./G	-
+M152	ACCEPT	ASM	-	there is a flight | the flight's status is departed	fp:13e688ba8de0	1	candidates 1	5	cond	all of{new[$flight#1] eq($flight#1.status, 'departed')}	ASM	A/G flight/M has/G departed/M ./G	-
+M153	REJECT	-	-	-	-	0	unknown: yet	0	cond	-	-	A/G flight/M has/G not/C departed/M yet/U ./G	yet
+M154	REJECT	-	-	-	-	0	no reading assembled: no reading of `order placed more than 2 days ago not shipped`	0	cond	-	-	An/G order/M placed/M more_than/C 2_days/L ago/C is/G not/C shipped/M ./G	-
+M155	REJECT	-	-	-	-	0	unknown: late	0	fact	-	-	Rex/L is/G Mark/L 's/G late/U dog/M ./G	late
+M156	REJECT	-	-	-	-	0	no reading assembled: no reading of `cat called Black white`	0	fact	-	-	A/G cat/M called/M Black/M is/G white/M ./G	-
+M157	ACCEPT	ASM	-	there is a pet M | pet M's name is "Mark" | pet M's kind is dog	fp:6c920a7d4033	1	candidates 1	10	fact	all of{new[$pet#1] eq($pet#1.kind, 'dog') ; eq($pet#1.name, "Mark")}	ASM	Mark/L has/G a/G kind/M dog/M ./G	-
+M158	ACCEPT	ASM	-	there is a person M | person M's name is "Mark" | person M's eye colour is blue	fp:269c3be23a8e	1	candidates 1	3	fact	all of{new[$person#1] eq($person#1.eye_colour, 'blue') ; eq($person#1.name, "Mark")}	ASM	Mark/L is/G blue/M ./G	-
+M159	REJECT	-	-	-	-	0	unknown: formerly	7	cond	-	-	A/G formerly/U suspended/M customer/M has/G an/G overdue/M invoice/M ./G	formerly
+M160	REJECT	-	-	-	-	0	unknown: allegedly	1	cond	-	-	A/G customer/M allegedly/U has/G an/G overdue/M invoice/M ./G	allegedly
+M161	REJECT	-	-	-	-	0	unknown: nearly	0	cond	-	-	A/G customer/M 's/G credit_score/M is/G nearly/U 500/L ./G	nearly
+M162	REJECT	-	-	-	-	0	unknown: almost	0	cond	-	-	A/G customer/M has/G almost/U 3/L overdue/M invoices/M ./G	almost
+M163	REJECT	-	-	-	-	0	unknown: pays, per month	1	cond	-	-	A/G customer/M pays/U over/C $1,000/L per/U month/U ./G	pays,per month
+M164	REJECT	-	-	-	-	0	unknown: combined	0	cond	-	-	The/G combined/U total/M|C of/G a/G customer/M 's/G invoices/M is/G over/C $10,000/L ./G	combined
+M165	REJECT	-	-	-	-	0	unknown: twice	4	cond	-	-	A/G customer/M has/G an/G invoice/M whose/G total/M|C is/G over/C twice/U the/G amount/M of/G the/G customer/M 's/G most_recent/C payment/M ./G	twice
+M166	REJECT	-	-	-	-	0	unknown: except one	0	cond	-	-	Every/C invoice/M of/G a/G customer/M except/U one/U is/G overdue/M ./G	except one
+M167	REJECT	-	-	-	-	0	unknown: respectively	0	cond	-	-	A/G customer/M A/L and/C a/G customer/M B/L have/G credit_scores/M of/G 500/L and/C 600/L respectively/U ./G	respectively
+M168	REJECT	-	-	-	-	0	unknown: instead	1	cond	-	-	A/G customer/M paid/M an/G invoice/M instead/U of/G an/G order/M ./G	instead
+M169	REJECT	-	-	-	-	0	unknown: excluding, one	0	cond	-	-	The/G sum_of/C a/G customer/M 's/G payments/M excluding/U the/G most_recent/C one/U is/G over/C $1,000/L ./G	excluding,one
+M170	REJECT	-	-	-	-	0	unknown: nearly	1	cond	-	-	A/G customer/M is/G nearly/U 65/L ./G	nearly
+M171	REJECT	-	-	-	-	0	unknown: except those on	1	cond	-	-	Every/C gold/M customer/M except/U those/U on/U a/G cancelled/M flight/M has/G a/G trip/M ./G	except those on
+M172	REJECT	-	-	-	-	0	unknown: almost	1	cond	-	-	A/G gold/M customer/M has/G a/G coupon/M worth/M almost/U $50/L ./G	almost
+M173	REJECT	-	-	-	-	0	unknown: carries roughly	0	cond	-	-	A/G flight/M carries/U roughly/U 200/L passengers/M ./G	carries roughly
+M174	REJECT	-	-	-	-	0	unknown: combined	0	cond	-	-	An/G order/M 's/G items/M have/G a/G combined/U price/M over/C $500/L ./G	combined
+M175	REJECT	-	-	-	-	0	unknown: excluding	0	cond	-	-	A/G customer/M 's/G balance/M excluding/U coupons/M is/G over/C $500/L ./G	excluding
+M176	REJECT	-	-	-	-	0	unknown: besides, on	0	cond	-	-	Besides/U the/G gold/M customer/M ,/G a/G silver/M customer/M is/G a/G passenger/M on/U a/G cancelled/M flight/M ./G	besides,on
+M177	REJECT	-	-	-	-	0	unknown: used to	1	fact	-	-	Mark/L used/U to/U work_for/M Acme/L ./G	used to
+M178	REJECT	-	-	-	-	0	unknown: ex-employer	0	fact	-	-	Mark/L 's/G ex-employer/U is/G Acme/L ./G	ex-employer
+M179	REJECT	-	-	-	-	0	unknown: almost	0	fact	-	-	Mark/L is/G almost/U 40/L ./G	almost
+M180	REJECT	-	-	-	-	0	unknown: longer	0	fact	-	-	Mark/L no/C longer/U works_for/M Acme/L ./G	longer
+M181	REJECT	-	-	-	-	0	unknown: supposedly	0	fact	-	-	Mark/L 's/G dog/M is/G supposedly/U white/M ./G	supposedly
+M182	REJECT	-	-	-	-	0	unknown: respectively	0	fact	-	-	Anna/L and/C Mark/L have/G a/G black/M and/C a/G brown/M dog/M respectively/U ./G	respectively
+M183	REJECT	-	-	-	-	0	not assembled: construct outside the assembler: question	1	cond	-	-	Does/G a/G customer/M have/G an/G overdue/M invoice/M ?/C	-
+M184	REJECT	-	-	-	-	0	not assembled: a plural thing without a count (`customers`)	0	cond	-	-	Which/G customers/M have/G overdue/M invoices/M	-
+M185	REJECT	-	-	-	-	0	unknown: suspend	0	cond	-	-	Suspend/U a/G customer/M with/G an/G overdue/M invoice/M ./G	suspend
+M186	REJECT	-	-	-	-	0	unknown: must	1	cond	-	-	A/G customer/M must/U not/C have/G overdue/M invoices/M ./G	must
+M187	REJECT	-	-	-	-	0	unknown: should	0	cond	-	-	A/G customer/M should/U have/G a/G credit_score/M over/C 700/L ./G	should
+M188	REJECT	-	-	-	-	0	unknown: may	0	cond	-	-	A/G customer/M may/U have/G an/G overdue/M invoice/M ./G	may
+M189	REJECT	-	-	-	-	0	not assembled: construct outside the assembler: `if`	2	cond	-	-	If/C a/G customer/M is/G suspended/M ,/G the/G invoice/M is/G overdue/M ./G	-
+M190	REJECT	-	-	-	-	0	unknown: larger	1	cond	-	-	A/G customer/M has/G a/G larger/U order/M ./G	larger
+M191	REJECT	-	-	-	-	0	unknown: better	0	cond	-	-	A/G customer/M with/G a/G better/U credit_score/M has/G an/G overdue/M invoice/M ./G	better
+M192	REJECT	-	-	-	-	0	unknown: places, usual	0	cond	-	-	A/G customer/M places/U an/G order/M larger_than/M|C usual/U ./G	places,usual
+M193	REJECT	-	-	-	-	0	unknown: alert operations about	1	cond	-	-	Alert/U operations/U about/U a/G cancelled/M flight/M ./G	alert operations about
+M194	REJECT	-	-	-	-	0	unknown: give, discount	0	cond	-	-	Give/U the/G customer/M a/G discount/U of/G 10/L ./G	give,discount
+M195	REJECT	-	-	-	-	0	unknown: report	1	cond	-	-	Report/U a/G late/M order/M ./G	report
+M196	REJECT	-	-	-	-	0	unknown: would be, were	0	cond	-	-	A/G customer/M would/U be/U gold/M if/C their/G balance/M were/U over/C $10,000/L ./G	would be,were
+M197	REJECT	-	-	-	-	0	unknown: more	0	cond	-	-	A/G cancelled/M flight/M has/G more/U passengers/M ./G	more
+M198	ACCEPT	ASM	-	there is a driver | the driver is barred	fp:17aac1ab995b	1	candidates 1	3	cond	all of{new[$driver#1] is($driver#1[barred])}	ASM	Which/G driver/M is/G barred/M	-
+M199	REJECT	-	-	-	-	0	not assembled: a plural thing without a count (`owns`)	0	fact	-	-	Who/G owns/M Rex/L	-
+M200	REJECT	-	-	-	-	0	not assembled: construct outside the assembler: question	1	fact	-	-	Is/G Mark/L 's/G dog/M brown/M ?/C	-
+M201	REJECT	-	-	-	-	0	unknown: about	1	fact	-	-	Notify/L Mark/L about/U Rex/L ./G	about
+M202	REJECT	-	-	-	-	0	unknown: should get	1	fact	-	-	Mark/L should/U get/U a/G dog/M ./G	should get
+M203	REJECT	-	-	-	-	0	unknown: older	1	fact	-	-	Mark/L has/G an/G older/U dog/M ./G	older
+M204	REJECT	-	-	-	-	0	unknown: bigger	0	fact	-	-	Acme/L is/G a/G bigger/U company/M ./G	bigger
+M205	REJECT	-	-	-	-	0	unknown: might	0	fact	-	-	Mark/L might/U own/M a/G cat/M ./G	might
+M206	REJECT	-	-	-	-	0	not assembled: construct outside the assembler: `if`	0	fact	-	-	If/C Mark/L works_for/M Acme/L ,/G Rex/L is/G his/G dog/M ./G	-
+M207	REJECT	-	-	-	-	0	unknown: on	2	cond	-	-	A/G customer/M has/G a/G late/M payment/M on/U an/G invoice/M ./G	on
+M208	ACCEPT	ASM	-	there is a customer | the customer has an invoice | the invoice's status is paid | the invoice's status is overdue	fp:7cb7fadcda8f	1	candidates 1	3	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices] eq($invoice#1.status, 'overdue') ; eq($invoice#1.status, 'paid') ; has($customer#1, $invoice#1)}	ASM	A/G customer/M has/G paid/M an/G invoice/M late/M ./G	-
+M209	REJECT	-	-	-	-	0	no reading assembled: no reading of `invoice amount over $500`	0	cond	-	-	An/G invoice/M 's/G amount/M is/G over/C $500/L ./G	-
+M210	REJECT	-	-	-	-	0	unknown: owes	0	cond	-	-	A/G customer/M owes/U over/C $500/L ./G	owes
+M211	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer balance over $10,000`	1	cond	-	-	A/G customer/M 's/G balance/M is/G over/C $10,000/L ./G	-
+M212	REJECT	-	-	-	-	0	no reading assembled: no reading of `product price over $50`	1	cond	-	-	A/G product/M 's/G price/M is/G over/C $50/L ./G	-
+M213	REJECT	-	-	-	-	0	unknown: score	6	cond	-	-	A/G client/M 's/G score/U is/G under/C 500/L ./G	score
+M214	REJECT	-	-	-	-	0	unknown: on	0	cond	-	-	A/G customer/M on/U a/G late/M flight/M has/G an/G order/M ./G	on
+M215	REJECT	-	-	-	-	0	no reading assembled: no reading of `client branch open rental`	0	cond	-	-	A/G client/M of/G a/G branch/M has/G an/G open/M rental/M ./G	-
+M216	REJECT	-	-	-	-	2	ambiguous: fp:9b5d1da1e7be `there is an order | the order has an item | the item's cost is over $50` || fp:045415978619 `there is an order | the order has an item | the order's total is over $50`	5	cond	-	-	An/G order/M has/G an/G item/M that/G costs/M over/C $50/L ./G	-
+M217	REJECT	-	-	-	-	0	no reading assembled: no reading of `order total cost over $500 late`; no reading of `order total cost over $500 late`: aggregate over nothing	0	cond	-	-	An/G order/M with/G a/G total/M|C cost/M over/C $500/L is/G late/M ./G	-
+M218	REJECT	-	-	-	-	0	unknown: priced	0	cond	-	-	An/G order/M priced/U over/C $500/L is/G late/M ./G	priced
+M219	REJECT	-	-	-	-	0	not assembled: `passenger` with no owner	21	cond	-	-	A/G passenger/M is/G gold/M ./G	-
+M220	REJECT	-	-	-	-	0	not assembled: `renter` with no owner	0	cond	-	-	A/G renter/M is/G under/C 25/L ./G	-
+M221	REJECT	-	-	-	-	0	unknown: places	0	cond	-	-	A/G customer/M with/G an/G overdue/M rental/M places/U an/G order/M ./G	places
+M222	REJECT	-	-	-	-	0	no reading assembled: no reading of `flight price over $500`	0	cond	-	-	A/G flight/M 's/G price/M is/G over/C $500/L ./G	-
+M223	ACCEPT	ASM	-	there is a customer | the customer's credit limit is $500	fp:e97ec6cdc080	1	candidates 1	21	cond	all of{new[$customer#1] eq($customer#1.credit_limit, $500)}	ASM	A/G customer/M 's/G limit/M is/G $500/L ./G	-
+M224	REJECT	-	-	-	-	0	unknown: booking	1	cond	-	-	A/G customer/M has/G a/G cancelled/M booking/U ./G	booking
+M225	REJECT	-	-	-	-	0	unknown: boss	2	fact	-	-	Mark/L 's/G boss/U is/G Acme/L ./G	boss
+M226	REJECT	-	-	-	-	0	unknown: boss	0	fact	-	-	Mark/L is/G Acme/L 's/G boss/U ./G	boss
+M227	REJECT	-	-	-	-	0	unknown: parent	0	fact	-	-	Mark/L is/G Rex/L 's/G parent/U ./G	parent
+M228	REJECT	-	-	-	-	0	unknown: master	1	fact	-	-	Mark/L is/G Rex/L 's/G master/U ./G	master
+M229	REJECT	-	-	-	-	0	no reading assembled: no reading of `person size over 180`	0	fact	-	-	A/G person/M 's/G size/M is/G over/C 180/L ./G	-
+M230	REJECT	-	-	-	-	0	no reading assembled: no reading of `company age over 50`	0	fact	-	-	A/G company/M 's/G age/M is/G over/C 50/L ./G	-
+M231	REJECT	-	-	-	-	0	unknown: staff	0	fact	-	-	A/G company/M 's/G staff/U is/G over/C 50/L ./G	staff
+M232	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer overdue invoice $500`: a value with nothing it is said of (`$500`)	0	cond	-	-	customer/M overdue/M invoice/M $500/L	-
+M233	REJECT	-	-	-	-	0	not assembled: a plural thing without a count (`invoices`)	0	cond	-	-	Overdue/M invoices/M over/C $500/L ./G	-
+M234	ACCEPT	ASM	-	there is a customer | the customer's status is suspended	fp:d3103ef62f03	1	candidates 1	1	cond	all of{new[$customer#1] eq($customer#1.status, 'suspended')}	ASM	Customer/M suspended/M ./G	-
+M235	ACCEPT	ASM	-	there is an invoice | the invoice's status is paid	fp:c52fa5a23f81	1	candidates 1	16	cond	all of{new[$invoice#1] eq($invoice#1.status, 'paid')}	ASM	Invoice/M paid/M ./G	-
+M236	REJECT	-	-	-	-	0	no reading assembled: no reading of `credit score under 500`	1	cond	-	-	Suspended/M customer/M ,/G credit_score/M under/C 500/L ./G	-
+M237	REJECT	-	-	-	-	0	unknown: +	1	cond	-	-	Customers/M with/G 2/L +/U overdue/M invoices/M	+
+M238	REJECT	-	-	-	-	0	no reading assembled: no reading of `Credit score 500`	0	cond	-	-	Credit_score/M 500/L ./G	-
+M239	REJECT	-	-	-	-	0	unknown: :, :	0	cond	-	-	Customer/M :/U suspended/M ;/G invoices/M :/U overdue/M ./G	:,:
+M240	REJECT	-	-	-	-	0	unknown: transfer	0	cond	-	-	Transfer/U $10,000/L ,/G account/M balance/M $100/L ./G	transfer
+M241	REJECT	-	-	-	-	0	not assembled: a plural thing without a count (`customers`)	0	cond	-	-	Gold/M customers/M ,/G cancelled/M flights/M ./G	-
+M242	REJECT	-	-	-	-	0	unknown: lyon paris	0	cond	-	-	Rental/M Lyon/U Paris/U ./G	lyon paris
+M243	REJECT	-	-	-	-	0	no reading assembled: no reading of `Late order $500`: a value with nothing it is said of (`$500`)	0	cond	-	-	Late/M order/M $500/L ./G	-
+M244	ACCEPT	ASM	-	there is a flight | the flight's status is cancelled	fp:7247cdedd8a3	1	candidates 1	3	cond	all of{new[$flight#1] eq($flight#1.status, 'cancelled')}	ASM	Flight/M cancelled/M ./G	-
+M245	REJECT	-	-	-	-	0	no reading assembled: no reading of `Order over $500 late`: a thing compared with a value	0	cond	-	-	Order/M over/C $500/L late/M ./G	-
+M246	REJECT	-	-	-	-	0	no reading assembled: no reading of `Customer under 25`: a thing compared with a value	1	cond	-	-	Customer/M under/C 25/L ,/G open/M rental/M ,/G barred/M driver/M ./G	-
+M247	REJECT	-	-	-	-	0	unknown: france spain	0	cond	-	-	Flight/M France/U Spain/U cancelled/M ./G	france spain
+M248	REJECT	-	-	-	-	0	unknown: :	1	fact	-	-	Mark/L :/U dog/M ,/G brown/M ./G	:
+M249	REJECT	-	-	-	-	0	unknown: —	0	fact	-	-	Mark/L —/U Acme/L ./G	—
+M250	REJECT	-	-	-	-	9	ambiguous: fp:505b1e45f65a `there is a person R | person R's name is "Rex" | there is a person M | person M's name is "Mark"` || fp:e2babae2acf4 `there is a person R | person R's name is "Rex" | there is a pet M | pet M's name is "Mark"` || fp:7ecd44c678b9 `there is a person R | person R's name is "Rex" | there is a company M | company M's name is "Mark"` || fp:7ebf403753b3 `there is a pet R | pet R's name is "Rex" | there is a person M | person M's name is "Mark"` || fp:cec04ea6f158 `there is a pet R | pet R's name is "Rex" | there is a pet M | pet M's name is "Mark"` || fp:24f939fa7270 `there is a pet R | pet R's name is "Rex" | there is a company M | company M's name is "Mark"` || fp:9b4e7de96b9f `there is a company R | company R's name is "Rex" | there is a person M | person M's name is "Mark"` || fp:ce6116ff8d04 `there is a company R | company R's name is "Rex" | there is a pet M | pet M's name is "Mark"` || fp:9ece2386801f `there is a company R | company R's name is "Rex" | there is a company M | company M's name is "Mark"`	11	fact	-	-	Rex/L ,/G Mark/L ./G	-
+M251	REJECT	-	-	-	-	0	no reading assembled: no reading of `Mark 40`: a value with nothing it is said of (`40`)	1	fact	-	-	Mark/L 40/L ./G	-
+M252	REJECT	-	-	-	-	0	not assembled: a bare count (`500 employees`): at least, at most or exactly?	0	fact	-	-	Acme/L 500/L employees/M ./G	-
+M253	REJECT	-	-	-	-	0	no reading assembled: no reading of `Brown dog`	1	fact	-	-	Brown/M dog/M ,/G Mark/L ./G	-
+M254	REJECT	-	-	-	-	0	unknown: :	0	fact	-	-	Mark/L 's/G pets/M :/U Rex/L ,/G Max/L ./G	:
+M255	REJECT	-	-	-	-	0	unknown: :	1	fact	-	-	Inactive/M :/U Mark/L ,/G Anna/L ./G	:
+K001	ACCEPT	ASM	-	there is a customer | the customer has an invoice | the invoice's status is overdue | the customer has had no payment in the last 90 days	fp:8433928614be	1	candidates 1	4	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices] eq($invoice#1.status, 'overdue') ; has($customer#1, $invoice#1) ; none($customer#1.payments[date within last 90 day])}	ASM	A/G customer/M with/G no/C payments/M in_the_last/C 90_days/L has/G an/G overdue/M invoice/M ./G	-
+K002	REJECT	-	-	-	-	0	no reading assembled: no reading of `invoice suspended customer over $5,000`: a thing compared with a value	0	cond	-	-	An/G invoice/M belonging_to/G a/G suspended/M customer/M is/G over/C $5,000/L ./G	-
+K003	REJECT	-	-	-	-	0	unknown: was	0	cond	-	-	A/G customer/M 's/G most_recent/C payment/M was/U under/C $100/L ./G	was
+K004	REJECT	-	-	-	-	0	no reading assembled: no reading of `credit score under 600`	0	cond	-	-	A/G customer/M has/G at_least/C 2/L overdue/M invoices/M and/C a/G credit_score/M under/C 600/L ./G	-
+K005	REJECT	-	-	-	-	0	no reading assembled: no reading of `overdue invoice over $10,000`: a thing compared with a value	0	cond	-	-	There/G is/G an/G overdue/M invoice/M over/C $10,000/L ./G	-
+K006	ACCEPT	ASM	-	there is an invoice | the invoice's status is overdue | the invoice's total is over $1,000	fp:24835e204a71	1	candidates 1	5	cond	all of{new[$invoice#1] eq($invoice#1.status, 'overdue') ; gt($invoice#1.total, $1000)}	ASM	The/G total/M|C of/G an/G overdue/M invoice/M is/G over/C $1,000/L ./G	-
+K007	ACCEPT	ASM	-	there is a customer | the customer has an invoice | the invoice's status is overdue	fp:ea4076dcc90b	1	candidates 1	1	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices] eq($invoice#1.status, 'overdue') ; has($customer#1, $invoice#1)}	ASM	A/G client/M has/G an/G overdue/M invoice/M ./G	-
+K008	ACCEPT	ASM	-	there is a customer | the customer has an invoice | the invoice's status is pending | the customer has no payments	fp:e00ebb9a5125	1	candidates 1	3	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices] eq($invoice#1.status, 'pending') ; has($customer#1, $invoice#1) ; none($customer#1.payments)}	ASM	A/G customer/M without/C any/C payments/M has/G a/G pending/M invoice/M ./G	-
+K009	REJECT	-	-	-	-	0	unknown: for, in	0	cond	-	-	An/G order/M for/U a/G product/M in/U category/M "toys"/L is/G over/C $500/L ./G	for,in
+K010	ACCEPT	ASM	-	there is a customer | the customer's credit score drops below 500	fp:7fb16dc06b4f	1	candidates 1	5	cond	all of{new[$customer#1] drops_below($customer#1.credit_score, 500)}	ASM	A/G customer/M 's/G credit_score/M drops_below/C 500/L ./G	-
+K011	REJECT	-	-	-	-	0	unknown: for	1	cond	-	-	A/G transfer_is_requested/M for/U more_than/C $10,000/L ./G	for
+K012	ACCEPT	ASM	-	there is an account | the account's balance rises above $10,000	fp:3f0e5503971b	1	candidates 1	4	cond	all of{new[$account#1] rises_above($account#1.balance, $10000)}	ASM	An/G account/M 's/G balance/M rises_above/C $10,000/L ./G	-
+K013	REJECT	-	-	-	-	0	unknown: made	0	cond	-	-	A/G customer/M made/U a/G payment/M more_than/C 30_days/L after/C the/G due_date/M of/G one_of/C their/G invoices/M ./G	made
+K014	ACCEPT	ASM	-	there is a customer | the customer's credit score is under 500 | the customer's status is not suspended	fp:b3e5f5f44255	1	candidates 1	3	cond	all of{new[$customer#1] lt($customer#1.credit_score, 500) ; ne($customer#1.status, 'suspended')}	ASM	A/G customer/M whose/G credit_score/M is/G under/C 500/L is/G not/C suspended/M ./G	-
+K015	ACCEPT	ASM	-	there is a customer | the customer has no overdue invoices	fp:54fa08207e3b	1	candidates 1	4	cond	all of{new[$customer#1] none($customer#1.invoices[status=overdue])}	ASM	A/G customer/M has/G no/C overdue/M invoices/M ./G	-
+K016	ACCEPT	ASM	-	none of: | >all of: | >>there is a suspended customer | >>the customer has an invoice | >>the invoice's status is pending	fp:e9c54ff1bc73	1	candidates 1	15	cond	all of{none of{all of{new[$customer#1; $invoice#1 in $customer#1.invoices] eq($customer#1.status, 'suspended') ; eq($invoice#1.status, 'pending') ; has($customer#1, $invoice#1)}}}	ASM	There/G is/G no/C suspended/M customer/M with/G a/G pending/M invoice/M ./G	-
+K017	ACCEPT	ASM	-	there is an invoice | the invoice becomes overdue	fp:1231ee904e06	1	candidates 1	15	cond	all of{new[$invoice#1] becomes($invoice#1[status=overdue])}	ASM	An/G invoice/M becomes/C overdue/M ./G	-
+K018	REJECT	-	-	-	-	0	unknown: one	1	cond	-	-	A/G customer/M has/G exactly/C one/U pending/M invoice/M ./G	one
+K019	ACCEPT	ASM	-	there is an invoice | the invoice's status is overdue | the invoice's customer's status is closed	fp:794d73737c1e	1	candidates 1	3	cond	all of{new[$invoice#1] eq($invoice#1.customer.status, 'closed') ; eq($invoice#1.status, 'overdue')}	ASM	The/G customer/M of/G an/G overdue/M invoice/M is/G closed/M ./G	-
+K020	REJECT	-	-	-	-	0	unknown: in	1	cond	-	-	A/G customer/M paid/M more_than/C $5,000/L in/U total/M|C over/C the/G last/C 30_days/L ./G	in
+K021	REJECT	-	-	-	-	0	unknown: on	1	cond	-	-	A/G gold/M customer/M is/G a/G passenger/M on/U a/G cancelled/M flight/M ./G	on
+K022	ACCEPT	ASM	-	there is a rental | the rental has a driver | the driver is barred	fp:2ca374edb46c	1	candidates 1	4	cond	all of{new[$driver#1 in $rental#1.drivers; $rental#1] has($rental#1, $driver#1) ; is($driver#1[barred])}	ASM	A/G rental/M has/G a/G barred/M driver/M ./G	-
+K023	REJECT	-	-	-	-	0	no reading assembled: no reading of `customer under 25 open rental`: a thing compared with a value	2	cond	-	-	A/G customer/M under/C 25/L has/G an/G open/M rental/M ./G	-
+K024	ACCEPT	ASM	-	there is an order | the order has an item | the item's cost is over the item's price	fp:308791b1cea7	1	candidates 1	30	cond	all of{new[$item#1 in $order#1.items; $order#1] gt($item#1.cost, $item#1.price) ; has($order#1, $item#1)}	ASM	An/G order/M has/G an/G item/M whose/G cost/M is/G higher_than/C its/G price/M ./G	-
+K025	REJECT	-	-	-	-	0	no reading assembled: no reading of `withdrawal larger than balance account`; no reading of `withdrawal larger than balance account`: a thing compared with a value	0	cond	-	-	A/G withdrawal/M is/G larger_than/M|C the/G balance/M of/G its/G account/M ./G	-
+K026	REJECT	-	-	-	-	0	no reading assembled: no reading of `reading sensor above sensor threshold`: a thing compared with a value	0	cond	-	-	A/G reading/M of/G a/G sensor/M is/G above/C the/G sensor/M 's/G threshold/M ./G	-
+K027	REJECT	-	-	-	-	0	unknown: more, than	0	cond	-	-	A/G flight/M has/G more/U passengers/M than/U its/G capacity/M ./G	more,than
+K028	REJECT	-	-	-	-	0	unknown: in, from	1	cond	-	-	A/G rental/M 's/G return_branch/M is/G in/U a/G different/C country/M from/U its/G pickup_branch/M ./G	in,from
+K029	ACCEPT	ASM	-	there is a customer | the customer's balance is over the customer's credit limit	fp:57d3b973f9cc	1	candidates 1	5	cond	all of{new[$customer#1] gt($customer#1.balance, $customer#1.credit_limit)}	ASM	A/G customer/M 's/G balance/M is/G higher_than/C their/G credit_limit/M ./G	-
+K030	REJECT	-	-	-	-	0	not assembled: pronoun `it` in this position	3	cond	-	-	A/G trip/M ends/M more_than/C 30_days/L after/C it/G starts/M ./G	-
+K031	ACCEPT	ASM	-	there is a car | the car's odometer is over the car's service mileage	fp:c0c14212555f	1	candidates 1	4	cond	all of{new[$car#1] gt($car#1.odometer, $car#1.service_mileage)}	ASM	A/G car/M 's/G odometer/M is/G above/C its/G service_mileage/M ./G	-
+K032	REJECT	-	-	-	-	0	unknown: from, in france	0	cond	-	-	A/G flight/M from/U an/G airport/M in/U France/U is/G cancelled/M ./G	from,in france
+K033	REJECT	-	-	-	-	0	no reading assembled: no reading of `order placed in the last 7 days late`	0	cond	-	-	An/G order/M placed/M in_the_last/C 7_days/L is/G late/M ./G	-
+K034	ACCEPT	ASM	-	there is a customer | the customer has a coupon | the coupon's amount is over $50	fp:15a4b35a67f8	1	candidates 1	3	cond	all of{new[$coupon#1 in $customer#1.coupons; $customer#1] gt($coupon#1.amount, $50) ; has($customer#1, $coupon#1)}	ASM	A/G customer/M has/G a/G coupon/M worth/M more_than/C $50/L ./G	-
+K035	REJECT	-	-	-	-	0	unknown: made	7	cond	-	-	A/G customer/M has/G made/U a/G purchase/M in_the_last/C 30_days/L ./G	made
+K036	REJECT	-	-	-	-	0	unknown: on	1	cond	-	-	A/G ticket/M on/U a/G trip/M costs/M over/C $1,000/L ./G	on
+K037	REJECT	-	-	-	-	0	not assembled: a negation followed by a coordinated part without its own verb (scope not assembled)	0	cond	-	-	A/G customer/M has/G no/C coupons/M and/C no/C rentals/M ./G	-
+K038	REJECT	-	-	-	-	0	unknown: made from, on	0	cond	-	-	A/G withdrawal/M is/G made/U from/U an/G account/M within/C 10_minutes/L of/G a/G fraud_warning/M on/U that/G account/M ./G	made from,on
+K039	ACCEPT	ASM	-	there is a customer | the customer has an order | the order's total is over $500	fp:a885f0cc32b5	1	candidates 1	4	cond	all of{new[$customer#1; $order#1 in orders(customer=$customer#1)] gt($order#1.total, $500) ; has($customer#1, $order#1)}	ASM	A/G customer/M has/G an/G order/M that/G totals/M over/C $500/L ./G	-
+K040	REJECT	-	-	-	-	0	unknown: in, from	2	cond	-	-	A/G rental/M 's/G car/M is/G in/U a/G different/C country/M from/U the/G rental/M 's/G pickup_branch/M ./G	in,from
+K041	ACCEPT	ASM	-	there is a person M | person M's name is "Mark" | there is a company A | company A's name is "Acme" | person M's employer is company A	fp:1c8bd253ffe7	1	candidates 1	8	fact	all of{new[$company#1; $person#1] eq($company#1, $person#1.employer) ; eq($company#1.name, "Acme") ; eq($person#1.name, "Mark")}	ASM	Mark/L works_for/M Acme/L ./G	-
+K042	ACCEPT	ASM	-	there is a pet R | pet R's name is "Rex" | pet R's colour is black | pet R's kind is dog	fp:20b45c547588	1	candidates 1	9	fact	all of{new[$pet#1] eq($pet#1.colour, 'black') ; eq($pet#1.kind, 'dog') ; eq($pet#1.name, "Rex")}	ASM	Rex/L is/G a/G black/M dog/M ./G	-
+K043	REJECT	-	-	-	-	2	ambiguous: fp:219fe95d7379 `there is a pet R | pet R's name is "Rex" | there is a pet M | pet M's name is "Mark" | pet R's kind is dog | pet R is pet M` || fp:ab4ff52930f7 `there is a pet R | pet R's name is "Rex" | there is a pet M | pet M's name is "Mark" | pet M's kind is dog | pet R is pet M`	24	fact	-	-	Rex/L is/G Mark/L 's/G dog/M ./G	-
+K044	ACCEPT	ASM	-	there is a person M | person M's name is "Mark" | there is a pet R | pet R's name is "Rex" | person M is pet R's owner	fp:220b999d9a2c	1	candidates 3	15	fact	all of{new[$person#1; $pet#1] eq($person#1, $pet#1.owner) ; eq($person#1.name, "Mark") ; eq($pet#1.name, "Rex")}	ASM	Mark/L is/G Rex/L 's/G owner/M ./G	-
+K045	REJECT	-	-	-	-	0	unknown: belongs to	0	fact	-	-	A/G white/M cat/M belongs/U to/U a/G person/M with/G red/M hair/M ./G	belongs to
+K046	ACCEPT	ASM	-	there is a person A | person A's name is "Anna" | person A's eye colour is blue | person A's hair colour is blond	fp:0128f0c5412a	1	candidates 1	5	fact	all of{new[$person#1] eq($person#1.eye_colour, 'blue') ; eq($person#1.hair_colour, 'blond') ; eq($person#1.name, "Anna")}	ASM	Anna/L has/G blue/M eyes/M and/C blond/M hair/M ./G	-
+K047	ACCEPT	ASM	-	there is a person M | person M's name is "Mark" | person M's employer's status is active	fp:f29c7443b0e9	1	candidates 1	8	fact	all of{new[$person#1] eq($person#1.employer.status, 'active') ; eq($person#1.name, "Mark")}	ASM	Mark/L 's/G employer/M is/G an/G active/M company/M ./G	-
+K048	ACCEPT	ASM	-	there is a company A | company A's name is "Acme" | company A has an employee | the person's eye colour is green	fp:6e0736898753	1	candidates 1	2	fact	all of{new[$company#1; $person#1 in $company#1.employees] eq($company#1.name, "Acme") ; eq($person#1.eye_colour, 'green') ; has($company#1, $person#1)}	ASM	Acme/L employs/M a/G person/M with/G green/M eyes/M ./G	-
+K049	ACCEPT	ASM	-	there is a person M | person M's name is "Mark" | person M has no pets	fp:6e6237204beb	1	candidates 1	2	fact	all of{new[$person#1] eq($person#1.name, "Mark") ; none($person#1.pets)}	ASM	Mark/L has/G no/C pets/M ./G	-
+K050	ACCEPT	ASM	-	there is a person M | person M's name is "Mark" | person M has no pets	fp:6e6237204beb	1	candidates 1	2	fact	all of{new[$person#1] eq($person#1.name, "Mark") ; none($person#1.pets)}	ASM	Mark/L is/G without/C a/G pet/M ./G	-
+K051	REJECT	-	-	-	-	0	not assembled: a plural thing without a count (`owns`)	1	fact	-	-	Mark/L owns/M exactly/C two/L black/M pets/M ./G	-
+K052	ACCEPT	ASM	-	there is a pet M | pet M's name is "Mark" | pet M's age is over pet M's age | pet M's kind is dog	fp:a988f97c9198	1	candidates 1	8	fact	all of{new[$pet#1] eq($pet#1.kind, 'dog') ; eq($pet#1.name, "Mark") ; gt($pet#1.age, $pet#1.age)}	ASM	Mark/L 's/G dog/M is/G older_than/M Mark/L ./G	-
+K053	ACCEPT	ASM	-	there is a person A | person A's name is "Anna" | person A's height is over 170	fp:e66d552da068	1	candidates 1	3	fact	all of{new[$person#1] eq($person#1.name, "Anna") ; gt($person#1.height, 170)}	ASM	Anna/L is/G taller_than/M 170/L ./G	-
+K054	ACCEPT	ASM	-	there is a pet | the pet's kind is dog | the pet's owner's employer's status is inactive	fp:1ed2fbc66932	1	candidates 1	5	fact	all of{new[$pet#1] eq($pet#1.kind, 'dog') ; eq($pet#1.owner.employer.status, 'inactive')}	ASM	A/G dog/M 's/G owner/M works_for/M an/G inactive/M company/M ./G	-
+K055	ACCEPT	ASM	-	there is a company A | company A's name is "Acme" | company A's size is over 500	fp:ed354a892540	1	candidates 1	1	fact	all of{new[$company#1] eq($company#1.name, "Acme") ; gt($company#1.size, 500)}	ASM	Acme/L 's/G size/M is/G over/C 500/L ./G	-
+K056	ACCEPT	ASM	-	there is a person M | person M's name is "Mark" | there is a person A | person A's name is "Anna" | person M and person A have the same eye colour	fp:1e0baf71259a	1	candidates 1	6	fact	all of{new[$person#1; $person#2] eq($person#1.eye_colour, $person#2.eye_colour) ; eq($person#1.name, "Anna") ; eq($person#2.name, "Mark")}	ASM	Mark/L and/C Anna/L have/G the_same/C eye_colour/M ./G	-
+K057	REJECT	-	-	-	-	0	not assembled: construct outside the assembler: `Every`	0	fact	-	-	Every/C pet/M of/G Anna/L is/G white/M ./G	-
+K058	ACCEPT	ASM	-	there is a pet M | pet M's name is "Mark" | pet M's age is under 3 | pet M's kind is cat	fp:6c4bbf3f9b6d	1	candidates 1	8	fact	all of{new[$pet#1] eq($pet#1.kind, 'cat') ; eq($pet#1.name, "Mark") ; lt($pet#1.age, 3)}	ASM	Mark/L 's/G cat/M is/G younger_than/M 3/L ./G	-
+K059	ACCEPT	ASM	-	there is a person | the person has a pet | the pet's colour is black | the pet's kind is cat | the person's hair colour is grey	fp:c9b9321123a0	1	candidates 1	3	fact	all of{new[$person#1; $pet#1 in $person#1.pets] eq($person#1.hair_colour, 'grey') ; eq($pet#1.colour, 'black') ; eq($pet#1.kind, 'cat') ; has($person#1, $pet#1)}	ASM	A/G person/M with/G grey/M hair/M has/G a/G black/M cat/M ./G	-
+K060	ACCEPT	ASM	-	there is a pet R | pet R's name is "Rex" | pet R's colour is white	fp:84660fdb7d30	1	candidates 1	2	fact	all of{new[$pet#1] eq($pet#1.colour, 'white') ; eq($pet#1.name, "Rex")}	ASM	Rex/L is/G white/M ./G	-

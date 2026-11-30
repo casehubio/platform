@@ -1,0 +1,74 @@
+billing	client	type	Customer
+billing	clients	type	Customer
+billing	buyer	type	Customer
+billing	buyers	type	Customer
+billing	credit rating	property	Customer.credit score
+billing	credit ratings	property	Customer.credit score
+billing	inactive	notvalue	Customer.status=active
+billing	bill	type	Invoice
+billing	bills	type	Invoice
+billing	late	value	Invoice.status=overdue
+billing	past due	value	Invoice.status=overdue
+billing	delinquent	value	Invoice.status=overdue
+billing	settled	value	Invoice.status=paid
+billing	unpaid	notvalue	Invoice.status=paid
+billing	outstanding	notvalue	Invoice.status=paid
+billing	unsettled	notvalue	Invoice.status=paid
+billing	deadline	property	Invoice.due date
+billing	deadlines	property	Invoice.due date
+billing	falls due	property	Invoice.due date
+billing	fall due	property	Invoice.due date
+billing	billed to	relation	Invoice.customer
+billing	issued to	relation	Invoice.customer
+billing	owed by	relation	Invoice.customer
+billing	remittance	type	Payment
+billing	remittances	type	Payment
+billing	item	type	Product
+billing	items	type	Product
+billing	purchase	type	Order
+billing	purchases	type	Order
+billing	ordered by	relation	Order.customer
+billing	placed by	relation	Order.customer
+billing	placed on	property	Order.date
+billing	ordered on	property	Order.date
+billing	costs	property	Order.amount
+billing	cost	property	Order.amount
+billing	price	property	Order.amount
+billing	prices	property	Order.amount
+billing	priced at	property	Order.amount
+billing	more expensive than	over	Order.amount
+billing	pricier than	over	Order.amount
+billing	costlier than	over	Order.amount
+billing	cheaper than	under	Order.amount
+billing	less expensive than	under	Order.amount
+billing	named	property	Customer.name
+billing	named	property	Product.name
+billing	called	property	Customer.name
+billing	called	property	Product.name
+billing	is worth	property	Order.amount
+billing	is worth	property	Invoice.total
+billing	is worth	property	Payment.amount
+billing	worth	property	Order.amount
+billing	worth	property	Invoice.total
+billing	worth	property	Payment.amount
+billing	valued at	property	Order.amount
+billing	valued at	property	Invoice.total
+billing	valued at	property	Payment.amount
+billing	made by	relation	Order.customer
+billing	made by	relation	Payment.customer
+billing	made on	property	Order.date
+billing	made on	property	Payment.date
+billing	dated	property	Order.date
+billing	dated	property	Payment.date
+billing	larger than	over	Order.amount
+billing	larger than	over	Invoice.total
+billing	larger than	over	Payment.amount
+billing	larger than	over	Account.balance
+billing	bigger than	over	Order.amount
+billing	bigger than	over	Invoice.total
+billing	bigger than	over	Payment.amount
+billing	bigger than	over	Account.balance
+billing	smaller than	under	Order.amount
+billing	smaller than	under	Invoice.total
+billing	smaller than	under	Payment.amount
+billing	smaller than	under	Account.balance

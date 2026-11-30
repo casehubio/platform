@@ -1,0 +1,77 @@
+S01	billing	No customer is suspended and has an overdue invoice.	cond
+S02	billing	A customer is not suspended and active.	cond
+S03	billing	A customer is not suspended and has an overdue invoice.	cond
+S04	billing	A customer has no invoices and a payment.	cond
+S05	billing	There is no customer whose credit score is over 500.	cond
+S06	billing	There is no customer whose credit score is over 500 and whose status is active.	cond
+S07	billing	A customer has no order whose amount is over $200 and whose date is within the last 30 days.	cond
+S08	billing	A customer has an invoice that is not overdue.	cond
+S09	billing	A customer has no invoices that are not paid.	cond
+S10	billing	A customer has an invoice and its total is over $100.	cond
+S11	billing	A customer has an invoice and a payment, and its amount is over $100.	cond
+S12	billing	An invoice is overdue and the customer is suspended.	cond
+S13	billing	The invoice is overdue and the customer is suspended.	cond
+S14	billing	A customer's invoice is overdue and the customer is suspended.	cond
+S15	billing	An order has a customer and a product.	cond
+S16	billing	An order's customer has an invoice.	cond
+S17	billing	A customer has an order and the order's product's category is "tools".	cond
+S18	billing	The customer has an invoice and the invoice has a payment.	cond
+S19	billing	A customer has at least 3 invoices that are overdue.	cond
+S20	billing	A customer has at least 3 invoices that are not overdue.	cond
+S21	billing	A customer has more than 3 overdue invoices.	cond
+S22	billing	A customer has fewer than 1 invoices.	cond
+S23	billing	A customer does not have an overdue invoice.	cond
+S24	billing	A customer doesn't have any overdue invoices.	cond
+S25	billing	An invoice's total isn't over $500.	cond
+S26	billing	An invoice does not have a total over $500.	cond
+S27	billing	An invoice has no total over $500.	cond
+S28	billing	A customer's credit score is not between 500 and 700.	cond
+S29	billing	A customer's credit score is between 500 and 700.	cond
+S30	billing	A customer's last payment date is not more than 90 days ago.	cond
+S31	billing	An invoice's status changed to paid.	cond
+S32	billing	An invoice becomes unpaid.	cond
+S33	billing	A payment's date is after an invoice's due date.	cond
+S34	billing	The payment is after the invoice.	cond
+S35	billing	A customer has a payment whose amount is over the total of an invoice.	cond
+S36	billing	A login fails and an account's balance is over $100.	cond
+S37	billing	An account's balance is over $100 if a login fails.	cond
+S38	billing	A customer is active or suspended.	cond
+S39	billing	Every customer is active.	cond
+S40	billing	A customer is only active.	cond
+S41	billing	A customer has an invoice and the customer has another invoice.	cond
+S42	billing	A customer has two invoices.	cond
+S43	billing	The total of the invoice is over the amount of the payment.	cond
+S44	billing	The customer's invoice total is over $500.	cond
+S45	billing	The number of invoices of a customer is over 3 and the customer is active.	cond
+S46	billing	The number of overdue invoices of the customer is not 0.	cond
+S47	billing	The sum of the invoice totals of the customer is over $500.	cond
+S48	billing	The average payment amount of a customer is under $100.	cond
+S49	billing	The lowest invoice total of a customer is under $100.	cond
+S50	billing	The most recent payment of a customer has an amount over $100.	cond
+S51	travel	A flight has an airport.	cond
+S52	travel	The flight's airport is in France.	cond
+S53	travel	A flight's origin's country is "France".	cond
+S54	travel	A rental's branch is open.	cond
+S55	travel	A customer has a flight and the flight is cancelled.	cond
+S56	travel	A gold customer has a flight.	cond
+S57	travel	A flight has a gold customer.	cond
+S58	travel	A rental has a driver and a car.	cond
+S59	travel	A driver of a rental is barred.	cond
+S60	travel	A rental's driver is barred.	cond
+S61	travel	A rental has a driver who is not barred and not qualified.	cond
+S62	travel	A trip has a ticket whose price is over the customer's balance.	cond
+S63	people	Rex is black.	cond
+S64	people	Rex has a dog.	cond
+S65	people	Mark has a dog and it is black.	cond
+S66	people	Mark has a dog. It is black.	cond
+S67	people	Mark is 40.	cond
+S68	people	Mark's age is 40 and his height is 180.	cond
+S69	people	Mark's age is 40 and Lucy's age is 30, and her height is 170.	cond
+S70	people	Mark and Lucy have the same age.	cond
+S71	people	Mark and Lucy are active.	cond
+S72	people	Mark's pet is a dog.	cond
+S73	people	One of Mark's pets is a dog that is black.	cond
+S74	people	One of Mark's pets is a black dog.	cond
+S75	people	Acme is a company and its size is 250.	cond
+S76	people	Mark's employer is Acme.	cond
+S77	people	Mark is not a dog.	cond

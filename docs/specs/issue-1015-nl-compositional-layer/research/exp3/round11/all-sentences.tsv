@@ -1,0 +1,420 @@
+Y1-R01-a	billing	An order's date is more than 2 years before now.	cond
+Y1-R01-b	billing	An order was placed over two years ago.	cond
+Y1-R02-a	billing	A customer has no invoices.	cond
+Y1-R02-b	billing	The invoice list of a customer is empty.	cond
+Y1-R03-a	billing	An account has the number CH-0042.	cond
+Y1-R03-b	billing	The number of an account is CH-0042.	cond
+Y1-R04-a	billing	An order's product is named Gizmo.	cond
+Y1-R04-b	billing	The product of an order has the name Gizmo.	cond
+Y1-R05-a	billing	There is a product with category subscription that has an order whose customer has status closed.	cond
+Y1-R05-b	billing	An order of a subscription product belongs to a customer whose status is closed.	cond
+Y1-R06-a	billing	An invoice is pending and its due date is earlier than the last payment date of its customer.	cond
+Y1-R06-b	billing	A pending invoice falls due before the last payment date of its customer.	cond
+Y1-R07-a	billing	A payment is dated within the last 24 hours and its customer has status closed.	cond
+Y1-R07-b	billing	A payment from a customer whose status is closed has a date in the last 24 hours.	cond
+Y1-R08-a	billing	A password reset happens when three or more login failures on its account occurred in the 10 minutes before it.	cond
+Y1-R08-b	billing	For a password reset, the number of login failures on its account in the preceding 10 minutes is at least three.	cond
+Y1-R09-a	billing	A customer has an overdue invoice whose total is greater than the sum of the amounts of the customer's payments.	cond
+Y1-R09-b	billing	Some overdue invoice of a customer totals more than all of that customer's payments added together.	cond
+Y1-R10-a	billing	At this moment an invoice changes to overdue, and its customer has status closed.	cond
+Y1-R10-b	billing	An invoice's status has just changed to overdue, and the customer of that invoice is closed.	cond
+Y1-R11-a	billing	A customer is suspended and has no payments over $1,000 dated in the last 90 days.	cond
+Y1-R11-b	billing	A suspended customer has made zero payments greater than $1,000 in the last 90 days.	cond
+Y1-R12-a	travel	A trip's end date is earlier than its start date.	cond
+Y1-R12-b	travel	A trip ends before it starts.	cond
+Y1-R13-a	travel	A flight's scheduled departure is between now and 2 hours from now.	cond
+Y1-R13-b	travel	A flight's scheduled departure is no earlier than now and no later than two hours from now.	cond
+Y1-R14-a	travel	A rental has no drivers.	cond
+Y1-R14-b	travel	The driver list of a rental is empty.	cond
+Y1-R15-a	travel	A reading's value is greater than the threshold of its sensor.	cond
+Y1-R15-b	travel	A reading goes above the threshold of the sensor it came from.	cond
+Y1-R16-a	travel	A rental has status open and its drop-off branch is named Central.	cond
+Y1-R16-b	travel	An open rental has Central as the name of its drop-off branch.	cond
+Y1-R17-a	travel	A customer has a trip with a ticket whose price is greater than the balance of the customer.	cond
+Y1-R17-b	travel	Some ticket on one of a customer's trips costs more than that customer's balance.	cond
+Y1-R18-a	travel	A flight has status departed and its scheduled arrival was more than 90 minutes ago.	cond
+Y1-R18-b	travel	A departed flight was scheduled to arrive more than ninety minutes before now.	cond
+Y1-R19-a	travel	There is no login on the same account as a withdrawal in the 30 days before that withdrawal.	cond
+Y1-R19-b	travel	No login on the account of a withdrawal happened within the 30 days before that withdrawal.	cond
+Y1-R20-a	travel	In the last 30 days, the total of a customer's return amounts is greater than the total of their purchase amounts.	cond
+Y1-R20-b	travel	Over the last 30 days, the sum of a customer's returns is more than the sum of that customer's purchases.	cond
+Y1-R21-a	travel	A flight has just changed to cancelled, and at least 10 of its passengers are gold category.	cond
+Y1-R21-b	travel	At this moment a flight becomes cancelled, and ten or more of its passengers are gold.	cond
+Y1-R22-a	people	Greta's eye colour is not brown.	fact
+Y1-R22-b	people	The person named Greta does not have brown eyes.	fact
+Y1-R23-a	people	Northwind has a size greater than 1000.	fact
+Y1-R23-b	people	Northwind's head count is over 1000.	fact
+Y1-R24-a	people	Biscuit is a pet whose age is less than 1.	fact
+Y1-R24-b	people	The pet named Biscuit is under one year old.	fact
+Y1-R25-a	people	Kiwi is a bird. The status of the employer of Kiwi's owner is inactive.	fact
+Y1-R25-b	people	The pet named Kiwi is of kind bird, and the company that employs Kiwi's owner has status inactive.	fact
+Y1-R26-a	people	Shadow is owned by Nadia. Shadow's colour is black. Nadia's hair colour is black.	fact
+Y1-R26-b	people	Nadia owns Shadow, Shadow is black, and Nadia has black hair.	fact
+Y1-R27-a	people	Victor's height is at least 190. Victor's age is less than 25.	fact
+Y1-R27-b	people	Victor is at least 190 centimetres tall and younger than 25 years old.	fact
+Y1-R28-a	people	At least two employees of Brightway have status inactive.	fact
+Y1-R28-b	people	Brightway has two or more inactive employees.	fact
+Y1-R29-a	people	Omar owns Pepper. Omar owns Mochi. Pepper's age is greater than Mochi's age.	fact
+Y1-R29-b	people	Pepper and Mochi both belong to Omar, and Pepper is older than Mochi.	fact
+Y1-R30-a	people	Felix works for Tyrell, and no one other than Felix works for Tyrell.	fact
+Y1-R30-b	people	Felix is employed by Tyrell and is the only employee of Tyrell.	fact
+Y1-R03-n	billing	An account has a number other than CH-0042.	cond
+Y1-R06-n	billing	An invoice is pending and its due date is later than the last payment date of its customer.	cond
+Y1-R09-n	billing	A customer has an overdue invoice whose total is no greater than the sum of the amounts of the customer's payments.	cond
+Y1-R12-n	travel	A trip's end date is later than its start date.	cond
+Y1-R15-n	travel	A reading's value is not greater than the threshold of its sensor.	cond
+Y1-R18-n	travel	A flight has status departed and its scheduled arrival is more than 90 minutes from now.	cond
+Y1-R21-n	travel	A flight has just changed to cancelled, and fewer than 10 of its passengers are gold category.	cond
+Y1-R24-n	people	Biscuit is a pet whose age is not less than 1.	fact
+Y1-R27-n	people	Victor's height is at least 190. Victor's age is at least 25.	fact
+Y1-R30-n	people	Felix works for Tyrell, and at least one other person than Felix works for Tyrell.	fact
+Y2-R01-a	billing	The order is more than 2 years old.	cond
+Y2-R01-b	billing	The order's date is more than two years in the past.	cond
+Y2-R02-a	billing	The customer has no invoices.	cond
+Y2-R02-b	billing	The customer's invoices list is empty.	cond
+Y2-R03-a	billing	The account number is "CH-0042".	cond
+Y2-R03-b	billing	The account has the number "CH-0042".	cond
+Y2-R03-n	billing	The account number is "CH-0043".	cond
+Y2-R04-a	billing	The order's product is named "Gizmo".	cond
+Y2-R04-b	billing	The name of the order's product is "Gizmo".	cond
+Y2-R05-a	billing	The order is for a product in the category "subscription", and the order's customer is closed.	cond
+Y2-R05-b	billing	The order belongs to a product whose category is "subscription", and the customer who placed it has status closed.	cond
+Y2-R06-a	billing	The invoice is pending and its due date is before its customer's last payment date.	cond
+Y2-R06-b	billing	The invoice status is pending, and the customer's last payment date is later than the invoice's due date.	cond
+Y2-R06-n	billing	The invoice is pending and its due date is after its customer's last payment date.	cond
+Y2-R07-a	billing	The payment was made in the last 24 hours and its customer is closed.	cond
+Y2-R07-b	billing	The payment's date is within the last 24 hours, and the customer who made it has status closed.	cond
+Y2-R08-a	billing	A password reset is requested on an account that had at least 3 login failures in the 10 minutes before the request.	cond
+Y2-R08-b	billing	Three or more login failures occurred on the password reset's account, each no more than 10 minutes before the reset.	cond
+Y2-R09-a	billing	The customer has an overdue invoice whose total is greater than the sum of the customer's payments.	cond
+Y2-R09-b	billing	One of the customer's invoices has status overdue and a total exceeding the combined amount of all the customer's payments.	cond
+Y2-R09-n	billing	The customer has an overdue invoice whose total is less than the sum of the customer's payments.	cond
+Y2-R10-a	billing	The invoice becomes overdue and its customer is closed.	cond
+Y2-R10-b	billing	The invoice's status changes to overdue while its customer has status closed.	cond
+Y2-R11-a	billing	The customer is suspended and has made no payment over $1,000 in the last 90 days.	cond
+Y2-R11-b	billing	The customer's status is suspended, and none of the customer's payments in the last 90 days is for more than $1,000.	cond
+Y2-R12-a	travel	The trip's end date is before its start date.	cond
+Y2-R12-b	travel	The trip ends before it starts.	cond
+Y2-R12-n	travel	The trip's end date is after its start date.	cond
+Y2-R13-a	travel	The flight is scheduled to depart within the next 2 hours.	cond
+Y2-R13-b	travel	The flight's scheduled departure is from now up to 2 hours ahead.	cond
+Y2-R14-a	travel	The rental has no drivers.	cond
+Y2-R14-b	travel	The rental's drivers list is empty.	cond
+Y2-R15-a	travel	The reading's value is greater than its sensor's threshold.	cond
+Y2-R15-b	travel	The value of the reading exceeds the threshold of its sensor.	cond
+Y2-R15-n	travel	The reading's value is less than its sensor's threshold.	cond
+Y2-R16-a	travel	The rental is open and its drop-off branch is named "Central".	cond
+Y2-R16-b	travel	The rental's status is open, and the name of its drop-off branch is "Central".	cond
+Y2-R17-a	travel	One of the customer's trips has a ticket whose price is greater than the customer's balance.	cond
+Y2-R17-b	travel	A ticket on a trip of the customer costs more than the customer's balance.	cond
+Y2-R18-a	travel	The flight has departed and its scheduled arrival was more than 90 minutes ago.	cond
+Y2-R18-b	travel	The flight's status is departed, and more than 90 minutes have passed since its scheduled arrival.	cond
+Y2-R18-n	travel	The flight has arrived and its scheduled arrival was more than 90 minutes ago.	cond
+Y2-R19-a	travel	The withdrawal was not preceded by a login on the same account within the previous 30 days.	cond
+Y2-R19-b	travel	No login on the withdrawal's account occurred in the 30 days before the withdrawal.	cond
+Y2-R20-a	travel	The customer's returns in the last 30 days total more than the customer's purchases in the last 30 days.	cond
+Y2-R20-b	travel	The total amount of the customer's returns over the last 30 days exceeds the total amount of their purchases over the same 30 days.	cond
+Y2-R21-a	travel	The flight becomes cancelled and has at least 10 gold passengers.	cond
+Y2-R21-b	travel	The flight's status changes to cancelled, and 10 or more of its passengers are in the gold category.	cond
+Y2-R21-n	travel	The flight becomes cancelled and has at least 10 silver passengers.	cond
+Y2-R22-a	people	Greta's eye colour is not brown.	fact
+Y2-R22-b	people	Greta does not have brown eyes.	fact
+Y2-R23-a	people	Northwind's size is greater than 1000.	fact
+Y2-R23-b	people	Northwind has a size of over 1000.	fact
+Y2-R24-a	people	Biscuit's age is less than 1.	fact
+Y2-R24-b	people	Biscuit is under 1 year old.	fact
+Y2-R24-n	people	Biscuit's age is less than 2.	fact
+Y2-R25-a	people	Kiwi is a bird. Kiwi's owner's employer is inactive.	fact
+Y2-R25-b	people	Kiwi's kind is bird, and the company that employs Kiwi's owner has status inactive.	fact
+Y2-R26-a	people	Nadia is the owner of Shadow. Shadow is black. Nadia's hair colour is black.	fact
+Y2-R26-b	people	Shadow's owner is Nadia; Shadow's colour is black and so is Nadia's hair colour.	fact
+Y2-R27-a	people	Victor's height is at least 190 and his age is less than 25.	fact
+Y2-R27-b	people	Victor is 190 cm or taller and younger than 25.	fact
+Y2-R27-n	people	Victor's height is at least 190 and his age is greater than 25.	fact
+Y2-R28-a	people	At least 2 of Brightway's employees are inactive.	fact
+Y2-R28-b	people	Two or more employees of Brightway have status inactive.	fact
+Y2-R29-a	people	Omar is the owner of Pepper and Mochi. Pepper's age is greater than Mochi's age.	fact
+Y2-R29-b	people	Pepper and Mochi both belong to Omar, and Pepper is older than Mochi.	fact
+Y2-R30-a	people	Felix's employer is Tyrell. Tyrell has no employees other than Felix.	fact
+Y2-R30-b	people	Felix works for Tyrell, and he is Tyrell's only employee.	fact
+Y2-R30-n	people	Felix's employer is Tyrell. Tyrell has at least one employee other than Felix.	fact
+Y3-R01-a	billing	the order's date is more than 2 years ago	cond
+Y3-R01-b	billing	the order was placed over two years ago	cond
+Y3-R02-a	billing	the customer has no invoices	cond
+Y3-R02-b	billing	there are no invoices for the customer	cond
+Y3-R03-a	billing	the account number is "CH-0042"	cond
+Y3-R03-b	billing	the account's number equals "CH-0042"	cond
+Y3-R03-n	billing	the account number is not "CH-0042"	cond
+Y3-R04-a	billing	the order's product is named "Gizmo"	cond
+Y3-R04-b	billing	the order is for the product called "Gizmo"	cond
+Y3-R05-a	billing	the product's category is "subscription" and one of its orders has a customer whose status is closed	cond
+Y3-R05-b	billing	an order for a product in the "subscription" category belongs to a closed customer	cond
+Y3-R06-a	billing	the invoice is pending and its due date is before the customer's last payment date	cond
+Y3-R06-b	billing	the invoice's status is pending and the invoice's customer last paid after the invoice's due date	cond
+Y3-R06-n	billing	the invoice is overdue and its due date is before the customer's last payment date	cond
+Y3-R07-a	billing	the payment was made in the last 24 hours by a customer whose status is closed	cond
+Y3-R07-b	billing	the payment's date is within the last 24 hours and the payment's customer is closed	cond
+Y3-R08-a	billing	a password reset is requested after at least 3 login failures on the same account in the previous 10 minutes	cond
+Y3-R08-b	billing	a password reset is requested and the account has had 3 or more login failures in the 10 minutes before it	cond
+Y3-R09-a	billing	the customer has an overdue invoice whose total is more than the sum of all the customer's payments	cond
+Y3-R09-b	billing	one of the customer's invoices is overdue and its total exceeds the total amount of the customer's payments	cond
+Y3-R09-n	billing	the customer has a pending invoice whose total is more than the sum of all the customer's payments	cond
+Y3-R10-a	billing	an invoice becomes overdue and its customer's status is closed	cond
+Y3-R10-b	billing	the invoice's status changes to overdue while the invoice's customer is closed	cond
+Y3-R11-a	billing	the customer is suspended and has made no payments over $1,000 in the last 90 days	cond
+Y3-R11-b	billing	the customer's status is suspended and none of the customer's payments in the last 90 days has an amount greater than $1,000	cond
+Y3-R12-a	travel	the trip's end date is before its start date	cond
+Y3-R12-b	travel	the trip ends before it starts	cond
+Y3-R12-n	travel	the trip's end date is after its start date	cond
+Y3-R13-a	travel	the flight's scheduled departure is within the next 2 hours	cond
+Y3-R13-b	travel	the flight is scheduled to depart 2 hours or less from now and has not yet reached its scheduled departure	cond
+Y3-R14-a	travel	the rental has no drivers	cond
+Y3-R14-b	travel	no driver is listed on the rental	cond
+Y3-R15-a	travel	a reading's value is above its sensor's threshold	cond
+Y3-R15-b	travel	a sensor reports a reading greater than the sensor's threshold	cond
+Y3-R15-n	travel	a reading's value is below its sensor's threshold	cond
+Y3-R16-a	travel	the rental is open and its drop-off branch is "Central"	cond
+Y3-R16-b	travel	the rental's status is open and the rental's drop-off branch has the name "Central"	cond
+Y3-R17-a	travel	a ticket on one of the customer's trips has a price greater than the customer's balance	cond
+Y3-R17-b	travel	the customer has a trip with a ticket that costs more than the customer's balance	cond
+Y3-R18-a	travel	the flight has departed and its scheduled arrival was more than 90 minutes ago	cond
+Y3-R18-b	travel	the flight's status is departed and more than 90 minutes have passed since its scheduled arrival	cond
+Y3-R18-n	travel	the flight has arrived and its scheduled arrival was more than 90 minutes ago	cond
+Y3-R19-a	travel	a withdrawal occurs and there has been no login on the same account in the previous 30 days	cond
+Y3-R19-b	travel	a withdrawal is made from an account that has not had a login in the 30 days before the withdrawal	cond
+Y3-R20-a	travel	the customer's returns in the last 30 days total more than the customer's purchases in the last 30 days	cond
+Y3-R20-b	travel	over the last 30 days, the total amount the customer returned exceeds the total amount the customer purchased	cond
+Y3-R21-a	travel	a flight is cancelled and at least 10 of its passengers are gold	cond
+Y3-R21-b	travel	the flight's status changes to cancelled and the flight has 10 or more passengers whose category is gold	cond
+Y3-R21-n	travel	a flight is cancelled and at least 10 of its passengers are silver	cond
+Y3-R22-a	people	Greta's eye colour is not brown.	fact
+Y3-R22-b	people	Greta does not have brown eyes.	fact
+Y3-R23-a	people	Northwind's size is greater than 1000.	fact
+Y3-R23-b	people	The company Northwind has a size of more than 1000.	fact
+Y3-R24-a	people	Biscuit is a pet younger than 1 year.	fact
+Y3-R24-b	people	The pet Biscuit's age is less than 1.	fact
+Y3-R24-n	people	The pet Biscuit's age is more than 1.	fact
+Y3-R25-a	people	Kiwi is a bird. Kiwi's owner works for a company whose status is inactive.	fact
+Y3-R25-b	people	The pet Kiwi is a bird, and the employer of Kiwi's owner is inactive.	fact
+Y3-R26-a	people	Shadow is a black pet owned by Nadia. Nadia's hair colour is black.	fact
+Y3-R26-b	people	Nadia owns the pet Shadow. Shadow's colour is black and Nadia has black hair.	fact
+Y3-R27-a	people	Victor is at least 190 cm tall. Victor is younger than 25.	fact
+Y3-R27-b	people	Victor's height is 190 or more and his age is under 25.	fact
+Y3-R27-n	people	Victor is at least 190 cm tall. Victor is older than 25.	fact
+Y3-R28-a	people	Brightway has at least 2 inactive employees.	fact
+Y3-R28-b	people	Two or more of the company Brightway's employees have the status inactive.	fact
+Y3-R29-a	people	Omar owns the pets Pepper and Mochi. Pepper is older than Mochi.	fact
+Y3-R29-b	people	Pepper and Mochi are both Omar's pets, and Pepper's age is greater than Mochi's age.	fact
+Y3-R30-a	people	Felix works for Tyrell. Felix is Tyrell's only employee.	fact
+Y3-R30-b	people	Tyrell is Felix's employer and has no employees other than Felix.	fact
+Y3-R30-n	people	Felix works for Tyrell. Tyrell has no inactive employees.	fact
+Y4-R01-a	billing	an order's date is more than 2 years ago	cond
+Y4-R01-b	billing	there is an order; the order's date is more than 2 years ago	cond
+Y4-R02-a	billing	a customer has no invoices	cond
+Y4-R02-b	billing	there is a customer; the number of invoices of the customer is 0	cond
+Y4-R03-a	billing	an account's number is "CH-0042"	cond
+Y4-R03-b	billing	there is an account; the number of the account is "CH-0042"	cond
+Y4-R03-n	billing	an account's number is not "CH-0042"	cond
+Y4-R04-a	billing	the name of the product of an order is "Gizmo"	cond
+Y4-R04-b	billing	there is an order; the name of the order's product is "Gizmo"	cond
+Y4-R05-a	billing	a product P has an order O; the category of product P is "subscription"; the status of the customer of order O is closed	cond
+Y4-R05-b	billing	a product P has an order O; the status of the customer of order O is closed; product P's category is "subscription"	cond
+Y4-R06-a	billing	an invoice's status is pending; the due date of the invoice is before the last payment date of the customer of the invoice	cond
+Y4-R06-b	billing	an invoice is pending; the last payment date of the customer of the invoice is after the due date of the invoice	cond
+Y4-R06-n	billing	an invoice's status is pending; the due date of the invoice is on or before the last payment date of the customer of the invoice	cond
+Y4-R07-a	billing	a payment's date is within the last 24 hours; the status of the customer of the payment is closed	cond
+Y4-R07-b	billing	there is a payment; the status of the payment's customer is closed; the date of the payment is within the last 24 hours	cond
+Y4-R08-a	billing	a password reset is requested; the number of login failures of the account in the 10 minutes before the password reset is at least 3	cond
+Y4-R08-b	billing	a password reset W occurs; the number of login failures of the account in the 10 minutes before password reset W is over 2	cond
+Y4-R09-a	billing	a customer has an overdue invoice; the invoice total is over the sum of the payment amounts of the customer	cond
+Y4-R09-b	billing	a customer has an invoice; the invoice is overdue; the invoice total exceeds the sum of the payment amounts of the customer	cond
+Y4-R09-n	billing	a customer has an overdue invoice; the invoice total is at most the sum of the payment amounts of the customer	cond
+Y4-R10-a	billing	an invoice becomes overdue; the status of the customer of the invoice is closed	cond
+Y4-R10-b	billing	an invoice becomes overdue; the customer of the invoice has the status closed	cond
+Y4-R11-a	billing	a customer's status is suspended; the number of payments of the customer with amount over $1,000 in the last 90 days is 0	cond
+Y4-R11-b	billing	there is a customer; the customer is suspended; the number of payments of the customer with amount over $1,000 in the last 90 days equals 0	cond
+Y4-R12-a	travel	a trip's end date is before the trip's start date	cond
+Y4-R12-b	travel	there is a trip; the trip's start date is after the trip's end date	cond
+Y4-R12-n	travel	a trip's end date is on or before the trip's start date	cond
+Y4-R13-a	travel	a flight's scheduled departure is within the next 2 hours	cond
+Y4-R13-b	travel	there is a flight; the scheduled departure of the flight is within the next 2 hours	cond
+Y4-R14-a	travel	a rental has no drivers	cond
+Y4-R14-b	travel	there is a rental; the number of drivers of the rental is 0	cond
+Y4-R15-a	travel	a reading W occurs; the value of reading W is over the threshold of the sensor of reading W	cond
+Y4-R15-b	travel	a reading W occurs; the threshold of the sensor of reading W is under the value of reading W	cond
+Y4-R15-n	travel	a reading W occurs; the value of reading W is at least the threshold of the sensor of reading W	cond
+Y4-R16-a	travel	a rental's status is open; the name of the drop-off branch of the rental is "Central"	cond
+Y4-R16-b	travel	there is a rental; the rental is open; the name of the drop-off branch of the rental is "Central"	cond
+Y4-R17-a	travel	a customer C has a trip T; trip T has a ticket K; the price of ticket K is over the balance of customer C	cond
+Y4-R17-b	travel	customer C has a trip T; trip T has a ticket K; the balance of customer C is under the price of ticket K	cond
+Y4-R18-a	travel	a flight's status is departed; the scheduled arrival of the flight is more than 90 minutes ago	cond
+Y4-R18-b	travel	there is a flight; the flight is departed; the flight's scheduled arrival is more than 90 minutes ago	cond
+Y4-R18-n	travel	a flight's status is departed; the scheduled arrival of the flight is within the last 90 minutes	cond
+Y4-R19-a	travel	a withdrawal W occurs; the account has had no login in the 30 days before withdrawal W	cond
+Y4-R19-b	travel	a withdrawal W occurs; the number of logins of the account in the 30 days before withdrawal W is 0	cond
+Y4-R20-a	travel	there is a customer; the sum of the return amounts of the customer in the last 30 days exceeds the sum of the purchase amounts of the customer in the last 30 days	cond
+Y4-R20-b	travel	there is a customer; the sum of the purchase amounts of the customer in the last 30 days is under the sum of the return amounts of the customer in the last 30 days	cond
+Y4-R21-a	travel	a flight becomes cancelled; the number of passengers of the flight with category equal to gold is at least 10	cond
+Y4-R21-b	travel	a flight becomes cancelled; the number of gold passengers of the flight is at least 10	cond
+Y4-R21-n	travel	a flight becomes cancelled; the number of passengers of the flight with category equal to gold is at most 9	cond
+Y4-R22-a	people	Greta is a person; Greta's eye colour is not brown	fact
+Y4-R22-b	people	Greta is a person; the eye colour of Greta is not brown	fact
+Y4-R23-a	people	Northwind is a company; Northwind's size is over 1000	fact
+Y4-R23-b	people	Northwind is a company; the size of Northwind is more than 1000	fact
+Y4-R24-a	people	Biscuit is a pet; Biscuit's age is under 1	fact
+Y4-R24-b	people	Biscuit is a pet; the age of Biscuit is less than 1	fact
+Y4-R24-n	people	Biscuit is a pet; Biscuit's age is at least 1	fact
+Y4-R25-a	people	Kiwi is a pet; Kiwi's kind is bird; the status of the employer of the owner of Kiwi is inactive	fact
+Y4-R25-b	people	Kiwi is a pet; the kind of Kiwi is bird; the status of the employer of Kiwi's owner is inactive	fact
+Y4-R26-a	people	Nadia is a person; Shadow is a pet; the owner of Shadow is Nadia; Shadow's colour is black; Nadia's hair colour is black	fact
+Y4-R26-b	people	Shadow is a pet; Nadia is a person; Shadow's owner is Nadia; the colour of Shadow is black; the hair colour of Nadia is black	fact
+Y4-R27-a	people	Victor is a person; Victor's height is at least 190; Victor's age is under 25	fact
+Y4-R27-b	people	Victor is a person; the height of Victor is not under 190; Victor's age is less than 25	fact
+Y4-R27-n	people	Victor is a person; Victor's height is at least 190; Victor's age is over 25	fact
+Y4-R28-a	people	Brightway is a company; the number of inactive employees of Brightway is at least 2	fact
+Y4-R28-b	people	Brightway is a company; Brightway has at least 2 inactive employees	fact
+Y4-R29-a	people	Omar is a person; Pepper is a pet; Mochi is a pet; the owner of Pepper is Omar; the owner of Mochi is Omar; Pepper's age is over Mochi's age	fact
+Y4-R29-b	people	Omar is a person; Pepper is a pet; Mochi is a pet; Pepper's owner is Omar; Mochi's owner is Omar; Mochi's age is less than Pepper's age	fact
+Y4-R30-a	people	Felix is a person; Tyrell is a company; the employer of Felix is Tyrell; Tyrell has no other employees	fact
+Y4-R30-b	people	Felix is a person; Tyrell is a company; Felix's employer is Tyrell; the number of employees of Tyrell is 1	fact
+Y4-R30-n	people	Felix is a person; Tyrell is a company; Felix's employer is Tyrell; Tyrell has at least 1 other employee	fact
+Y5-R01-a	billing	the date of an order is more than 2 years ago	cond
+Y5-R01-b	billing	an order's date is more than 2 years ago	cond
+Y5-R02-a	billing	a customer has no invoices	cond
+Y5-R02-b	billing	the number of invoices of a customer is 0	cond
+Y5-R03-a	billing	an account's number is "CH-0042"	cond
+Y5-R03-b	billing	the number of an account equals "CH-0042"	cond
+Y5-R03-n	billing	an account's number is not "CH-0042"	cond
+Y5-R04-a	billing	the name of the product of an order is "Gizmo"	cond
+Y5-R04-b	billing	an order's product's name equals "Gizmo"	cond
+Y5-R05-a	billing	a product has an order. the category of the product is "subscription". the customer of the order is closed	cond
+Y5-R05-b	billing	an order's product is a product. the product category equals "subscription". the order's customer is closed	cond
+Y5-R06-a	billing	an invoice is pending. the due date of the invoice is before the last payment date of the customer of the invoice	cond
+Y5-R06-b	billing	an invoice is pending. the invoice's customer's last payment date is after the invoice's due date	cond
+Y5-R06-n	billing	an invoice is pending. the due date of the invoice is after the last payment date of the customer of the invoice	cond
+Y5-R07-a	billing	a payment's date is within the last 24 hours. the customer of the payment is closed	cond
+Y5-R07-b	billing	a payment has a date within the last 24 hours. the payment's customer is closed	cond
+Y5-R08-a	billing	a password reset is requested. the number of login failures of the account in the 10 minutes before the password reset is at least 3	cond
+Y5-R08-b	billing	in order: 3 or more times: a login fails, then a password reset is requested within 10 minutes for the same account	cond
+Y5-R09-a	billing	a customer has an overdue invoice. the invoice total is over the sum of the payment amounts of the customer	cond
+Y5-R09-b	billing	a customer has an invoice. the invoice is overdue. the invoice total exceeds the sum of the payment amounts of the customer	cond
+Y5-R09-n	billing	a customer has an overdue invoice. the invoice total is under the sum of the payment amounts of the customer	cond
+Y5-R10-a	billing	an invoice becomes overdue. the customer of the invoice is closed	cond
+Y5-R10-b	billing	the customer of an invoice is closed. the invoice becomes overdue	cond
+Y5-R11-a	billing	a customer is suspended. the number of payments of the customer with amount over $1,000 in the last 90 days is 0	cond
+Y5-R11-b	billing	a customer is suspended. the customer has no payments with amount over $1,000 in the last 90 days	cond
+Y5-R12-a	travel	the end date of a trip is before the start date of the trip	cond
+Y5-R12-b	travel	a trip's start date is after the trip's end date	cond
+Y5-R12-n	travel	the end date of a trip is after the start date of the trip	cond
+Y5-R13-a	travel	the scheduled departure of a flight is within the next 2 hours	cond
+Y5-R13-b	travel	a flight has a scheduled departure within the next 2 hours	cond
+Y5-R14-a	travel	a rental has no drivers	cond
+Y5-R14-b	travel	the number of drivers of a rental is 0	cond
+Y5-R15-a	travel	a reading's value is over the threshold of the sensor of the reading	cond
+Y5-R15-b	travel	a reading occurs. the reading value exceeds the sensor's threshold	cond
+Y5-R15-n	travel	a reading's value is under the threshold of the sensor of the reading	cond
+Y5-R16-a	travel	a rental is open. the name of the drop-off branch of the rental is "Central"	cond
+Y5-R16-b	travel	a rental's drop-off branch name equals "Central". the rental is open	cond
+Y5-R17-a	travel	a customer has a trip. the trip has a ticket. the ticket price is over the balance of the customer	cond
+Y5-R17-b	travel	a ticket's price exceeds the balance of the customer of the trip of the ticket	cond
+Y5-R18-a	travel	a flight is departed. the scheduled arrival of the flight is more than 90 minutes ago	cond
+Y5-R18-b	travel	a flight's status is departed. the flight's scheduled arrival is more than 90 minutes in the past	cond
+Y5-R18-n	travel	a flight is arrived. the scheduled arrival of the flight is more than 90 minutes ago	cond
+Y5-R19-a	travel	a withdrawal occurs. the account has had no login in the 30 days before the withdrawal	cond
+Y5-R19-b	travel	a withdrawal occurs. the number of logins of the account in the 30 days before the withdrawal is 0	cond
+Y5-R20-a	travel	the sum of the return amounts of a customer in the last 30 days is over the sum of the purchase amounts of the customer in the last 30 days	cond
+Y5-R20-b	travel	the sum of the purchase amounts of a customer in the last 30 days is under the sum of the return amounts of the customer in the last 30 days	cond
+Y5-R21-a	travel	a flight becomes cancelled. the flight has at least 10 gold customers	cond
+Y5-R21-b	travel	a flight becomes cancelled. the number of gold customers of the flight is at least 10	cond
+Y5-R21-n	travel	a flight becomes cancelled. the flight has at least 10 silver customers	cond
+Y5-R22-a	people	a person's name is "Greta". the person's eye colour is not brown	fact
+Y5-R22-b	people	a person has name "Greta". the eye colour of the person is not brown	fact
+Y5-R23-a	people	a company's name is "Northwind". the company's size is over 1000	fact
+Y5-R23-b	people	a company has name "Northwind". the size of the company exceeds 1000	fact
+Y5-R24-a	people	a pet's name is "Biscuit". the pet's age is under 1	fact
+Y5-R24-b	people	a pet has name "Biscuit". the age of the pet is less than 1	fact
+Y5-R24-n	people	a pet's name is "Biscuit". the pet's age is under 2	fact
+Y5-R25-a	people	a pet's name is "Kiwi". the pet's kind is bird. the employer of the owner of the pet is inactive	fact
+Y5-R25-b	people	a pet has name "Kiwi". the kind of the pet equals bird. the pet's owner's employer is inactive	fact
+Y5-R26-a	people	a person's name is "Nadia". a pet's name is "Shadow". the owner of the pet is the person. the pet's colour is black. the person's hair colour is black	fact
+Y5-R26-b	people	a pet has name "Shadow". a person has name "Nadia". the person is the owner of the pet. the colour of the pet is black. the hair colour of the person is black	fact
+Y5-R27-a	people	a person's name is "Victor". the person's height is at least 190. the person's age is under 25	fact
+Y5-R27-b	people	a person has name "Victor". the height of the person is not under 190. the age of the person is less than 25	fact
+Y5-R27-n	people	a person's name is "Victor". the person's height is at least 190. the person's age is over 25	fact
+Y5-R28-a	people	a company's name is "Brightway". the company has at least 2 inactive employees	fact
+Y5-R28-b	people	a company has name "Brightway". the number of inactive employees of the company is at least 2	fact
+Y5-R29-a	people	a person's name is "Omar". a pet A's name is "Pepper". a pet B's name is "Mochi". the owner of pet A is the person. the owner of pet B is the person. the age of pet A is over the age of pet B	fact
+Y5-R29-b	people	a person has name "Omar". a pet A has name "Pepper". a pet B has name "Mochi". the person is the owner of pet A. the person is the owner of pet B. the age of pet B is under the age of pet A	fact
+Y5-R30-a	people	a person's name is "Felix". a company's name is "Tyrell". the employer of the person is the company. the company has no other employees	fact
+Y5-R30-b	people	a company has name "Tyrell". a person has name "Felix". the person's employer is the company. the number of employees of the company is 1	fact
+Y5-R30-n	people	a person's name is "Felix". a company's name is "Tyrell". the employer of the person is not the company. the company has no other employees	fact
+Y6-R01-a	billing	an order's date is more than 2 years ago	cond
+Y6-R01-b	billing	the date of an order is more than 2 years ago	cond
+Y6-R02-a	billing	a customer has no invoices	cond
+Y6-R02-b	billing	the number of invoices of a customer is 0	cond
+Y6-R03-a	billing	an account's number is "CH-0042"	cond
+Y6-R03-b	billing	there is an account; the account's number is "CH-0042"	cond
+Y6-R03-n	billing	an account's number is not "CH-0042"	cond
+Y6-R04-a	billing	the name of the product of an order is "Gizmo"	cond
+Y6-R04-b	billing	an order has a product; the product's name is "Gizmo"	cond
+Y6-R05-a	billing	a product has an order; the product's category is "subscription"; the customer of the order is closed	cond
+Y6-R05-b	billing	a product's category is "subscription"; the product has an order; the order's customer is closed	cond
+Y6-R06-a	billing	an invoice is pending; the invoice's due date is before the last payment date of the invoice's customer	cond
+Y6-R06-b	billing	a customer has a pending invoice; the due date of the invoice is before the customer's last payment date	cond
+Y6-R06-n	billing	an invoice is pending; the invoice's due date is after the last payment date of the invoice's customer	cond
+Y6-R07-a	billing	a payment's date is within the last 24 hours; the customer of the payment is closed	cond
+Y6-R07-b	billing	a closed customer has had a payment in the last 24 hours	cond
+Y6-R08-a	billing	a password reset is requested; the number of login failures of the account in the 10 minutes before the password reset is at least 3	cond
+Y6-R08-b	billing	a password reset occurs; the account of the password reset has had at least 3 login failures in the 10 minutes before the password reset	cond
+Y6-R09-a	billing	a customer has an overdue invoice; the invoice total is over the sum of the payment amounts of the customer	cond
+Y6-R09-b	billing	an invoice is overdue; the total of the invoice exceeds the sum of the payment amounts of the invoice's customer	cond
+Y6-R09-n	billing	a customer has an overdue invoice; the invoice total is under the sum of the payment amounts of the customer	cond
+Y6-R10-a	billing	an invoice becomes overdue; the customer of the invoice is closed	cond
+Y6-R10-b	billing	a closed customer has an invoice; the invoice becomes overdue	cond
+Y6-R11-a	billing	a customer is suspended; the number of payments of the customer with amount over $1,000 in the last 90 days is 0	cond
+Y6-R11-b	billing	a customer's status is suspended; the customer has no payments with amount over $1,000 in the last 90 days	cond
+Y6-R12-a	travel	a trip's end date is before the trip's start date	cond
+Y6-R12-b	travel	the start date of a trip is after the end date of the trip	cond
+Y6-R12-n	travel	a trip's end date is more than 30 days after the trip's start date	cond
+Y6-R13-a	travel	a flight's scheduled departure is within the next 2 hours	cond
+Y6-R13-b	travel	there is a flight; the scheduled departure of the flight is within the next 2 hours	cond
+Y6-R14-a	travel	a rental has no drivers	cond
+Y6-R14-b	travel	the number of drivers of a rental is 0	cond
+Y6-R15-a	travel	a reading occurs; the reading's value is over the threshold of the reading's sensor	cond
+Y6-R15-b	travel	a reading occurs; the value of the reading exceeds the threshold of the sensor of the reading	cond
+Y6-R15-n	travel	a reading occurs; the reading's value is under the threshold of the reading's sensor	cond
+Y6-R16-a	travel	a rental is open; the name of the rental's drop-off branch is "Central"	cond
+Y6-R16-b	travel	a rental's status is open; the rental's drop-off branch's name is "Central"	cond
+Y6-R17-a	travel	a customer has a trip; the trip has a ticket; the ticket price is over the customer's balance	cond
+Y6-R17-b	travel	a trip has a ticket; the price of the ticket exceeds the balance of the trip's customer	cond
+Y6-R18-a	travel	a flight is departed; the flight's scheduled arrival is more than 90 minutes ago	cond
+Y6-R18-b	travel	a flight's status is departed; the scheduled arrival of the flight is more than 90 minutes ago	cond
+Y6-R18-n	travel	a flight is arrived; the flight's scheduled arrival is more than 90 minutes ago	cond
+Y6-R19-a	travel	a withdrawal occurs; the account of the withdrawal has had no login in the 30 days before the withdrawal	cond
+Y6-R19-b	travel	a withdrawal occurs; the number of logins of the account of the withdrawal in the 30 days before the withdrawal is 0	cond
+Y6-R20-a	travel	the sum of the return amounts of a customer in the last 30 days is over the sum of the purchase amounts of the customer in the last 30 days	cond
+Y6-R20-b	travel	there is a customer; the sum of the purchase amounts of the customer in the last 30 days is under the sum of the return amounts of the customer in the last 30 days	cond
+Y6-R21-a	travel	a flight becomes cancelled; the flight has at least 10 gold passengers	cond
+Y6-R21-b	travel	a flight becomes cancelled; the number of gold passengers of the flight is at least 10	cond
+Y6-R21-n	travel	a flight becomes cancelled; the flight has at least 10 silver passengers	cond
+Y6-R22-a	people	Greta's eye colour is not brown	fact
+Y6-R22-b	people	the eye colour of the person Greta is not brown	fact
+Y6-R23-a	people	Northwind's size is over 1000	fact
+Y6-R23-b	people	the size of the company Northwind exceeds 1000	fact
+Y6-R24-a	people	Biscuit's age is under 1	fact
+Y6-R24-b	people	the age of the pet Biscuit is less than 1	fact
+Y6-R24-n	people	Biscuit's age is at least 1	fact
+Y6-R25-a	people	Kiwi is a bird; the employer of Kiwi's owner is inactive	fact
+Y6-R25-b	people	the pet Kiwi's kind is bird; the status of the employer of the owner of Kiwi is inactive	fact
+Y6-R26-a	people	Nadia is the owner of Shadow; Shadow's colour is black; Nadia's hair colour is black	fact
+Y6-R26-b	people	the owner of the pet Shadow is Nadia; the colour of Shadow is black; the hair colour of Nadia is black	fact
+Y6-R27-a	people	Victor's height is at least 190; Victor's age is under 25	fact
+Y6-R27-b	people	the height of the person Victor is at least 190; the age of Victor is less than 25	fact
+Y6-R27-n	people	Victor's height is at least 190; Victor's age is over 25	fact
+Y6-R28-a	people	Brightway has at least 2 inactive employees	fact
+Y6-R28-b	people	the number of inactive employees of the company Brightway is at least 2	fact
+Y6-R29-a	people	Omar is the owner of Pepper; Omar is the owner of Mochi; Pepper's age is over Mochi's age	fact
+Y6-R29-b	people	Pepper's owner is Omar; Mochi's owner is Omar; the age of Pepper exceeds the age of Mochi	fact
+Y6-R30-a	people	Felix's employer is Tyrell; Tyrell has no other employees	fact
+Y6-R30-b	people	Tyrell is the employer of Felix; the number of employees of Tyrell is 1	fact
+Y6-R30-n	people	Felix's employer is Tyrell; Tyrell has at least 2 other employees	fact

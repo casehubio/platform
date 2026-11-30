@@ -1,0 +1,70 @@
+Y1-R01-a	billing	An order's date is more than 2 years before now.
+Y1-R01-b	billing	An order was placed over two years ago.
+Y1-R02-a	billing	A customer has no invoices.
+Y1-R02-b	billing	The invoice list of a customer is empty.
+Y1-R03-a	billing	An account has the number CH-0042.
+Y1-R03-b	billing	The number of an account is CH-0042.
+Y1-R04-a	billing	An order's product is named Gizmo.
+Y1-R04-b	billing	The product of an order has the name Gizmo.
+Y1-R05-a	billing	There is a product with category subscription that has an order whose customer has status closed.
+Y1-R05-b	billing	An order of a subscription product belongs to a customer whose status is closed.
+Y1-R06-a	billing	An invoice is pending and its due date is earlier than the last payment date of its customer.
+Y1-R06-b	billing	A pending invoice falls due before the last payment date of its customer.
+Y1-R07-a	billing	A payment is dated within the last 24 hours and its customer has status closed.
+Y1-R07-b	billing	A payment from a customer whose status is closed has a date in the last 24 hours.
+Y1-R08-a	billing	A password reset happens when three or more login failures on its account occurred in the 10 minutes before it.
+Y1-R08-b	billing	For a password reset, the number of login failures on its account in the preceding 10 minutes is at least three.
+Y1-R09-a	billing	A customer has an overdue invoice whose total is greater than the sum of the amounts of the customer's payments.
+Y1-R09-b	billing	Some overdue invoice of a customer totals more than all of that customer's payments added together.
+Y1-R10-a	billing	At this moment an invoice changes to overdue, and its customer has status closed.
+Y1-R10-b	billing	An invoice's status has just changed to overdue, and the customer of that invoice is closed.
+Y1-R11-a	billing	A customer is suspended and has no payments over $1,000 dated in the last 90 days.
+Y1-R11-b	billing	A suspended customer has made zero payments greater than $1,000 in the last 90 days.
+Y1-R12-a	travel	A trip's end date is earlier than its start date.
+Y1-R12-b	travel	A trip ends before it starts.
+Y1-R13-a	travel	A flight's scheduled departure is between now and 2 hours from now.
+Y1-R13-b	travel	A flight's scheduled departure is no earlier than now and no later than two hours from now.
+Y1-R14-a	travel	A rental has no drivers.
+Y1-R14-b	travel	The driver list of a rental is empty.
+Y1-R15-a	travel	A reading's value is greater than the threshold of its sensor.
+Y1-R15-b	travel	A reading goes above the threshold of the sensor it came from.
+Y1-R16-a	travel	A rental has status open and its drop-off branch is named Central.
+Y1-R16-b	travel	An open rental has Central as the name of its drop-off branch.
+Y1-R17-a	travel	A customer has a trip with a ticket whose price is greater than the balance of the customer.
+Y1-R17-b	travel	Some ticket on one of a customer's trips costs more than that customer's balance.
+Y1-R18-a	travel	A flight has status departed and its scheduled arrival was more than 90 minutes ago.
+Y1-R18-b	travel	A departed flight was scheduled to arrive more than ninety minutes before now.
+Y1-R19-a	travel	There is no login on the same account as a withdrawal in the 30 days before that withdrawal.
+Y1-R19-b	travel	No login on the account of a withdrawal happened within the 30 days before that withdrawal.
+Y1-R20-a	travel	In the last 30 days, the total of a customer's return amounts is greater than the total of their purchase amounts.
+Y1-R20-b	travel	Over the last 30 days, the sum of a customer's returns is more than the sum of that customer's purchases.
+Y1-R21-a	travel	A flight has just changed to cancelled, and at least 10 of its passengers are gold category.
+Y1-R21-b	travel	At this moment a flight becomes cancelled, and ten or more of its passengers are gold.
+Y1-R22-a	people	Greta's eye colour is not brown.
+Y1-R22-b	people	The person named Greta does not have brown eyes.
+Y1-R23-a	people	Northwind has a size greater than 1000.
+Y1-R23-b	people	Northwind's head count is over 1000.
+Y1-R24-a	people	Biscuit is a pet whose age is less than 1.
+Y1-R24-b	people	The pet named Biscuit is under one year old.
+Y1-R25-a	people	Kiwi is a bird. The status of the employer of Kiwi's owner is inactive.
+Y1-R25-b	people	The pet named Kiwi is of kind bird, and the company that employs Kiwi's owner has status inactive.
+Y1-R26-a	people	Shadow is owned by Nadia. Shadow's colour is black. Nadia's hair colour is black.
+Y1-R26-b	people	Nadia owns Shadow, Shadow is black, and Nadia has black hair.
+Y1-R27-a	people	Victor's height is at least 190. Victor's age is less than 25.
+Y1-R27-b	people	Victor is at least 190 centimetres tall and younger than 25 years old.
+Y1-R28-a	people	At least two employees of Brightway have status inactive.
+Y1-R28-b	people	Brightway has two or more inactive employees.
+Y1-R29-a	people	Omar owns Pepper. Omar owns Mochi. Pepper's age is greater than Mochi's age.
+Y1-R29-b	people	Pepper and Mochi both belong to Omar, and Pepper is older than Mochi.
+Y1-R30-a	people	Felix works for Tyrell, and no one other than Felix works for Tyrell.
+Y1-R30-b	people	Felix is employed by Tyrell and is the only employee of Tyrell.
+Y1-R03-n	billing	An account has a number other than CH-0042.
+Y1-R06-n	billing	An invoice is pending and its due date is later than the last payment date of its customer.
+Y1-R09-n	billing	A customer has an overdue invoice whose total is no greater than the sum of the amounts of the customer's payments.
+Y1-R12-n	travel	A trip's end date is later than its start date.
+Y1-R15-n	travel	A reading's value is not greater than the threshold of its sensor.
+Y1-R18-n	travel	A flight has status departed and its scheduled arrival is more than 90 minutes from now.
+Y1-R21-n	travel	A flight has just changed to cancelled, and fewer than 10 of its passengers are gold category.
+Y1-R24-n	people	Biscuit is a pet whose age is not less than 1.
+Y1-R27-n	people	Victor's height is at least 190. Victor's age is at least 25.
+Y1-R30-n	people	Felix works for Tyrell, and at least one other person than Felix works for Tyrell.

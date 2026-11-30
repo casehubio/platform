@@ -1,0 +1,70 @@
+Y2-R01-a	billing	The order is more than 2 years old.
+Y2-R01-b	billing	The order's date is more than two years in the past.
+Y2-R02-a	billing	The customer has no invoices.
+Y2-R02-b	billing	The customer's invoices list is empty.
+Y2-R03-a	billing	The account number is "CH-0042".
+Y2-R03-b	billing	The account has the number "CH-0042".
+Y2-R03-n	billing	The account number is "CH-0043".
+Y2-R04-a	billing	The order's product is named "Gizmo".
+Y2-R04-b	billing	The name of the order's product is "Gizmo".
+Y2-R05-a	billing	The order is for a product in the category "subscription", and the order's customer is closed.
+Y2-R05-b	billing	The order belongs to a product whose category is "subscription", and the customer who placed it has status closed.
+Y2-R06-a	billing	The invoice is pending and its due date is before its customer's last payment date.
+Y2-R06-b	billing	The invoice status is pending, and the customer's last payment date is later than the invoice's due date.
+Y2-R06-n	billing	The invoice is pending and its due date is after its customer's last payment date.
+Y2-R07-a	billing	The payment was made in the last 24 hours and its customer is closed.
+Y2-R07-b	billing	The payment's date is within the last 24 hours, and the customer who made it has status closed.
+Y2-R08-a	billing	A password reset is requested on an account that had at least 3 login failures in the 10 minutes before the request.
+Y2-R08-b	billing	Three or more login failures occurred on the password reset's account, each no more than 10 minutes before the reset.
+Y2-R09-a	billing	The customer has an overdue invoice whose total is greater than the sum of the customer's payments.
+Y2-R09-b	billing	One of the customer's invoices has status overdue and a total exceeding the combined amount of all the customer's payments.
+Y2-R09-n	billing	The customer has an overdue invoice whose total is less than the sum of the customer's payments.
+Y2-R10-a	billing	The invoice becomes overdue and its customer is closed.
+Y2-R10-b	billing	The invoice's status changes to overdue while its customer has status closed.
+Y2-R11-a	billing	The customer is suspended and has made no payment over $1,000 in the last 90 days.
+Y2-R11-b	billing	The customer's status is suspended, and none of the customer's payments in the last 90 days is for more than $1,000.
+Y2-R12-a	travel	The trip's end date is before its start date.
+Y2-R12-b	travel	The trip ends before it starts.
+Y2-R12-n	travel	The trip's end date is after its start date.
+Y2-R13-a	travel	The flight is scheduled to depart within the next 2 hours.
+Y2-R13-b	travel	The flight's scheduled departure is from now up to 2 hours ahead.
+Y2-R14-a	travel	The rental has no drivers.
+Y2-R14-b	travel	The rental's drivers list is empty.
+Y2-R15-a	travel	The reading's value is greater than its sensor's threshold.
+Y2-R15-b	travel	The value of the reading exceeds the threshold of its sensor.
+Y2-R15-n	travel	The reading's value is less than its sensor's threshold.
+Y2-R16-a	travel	The rental is open and its drop-off branch is named "Central".
+Y2-R16-b	travel	The rental's status is open, and the name of its drop-off branch is "Central".
+Y2-R17-a	travel	One of the customer's trips has a ticket whose price is greater than the customer's balance.
+Y2-R17-b	travel	A ticket on a trip of the customer costs more than the customer's balance.
+Y2-R18-a	travel	The flight has departed and its scheduled arrival was more than 90 minutes ago.
+Y2-R18-b	travel	The flight's status is departed, and more than 90 minutes have passed since its scheduled arrival.
+Y2-R18-n	travel	The flight has arrived and its scheduled arrival was more than 90 minutes ago.
+Y2-R19-a	travel	The withdrawal was not preceded by a login on the same account within the previous 30 days.
+Y2-R19-b	travel	No login on the withdrawal's account occurred in the 30 days before the withdrawal.
+Y2-R20-a	travel	The customer's returns in the last 30 days total more than the customer's purchases in the last 30 days.
+Y2-R20-b	travel	The total amount of the customer's returns over the last 30 days exceeds the total amount of their purchases over the same 30 days.
+Y2-R21-a	travel	The flight becomes cancelled and has at least 10 gold passengers.
+Y2-R21-b	travel	The flight's status changes to cancelled, and 10 or more of its passengers are in the gold category.
+Y2-R21-n	travel	The flight becomes cancelled and has at least 10 silver passengers.
+Y2-R22-a	people	Greta's eye colour is not brown.
+Y2-R22-b	people	Greta does not have brown eyes.
+Y2-R23-a	people	Northwind's size is greater than 1000.
+Y2-R23-b	people	Northwind has a size of over 1000.
+Y2-R24-a	people	Biscuit's age is less than 1.
+Y2-R24-b	people	Biscuit is under 1 year old.
+Y2-R24-n	people	Biscuit's age is less than 2.
+Y2-R25-a	people	Kiwi is a bird. Kiwi's owner's employer is inactive.
+Y2-R25-b	people	Kiwi's kind is bird, and the company that employs Kiwi's owner has status inactive.
+Y2-R26-a	people	Nadia is the owner of Shadow. Shadow is black. Nadia's hair colour is black.
+Y2-R26-b	people	Shadow's owner is Nadia; Shadow's colour is black and so is Nadia's hair colour.
+Y2-R27-a	people	Victor's height is at least 190 and his age is less than 25.
+Y2-R27-b	people	Victor is 190 cm or taller and younger than 25.
+Y2-R27-n	people	Victor's height is at least 190 and his age is greater than 25.
+Y2-R28-a	people	At least 2 of Brightway's employees are inactive.
+Y2-R28-b	people	Two or more employees of Brightway have status inactive.
+Y2-R29-a	people	Omar is the owner of Pepper and Mochi. Pepper's age is greater than Mochi's age.
+Y2-R29-b	people	Pepper and Mochi both belong to Omar, and Pepper is older than Mochi.
+Y2-R30-a	people	Felix's employer is Tyrell. Tyrell has no employees other than Felix.
+Y2-R30-b	people	Felix works for Tyrell, and he is Tyrell's only employee.
+Y2-R30-n	people	Felix's employer is Tyrell. Tyrell has at least one employee other than Felix.

@@ -1,0 +1,166 @@
+travel	client	type	Customer
+travel	clients	type	Customer
+travel	traveller	type	Customer
+travel	travellers	type	Customer
+travel	traveler	type	Customer
+travel	travelers	type	Customer
+travel	years old	property	Customer.age
+travel	aged	property	Customer.age
+travel	older than	over	Customer.age
+travel	younger than	under	Customer.age
+travel	tier	property	Customer.category
+travel	tiers	property	Customer.category
+travel	credit line	property	Customer.credit limit
+travel	journey	type	Trip
+travel	journeys	type	Trip
+travel	voucher	type	Coupon
+travel	vouchers	type	Coupon
+travel	canceled	value	Flight.status=cancelled
+travel	landed	value	Flight.status=arrived
+travel	departs from	relation	Flight.origin
+travel	depart from	relation	Flight.origin
+travel	leaves from	relation	Flight.origin
+travel	leave from	relation	Flight.origin
+travel	flies from	relation	Flight.origin
+travel	fly from	relation	Flight.origin
+travel	flies to	relation	Flight.destination
+travel	fly to	relation	Flight.destination
+travel	bound for	relation	Flight.destination
+travel	takeoff time	property	Flight.scheduled departure
+travel	landing time	property	Flight.scheduled arrival
+travel	seats	property	Flight.capacity
+travel	aboard	relation	Flight.passengers
+travel	dispatched	value	Order.status=shipped
+travel	overdue	value	Order.status=late
+travel	undelivered	notvalue	Order.status=delivered
+travel	ordered on	property	Order.placed
+travel	ordered at	property	Order.placed
+travel	ordered by	relation	Order.customer
+travel	line item	type	Item
+travel	line items	type	Item
+travel	cost price	property	Item.cost
+travel	hire	type	Rental
+travel	hires	type	Rental
+travel	booked	value	Rental.status=reserved
+travel	ongoing	value	Rental.status=open
+travel	unreturned	notvalue	Rental.status=returned
+travel	rented by	relation	Rental.renter
+travel	hired by	relation	Rental.renter
+travel	picked up at	relation	Rental.pickup branch
+travel	collected from	relation	Rental.pickup branch
+travel	pick up branch	relation	Rental.pickup branch
+travel	collection branch	relation	Rental.pickup branch
+travel	dropoff branch	relation	Rental.drop-off branch
+travel	driven by	relation	Rental.drivers
+travel	banned	property	Driver.barred
+travel	blacklisted	property	Driver.barred
+travel	unqualified	notvalue	Driver.qualified=yes
+travel	office	type	Branch
+travel	offices	type	Branch
+travel	vehicle	type	Car
+travel	vehicles	type	Car
+travel	automobile	type	Car
+travel	automobiles	type	Car
+travel	delayed	value	Order.status=late
+travel	named	property	Customer.name
+travel	named	property	Item.name
+travel	named	property	Driver.name
+travel	named	property	Branch.name
+travel	named	property	Sensor.name
+travel	called	property	Customer.name
+travel	called	property	Item.name
+travel	called	property	Driver.name
+travel	called	property	Branch.name
+travel	called	property	Sensor.name
+travel	costs	property	Ticket.price
+travel	costs	property	Order.total
+travel	priced at	property	Ticket.price
+travel	priced at	property	Item.price
+travel	priced at	property	Order.total
+travel	is worth	property	Ticket.price
+travel	is worth	property	Order.total
+travel	is worth	property	Coupon.amount
+travel	worth	property	Ticket.price
+travel	worth	property	Order.total
+travel	worth	property	Coupon.amount
+travel	valued at	property	Ticket.price
+travel	valued at	property	Order.total
+travel	valued at	property	Coupon.amount
+travel	more expensive than	over	Ticket.price
+travel	more expensive than	over	Item.price
+travel	more expensive than	over	Order.total
+travel	pricier than	over	Ticket.price
+travel	pricier than	over	Item.price
+travel	pricier than	over	Order.total
+travel	costlier than	over	Ticket.price
+travel	costlier than	over	Item.price
+travel	costlier than	over	Order.total
+travel	cheaper than	under	Ticket.price
+travel	cheaper than	under	Item.price
+travel	cheaper than	under	Order.total
+travel	less expensive than	under	Ticket.price
+travel	less expensive than	under	Item.price
+travel	less expensive than	under	Order.total
+travel	larger than	over	Flight.capacity
+travel	larger than	over	Order.total
+travel	larger than	over	Coupon.amount
+travel	bigger than	over	Flight.capacity
+travel	bigger than	over	Order.total
+travel	bigger than	over	Coupon.amount
+travel	smaller than	under	Flight.capacity
+travel	smaller than	under	Order.total
+travel	smaller than	under	Coupon.amount
+travel	starts	property	Trip.start date
+travel	starts	property	Rental.start date
+travel	start	property	Trip.start date
+travel	start	property	Rental.start date
+travel	starts on	property	Trip.start date
+travel	starts on	property	Rental.start date
+travel	start on	property	Trip.start date
+travel	start on	property	Rental.start date
+travel	begins	property	Trip.start date
+travel	begins	property	Rental.start date
+travel	begin	property	Trip.start date
+travel	begin	property	Rental.start date
+travel	begins on	property	Trip.start date
+travel	begins on	property	Rental.start date
+travel	ends	property	Trip.end date
+travel	ends	property	Rental.end date
+travel	ends on	property	Trip.end date
+travel	ends on	property	Rental.end date
+travel	end on	property	Trip.end date
+travel	end on	property	Rental.end date
+travel	finishes	property	Trip.end date
+travel	finishes	property	Rental.end date
+travel	finish	property	Trip.end date
+travel	finish	property	Rental.end date
+travel	departs at	relation	Flight.origin
+travel	departs at	property	Flight.scheduled departure
+travel	depart at	relation	Flight.origin
+travel	depart at	property	Flight.scheduled departure
+travel	leaves at	relation	Flight.origin
+travel	leaves at	property	Flight.scheduled departure
+travel	leave at	relation	Flight.origin
+travel	leave at	property	Flight.scheduled departure
+travel	arrives at	relation	Flight.destination
+travel	arrives at	property	Flight.scheduled arrival
+travel	arrive at	relation	Flight.destination
+travel	arrive at	property	Flight.scheduled arrival
+travel	lands at	relation	Flight.destination
+travel	lands at	property	Flight.scheduled arrival
+travel	land at	relation	Flight.destination
+travel	land at	property	Flight.scheduled arrival
+travel	located in	property	Airport.country
+travel	located in	property	Branch.country
+travel	located in	property	Car.country
+travel	based in	property	Airport.country
+travel	based in	property	Branch.country
+travel	based in	property	Car.country
+travel	held by	relation	Account.customer
+travel	held by	relation	Coupon.customer
+travel	owned by	relation	Account.customer
+travel	owned by	relation	Coupon.customer
+travel	limit	property	Customer.credit limit
+travel	limit	property	Sensor.threshold
+travel	limits	property	Customer.credit limit
+travel	limits	property	Sensor.threshold

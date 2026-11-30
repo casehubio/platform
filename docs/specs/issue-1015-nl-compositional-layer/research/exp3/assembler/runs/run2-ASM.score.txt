@@ -1,0 +1,51 @@
+run run2-ASM.tsv  key items: 79
+  ALL         n= 960 hit= 706 ( 73.5%)  other=  5 nokey= 7 rejected=227 ambiguous= 15 timeout= 0
+  FREE        n= 480 hit= 241 ( 50.2%)  other=  4 nokey= 1 rejected=223 ambiguous= 11 timeout= 0
+  SCHEMA      n= 480 hit= 465 ( 96.9%)  other=  1 nokey= 6 rejected=  4 ambiguous=  4 timeout= 0
+  phrasing-a  n= 480 hit= 376 ( 78.3%)  other=  2 nokey= 3 rejected= 91 ambiguous=  8 timeout= 0
+  phrasing-b  n= 480 hit= 330 ( 68.8%)  other=  3 nokey= 4 rejected=136 ambiguous=  7 timeout= 0
+  FREE/a      n= 240 hit= 141 ( 58.8%)  other=  2 nokey= 0 rejected= 91 ambiguous=  6 timeout= 0
+  FREE/b      n= 240 hit= 100 ( 41.7%)  other=  2 nokey= 1 rejected=132 ambiguous=  5 timeout= 0
+  SCHEMA/a    n= 240 hit= 235 ( 97.9%)  other=  0 nokey= 3 rejected=  0 ambiguous=  2 timeout= 0
+  SCHEMA/b    n= 240 hit= 230 ( 95.8%)  other=  1 nokey= 3 rejected=  4 ambiguous=  2 timeout= 0
+  W1          n= 160 hit=  74 ( 46.2%)  other=  1 nokey= 0 rejected= 82 ambiguous=  3 timeout= 0
+  W2          n= 160 hit=  85 ( 53.1%)  other=  1 nokey= 0 rejected= 70 ambiguous=  4 timeout= 0
+  W3          n= 160 hit=  82 ( 51.2%)  other=  2 nokey= 1 rejected= 71 ambiguous=  4 timeout= 0
+  W4          n= 160 hit= 155 ( 96.9%)  other=  0 nokey= 2 rejected=  1 ambiguous=  2 timeout= 0
+  W5          n= 160 hit= 156 ( 97.5%)  other=  1 nokey= 2 rejected=  1 ambiguous=  0 timeout= 0
+  W6          n= 160 hit= 154 ( 96.2%)  other=  0 nokey= 2 rejected=  2 ambiguous=  2 timeout= 0
+  near-miss ALL    n=157 rejected= 31 accepted-other=126 accepted-with-the-intent-tree=0
+  near-miss FREE   n= 78 rejected= 29 accepted-other= 49 accepted-with-the-intent-tree=0
+  near-miss SCHEMA n= 79 rejected=  2 accepted-other= 77 accepted-with-the-intent-tree=0
+  most frequent UNKNOWN words / phrases over rejected statements (statements):
+      45  hair
+      22  eyes
+      16  in
+      16  for
+       9  old
+       8  among
+       6  dated
+       6  owns
+       5  add up to
+       5  been
+       5  starts
+       5  work for
+       4  placed
+       4  unpaid
+       4  older than
+       4  cm tall
+       4  them
+       3  at this moment
+       3  past
+       3  was
+       3  departs from
+       3  empty
+       3  list
+       3  as
+       3  taller than
+       3  made
+       3  works for
+       2  placed by
+       2  lies
+       2  due
+  written /Users/mdproctor/claude/casehub/slots/232/wksp/specs/issue-1015-nl-compositional-layer/explorations/exp3/assembler/runs/run2-ASM-other.tsv (12), /Users/mdproctor/claude/casehub/slots/232/wksp/specs/issue-1015-nl-compositional-layer/explorations/exp3/assembler/runs/run2-ASM-nwrong.tsv (0)

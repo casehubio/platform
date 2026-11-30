@@ -1,0 +1,248 @@
+N001	billing	a customer has an invoice whose total is exceeded by one of the customer's payments	cond
+N002	billing	$5,000 is exceeded by the total of a customer's overdue invoice	cond
+N003	billing	a customer's credit score is not exceeded by 600	cond
+N004	billing	a customer has an order larger than any of the customer's payments	cond
+N005	billing	a customer has an overdue invoice larger than all of the customer's payments	cond
+N006	billing	a customer has a larger order	cond
+N007	billing	a customer has an invoice whose total is double one of the customer's payments	cond
+N008	billing	a customer has an order more expensive than the customer's last payment	cond
+N009	billing	a customer has a payment made by another customer	cond
+N010	billing	an invoice of customer A is billed to customer B	cond
+N011	billing	a customer has an invoice and a payment over $1,000	cond
+N012	billing	a customer has overdue and pending invoices	cond
+N013	billing	a customer's invoice and payment are both dated 2026-01-05	cond
+N014	billing	a customer has an order placed on 2026-01-05 and a payment on 2026-01-10	cond
+N015	billing	a customer's invoices, which are all overdue, total over $5,000	cond
+N016	billing	a customer's invoices that are overdue total over $5,000	cond
+N017	billing	the total of a customer's invoices is over $5,000	cond
+N018	billing	a customer has an order whose total is over $500	cond
+N019	billing	a customer has at least 2 invoices with a total over $1,000	cond
+N020	billing	a customer's total is over $5,000	cond
+N021	billing	a customer's due date is before 2026-01-01	cond
+N022	billing	a customer's status is late	cond
+N023	billing	a product is worth over $100	cond
+N024	billing	an item costs more than $100	cond
+N025	billing	a customer has an order placed within 7 days of a payment	cond
+N026	billing	a customer has a late payment	cond
+N027	billing	a customer has an invoice not paid within 30 days of its due date	cond
+N028	billing	a customer has not paid an invoice	cond
+N029	billing	an invoice was paid late	cond
+N030	billing	an account's number is over 5000	cond
+N031	billing	a customer has an order with 3 items	cond
+N032	billing	a customer has no more than 2 overdue invoices	cond
+N033	billing	no customer has more than one overdue invoice	cond
+N034	billing	a customer has 3 overdue invoices	cond
+N035	billing	every invoice of a customer is overdue	cond
+N036	billing	every invoice of a customer is not paid	cond
+N037	billing	not every invoice of a customer is paid	cond
+N038	billing	at least 2 customers have an overdue invoice	cond
+N039	billing	only one customer has an overdue invoice	cond
+N040	billing	a customer has no overdue invoices over $1,000	cond
+N041	billing	a customer has no unpaid bills	cond
+N042	billing	a customer is not inactive	cond
+N043	billing	no customer has both an overdue invoice and a payment	cond
+N044	billing	a customer has an invoice that is not overdue and over $1,000	cond
+N045	billing	a customer's invoice due date is within 30 days	cond
+N046	billing	a customer has an invoice that falls due within 7 days	cond
+N047	billing	a customer's payment was made within 30 days	cond
+N048	billing	a customer has an overdue invoice and has had no payment in the 30 days after its due date	cond
+N049	billing	a customer has an order placed more than 30 days after the due date of one of the customer's overdue invoices	cond
+N050	billing	a transfer is requested within 5 minutes of a password reset	cond
+N051	billing	a transfer is requested and approved within 1 minute	cond
+N052	billing	a customer used to have an overdue invoice	cond
+N053	billing	a customer was told that their invoice is overdue	cond
+N054	billing	a customer's invoice was overdue	cond
+N055	billing	a customer has been suspended	cond
+N056	billing	a customer's credit score has dropped below 500	cond
+N057	billing	a customer is no longer active	cond
+N058	billing	the customer Pending has an invoice	cond
+N059	billing	Bill has an unpaid bill	cond
+N060	billing	the product Late has an order placed by a suspended customer	cond
+N061	billing	Acme, a customer of Globex, has an overdue invoice	cond
+N062	billing	a customer has an invoice that is overdue, as is the customer's other invoice	cond
+N063	billing	customer A and customer B both have an overdue invoice	cond
+N064	billing	a customer has at least 1 invoice over $1,000 and at least 2 under $100	cond
+N065	billing	an account's balance rises above $10k	cond
+N066	billing	a customer has an invoice over 5.000	cond
+N067	billing	a customer's payment is dated 03/04/2026	cond
+N068	billing	a customer has an invoice whose due date is before the first of March 2026	cond
+N069	billing	a customer has an invoice whose deadline is in 2026	cond
+N070	billing	a customer has an order whose amount is more than 10% of the total of one of the customer's invoices	cond
+N071	billing	a customer has a payment worth half the total of one of the customer's invoices	cond
+N072	billing	at least half of a customer's invoices are overdue	cond
+N073	travel	flight A departs from the airport flight B lands at	cond
+N074	travel	a flight departs from an airport that a cancelled flight flies to	cond
+N075	travel	a rental is returned to the branch where it was picked up	cond
+N076	travel	a rental's renter is one of its drivers	cond
+N077	travel	a customer's credit limit is exceeded by the customer's balance	cond
+N078	travel	a customer's credit limit is not exceeded by the customer's balance	cond
+N079	travel	a reading is more than double its sensor's threshold	cond
+N080	travel	customer A's balance is bigger than customer B's	cond
+N081	travel	a flight has fewer seats than passengers	cond
+N082	travel	a flight has fewer passengers than half its capacity	cond
+N083	travel	a customer's balance is no more than half the customer's credit limit	cond
+N084	travel	an item costs more than its cost price	cond
+N085	travel	the items of an order cost more than $500	cond
+N086	travel	a customer has an order and a coupon worth over $50	cond
+N087	travel	a customer has a gold coupon	cond
+N088	travel	a customer has an order for an item that costs more than the customer's balance	cond
+N089	travel	a customer's trip starts before the customer's rental ends	cond
+N090	travel	a rental has a driver under 25	cond
+N091	travel	flight A and flight B depart from an airport in "France"	cond
+N092	travel	a trip costs more than $2,000	cond
+N093	travel	a customer has an open order	cond
+N094	travel	a customer has landed	cond
+N095	travel	a customer has booked a car	cond
+N096	travel	a customer has a coupon for 10%	cond
+N097	travel	the number of a customer's account is 12345678	cond
+N098	travel	a purchase and a return occur in that order	cond
+N099	travel	the departure of flight A is after the arrival of flight B	cond
+N100	travel	a customer has an order aged over 30 days	cond
+N101	travel	a customer's last order was placed more than 30 days ago	cond
+N102	travel	a customer's first trip started after 2026-01-01	cond
+N103	travel	the tickets of a trip cost more than $1,000 in total	cond
+N104	travel	a reading exceeds the limit	cond
+N105	travel	a flight's takeoff time is within 2 hours	cond
+N106	travel	a customer has had more returns than purchases in the last 30 days	cond
+N107	travel	an account has had a withdrawal within 10 minutes of a fraud warning	cond
+N108	travel	a withdrawal occurs more than an hour after the last login	cond
+N109	travel	an account has had no login in the hour before a withdrawal	cond
+N110	travel	a rental ends more than 2 days after it starts	cond
+N111	travel	an account has had more than 3 withdrawals in the last hour	cond
+N112	travel	a flight has departed	cond
+N113	travel	a flight was cancelled	cond
+N114	travel	a driver was banned last year	cond
+N115	travel	a driver is no longer banned	cond
+N116	travel	Gold has a late order	cond
+N117	travel	the customer Silver is gold	cond
+N118	travel	a driver named Banned is qualified	cond
+N119	travel	the branch Open is the pickup branch of a booked hire	cond
+N120	travel	Rome has a cancelled flight	cond
+N121	travel	every passenger of a flight is a gold customer	cond
+N122	travel	not all drivers of a rental are qualified	cond
+N123	travel	all drivers of a rental are not banned	cond
+N124	travel	a customer has a trip with at least 3 tickets over $100	cond
+N125	travel	at most one passenger of a flight is gold	cond
+N126	travel	a rental's only driver is banned	cond
+N127	travel	only one rental of a customer is open	cond
+N128	travel	at least 3 customers are aboard a cancelled flight	cond
+N129	travel	each trip of a customer has a ticket over $500	cond
+N130	travel	a customer's balance is under the price of any of the customer's tickets	cond
+N131	travel	flight A is cancelled and flight B is not	cond
+N132	travel	a flight is cancelled. No, it has departed.	cond
+N133	travel	customer A is gold, and so is customer B	cond
+N134	travel	a customer's balance is over $1,000; the same goes for the customer's credit limit	cond
+N135	travel	a ticket costs over $1.2k	cond
+N136	travel	a customer is in their 60s	cond
+N137	travel	a car's odometer is over 100k	cond
+N138	travel	a reading is more than 20% above its sensor's threshold	cond
+N139	people	Grey owns a white cat	fact
+N140	people	Red works for Acme	fact
+N141	people	Mark's pet Bird is a cat	fact
+N142	people	Mark's dog Black is brown	fact
+N143	people	Max, a dog owner, works at Acme	fact
+N144	people	Mark, Anna's dog, is black	fact
+N145	people	Mark employs Anna	fact
+N146	people	the cat Smokey is grey	fact
+N147	people	Acme, a firm, is 50 years old	fact
+N148	people	Anna's dog is owned by Mark	fact
+N149	people	Mark's dog is older than Anna's	fact
+N150	people	Mark's firm is bigger than Anna's	fact
+N151	people	Mark is not as tall as Anna	fact
+N152	people	Acme is twice the size of Globex	fact
+N153	people	Globex is half the size of Acme	fact
+N154	people	no company is bigger than Acme	fact
+N155	people	Anna's dog is older than every employee of Acme	fact
+N156	people	Mark has more pets than Anna	fact
+N157	people	Mark owns a black dog and cat	fact
+N158	people	Mark owns a dog and a cat that are both black	fact
+N159	people	Mark has a dog with brown hair	fact
+N160	people	Mark's dog has blue eyes	fact
+N161	people	Mark and Anna have brown eyes	fact
+N162	people	Mark owns a dog older than Anna's cat	fact
+N163	people	Mark is blue	fact
+N164	people	Mark is tall	fact
+N165	people	Mark doesn't own a black dog	fact
+N166	people	Acme employs no person with red hair	fact
+N167	people	Mark doesn't work for an active company	fact
+N168	people	not all of Mark's pets are dogs	fact
+N169	people	Mark owns no dogs that aren't black	fact
+N170	people	it is not true that Mark owns a dog and a cat	fact
+N171	people	Mark has no pets except a cat	fact
+N172	people	Mark's only pet is a dog	fact
+N173	people	only Mark owns a dog	fact
+N174	people	Mark owns only a dog	fact
+N175	people	both of Mark's pets are cats	fact
+N176	people	Mark and Anna own the same dog	fact
+N177	people	Mark's pets are all older than 5	fact
+N178	people	at least 2 employees of Acme own a cat	fact
+N179	people	Mark and Anna own a dog	fact
+N180	people	Acme's employees are older than 40	fact
+N181	people	Mark used to own a dog	fact
+N182	people	Mark was employed by Acme	fact
+N183	people	Mark has been employed by Acme	fact
+N184	people	Mark usually works at Acme	fact
+N185	people	Mark is no longer employed by Acme	fact
+N186	people	Rex, a dog, is younger than 18 months	fact
+N187	people	Mark is taller than 6 feet	fact
+N188	people	Mark, who works for Acme, is in his 40s	fact
+N189	people	Acme has a headcount of 2k	fact
+N190	people	Rex, Mark's cat, is half Mark's age	fact
+N191	people	Acme is a dozen times bigger than Globex	fact
+N192	people	Mark owns a dog, and so does Anna	fact
+N193	people	Mark owns a dog named Rex. Rex is a cat.	fact
+N194	people	Mark has brown hair. His eyes too.	fact
+N195	people	Mark owns Rex. Rex is 5 and Mark's other pet is older.	fact
+N196	people	Mark owns a black cat. Anna owns a white one.	fact
+L001	billing	a client with a credit rating under 500 has a late bill	cond
+L002	billing	Acme, a customer, has an unpaid invoice worth over $2,000	cond
+L003	billing	a customer has an overdue invoice. The invoice is over $1,000.	cond
+L004	billing	a buyer has a purchase priced at more than $500	cond
+L005	billing	an account's balance rises above $10,000	cond
+L006	billing	a customer has had no remittance in the last 90 days	cond
+L007	billing	a customer with an overdue invoice of $2,000 has a payment of $500	cond
+L008	billing	a customer has an order of a product called "Widget"	cond
+L009	billing	an order of customer A has the same product as an order of customer B	cond
+L010	billing	a customer has an overdue invoice and a payment equal to the invoice total	cond
+L011	billing	an account has had at least 3 login failures in the last 10 minutes	cond
+L012	billing	the sum of a customer's payment amounts in the last 30 days is under $100	cond
+L013	billing	a suspended customer has a bill that falls due within the next 7 days	cond
+L014	billing	Widget, a product, has an order placed by Acme	cond
+L015	billing	a customer's invoice is not past due	cond
+L016	billing	a customer whose credit score is under 600 has at least 2 outstanding bills	cond
+L017	billing	a customer's most recent remittance is worth under $100	cond
+L018	travel	a gold traveller has a cancelled flight	cond
+L019	travel	a client older than 65 has an overdue order	cond
+L020	travel	a hire collected from an office located in "Spain" is driven by a blacklisted driver	cond
+L021	travel	a customer's balance exceeds the customer's credit line	cond
+L022	travel	a reading is above its sensor's threshold	cond
+L023	travel	a vehicle's odometer is over its service mileage	cond
+L024	travel	the pickup branch of a rental is the drop-off branch of another rental	cond
+L025	travel	a customer has a voucher worth more than $50	cond
+L026	travel	a flight's origin and destination are in the same country	cond
+L027	travel	Max, a traveller aboard a cancelled flight, is older than 70	cond
+L028	travel	Paris, a branch, is located in "France"	cond
+L029	travel	Delta, a sensor, has a reading over its threshold	cond
+L030	travel	the account of a withdrawal has had no login in the 24 hours before the withdrawal	cond
+L031	travel	a customer has a late order whose total is over $500	cond
+L032	travel	a rental's end date is more than 30 days after its start date	cond
+L033	travel	an item's cost price is above its price	cond
+L034	travel	a flight has more passengers than seats	cond
+L035	people	Mark has brown hair and blue eyes	fact
+L036	people	Mark owns a black cat	fact
+L037	people	Acme employs Mark	fact
+L038	people	Mark is employed by Acme, a firm with a headcount over 50	fact
+L039	people	Rex, a dog, is 3 years old	fact
+L040	people	Rex, Mark's dog, is older than Anna's cat	fact
+L041	people	Mark is taller than 180	fact
+L042	people	Acme is bigger than Globex	fact
+L043	people	Mark and Anna work for the same firm	fact
+L044	people	Mark is ginger	fact
+L045	people	Mark has no pets	fact
+L046	people	Mark owns at least 2 cats	fact
+L047	people	Luna, a white cat, is owned by Anna	fact
+L048	people	Mark, who works for Acme, owns a brown dog	fact
+L049	people	the owner of Rex works for Globex	fact
+L050	people	Anna is taller than Mark is	fact
+L051	people	Max, a pet of Anna, is older than Anna	fact
+L052	people	Mark is no taller than Anna	fact

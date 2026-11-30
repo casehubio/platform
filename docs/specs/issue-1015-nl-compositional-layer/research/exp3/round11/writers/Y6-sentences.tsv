@@ -1,0 +1,70 @@
+Y6-R01-a	billing	an order's date is more than 2 years ago
+Y6-R01-b	billing	the date of an order is more than 2 years ago
+Y6-R02-a	billing	a customer has no invoices
+Y6-R02-b	billing	the number of invoices of a customer is 0
+Y6-R03-a	billing	an account's number is "CH-0042"
+Y6-R03-b	billing	there is an account; the account's number is "CH-0042"
+Y6-R03-n	billing	an account's number is not "CH-0042"
+Y6-R04-a	billing	the name of the product of an order is "Gizmo"
+Y6-R04-b	billing	an order has a product; the product's name is "Gizmo"
+Y6-R05-a	billing	a product has an order; the product's category is "subscription"; the customer of the order is closed
+Y6-R05-b	billing	a product's category is "subscription"; the product has an order; the order's customer is closed
+Y6-R06-a	billing	an invoice is pending; the invoice's due date is before the last payment date of the invoice's customer
+Y6-R06-b	billing	a customer has a pending invoice; the due date of the invoice is before the customer's last payment date
+Y6-R06-n	billing	an invoice is pending; the invoice's due date is after the last payment date of the invoice's customer
+Y6-R07-a	billing	a payment's date is within the last 24 hours; the customer of the payment is closed
+Y6-R07-b	billing	a closed customer has had a payment in the last 24 hours
+Y6-R08-a	billing	a password reset is requested; the number of login failures of the account in the 10 minutes before the password reset is at least 3
+Y6-R08-b	billing	a password reset occurs; the account of the password reset has had at least 3 login failures in the 10 minutes before the password reset
+Y6-R09-a	billing	a customer has an overdue invoice; the invoice total is over the sum of the payment amounts of the customer
+Y6-R09-b	billing	an invoice is overdue; the total of the invoice exceeds the sum of the payment amounts of the invoice's customer
+Y6-R09-n	billing	a customer has an overdue invoice; the invoice total is under the sum of the payment amounts of the customer
+Y6-R10-a	billing	an invoice becomes overdue; the customer of the invoice is closed
+Y6-R10-b	billing	a closed customer has an invoice; the invoice becomes overdue
+Y6-R11-a	billing	a customer is suspended; the number of payments of the customer with amount over $1,000 in the last 90 days is 0
+Y6-R11-b	billing	a customer's status is suspended; the customer has no payments with amount over $1,000 in the last 90 days
+Y6-R12-a	travel	a trip's end date is before the trip's start date
+Y6-R12-b	travel	the start date of a trip is after the end date of the trip
+Y6-R12-n	travel	a trip's end date is more than 30 days after the trip's start date
+Y6-R13-a	travel	a flight's scheduled departure is within the next 2 hours
+Y6-R13-b	travel	there is a flight; the scheduled departure of the flight is within the next 2 hours
+Y6-R14-a	travel	a rental has no drivers
+Y6-R14-b	travel	the number of drivers of a rental is 0
+Y6-R15-a	travel	a reading occurs; the reading's value is over the threshold of the reading's sensor
+Y6-R15-b	travel	a reading occurs; the value of the reading exceeds the threshold of the sensor of the reading
+Y6-R15-n	travel	a reading occurs; the reading's value is under the threshold of the reading's sensor
+Y6-R16-a	travel	a rental is open; the name of the rental's drop-off branch is "Central"
+Y6-R16-b	travel	a rental's status is open; the rental's drop-off branch's name is "Central"
+Y6-R17-a	travel	a customer has a trip; the trip has a ticket; the ticket price is over the customer's balance
+Y6-R17-b	travel	a trip has a ticket; the price of the ticket exceeds the balance of the trip's customer
+Y6-R18-a	travel	a flight is departed; the flight's scheduled arrival is more than 90 minutes ago
+Y6-R18-b	travel	a flight's status is departed; the scheduled arrival of the flight is more than 90 minutes ago
+Y6-R18-n	travel	a flight is arrived; the flight's scheduled arrival is more than 90 minutes ago
+Y6-R19-a	travel	a withdrawal occurs; the account of the withdrawal has had no login in the 30 days before the withdrawal
+Y6-R19-b	travel	a withdrawal occurs; the number of logins of the account of the withdrawal in the 30 days before the withdrawal is 0
+Y6-R20-a	travel	the sum of the return amounts of a customer in the last 30 days is over the sum of the purchase amounts of the customer in the last 30 days
+Y6-R20-b	travel	there is a customer; the sum of the purchase amounts of the customer in the last 30 days is under the sum of the return amounts of the customer in the last 30 days
+Y6-R21-a	travel	a flight becomes cancelled; the flight has at least 10 gold passengers
+Y6-R21-b	travel	a flight becomes cancelled; the number of gold passengers of the flight is at least 10
+Y6-R21-n	travel	a flight becomes cancelled; the flight has at least 10 silver passengers
+Y6-R22-a	people	Greta's eye colour is not brown
+Y6-R22-b	people	the eye colour of the person Greta is not brown
+Y6-R23-a	people	Northwind's size is over 1000
+Y6-R23-b	people	the size of the company Northwind exceeds 1000
+Y6-R24-a	people	Biscuit's age is under 1
+Y6-R24-b	people	the age of the pet Biscuit is less than 1
+Y6-R24-n	people	Biscuit's age is at least 1
+Y6-R25-a	people	Kiwi is a bird; the employer of Kiwi's owner is inactive
+Y6-R25-b	people	the pet Kiwi's kind is bird; the status of the employer of the owner of Kiwi is inactive
+Y6-R26-a	people	Nadia is the owner of Shadow; Shadow's colour is black; Nadia's hair colour is black
+Y6-R26-b	people	the owner of the pet Shadow is Nadia; the colour of Shadow is black; the hair colour of Nadia is black
+Y6-R27-a	people	Victor's height is at least 190; Victor's age is under 25
+Y6-R27-b	people	the height of the person Victor is at least 190; the age of Victor is less than 25
+Y6-R27-n	people	Victor's height is at least 190; Victor's age is over 25
+Y6-R28-a	people	Brightway has at least 2 inactive employees
+Y6-R28-b	people	the number of inactive employees of the company Brightway is at least 2
+Y6-R29-a	people	Omar is the owner of Pepper; Omar is the owner of Mochi; Pepper's age is over Mochi's age
+Y6-R29-b	people	Pepper's owner is Omar; Mochi's owner is Omar; the age of Pepper exceeds the age of Mochi
+Y6-R30-a	people	Felix's employer is Tyrell; Tyrell has no other employees
+Y6-R30-b	people	Tyrell is the employer of Felix; the number of employees of Tyrell is 1
+Y6-R30-n	people	Felix's employer is Tyrell; Tyrell has at least 2 other employees

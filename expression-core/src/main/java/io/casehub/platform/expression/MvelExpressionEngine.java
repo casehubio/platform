@@ -9,10 +9,10 @@ import org.mvel3.MVEL;
 import org.mvel3.Type;
 import org.mvel3.transpiler.context.Declaration;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class MvelExpressionEngine implements ExpressionEngine {
@@ -30,7 +30,13 @@ public class MvelExpressionEngine implements ExpressionEngine {
         var                  content = MVEL.<Object>map(Declaration.from(types)).<R>out(resultType);
         var builder = expression.indexOf(';') > 0
                       ? content.block(expression) : content.expression(expression);
-        return builder.imports(Collections.emptySet()).compile();
+        // Include java.math and java.time so filters can reference BigDecimal, LocalDate, etc.
+        // without fully qualified names (spec §9 correction 2).
+        return builder.imports(Set.of(
+                "java.math.BigDecimal", "java.math.BigInteger",
+                "java.time.LocalDate", "java.time.Instant",
+                "java.time.Duration", "java.time.temporal.ChronoUnit"
+        )).compile();
     }
 
     @Override

@@ -286,8 +286,9 @@ Only minor variations of the same clause are accepted (listed alternate patterns
 - A golden worked-example corpus covering all five sub-projects before any spec is written — rejected; it is the same all-at-once design in another form. Examples are built per sub-project.
 **Rationale:** The sub-projects share one tree, so the hard questions that shape it are settled first. Everything else is cheaper to learn from a running experiment than to predict.
 **Trade-offs:** Later sub-projects may force revisions to earlier specs. Sequencing compile rules cannot be designed until the Drools feature is final.
-**Sources:** experiments-round1.md; experiments-round2.md; decision-review-assessment.md
-**Evidence:** By argument, supported by the corrections the two experiment sets forced.
+**Revision after round 8:** sub-project 3 is broadened from variation admission to run-time statement matching and variation admission. It holds attribute paraphrase (D21), items with several statements, names and pronouns (D22), the structural pre-pass (D24) and variations (D11), because these form one matching pipeline and variations are the smallest part of it. Sub-project 1 holds the model descriptor, the lexicon, complete-match mode, the clause shapes, the phrase resolver, the word classes (D20), tree rendering, and compilation of a single clause to an existing expression engine if the round 9 probe shows it works.
+**Sources:** experiments-round1.md; experiments-round2.md; decision-review-assessment.md; experiments-round8.md
+**Evidence:** By argument, supported by the corrections the experiment sets forced.
 **Status:** captured
 
 ## D20: Word classes — critical words exact, verb forms generated, no lemma matching

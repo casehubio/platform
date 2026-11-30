@@ -39,4 +39,17 @@ public class OllamaAgentBackend extends AbstractOpenAiSdkBackend {
     @Override protected com.openai.client.OpenAIClient openAiClient() { return openAiClient; }
     @Override protected Duration defaultTimeout() { return properties.defaultTimeout(); }
     @Override protected String defaultModel() { return properties.defaultModel(); }
+
+    @Override
+    protected com.openai.models.chat.completions.ChatCompletionCreateParams buildParams(
+            io.casehub.platform.agent.AgentSessionConfig config) {
+        var params = super.buildParams(config);
+        if (properties != null && !properties.reasoning()) {
+            return params.toBuilder()
+                         .putAdditionalBodyProperty("think", com.openai.core.JsonValue.from(false))
+                         .build();
+        }
+        return params;
+    }
+
 }

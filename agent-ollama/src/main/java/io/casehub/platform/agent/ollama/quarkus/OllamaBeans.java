@@ -48,6 +48,10 @@ public class OllamaBeans {
                 String val = mp.get("max-concurrent-sessions");
                 return val != null ? Integer.parseInt(val) : config.maxConcurrentSessions();
             }
+            public boolean reasoning() {
+                String val = mp.get("reasoning");
+                return val != null ? Boolean.parseBoolean(val) : config.reasoning();
+            }
         };
         backend = new OllamaAgentBackend(props);
         return backend;

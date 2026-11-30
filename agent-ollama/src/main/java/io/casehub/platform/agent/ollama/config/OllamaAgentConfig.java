@@ -23,4 +23,9 @@ public interface OllamaAgentConfig extends OllamaAgentProperties {
     @Override
     @WithDefault("4")
     int maxConcurrentSessions();
+
+    @Override
+    @WithDefault("true")
+    boolean reasoning();
+
 }

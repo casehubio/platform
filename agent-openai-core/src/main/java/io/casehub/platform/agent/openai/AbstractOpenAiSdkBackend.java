@@ -96,7 +96,7 @@ public abstract class AbstractOpenAiSdkBackend implements AgentBackend {
     }
 
 
-    ChatCompletionCreateParams buildParams(AgentSessionConfig config) {
+    protected ChatCompletionCreateParams buildParams(AgentSessionConfig config) {
         String modelId = config.model() != null ? config.model() : defaultModel();
 
         var paramsBuilder = ChatCompletionCreateParams.builder()

@@ -77,6 +77,51 @@ class OllamaAgentBackendTest {
             .isInstanceOf(UnsupportedOperationException.class);
     }
 
+    @Test
+    void buildParams_reasoningDisabled_injectsThinkFalse() {
+        var props = mock(OllamaAgentProperties.class);
+        when(props.host()).thenReturn("http://localhost:11434");
+        when(props.defaultModel()).thenReturn("qwen3.5:4b");
+        when(props.defaultTimeout()).thenReturn(Duration.ofMinutes(2));
+        when(props.maxConcurrentSessions()).thenReturn(1);
+        when(props.reasoning()).thenReturn(false);
+        var backend = new OllamaAgentBackend(props, config -> Multi.createFrom().empty());
+
+        var config = AgentSessionConfig.of("sys", "user", "qwen3.5:4b");
+        var params = backend.buildParams(config);
+
+        var json = params._additionalBodyProperties();
+        assertThat(json).containsKey("think");
+        assertThat(json.get("think").toString()).contains("false");
+    }
+
+    @Test
+    void buildParams_reasoningEnabled_noThinkProperty() {
+        var props = mock(OllamaAgentProperties.class);
+        when(props.host()).thenReturn("http://localhost:11434");
+        when(props.defaultModel()).thenReturn("qwen3.5:4b");
+        when(props.defaultTimeout()).thenReturn(Duration.ofMinutes(2));
+        when(props.maxConcurrentSessions()).thenReturn(1);
+        when(props.reasoning()).thenReturn(true);
+        var backend = new OllamaAgentBackend(props, config -> Multi.createFrom().empty());
+
+        var config = AgentSessionConfig.of("sys", "user", "qwen3.5:4b");
+        var params = backend.buildParams(config);
+
+        assertThat(params._additionalBodyProperties()).doesNotContainKey("think");
+    }
+
+    @Test
+    void buildParams_reasoningDefault_noThinkProperty() {
+        var backend = backend(1, config -> Multi.createFrom().empty());
+
+        var config = AgentSessionConfig.of("sys", "user", "llama3");
+        var params = backend.buildParams(config);
+
+        assertThat(params._additionalBodyProperties()).doesNotContainKey("think");
+    }
+
+
     private static OllamaAgentBackend backend(int maxSessions,
             java.util.function.Function<AgentSessionConfig, Multi<AgentEvent>> factory) {
         var props = mock(OllamaAgentProperties.class);
@@ -84,6 +129,7 @@ class OllamaAgentBackendTest {
         when(props.defaultModel()).thenReturn("llama3");
         when(props.defaultTimeout()).thenReturn(Duration.ofMinutes(2));
         when(props.maxConcurrentSessions()).thenReturn(maxSessions);
+        when(props.reasoning()).thenReturn(true);
         return new OllamaAgentBackend(props, factory);
     }
 }

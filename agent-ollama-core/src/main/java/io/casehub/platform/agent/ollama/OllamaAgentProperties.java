@@ -11,4 +11,7 @@ public interface OllamaAgentProperties {
     Duration defaultTimeout();
 
     int maxConcurrentSessions();
+
+    default boolean reasoning() {return true;}
+
 }

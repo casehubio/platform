@@ -45,7 +45,20 @@ final class H9 {
 
     private static final Pattern UNRESOLVED = Pattern.compile("unresolved reference '(?:the )?([a-z][a-z ]*?)( [A-Z])?'");
 
-    record Flags(boolean fp, boolean ctx) {}
+    /** l1fix: (1) an L0 ambiguity on one line of a candidate whose other lines fail on their own is no reading (the candidate is refuted, not ambiguous); (2) an L1 ambiguity over the type of a proper name is decided by the name-labelled candidates instead. */
+    record Flags(boolean fp, boolean ctx, boolean l1fix, boolean l0only) {
+        Flags(boolean fp, boolean ctx) { this(fp, ctx, false, false); }
+        Flags(boolean fp, boolean ctx, boolean l1fix) { this(fp, ctx, l1fix, false); }
+        Flags l0() { return new Flags(fp, ctx, l1fix, true); }
+    }
+
+    static final String NAMEAMB = "[name type] ";
+
+    private static boolean hasName(R.M m, String item) {
+        Lex lx = Lex.of(m);
+        for (String t : Lex.tok(item)) if (lx.isName(t)) return true;
+        return false;
+    }
 
     private static String intro(R.M m, String reason, List<String> pre, Flags f, String item) {
         if (reason == null) return null;
@@ -126,10 +139,16 @@ final class H9 {
                 if (d0 == null) d0 = "L0 [" + d.cat() + "] " + d.reason();
                 if (add == null) add = intro(m, d.reason(), pre, f, item);
             }
+            if (amb != null && f.l1fix()) {
+                String other = null;
+                for (R.Diag d : r.diags()) if (d.line() >= line && d.line() <= lastLine && !d.cat().equals("AMBIGUOUS") && !d.reason().contains("may be a consequence")) other = "L0 [" + d.cat() + "] " + d.reason();
+                if (other != null) return new Ev("NONE", "-", null, null, null, "refuted: " + other + " (another line is ambiguous: " + amb + ")", 0);
+            }
             if (amb != null) return new Ev("AMBIG", "L0", null, null, null, "L0 ambiguous: " + amb, 2);
             if (add == null) break;
             pre.add(add);
         }
+        if (f.l0only()) return new Ev("NONE", "-", null, null, null, d0 + " (read by L0 only)", 0);
         for (int it = 0; it < 5; it++) {
             String text = rule(pre, item);
             R.R6 r = R.check6(m, text);
@@ -150,9 +169,10 @@ final class H9 {
                 }
                 return accept("L1", r.tree(), canon(pre, flat), pre, f);
             }
+            boolean nameAmb = f.l1fix() && hasName(m, item);
             for (R.Item i : r.items()) if (i.line() >= line && i.line() <= lastLine && i.kind().equals("REJECT") && i.distinct() > 1)
-                return new Ev("AMBIG", "L1", null, null, null, "L1 ambiguous: " + String.join(" || ", i.readings()), i.distinct());
-            if (r.diags().contains("[AMBIGUOUS]")) return new Ev("AMBIG", "L1", null, null, null, "L1 ambiguous: " + firstReason(r.diags()), 2);
+                return new Ev("AMBIG", "L1", null, null, null, (nameAmb ? NAMEAMB : "") + "L1 ambiguous: " + String.join(" || ", i.readings()), i.distinct());
+            if (r.diags().contains("[AMBIGUOUS]")) return new Ev("AMBIG", "L1", null, null, null, (nameAmb ? NAMEAMB : "") + "L1 ambiguous: " + firstReason(r.diags()), 2);
             String add = intro(m, r.diags(), pre, f, item);
             if (add == null) {
                 String d1 = firstReason(r.diags());
@@ -198,14 +218,21 @@ final class H9 {
 
     static Res run(R.M m, String item, List<Object> vars, Set<String> stages) {
         long t0 = System.nanoTime();
-        Flags f = new Flags(stages.contains("FP"), stages.contains("CTX"));
+        Flags f = new Flags(stages.contains("FP"), stages.contains("CTX"), stages.contains("L1FIX"));
         P9.Gen g = P9.candidates(m, item, stages);
         Map<String, Rd> rd = new LinkedHashMap<>();
         List<String> amb = new ArrayList<>();
         Set<String> alsoSame = new TreeSet<>();
         int parsed = 0;
+        // L1FIX (vii-b): name-labelled candidates ("there is a pet Z | pet Z's name is "Oscar" | ...", one per assignment of
+        // naming types to the names) are read by L0 only, i.e. with exact property phrases. Where some assignment of a text is
+        // accepted at L0, an L1 ambiguity over the type of a name in that same (unlabelled) text is decided by them.
+        Set<String> exactGroups = new LinkedHashSet<>();
+        for (P9.Cand c : g.cands()) if (c.group() != null && base(m, c.text(), f.l0()).accepted()) exactGroups.add(c.group());
         for (P9.Cand c : g.cands()) {
-            Ev e = base(m, c.text(), f);
+            Ev e = base(m, c.text(), c.group() != null ? f.l0() : f);
+            if (c.group() != null && !e.layer().equals("L0")) continue;
+            if (e.ambiguous() && e.diag().startsWith(NAMEAMB) && c.nameKey() != null && exactGroups.contains(c.nameKey())) continue;
             if (e.ambiguous()) { amb.add((c.tags().isEmpty() ? "original" : String.join(",", c.tags())) + " -> `" + c.text() + "`: " + e.diag()); continue; }
             if (!e.accepted()) continue;
             parsed++;

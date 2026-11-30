@@ -40,7 +40,7 @@ final class Fp9 {
     static final class Node {
         String label;
         String body;
-        boolean neg;
+        boolean neg, outerDecl;
         final Set<String> decls = new LinkedHashSet<>();
         final List<Node> kids = new ArrayList<>();
         boolean ordered;
@@ -96,8 +96,11 @@ final class Fp9 {
         if (b.startsWith("new ")) {
             int bar = b.indexOf(" | ");
             if (bar > 0) {
-                for (String d : b.substring(4, bar).split(", (?=\\$)")) n.decls.add(d.trim());
+                // "(a different one)" on a second thing of a type: the schema makes labelled things distinct too, where the tree has no mark
+                for (String d : b.substring(4, bar).split(", (?=\\$)")) n.decls.add(d.trim().replace(" (a different one)", ""));
                 b = b.substring(bar + 3);
+                // "new $x | not ...": the introduction is outside the negation (there is an x that is not ...)
+                if (!n.neg && b.startsWith("not ")) { n.neg = true; b = b.substring(4); n.outerDecl = true; }
             }
         }
         n.body = b;
@@ -105,8 +108,16 @@ final class Fp9 {
     }
 
     /** body-level equivalences; called again for clauses made from filters. */
+    private static final Pattern MAXBY = Pattern.compile("\\b(max|min)_by\\(([^()]*?) by ([a-z_]+)\\)\\.([a-z_]+)");
+
     private static void normLeaf(Node n) {
         String b = n.body;
+        // the p of the X with the highest p = the highest p of the Xs
+        Matcher mb = MAXBY.matcher(b);
+        StringBuilder sbm = new StringBuilder();
+        while (mb.find()) mb.appendReplacement(sbm, Matcher.quoteReplacement(mb.group(3).equals(mb.group(4)) ? mb.group(1) + "(" + mb.group(2) + " . " + mb.group(3) + ")" : mb.group()));
+        mb.appendTail(sbm);
+        b = sbm.toString();
         Matcher st = IS_STATE.matcher(b);
         if (st.matches()) b = "eq(" + st.group(1) + "." + st.group(2) + ", '" + st.group(3) + "')";
         Matcher be = BECOMES_EQ.matcher(b);
@@ -118,7 +129,7 @@ final class Fp9 {
             if (args.size() == 2) {
                 String x = args.get(0), y = args.get(1);
                 boolean nonLit = !literal(x) && !literal(y);
-                if (n.neg && n.decls.isEmpty()) {
+                if (n.neg && (n.decls.isEmpty() || n.outerDecl)) {
                     String g = switch (f) {
                         case "eq" -> "ne"; case "ne" -> "eq"; case "same" -> "different"; case "different" -> "same";
                         case "gt" -> "le"; case "le" -> "gt"; case "lt" -> "ge"; case "ge" -> "lt";
@@ -261,7 +272,7 @@ final class Fp9 {
     private static void hoist(Node n) {
         for (Node k : n.kids) hoist(k);
         if (n.label != null && n.label.startsWith("all of") && !n.label.contains("any order"))
-            for (Node k : n.kids) if (k.label == null && !k.neg) { n.decls.addAll(k.decls); k.decls.clear(); }
+            for (Node k : n.kids) if (k.label == null && (!k.neg || k.outerDecl)) { n.decls.addAll(k.decls); k.decls.clear(); k.outerDecl = false; }
     }
 
     // ---------------------------------------------------------------- canonical numbering and rendering
@@ -368,7 +379,7 @@ final class Fp9 {
     private static String render(Node n, Map<String, String> names) {
         StringBuilder sb = new StringBuilder();
         if (n.label == null) {
-            if (!n.decls.isEmpty() && n.neg) return "not{new[" + String.join("; ", sortedDecls(n, names)) + "] " + leafBody(n, names).substring(4) + "}";
+            if (!n.decls.isEmpty() && n.neg && !n.outerDecl) return "not{new[" + String.join("; ", sortedDecls(n, names)) + "] " + leafBody(n, names).substring(4) + "}";
             if (!n.decls.isEmpty()) sb.append("new[").append(String.join("; ", sortedDecls(n, names))).append("] ");
             return sb.append(leafBody(n, names)).toString();
         }

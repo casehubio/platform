@@ -118,6 +118,24 @@ final class Lex {
         return null;
     }
 
+    /**
+     * a state word used as a noun ("a dog", "a black cat"): the word belongs to state lists of exactly one type, is preceded by a
+     * determiner (possibly with other state words between) and is the last word of its noun phrase. Returns that type or null.
+     */
+    String enumNounType(List<String> t, int i) {
+        String w = t.get(i).toLowerCase();
+        List<String> owners = enumVals.get(w);
+        if (owners == null) return null;
+        Set<String> ts = new LinkedHashSet<>();
+        for (String o : owners) ts.add(o.substring(0, o.indexOf('.')));
+        if (ts.size() != 1) return null;
+        int j = i - 1;
+        while (j >= 0 && enumVals.containsKey(t.get(j).toLowerCase())) j--;
+        if (j < 0 || !List.of("a", "an", "the", "another", "one").contains(t.get(j).toLowerCase())) return null;
+        if (i + 1 < t.size() && (enumVals.containsKey(t.get(i + 1).toLowerCase()) || typeAt(t, i + 1) != null || relAt(t, i + 1) != null)) return null;
+        return ts.iterator().next();
+    }
+
     boolean hasProp(String type, String phrase) { Map<String, String[]> p = props.get(type); return p != null && p.containsKey(phrase); }
 
     /** the money properties of a type. */

@@ -15,7 +15,7 @@ public final class Dev {
             String text = r[2].trim();
             System.out.println("==== " + r[0] + "  " + text);
             P9.Gen g = P9.candidates(m, text, st);
-            H9.Flags f = new H9.Flags(st.contains("FP"), st.contains("CTX"));
+            H9.Flags f = new H9.Flags(st.contains("FP"), st.contains("CTX"), st.contains("L1FIX"));
             for (P9.Cand c : g.cands()) {
                 H9.Ev e = H9.base(m, c.text(), f);
                 if (verbose || e.accepted() || e.ambiguous())

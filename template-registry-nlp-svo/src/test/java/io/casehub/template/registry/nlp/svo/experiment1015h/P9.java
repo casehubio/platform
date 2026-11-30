@@ -21,7 +21,23 @@ import java.util.regex.Pattern;
  */
 final class P9 {
 
-    record Cand(String text, List<String> tags) {}
+    /** group: for name-labelled candidates, the unlabelled text they were made from (the type assignments of one text form a group). */
+    record Cand(String text, List<String> tags, String group, String nameKey) {}
+
+    /** the text of an alternative with every proper name replaced by '#': labelled variants and their unlabelled source share it. */
+    static String nameKey(Lex lx, Alt a) {
+        StringBuilder sb = new StringBuilder();
+        for (Line l : a.lines()) {
+            List<String> t = Lex.tok(l.text());
+            for (int i = 0; i < t.size(); i++) if (lx.isName(t.get(i))) t.set(i, "#");
+            sb.append(Lex.join(t)).append(" | ");
+        }
+        return sb.toString();
+    }
+
+    private static final ThreadLocal<Map<String, String>> NAMEKEY = ThreadLocal.withInitial(LinkedHashMap::new);
+
+    private static final ThreadLocal<Map<String, String>> GROUP = ThreadLocal.withInitial(LinkedHashMap::new);
 
     record Gen(List<Cand> cands, boolean capped, String note) {}
 
@@ -37,6 +53,8 @@ final class P9 {
     static Gen candidates(R.M m, String item, Set<String> st) {
         Map<String, List<String>> out = new LinkedHashMap<>();
         out.put(item, List.of());
+        GROUP.get().clear();
+        NAMEKEY.get().clear();
         boolean any = st.contains("CTX") || st.contains("SPLIT") || st.contains("EQ") || st.contains("REF") || st.contains("CLAUSE") || st.contains("L1FIX");
         if (!any) return gen(out, false, null);
         Lex lx = Lex.of(m);
@@ -57,7 +75,10 @@ final class P9 {
         // family A
         addFinal(lx, st, new Alt(det), out);
         // L1FIX: proper names written as labelled things, every type with a naming property tried (generate-and-test)
-        if (st.contains("L1FIX")) for (Alt a : names(lx, new Alt(det))) addFinal(lx, st, a, out);
+        if (st.contains("L1FIX")) {
+            for (Alt a : names(lx, new Alt(det))) addFinal(lx, st, a, out);
+            if (lx.naming()) NAMEKEY.get().putIfAbsent(item, nameKey(lx, new Alt(det)));
+        }
         // family B: clause splitting on top of A
         if (st.contains("CLAUSE")) {
             List<List<Alt>> per = new ArrayList<>();
@@ -89,12 +110,27 @@ final class P9 {
             }
         }
         if (out.size() > MAX_CANDS * 2) { capped = true; note = out.size() + " candidates"; }
+        // SPLIT: an item written as sentences / ';' lines / inline 'all of:' is the same conjunction as its outline lines, so the
+        // unsplit text is not read a second time (round 8's compound-item expansion of such text is also what did not terminate)
+        // Kept when the item has names, pronouns or a state word used as a noun: there the round 6 compound reading binds
+        // across sentences in a way separate outline lines do not.
+        if (!itemTags.isEmpty() && out.size() > 1 && !crossSentence(lx, item)) out.remove(item);
         return gen(out, capped, note);
+    }
+
+    private static boolean crossSentence(Lex lx, String item) {
+        List<String> t = Lex.tok(item);
+        for (int i = 0; i < t.size(); i++) {
+            String w = t.get(i).toLowerCase();
+            if (lx.isName(t.get(i)) || List.of("he", "she", "it", "its", "his", "her", "their", "they", "him", "them").contains(w)) return true;
+            if (w.equals("the") && i + 1 < t.size() && lx.enumNounType(t, i + 1) != null) return true;
+        }
+        return false;
     }
 
     private static Gen gen(Map<String, List<String>> out, boolean capped, String note) {
         List<Cand> cs = new ArrayList<>();
-        for (var e : out.entrySet()) cs.add(new Cand(e.getKey(), e.getValue()));
+        for (var e : out.entrySet()) cs.add(new Cand(e.getKey(), e.getValue(), GROUP.get().get(e.getKey()), NAMEKEY.get().get(e.getKey())));
         return new Gen(cs, capped, note);
     }
 
@@ -119,6 +155,14 @@ final class P9 {
         String t = String.join(" | ", texts);
         List<String> prev = out.get(t);
         if (prev == null || prev.size() > tags.size()) out.put(t, new ArrayList<>(tags));
+        String grp = null;
+        for (Line l : a.lines()) for (String tg : l.tags()) if (tg.startsWith("GROUP=")) grp = tg.substring(6);
+        if (grp != null) {
+            List<String> clean = new ArrayList<>(tags);
+            clean.removeIf(x -> x.startsWith("GROUP="));
+            out.put(t, clean);
+            GROUP.get().putIfAbsent(t, grp);
+        } else if (lx.naming()) NAMEKEY.get().putIfAbsent(t, nameKey(lx, a));
     }
 
     // ================================================================ SPLIT
@@ -337,6 +381,19 @@ final class P9 {
             }
         }
         String y = changed ? Lex.join(t) : x;
+        // "<the|a> T is a/an <state words> T" -> "<the|a> T is <state words>" ("the customer is a gold customer")
+        List<String> u = Lex.tok(y);
+        int isAt = u.indexOf("is");
+        if (isAt >= 2 && isAt + 3 < u.size() && List.of("a", "an").contains(u.get(isAt + 1).toLowerCase())) {
+            String[] t1 = lx.typeAt(u, isAt - 1);
+            String[] t2 = lx.typeAt(u, u.size() - 1);
+            boolean states = true;
+            for (int k = isAt + 2; k < u.size() - 1; k++) if (!lx.enumVals.containsKey(u.get(k).toLowerCase())) states = false;
+            if (t1 != null && t2 != null && t1[1].equals(t2[1]) && t2[0].equals("1") && states) {
+                y = Lex.join(cat(sub(u, 0, isAt + 1), sub(u, isAt + 2, u.size() - 1)));
+                addTag(tags, "EQ:is-a-state-T");
+            }
+        }
         // <X>'s (list of) <Xs> (list) is empty  ->  <X> has no <Xs>
         Matcher em = Pattern.compile("^(.+?)'s (?:list of )?([a-z]+)(?: list)? is empty\\.?$", Pattern.CASE_INSENSITIVE).matcher(y);
         if (em.matches() && lx.relPlural.containsKey(em.group(2).toLowerCase())) { y = em.group(1) + " has no " + em.group(2); addTag(tags, "EQ:is-empty"); }
@@ -387,6 +444,26 @@ final class P9 {
         }
         List<String> t = Lex.tok(s);
         boolean changed = false;
+        // "the number / sum / highest / lowest / average of the T's <Xs>" -> "... of <Xs> of the T" (the schema's aggregate form)
+        for (int i = 0; i + 5 < t.size(); i++) {
+            if (!t.get(i).equalsIgnoreCase("the") || !List.of("number", "sum", "highest", "lowest", "average").contains(t.get(i + 1).toLowerCase()) || !t.get(i + 2).equalsIgnoreCase("of")) continue;
+            int ap = -1;
+            for (int j = i + 3; j < Math.min(t.size(), i + 8); j++) if (t.get(j).equals("'s")) { ap = j; break; }
+            if (ap < 0) continue;
+            List<String> owner = sub(t, i + 3, ap);
+            String ot = ownerType(lx, owner);
+            if (ot == null || ot.isEmpty()) continue;
+            int k = ap + 1;
+            while (k < t.size() && lx.enumVals.containsKey(t.get(k).toLowerCase())) k++;
+            String[] r = k < t.size() ? lx.relAt(t, k) : null;
+            if (r == null || !r[2].equals("p")) continue;
+            int e = k + Integer.parseInt(r[0]);
+            List<String> nt = cat(cat(sub(t, 0, i + 3), sub(t, ap + 1, e)), cat(List.of("of"), lowerFirst(owner)));
+            nt.addAll(sub(t, e, t.size()));
+            t = nt;
+            changed = true;
+            addTag(tags, "REF:possessive-of");
+        }
         for (int i = 0; i + 3 < t.size(); i++) {
             if (!t.get(i).equalsIgnoreCase("the")) continue;
             String[] p = lx.propAt(t, i + 1);
@@ -418,7 +495,10 @@ final class P9 {
     }
 
     /** a thing mentioned in the item: a name, a labelled thing, or an unlabelled thing of a type. */
-    private record Thing(String key, List<String> ref, String type) {}
+    /** words: the state words of the noun phrase that introduced or mentioned it ("a pet dog", "a black cat"). */
+    private record Thing(String key, List<String> ref, String type, Set<String> words) {
+        Thing(String key, List<String> ref, String type) { this(key, ref, type, Set.of()); }
+    }
 
     /**
      * possessive pronouns (its / their / his / her + property) and he / she: replaced by the one thing mentioned before them that
@@ -439,12 +519,22 @@ final class P9 {
                     String phrase = p != null ? p[1] : null;
                     if (phrase != null) {
                         Thing fit = only(seen, th -> th.type() == null ? anyNamingHas(lx, phrase) : lx.hasProp(th.type(), phrase));
-                        if (fit != null) { nt.addAll(fit.ref()); nt.add("'s"); addTag(tags, "REF:pronoun"); note(lx, t, i, seen); continue; }
+                        if (fit != null && !fit.ref().isEmpty()) { nt.addAll(fit.ref()); nt.add("'s"); addTag(tags, "REF:pronoun"); note(lx, t, i, seen); continue; }
+                    }
+                }
+                // "the dog" (a state word used as a noun) -> the one thing of that type mentioned before
+                if (w.equals("the") && i + 1 < t.size() && lx.typeAt(t, i + 1) == null && lx.relAt(t, i + 1) == null) {
+                    String et = lx.enumNounType(t, i + 1);
+                    if (et != null) {
+                        String sw = t.get(i + 1).toLowerCase();
+                        Thing fit = only(seen, th -> et.equals(th.type()));
+                        // only when that thing was itself described with the word ("a pet dog ... the dog"), so no constraint is lost
+                        if (fit != null && seen.stream().anyMatch(th -> th.key().equals(fit.key()) && th.words().contains(sw))) { nt.addAll(fit.ref()); addTag(tags, "REF:state-noun"); i++; continue; }
                     }
                 }
                 if (List.of("he", "she", "him").contains(w) || (w.equals("her") && !(i + 1 < t.size() && lx.propAt(t, i + 1) != null))) {
                     Thing fit = only(seen, th -> th.type() == null || lx.m.naming.containsKey(th.type()));
-                    if (fit != null) { nt.addAll(fit.ref()); addTag(tags, "REF:pronoun"); continue; }
+                    if (fit != null && !fit.ref().isEmpty()) { nt.addAll(fit.ref()); addTag(tags, "REF:pronoun"); continue; }
                 }
                 note(lx, t, i, seen);
                 nt.add(t.get(i));
@@ -474,13 +564,23 @@ final class P9 {
         else {
             String[] r = lx.relAt(t, i);
             if (r != null && r[2].equals("s") && !r[1].contains(";") && i > 0 && List.of("a", "an", "the", "another").contains(t.get(i - 1).toLowerCase())) { type = r[1]; len = Integer.parseInt(r[0]); }
+            // a possessed relation ("Mark's employer", "his employer") is a thing too; it has no simple reference, so it can only block
+            else if (r != null && r[2].equals("s") && !r[1].contains(";") && i > 0 && List.of("'s", "his", "her", "its", "their").contains(t.get(i - 1).toLowerCase())) {
+                seen.add(new Thing("poss:" + r[1] + "@" + i + ":" + t.hashCode(), List.of(), r[1]));
+                return;
+            }
         }
+        if (type == null) { type = lx.enumNounType(t, i); len = 1; }
         if (type == null) return;
-        if (i > 0 && t.get(i - 1).equals("'s")) { /* possessed relation: still a thing of that type */ }
         String word = lx.word(type);
-        if (i + len < t.size() && Lex.isLabel(t.get(i + len))) { seen.add(new Thing(type + "#" + t.get(i + len), List.of(word, t.get(i + len)), type)); return; }
+        Set<String> words = new LinkedHashSet<>();
+        int j = i - 1;
+        while (j >= 0 && lx.enumVals.containsKey(t.get(j).toLowerCase())) words.add(t.get(j--).toLowerCase());
+        if (lx.enumVals.containsKey(t.get(i).toLowerCase())) words.add(t.get(i).toLowerCase());
+        if (i + len < t.size() && lx.enumVals.containsKey(t.get(i + len).toLowerCase())) words.add(t.get(i + len).toLowerCase());
+        if (i + len < t.size() && Lex.isLabel(t.get(i + len))) { seen.add(new Thing(type + "#" + t.get(i + len), List.of(word, t.get(i + len)), type, words)); return; }
         boolean another = i > 0 && t.get(i - 1).equalsIgnoreCase("another");
-        seen.add(new Thing(type + (another ? "#another" : ""), another ? List.of("the", "other", word) : List.of("the", word), type));
+        seen.add(new Thing(type + (another ? "#another" : ""), another ? List.of("the", "other", word) : List.of("the", word), type, words));
     }
 
     // ================================================================ CTX: same-line back-reference
@@ -585,6 +685,9 @@ final class P9 {
                 if (!before.isEmpty() || !nt.equals(t)) addTag(tg, "L1FIX:name-label");
                 ls.add(new Line(Lex.join(nt), tg));
             }
+            List<String> g0 = new ArrayList<>(ls.get(0).tags());
+            g0.add("GROUP=" + nameKey(lx, a));
+            ls.set(0, new Line(ls.get(0).text(), g0));
             out.add(new Alt(ls));
         }
         return out;
@@ -612,6 +715,7 @@ final class P9 {
                 String[] r = lx.relAt(t, i);
                 if (r != null && !r[1].contains(";")) { type = r[1]; len = Integer.parseInt(r[0]); }
             }
+            if (type == null) { type = lx.enumNounType(t, i); len = 1; }
             if (type == null || i + len > to) continue;
             String word = lx.word(type);
             List<String> ref = i + len < t.size() && Lex.isLabel(t.get(i + len)) ? List.of(word, t.get(i + len)) : List.of("the", word);
@@ -619,6 +723,33 @@ final class P9 {
             i += len - 1;
         }
         return out;
+    }
+
+    /**
+     * heads a modifier at w may attach to: the noun phrases after the last verb before w (the noun phrase just before w and the
+     * ones it is built from with of / in / on / for / 's), never across a verb. A head that is quantified or negated ("no order",
+     * "at least 3 orders", a plural) is excluded: splitting its modifier off would change the quantifier's scope.
+     */
+    private static List<Head> attachHeads(Lex lx, List<String> t, int w) {
+        int from = 0;
+        for (int j = w - 1; j >= 0; j--) if (Lex.VERBS.contains(t.get(j).toLowerCase()) && !(j > 0 && t.get(j - 1).equalsIgnoreCase("there"))) { from = j + 1; break; }
+        List<Head> out = new ArrayList<>();
+        for (Head h : heads(lx, t, from, w)) if (!quantifiedHead(lx, t, h)) out.add(h);
+        return out;
+    }
+
+    /** determiner of the head's noun phrase is no / a number / at least / at most / exactly / any / all / every, or the head word is plural. */
+    private static boolean quantifiedHead(Lex lx, List<String> t, Head h) {
+        if (h.type() == null) return false;
+        String[] ty = lx.typeAt(t, h.at());
+        if (ty != null && ty[2].equals("p")) return true;
+        String[] r = ty == null ? lx.relAt(t, h.at()) : null;
+        if (r != null && r[2].equals("p")) return true;
+        int j = h.at() - 1;
+        while (j >= 0 && (lx.enumVals.containsKey(t.get(j).toLowerCase()) || (!Lex.FUNCTION.contains(t.get(j).toLowerCase()) && !Lex.VERBS.contains(t.get(j).toLowerCase()) && t.get(j).matches("[a-z\\-]+")))) j--;
+        if (j < 0) return false;
+        String d = t.get(j).toLowerCase();
+        return d.matches("\\d+") || List.of("no", "least", "most", "exactly", "any", "all", "every", "each", "none").contains(d);
     }
 
     /** extent ends for a modifier starting after w: each later ',' / 'and' / 'while' (outside 'between ... and'), and the end. */
@@ -702,12 +833,14 @@ final class P9 {
     private static List<List<List<String>>> options(Lex lx, List<String> t, String[] tag) {
         List<List<List<String>>> o;
         if (!(o = member(lx, t)).isEmpty()) { tag[0] = "member"; return o; }
+        if (!(o = memberOf(lx, t)).isEmpty()) { tag[0] = "member"; return o; }
         if (!(o = relative(lx, t)).isEmpty()) { tag[0] = "relative"; return o; }
         if (!(o = with(lx, t)).isEmpty()) { tag[0] = "with"; return o; }
         if (!(o = participle(lx, t)).isEmpty()) { tag[0] = "participle"; return o; }
         if (!(o = money(lx, t)).isEmpty()) { tag[0] = "money"; return o; }
         if (!(o = coord(lx, t)).isEmpty()) { tag[0] = "coordination"; return o; }
         if (!(o = hasAttr(lx, t)).isEmpty()) { tag[0] = "has-attribute"; return o; }
+        if (!(o = isAState(lx, t)).isEmpty()) { tag[0] = "is-a-state"; return o; }
         return o;
     }
 
@@ -779,7 +912,20 @@ final class P9 {
                 List<String> repl = another ? List.of("the", "other", tw) : List.of("the", tw);
                 List<String> line = cat(cat(sub(t, 0, i), repl), sub(t, o.end(), t.size()));
                 List<String> intro = cat(cat(o.owner(), "has"), another ? List.of("another", x) : List.of(Lex.article(x), x));
-                opts.add(List.of(line, intro));
+                // the owner's own introduction in this line moves into the new line ("Some customer has a payment ... of one of its
+                // invoices" -> "a customer has an invoice | the customer has a payment ... of the invoice")
+                if (o.owner().size() == 2 && o.owner().get(0).equalsIgnoreCase("the")) {
+                    String ow = o.owner().get(1).toLowerCase();
+                    for (int k = 0; k + 1 < line.size(); k++) {
+                        if (!List.of("a", "an").contains(line.get(k).toLowerCase()) || !line.get(k + 1).equalsIgnoreCase(ow)) continue;
+                        if (k + 2 < line.size() && Lex.isLabel(line.get(k + 2))) continue;
+                        List<String> l2 = new ArrayList<>(line);
+                        l2.set(k, k == 0 ? "The" : "the");
+                        List<String> i2 = cat(cat(List.of(Lex.article(ow), ow), "has"), sub(intro, o.owner().size() + 1, intro.size()));
+                        opts.add(List.of(i2, l2));
+                        return opts;
+                    }
+                }
                 opts.add(List.of(intro, line));
                 return opts;
             }
@@ -793,6 +939,88 @@ final class P9 {
                 }
                 opts.add(List.of(cat(sub(t, 0, i), sub(t, o.end(), t.size()))));
                 return opts;
+            }
+        }
+        return opts;
+    }
+
+    /** an owner noun phrase at s..e: "the T", "a T", "T L", or a name; returns its type (null for a name) or "" if not one. */
+    private static String ownerType(Lex lx, List<String> np) {
+        if (np.size() == 1 && lx.isName(np.get(0))) return null;
+        int i = 0;
+        if (!np.isEmpty() && List.of("the", "a", "an").contains(np.get(0).toLowerCase())) i = 1;
+        String[] ty = i < np.size() ? lx.typeAt(np, i) : null;
+        if (ty == null || !ty[2].equals("s")) return "";
+        int end = i + Integer.parseInt(ty[0]);
+        if (end < np.size() && Lex.isLabel(np.get(end))) end++;
+        return end == np.size() ? ty[1] : "";
+    }
+
+    private static String pluralOf(Lex lx, String ownerType, String rel) {
+        for (var e : lx.relPlural.entrySet()) if (e.getValue().containsKey(ownerType) && R.singular(e.getKey()).equals(rel)) return e.getKey();
+        return null;
+    }
+
+    /**
+     * "(at least|at most|exactly) N of O's Xs are S" -> "O has (..) N S Xs"; "none of O's Xs is S" -> "O has no S Xs";
+     * "there is no S X of O" -> "O has no S Xs"; "a X of O" (X a relation of O's type) -> "O has a X" before the line, which then says "the X".
+     */
+    private static List<List<List<String>>> memberOf(Lex lx, List<String> t) {
+        List<List<List<String>>> opts = new ArrayList<>();
+        for (int i = 0; i + 3 < t.size(); i++) {
+            boolean start = i == 0 || List.of("and", ",").contains(t.get(i - 1).toLowerCase());
+            String w = t.get(i).toLowerCase();
+            // quantified membership with a state predicate
+            if (start && (w.equals("none") || w.equals("at") || w.equals("exactly"))) {
+                int of = w.equals("none") ? i + 1 : w.equals("at") ? i + 3 : i + 2;
+                if (of >= t.size() || !t.get(of).equalsIgnoreCase("of")) continue;
+                List<String> q = w.equals("none") ? List.of("no") : sub(t, i, of);
+                if (!w.equals("none") && !q.get(q.size() - 1).matches("\\d+")) continue;
+                Own o = ownerAt(lx, t, of + 1);
+                if (o == null || o.end() + 1 >= t.size() || !List.of("is", "are").contains(t.get(o.end()).toLowerCase())) continue;
+                List<String> states = sub(t, o.end() + 1, t.size());
+                if (states.isEmpty() || !states.stream().allMatch(s -> lx.enumVals.containsKey(s.toLowerCase()))) continue;
+                List<String> pre = sub(t, 0, i);
+                while (!pre.isEmpty() && List.of("and", ",").contains(pre.get(pre.size() - 1).toLowerCase())) pre.remove(pre.size() - 1);
+                List<List<String>> o1 = new ArrayList<>();
+                if (!pre.isEmpty()) o1.add(pre);
+                o1.add(cat(cat(cat(o.owner(), "has"), q), cat(states, List.of(o.plural().split(" ")))));
+                opts.add(o1);
+                return opts;
+            }
+            // there is no S X of O
+            if (start && w.equals("there") && t.get(i + 1).equalsIgnoreCase("is") && t.get(i + 2).equalsIgnoreCase("no")) {
+                int j = i + 3;
+                List<String> states = new ArrayList<>();
+                while (j < t.size() && lx.enumVals.containsKey(t.get(j).toLowerCase()) && !(j + 1 < t.size() && t.get(j + 1).equalsIgnoreCase("of"))) states.add(t.get(j++));
+                if (j + 2 >= t.size() || !t.get(j + 1).equalsIgnoreCase("of")) continue;
+                String rel = t.get(j).toLowerCase();
+                List<String> owner = sub(t, j + 2, t.size());
+                String ot = ownerType(lx, owner);
+                if (ot == null || ot.isEmpty()) continue;
+                String pl = pluralOf(lx, ot, rel);
+                if (pl == null) continue;
+                opts.add(List.of(cat(cat(cat(owner, "has"), List.of("no")), cat(states, List.of(pl.split(" "))))));
+                return opts;
+            }
+            // a X of O
+            if ((w.equals("a") || w.equals("an")) && t.get(i + 2).equalsIgnoreCase("of")) {
+                String rel = t.get(i + 1).toLowerCase();
+                // owner: the noun phrase after 'of' (up to 3 tokens)
+                for (int e = Math.min(t.size(), i + 6); e > i + 3; e--) {
+                    List<String> owner = sub(t, i + 3, e);
+                    String ot = ownerType(lx, owner);
+                    if (ot == null || ot.isEmpty()) continue;
+                    Map<String, String> r = lx.rel.get(rel);
+                    if (r == null || !r.containsKey(ot) || lx.props.get(ot).get(rel) != null && lx.props.get(ot).get(rel)[0].equals("ENTITY")) continue;
+                    String target = lx.word(r.get(ot));
+                    List<String> line = cat(cat(sub(t, 0, i), List.of(i == 0 ? "The" : "the", target)), sub(t, e, t.size()));
+                    List<String> ownerRef = owner;
+                    List<String> intro = cat(cat(ownerRef, "has"), List.of(Lex.article(rel), rel));
+                    // an indefinite owner ("a payment of a customer") is introduced by the new line; later mentions say "the"
+                    opts.add(List.of(intro, line));
+                    return opts;
+                }
             }
         }
         return opts;
@@ -819,7 +1047,7 @@ final class P9 {
             if (!REL.contains(x)) continue;
             String prev = t.get(w - 1).toLowerCase();
             if (x.equals("that") && (prev.equals("and") || prev.equals(",") || prev.equals("is") || prev.equals("than"))) continue;
-            List<Head> hs = heads(lx, t, 0, w);
+            List<Head> hs = attachHeads(lx, t, w);
             if (hs.isEmpty()) continue;
             for (Head h : hs) for (int e : ends(t, w)) {
                 List<String> main = sub(t, 0, w), body = sub(t, w + 1, e), tail = sub(t, e, t.size());
@@ -872,7 +1100,8 @@ final class P9 {
         if (adjacent && quantified(t, last.at())) {
             int has = -1;
             for (int i = 0; i < last.at(); i++) if (List.of("has", "have").contains(t.get(i).toLowerCase())) { has = i; break; }
-            if (has > 0) {
+            List<String> subj0 = sub(t, 0, Math.max(0, has));
+            if (has > 0 && !containsVerbList(subj0) && !subj0.contains("and") && !subj0.contains(",")) {
                 List<String> q = sub(t, has + 1, last.at());
                 String plural = Lex.lowJoin(t, last.at(), last.at() + last.len());
                 String[] rr = lx.relAt(t, last.at());
@@ -897,7 +1126,7 @@ final class P9 {
             }
         }
         // attribute / relation on a head: <head> with a <p> <cmp> <v> -> head's p is <cmp> <v>;  with (a|no|N) <X> -> head has ...
-        for (Head h : hs) {
+        for (Head h : attachHeads(lx, t, w)) {
             if (h.type() == null) continue;
             for (int e : ends(t, w)) {
                 List<String> main = sub(t, 0, w), f = sub(t, w + 1, e), tail = sub(t, e, t.size());
@@ -944,6 +1173,20 @@ final class P9 {
             if (hs.isEmpty()) continue;
             Head h = hs.get(hs.size() - 1);
             if (h.at() + h.len() != w || h.type() == null) continue;
+            if (quantifiedHead(lx, t, h)) {
+                // counted head: the participle becomes the count's filter in place ("orders dated within the last 30 days" -> "orders in the last 30 days", "items priced over $X" -> "items with price over $X")
+                if (possess || named) continue;
+                String prop = partProp(lx, h.type(), x);
+                if (prop == null) continue;
+                List<String> r = sub(t, w + 1, t.size());
+                String kind = lx.props.get(h.type()).get(prop)[0];
+                List<String> nt = sub(t, 0, w);
+                if (kind.equals("DATE") && r.size() >= 3 && List.of("within", "in").contains(r.get(0).toLowerCase()) && r.get(1).equalsIgnoreCase("the") && r.get(2).equalsIgnoreCase("last")) nt.addAll(cat(List.of("in"), sub(r, 1, r.size())));
+                else if (!kind.equals("DATE")) { nt.add("with"); nt.addAll(List.of(prop.split(" "))); nt.addAll(r); }
+                else continue;
+                opts.add(List.of(nt));
+                return opts;
+            }
             if (named) {
                 if (!lx.hasProp(h.type(), "name") || w + 1 >= t.size()) continue;
                 String nm = t.get(w + 1);
@@ -959,12 +1202,12 @@ final class P9 {
                     // "an order placed by a suspended customer" -> "a suspended customer has an order" before the main clause, whose "an order" becomes "the order"
                     List<String> np = sub(t, w + 2, e);
                     if (np.isEmpty()) continue;
-                    List<String> headWords = sub(t, h.at(), h.at() + h.len());
-                    List<String> intro = cat(cat(np, "has"), cat(List.of(Lex.article(headWords.get(0))), headWords));
-                    List<String> m2 = new ArrayList<>(main);
                     int det = h.at() - 1;
-                    while (det >= 0 && lx.enumVals.containsKey(m2.get(det).toLowerCase())) det--;
-                    if (det >= 0 && List.of("a", "an", "some").contains(m2.get(det).toLowerCase())) m2.set(det, "the");
+                    while (det >= 0 && lx.enumVals.containsKey(main.get(det).toLowerCase())) det--;
+                    if (det < 0 || !List.of("a", "an", "some").contains(main.get(det).toLowerCase())) continue;
+                    List<String> headWords = sub(t, det + 1, h.at() + h.len());
+                    List<String> intro = cat(cat(np, "has"), cat(List.of(Lex.article(headWords.get(0))), headWords));
+                    List<String> m2 = cat(cat(sub(main, 0, det), "the"), sub(main, h.at(), main.size()));
                     List<List<String>> o = new ArrayList<>();
                     o.add(intro);
                     String ml = Lex.lowJoin(m2, 0, m2.size());
@@ -991,6 +1234,18 @@ final class P9 {
             if (!opts.isEmpty()) return opts;
         }
         return opts;
+    }
+
+    /** the one property of the type whose first word is the participle's stem (priced -> price, dated -> date, aged -> age, due -> due date). */
+    private static String partProp(Lex lx, String type, String x) {
+        String stem = x.equals("due") ? "due" : x.endsWith("ied") ? x.substring(0, x.length() - 3) + "y" : x.substring(0, x.length() - 1);
+        String stem2 = x.equals("due") ? "due" : x.substring(0, x.length() - 2);
+        String prop = null;
+        for (String pp : lx.props.get(type).keySet()) {
+            String first = pp.split(" ")[0];
+            if (first.equals(stem) || first.equals(stem2)) { if (prop != null) return null; prop = pp; }
+        }
+        return prop;
     }
 
     private static boolean money(String x) { return x.matches("^\\$\\d.*"); }
@@ -1030,6 +1285,22 @@ final class P9 {
             if (h.at() > 0 && t.get(h.at() - 1).equals("'s")) continue;
             List<String> mp = lx.moneyProps(h.type());
             if (mp.size() != 1) continue;
+            if (quantifiedHead(lx, t, h)) {
+                // counted head: "no order over $200" -> "no orders with amount over $200" (the count's filter), in place
+                if (of) continue;
+                List<String> nt = sub(t, 0, w);
+                String[] ty = lx.typeAt(t, h.at());
+                if (ty != null && ty[2].equals("s")) {
+                    String pl = lx.m.typePlurals.entrySet().stream().filter(en -> en.getValue().equals(h.type())).map(Map.Entry::getKey).findFirst().orElse(null);
+                    if (pl == null) continue;
+                    nt = cat(sub(t, 0, h.at()), List.of(pl.split(" ")));
+                }
+                nt.add("with");
+                nt.addAll(List.of(mp.get(0).split(" ")));
+                nt.addAll(sub(t, w, t.size()));
+                opts.add(List.of(nt));
+                return opts;
+            }
             List<String> main = sub(t, 0, w), tail = sub(t, mv + 1, t.size());
             List<String> mod = cat(cat(poss(h.ref()), List.of(mp.get(0).split(" "))), "is");
             mod.addAll(sub(t, of ? w + 1 : w, mv + 1));
@@ -1095,6 +1366,34 @@ final class P9 {
     }
 
     private static boolean containsVerbList(List<String> t) { for (String w : t) if (Lex.VERBS.contains(w.toLowerCase())) return true; return false; }
+
+    private static List<String> lowerFirst(List<String> t) {
+        List<String> o = new ArrayList<>(t);
+        if (!o.isEmpty() && List.of("the", "a", "an").contains(o.get(0).toLowerCase())) o.set(0, o.get(0).toLowerCase());
+        return o;
+    }
+
+    /** "a pet is a dog" -> "a pet's kind is dog": the state word belongs to exactly one property of the subject's type. */
+    private static List<List<List<String>>> isAState(Lex lx, List<String> t) {
+        List<List<List<String>>> opts = new ArrayList<>();
+        int is = find(t, "is", 0);
+        if (is <= 0 || is + 3 != t.size() || !List.of("a", "an").contains(t.get(is + 1).toLowerCase())) return opts;
+        List<String> subj = sub(t, 0, is);
+        List<Head> hs = heads(lx, subj, 0, subj.size());
+        if (hs.isEmpty()) return opts;
+        Head h = hs.get(hs.size() - 1);
+        if (h.type() == null || h.at() + h.len() != subj.size()) return opts;
+        String v = t.get(is + 2).toLowerCase();
+        String prop = null;
+        for (String o : lx.enumVals.getOrDefault(v, List.of())) {
+            if (!o.startsWith(h.type() + ".")) continue;
+            if (prop != null) return opts;
+            prop = o.substring(o.indexOf('.') + 1);
+        }
+        if (prop == null) return opts;
+        opts.add(List.of(cat(cat(cat(subj, "'s"), List.of(prop.split(" "))), List.of("is", v))));
+        return opts;
+    }
 
     private static int firstVerb(List<String> t) { for (int j = 0; j < t.size(); j++) if (Lex.VERBS.contains(t.get(j).toLowerCase())) return j; return -1; }
 
@@ -1172,17 +1471,30 @@ final class P9 {
         int has = find(t, "has", 0);
         if (has <= 0 || has + 2 >= t.size()) return opts;
         int k = has + 1;
-        if (!List.of("a", "an").contains(t.get(k).toLowerCase())) return opts;
-        String[] p = lx.propAt(t, k + 1);
+        int pAt = List.of("a", "an").contains(t.get(k).toLowerCase()) ? k + 1 : k;
+        String[] p = lx.propAt(t, pAt);
         if (p == null) return opts;
+        List<String> subj = sub(t, 0, has);
+        if (containsVerbList(subj) || subj.contains("and") || subj.contains(",")) return opts;
         List<Head> hs = heads(lx, t, 0, has);
-        if (hs.size() != 1 || hs.get(0).type() == null || hs.get(0).at() + hs.get(0).len() != has) return opts;
-        if (!lx.hasProp(hs.get(0).type(), p[1]) || lx.props.get(hs.get(0).type()).get(p[1])[0].equals("LIST")) return opts;
-        List<String> r = sub(t, k + 1 + Integer.parseInt(p[0]), t.size());
+        if (hs.isEmpty()) return opts;
+        boolean ofForm = Lex.lowJoin(subj, 0, subj.size()).matches(".*\\bof\\b.*");
+        // the subject's head: the last noun before 'has' ("Fido's owner has ..."), or for an of-phrase the first ("the most recent payment of a customer has ...")
+        Head h = ofForm ? hs.get(0) : hs.get(hs.size() - 1);
+        if (!ofForm && h.at() + h.len() != has) return opts;
+        if (h.type() == null) {
+            boolean any = false;
+            for (String ty : lx.m.naming.keySet()) if (lx.hasProp(ty, p[1]) && !lx.props.get(ty).get(p[1])[0].equals("LIST")) any = true;
+            if (!any) return opts;
+        } else if (!lx.hasProp(h.type(), p[1]) || lx.props.get(h.type()).get(p[1])[0].equals("LIST")) return opts;
+        List<String> r = sub(t, pAt + Integer.parseInt(p[0]), t.size());
         if (r.isEmpty()) return opts;
-        if (r.get(0).equalsIgnoreCase("of")) r.set(0, "is");
+        if (r.size() > 2 && List.of("that", "which").contains(r.get(0).toLowerCase()) && r.get(1).equalsIgnoreCase("is")) r = sub(r, 1, r.size());
+        else if (r.get(0).equalsIgnoreCase("of")) r.set(0, "is");
         else if (!startsVerb(r)) r.add(0, "is");
-        opts.add(List.of(cat(cat(cat(sub(t, 0, has), "'s"), List.of(p[1].split(" "))), r)));
+        List<String> pw = List.of(p[1].split(" "));
+        if (ofForm) opts.add(List.of(cat(cat(cat(List.of("the"), pw), cat(List.of("of"), lowerFirst(subj))), r)));
+        else opts.add(List.of(cat(cat(cat(subj, "'s"), pw), r)));
         return opts;
     }
 }

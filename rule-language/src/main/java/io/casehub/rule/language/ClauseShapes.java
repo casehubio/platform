@@ -79,10 +79,12 @@ public final class ClauseShapes {
 
         // ── Date/time against now ───────────────────────────────
         // "the due date is more than 30 days ago"
-        register(defs, "AGO_GT", "${date} is more than ${duration} ago");
+        // Word-class normaliser turns "more than" → "over", so patterns use
+        // the canonical form the input will have after normalisation.
+        register(defs, "AGO_GT", "${date} is over ${duration} ago");
         register(defs, "WITHIN_LAST", "${date} is within the last ${duration}");
         register(defs, "WITHIN_NEXT", "${date} is within the next ${duration}");
-        register(defs, "AWAY_GT", "${date} is more than ${duration} away");
+        register(defs, "AWAY_GT", "${date} is over ${duration} away");
 
         // ── Date/time against another date ──────────────────────
         register(defs, "BEFORE", "${date} is before ${other-date}");
@@ -95,8 +97,8 @@ public final class ClauseShapes {
         register(defs, "WITHIN_OF", "${date} is within ${duration} of ${other-date}");
         register(defs, "WITHIN_AFTER", "${date} is within ${duration} after ${other-date}");
         register(defs, "WITHIN_BEFORE", "${date} is within ${duration} before ${other-date}");
-        register(defs, "GT_AFTER", "${date} is more than ${duration} after ${other-date}");
-        register(defs, "GT_BEFORE", "${date} is more than ${duration} before ${other-date}");
+        register(defs, "GT_AFTER", "${date} is over ${duration} after ${other-date}");
+        register(defs, "GT_BEFORE", "${date} is over ${duration} before ${other-date}");
 
         // ── Same / different ────────────────────────────────────
         register(defs, "SAME", "${thing} and ${other-thing} have the same ${property}");

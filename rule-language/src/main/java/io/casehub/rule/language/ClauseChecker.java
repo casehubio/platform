@@ -1,0 +1,241 @@
+package io.casehub.rule.language;
+
+import io.casehub.rule.language.api.*;
+import io.casehub.rule.language.api.tree.*;
+import io.casehub.template.registry.MatchingStrategy;
+import io.casehub.template.registry.TemplateNamespace;
+import io.casehub.template.registry.nlp.svo.SvoMatchingStrategy;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * The entry point for checking one line of schema-like English.
+ * <p>
+ * Usage:
+ * <pre>{@code
+ * // Build once per model
+ * ModelDescriptor billing = new ReflectionModelProvider().build("billing", Customer.class);
+ * ClauseChecker checker = ClauseChecker.forModel(billing);
+ *
+ * // Check a clause
+ * ClauseResult result = checker.check("the invoice total is over $10,000",
+ *                                     billing.type("Invoice"));
+ *
+ * switch (result) {
+ *     case ClauseResult.Accepted a  -> System.out.println("Tree: " + a.tree());
+ *     case ClauseResult.Rejected x  -> System.out.println("Rejected: " + x.diagnostic());
+ *     case ClauseResult.Ambiguous m -> System.out.println("Ambiguous: " + m.readings().size());
+ * }
+ * }</pre>
+ * <p>
+ * The check procedure follows spec §5:
+ * <ol>
+ *   <li>Pre-tokenise the line.</li>
+ *   <li>Apply word-class normalisation.</li>
+ *   <li>Ask the registry for every complete match.</li>
+ *   <li>Resolve each slot with the phrase resolver.</li>
+ *   <li>Bind to tree nodes and type-check.</li>
+ *   <li>Normalise and compare. One tree = accepted; none = rejected; 2+ = ambiguous.</li>
+ * </ol>
+ */
+public final class ClauseChecker {
+
+    private static final long MAX_STEPS = 5_000_000L;
+
+    private final ModelDescriptor descriptor;
+    private final Lexicon lexicon;
+    private final TemplateNamespace namespace;
+    private final SvoMatchingStrategy strategy;
+    private final MatchingStrategy.Index index;
+
+    private ClauseChecker(ModelDescriptor descriptor) {
+        this.descriptor = descriptor;
+        this.lexicon = LexiconBuilder.build(descriptor);
+        this.namespace = ClauseShapes.buildNamespace(descriptor, lexicon);
+        this.strategy = new SvoMatchingStrategy();
+        // Build the index with a simple tokenizer that splits on spaces
+        // (the pre-tokeniser already handles literal protection)
+        this.index = strategy.buildIndex(namespace, text -> {
+            var tokens = new ArrayList<io.casehub.template.registry.AnnotatedToken>();
+            int pos = 0;
+            for (String w : text.split("\\s+")) {
+                if (!w.isEmpty()) {
+                    tokens.add(new io.casehub.template.registry.AnnotatedToken(
+                            w, w.toLowerCase(), "NN", pos, pos + w.length()));
+                    pos += w.length() + 1;
+                }
+            }
+            return tokens;
+        });
+    }
+
+    /**
+     * Create a checker for the given model descriptor.
+     * Builds the lexicon and shape namespace once.
+     *
+     * @param descriptor the model descriptor
+     * @return a reusable clause checker
+     */
+    public static ClauseChecker forModel(ModelDescriptor descriptor) {
+        return new ClauseChecker(descriptor);
+    }
+
+    /**
+     * Check one line of schema-like English.
+     *
+     * @param line     the input line (e.g. "the invoice total is over $10,000")
+     * @param rootType the type of the root thing in this clause
+     * @return accepted (one tree), rejected (no tree), or ambiguous (2+ trees)
+     */
+    public ClauseResult check(String line, TypeDescriptor rootType) {
+        Objects.requireNonNull(line, "line");
+        Objects.requireNonNull(rootType, "rootType");
+
+        // Step 1: Pre-tokenise
+        List<String> tokens = PreTokeniser.tokenise(line);
+        if (tokens.isEmpty()) {
+            return new ClauseResult.Rejected(new Diagnostic(
+                    Diagnostic.Reason.NO_SHAPE_MATCHED, "", null, null, null));
+        }
+
+        // Step 2: Word-class normalisation
+        List<String> normalised = WordClasses.normalise(tokens);
+
+        // Step 3: Complete-match query
+        // Convert our string tokens to AnnotatedTokens for the matcher
+        var annotated = new ArrayList<io.casehub.template.registry.AnnotatedToken>();
+        int pos = 0;
+        for (String t : normalised) {
+            annotated.add(new io.casehub.template.registry.AnnotatedToken(
+                    t, t, "NN", pos, pos + t.length()));
+            pos += t.length() + 1;
+        }
+
+        var matches = strategy.matchAllComplete(index, annotated, true, MAX_STEPS);
+
+        if (matches.matches().isEmpty()) {
+            // No shape matched — build a diagnostic
+            return new ClauseResult.Rejected(buildDiagnostic(normalised, rootType));
+        }
+
+        // Steps 4-5: Resolve each slot, bind to tree, type-check
+        List<Clause> allTrees = new ArrayList<>();
+        for (var match : matches.matches()) {
+            String shapeKey = match.ref().templateName();
+
+            // Determine slot roles from the shape key and slot names
+            Map<String, ResolvedPhrase> resolvedSlots = new LinkedHashMap<>();
+            boolean allResolved = true;
+
+            for (var entry : match.slots().entrySet()) {
+                String slotName = entry.getKey();
+                List<String> slotTokens = entry.getValue().stream()
+                        .map(at -> at.surface())
+                        .toList();
+
+                String role = inferSlotRole(slotName);
+                List<ResolvedPhrase> parses = PhraseResolver.resolve(
+                        slotTokens, role, rootType, descriptor, lexicon);
+
+                if (parses.isEmpty()) {
+                    allResolved = false;
+                    break;
+                }
+
+                // For now, take the first parse. A full implementation would
+                // enumerate all combinations.
+                resolvedSlots.put(slotName, parses.get(0));
+            }
+
+            if (!allResolved) continue;
+
+            List<Clause> bound = ClauseBinder.bind(shapeKey, resolvedSlots);
+            allTrees.addAll(bound);
+        }
+
+        if (allTrees.isEmpty()) {
+            return new ClauseResult.Rejected(buildDiagnostic(normalised, rootType));
+        }
+
+        // Step 6: Normalise and deduplicate
+        List<Clause> normalised2 = allTrees.stream()
+                .map(TreeNormaliser::normalise)
+                .toList();
+
+        Set<Clause> distinct = new LinkedHashSet<>(normalised2);
+
+        if (distinct.size() == 1) {
+            Clause tree = distinct.iterator().next();
+            // TODO: render canonical text properly via ClauseRenderer
+            String canonical = line.strip();
+            return new ClauseResult.Accepted(tree, canonical);
+        }
+
+        // Ambiguous: 2+ distinct trees
+        List<Clause> readings = new ArrayList<>(distinct);
+        List<String> texts = readings.stream()
+                .map(c -> c.toString()) // placeholder until ClauseRenderer is built
+                .toList();
+        return new ClauseResult.Ambiguous(readings, texts);
+    }
+
+    /**
+     * Infer the role of a slot from its name, so the phrase resolver
+     * knows how to interpret the captured tokens.
+     */
+    private static String inferSlotRole(String slotName) {
+        return switch (slotName) {
+            case "property" -> "property";
+            case "value", "low", "high" -> "value";
+            case "owner" -> "owner";
+            case "thing" -> "thing";
+            case "things" -> "things";
+            case "count-things" -> "count-things";
+            case "date" -> "date";
+            case "other-date" -> "other-date";
+            case "duration" -> "duration";
+            case "anchor" -> "anchor";
+            case "other-thing" -> "other-thing";
+            case "event" -> "event";
+            default -> slotName;
+        };
+    }
+
+    /**
+     * Build a diagnostic for why no shape matched.
+     */
+    private Diagnostic buildDiagnostic(List<String> tokens, TypeDescriptor rootType) {
+        // Find the first token that isn't a critical word, article, or model word
+        for (String tok : tokens) {
+            if (isKnownWord(tok, rootType)) continue;
+            // Check if it's close to a known word
+            String nearest = lexicon.closest(tok);
+            return new Diagnostic(Diagnostic.Reason.UNKNOWN_WORD, tok, nearest, null, null);
+        }
+        return new Diagnostic(Diagnostic.Reason.NO_SHAPE_MATCHED,
+                String.join(" ", tokens), null, null, null);
+    }
+
+    private boolean isKnownWord(String token, TypeDescriptor rootType) {
+        // Articles, critical words
+        if (Set.of("the", "a", "an", "is", "not", "has", "had", "have",
+                "no", "at", "least", "most", "over", "under", "in",
+                "of", "'s", "and", "there", "within", "last", "next",
+                "more", "than", "ago", "away", "before", "after",
+                "on", "or", "same", "day", "as", "different",
+                "exactly", "between", "becomes", "drops", "below",
+                "falls", "rises", "above", "other", "occurs").contains(token)) {
+            return true;
+        }
+        // Merged duration tokens: "90 days", "7 hours", etc.
+        if (token.contains(" ") && ValueParser.parse(token) != null) {
+            return true;
+        }
+        // Literal values: "$10,000", "500", "15%", etc.
+        if (ValueParser.parse(token) != null) {
+            return true;
+        }
+        return lexicon.isKnown(token);
+    }
+}

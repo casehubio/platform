@@ -43,6 +43,30 @@ public final class Lexicon {
         return enumValues.contains(word);
     }
 
+    /** Whether this word is any known word in the lexicon (type, property word, or enum value). */
+    public boolean isKnown(String word) {
+        return typeWords.contains(word) || propertyPhrases.contains(word) || enumValues.contains(word)
+                || allWords().contains(word);
+    }
+
+    /** The closest known word to the given word by Levenshtein distance, or null. */
+    public String closest(String word) {
+        var all = allWords();
+        if (all.isEmpty()) return null;
+        var result = closest(word, all, 1);
+        return result.isEmpty() ? null : result.get(0);
+    }
+
+    /** All individual words in the lexicon. */
+    private Set<String> allWords() {
+        Set<String> words = new HashSet<>(typeWords);
+        for (String phrase : propertyPhrases) {
+            for (String w : phrase.split(" ")) words.add(w);
+        }
+        words.addAll(enumValues);
+        return words;
+    }
+
     /**
      * The enum values for a property on a type.
      *

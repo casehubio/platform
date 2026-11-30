@@ -1,0 +1,298 @@
+package io.casehub.rule.language;
+
+import io.casehub.rule.language.api.*;
+import io.casehub.rule.language.api.tree.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Binds resolved slot phrases to tree nodes based on the clause shape key.
+ * <p>
+ * Each shape key (GT, LT, HAS, etc.) produces a specific tree node type.
+ * The binder takes the resolved phrases from the phrase resolver and assembles
+ * them into a {@link Clause} tree.
+ * <p>
+ * From spec §5 step 5 and §7.
+ */
+public final class ClauseBinder {
+
+    private ClauseBinder() {}
+
+    /**
+     * Bind resolved phrases into clause tree(s).
+     * <p>
+     * Returns all possible bindings. Usually one; more than one means the
+     * resolved phrases are ambiguous.
+     *
+     * @param shapeKey the clause shape key (e.g. "GT", "HAS", "BECOMES")
+     * @param slots    resolved phrases by slot name
+     * @return the clause trees this binding produces
+     */
+    public static List<Clause> bind(String shapeKey, Map<String, ResolvedPhrase> slots) {
+        List<Clause> results = new ArrayList<>();
+
+        switch (shapeKey) {
+            case "GT" -> bindComparison(Op.GT, slots, results);
+            case "LT" -> bindComparison(Op.LT, slots, results);
+            case "GE" -> bindComparison(Op.GE, slots, results);
+            case "LE" -> bindComparison(Op.LE, slots, results);
+            case "EQ" -> bindEq(false, slots, results);
+            case "NE" -> bindEq(true, slots, results);
+            case "BETWEEN" -> bindBetween(slots, results);
+
+            case "HAS" -> bindHas(slots, results);
+            case "HAS_NO" -> bindHasNo(slots, results);
+            case "HAS_NO_OTHER" -> bindHasNo(slots, results);
+            case "HAS_GE" -> bindHasN(Op.GE, slots, results);
+            case "HAS_LE" -> bindHasN(Op.LE, slots, results);
+            case "HAS_EQ" -> bindHasN(Op.EQ, slots, results);
+
+            case "HAD" -> bindHad(false, slots, results);
+            case "HAD_NO" -> bindHad(true, slots, results);
+
+            case "EXISTS" -> bindExists(slots, results);
+            case "NOT_EXISTS" -> bindNotExists(slots, results);
+
+            case "AGO_GT" -> bindDateNow(DateOp.MORE_THAN_AGO, slots, results);
+            case "WITHIN_LAST" -> bindDateNow(DateOp.WITHIN_LAST, slots, results);
+            case "WITHIN_NEXT" -> bindDateNow(DateOp.WITHIN_NEXT, slots, results);
+            case "AWAY_GT" -> bindDateNow(DateOp.MORE_THAN_AWAY, slots, results);
+
+            case "BEFORE" -> bindDateRel(DateOp.BEFORE, slots, results);
+            case "AFTER" -> bindDateRel(DateOp.AFTER, slots, results);
+            case "ON_OR_BEFORE" -> bindDateRel(DateOp.ON_OR_BEFORE, slots, results);
+            case "ON_OR_AFTER" -> bindDateRel(DateOp.ON_OR_AFTER, slots, results);
+            case "SAME_DAY" -> bindDateRel(DateOp.SAME_DAY, slots, results);
+
+            case "WITHIN_OF" -> bindDateDist(DateOp.WITHIN_OF, slots, results);
+            case "WITHIN_AFTER" -> bindDateDist(DateOp.WITHIN_AFTER, slots, results);
+            case "WITHIN_BEFORE" -> bindDateDist(DateOp.WITHIN_BEFORE, slots, results);
+            case "GT_AFTER" -> bindDateDist(DateOp.MORE_THAN_AFTER, slots, results);
+            case "GT_BEFORE" -> bindDateDist(DateOp.MORE_THAN_BEFORE, slots, results);
+
+            case "BECOMES" -> bindBecomes(slots, results);
+            case "DROPS_BELOW" -> bindChange(ChangeKind.DROPS_BELOW, slots, results);
+            case "RISES_ABOVE" -> bindChange(ChangeKind.RISES_ABOVE, slots, results);
+
+            case "SAME" -> bindSame(false, slots, results);
+            case "DIFFERENT" -> bindSame(true, slots, results);
+
+            default -> {} // Unknown shape key — no binding
+        }
+
+        return results;
+    }
+
+    // ── Comparison binding ──────────────────────────────────────
+
+    private static void bindComparison(Op op, Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        Value left = toValue(slots.get("property"));
+        Value right = toValue(slots.get("value"));
+        if (left != null && right != null) {
+            results.add(new Clause.Compare(left, op, right));
+        }
+    }
+
+    private static void bindEq(boolean negated, Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        ResolvedPhrase propPhrase = slots.get("property");
+        ResolvedPhrase valPhrase = slots.get("value");
+        if (propPhrase == null || valPhrase == null) return;
+
+        // If the value is a state word, produce a State clause.
+        // The "property" slot may contain a thing reference (e.g. "the invoice is overdue"
+        // where "the invoice" is the thing, not a property).
+        if (valPhrase instanceof ResolvedPhrase.StateWord sw) {
+            Thing thing;
+            if (propPhrase instanceof ResolvedPhrase.ThingRef tr) {
+                thing = tr.thing();
+            } else {
+                thing = toThing(propPhrase);
+                if (thing == null) thing = Thing.ROOT;
+            }
+            results.add(new Clause.State(thing, sw.property().memberId(), sw.word(), negated));
+            return;
+        }
+
+        // Otherwise a comparison with EQ/NE
+        Value left = toValue(propPhrase);
+        Value right = toValue(valPhrase);
+        if (left != null && right != null) {
+            results.add(new Clause.Compare(left, negated ? Op.NE : Op.EQ, right));
+        }
+    }
+
+    private static void bindBetween(Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        Value v = toValue(slots.get("property"));
+        Value low = toValue(slots.get("low"));
+        Value high = toValue(slots.get("high"));
+        if (v != null && low != null && high != null) {
+            results.add(new Clause.Between(v, low, high));
+        }
+    }
+
+    // ── Possession binding ──────────────────────────────────────
+
+    private static void bindHas(Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        ResolvedPhrase thingPhrase = slots.get("thing");
+        if (thingPhrase instanceof ResolvedPhrase.ThingIntro ti) {
+            Thing owner = toThing(slots.get("owner"));
+            if (owner == null) owner = Thing.ROOT;
+            Filter filter = ti.stateWord() != null ? stateFilter(ti, owner, ti.stateWord()) : null;
+            results.add(new Clause.Exists(owner, ti.relation(), filter, null, Quantity.SOME));
+        }
+    }
+
+    private static void bindHasNo(Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        ResolvedPhrase thingsPhrase = slots.get("things");
+        if (thingsPhrase instanceof ResolvedPhrase.ThingIntro ti) {
+            Thing owner = toThing(slots.get("owner"));
+            if (owner == null) owner = Thing.ROOT;
+            Filter filter = ti.stateWord() != null ? stateFilter(ti, owner, ti.stateWord()) : null;
+            results.add(new Clause.Exists(owner, ti.relation(), filter, null, Quantity.NONE));
+        }
+    }
+
+    private static void bindHasN(Op quantityOp, Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        ResolvedPhrase countThings = slots.get("count-things");
+        if (countThings instanceof ResolvedPhrase.CountThings ct) {
+            Thing owner = toThing(slots.get("owner"));
+            if (owner == null) owner = Thing.ROOT;
+            Filter filter = ct.stateWord() != null ?
+                    new Filter(findStatusProperty(ct.type().name(), ct.stateWord(), ct.relation()),
+                            ct.stateWord(), null, null) : null;
+            Quantity q = switch (quantityOp) {
+                case GE -> Quantity.atLeast(ct.count());
+                case LE -> Quantity.atMost(ct.count());
+                case EQ -> Quantity.exactly(ct.count());
+                default -> Quantity.atLeast(ct.count());
+            };
+            results.add(new Clause.Exists(owner, ct.relation(), filter, null, q));
+        }
+    }
+
+    // ── Windowed possession ─────────────────────────────────────
+
+    private static void bindHad(boolean negated, Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        ResolvedPhrase thingsPhrase = slots.get("things");
+        ResolvedPhrase durationPhrase = slots.get("duration");
+        if (thingsPhrase instanceof ResolvedPhrase.ThingIntro ti
+                && durationPhrase instanceof ResolvedPhrase.DurationValue dv) {
+            Thing owner = toThing(slots.get("owner"));
+            if (owner == null) owner = Thing.ROOT;
+            Window window = new Window(dv.duration(), null, Window.WindowRelation.LAST);
+            Quantity q = negated ? Quantity.NONE : Quantity.SOME;
+            results.add(new Clause.Exists(owner, ti.relation(), null, window, q));
+        }
+    }
+
+    // ── Existence ───────────────────────────────────────────────
+
+    private static void bindExists(Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        ResolvedPhrase thingPhrase = slots.get("thing");
+        if (thingPhrase instanceof ResolvedPhrase.ThingIntro ti) {
+            Filter filter = ti.stateWord() != null ? stateFilter(ti, Thing.ROOT, ti.stateWord()) : null;
+            results.add(new Clause.Exists(Thing.ROOT, ti.relation(), filter, null, Quantity.SOME));
+        }
+    }
+
+    private static void bindNotExists(Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        ResolvedPhrase thingsPhrase = slots.get("things");
+        if (thingsPhrase instanceof ResolvedPhrase.ThingIntro ti) {
+            Filter filter = ti.stateWord() != null ? stateFilter(ti, Thing.ROOT, ti.stateWord()) : null;
+            results.add(new Clause.Exists(Thing.ROOT, ti.relation(), filter, null, Quantity.NONE));
+        }
+    }
+
+    // ── Date binding ────────────────────────────────────────────
+
+    private static void bindDateNow(DateOp op, Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        Value date = toValue(slots.get("date"));
+        ResolvedPhrase durPhrase = slots.get("duration");
+        if (date != null && durPhrase instanceof ResolvedPhrase.DurationValue dv) {
+            results.add(new Clause.DateRelation(date, op, dv.duration(), null));
+        }
+    }
+
+    private static void bindDateRel(DateOp op, Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        Value date = toValue(slots.get("date"));
+        Value other = toValue(slots.get("other-date"));
+        if (date != null && other != null) {
+            results.add(new Clause.DateRelation(date, op, null, other));
+        }
+    }
+
+    private static void bindDateDist(DateOp op, Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        Value date = toValue(slots.get("date"));
+        Value other = toValue(slots.get("other-date"));
+        ResolvedPhrase durPhrase = slots.get("duration");
+        if (date != null && other != null && durPhrase instanceof ResolvedPhrase.DurationValue dv) {
+            results.add(new Clause.DateRelation(date, op, dv.duration(), other));
+        }
+    }
+
+    // ── Change binding ──────────────────────────────────────────
+
+    private static void bindBecomes(Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        ResolvedPhrase thingPhrase = slots.get("thing");
+        ResolvedPhrase valPhrase = slots.get("value");
+        if (valPhrase instanceof ResolvedPhrase.StateWord sw) {
+            Thing thing = toThing(thingPhrase);
+            if (thing == null) thing = Thing.ROOT;
+            results.add(new Clause.Change(thing, sw.property().memberId(), ChangeKind.BECOMES, null));
+        }
+    }
+
+    private static void bindChange(ChangeKind kind, Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        Value prop = toValue(slots.get("property"));
+        Value val = toValue(slots.get("value"));
+        if (prop instanceof Value.Prop pp && val != null) {
+            results.add(new Clause.Change(pp.thing(), pp.property(), kind, val));
+        }
+    }
+
+    // ── Same/different binding ──────────────────────────────────
+
+    private static void bindSame(boolean different, Map<String, ResolvedPhrase> slots, List<Clause> results) {
+        Thing a = toThing(slots.get("thing"));
+        Thing b = toThing(slots.get("other-thing"));
+        if (a != null && b != null) {
+            results.add(new Clause.SameThing(a, b, different));
+        }
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────
+
+    private static Value toValue(ResolvedPhrase phrase) {
+        if (phrase == null) return null;
+        return switch (phrase) {
+            case ResolvedPhrase.PropAccess pa -> new Value.Prop(pa.thing(), pa.property().memberId());
+            case ResolvedPhrase.LiteralValue lv -> lv.literal();
+            case ResolvedPhrase.DateAccess da -> new Value.Prop(da.thing(), da.property().memberId());
+            case ResolvedPhrase.AggregateAccess aa -> new Value.Aggregate(aa.kind(), aa.owner(), aa.relation(),
+                    aa.property(), aa.filter(), aa.window());
+            default -> null;
+        };
+    }
+
+    private static Thing toThing(ResolvedPhrase phrase) {
+        if (phrase == null) return null;
+        return switch (phrase) {
+            case ResolvedPhrase.ThingRef tr -> tr.thing();
+            case ResolvedPhrase.PropAccess pa -> pa.thing(); // navigate to the owner
+            default -> null;
+        };
+    }
+
+    private static Filter stateFilter(ResolvedPhrase.ThingIntro ti, Thing owner, String stateWord) {
+        MemberId statusProp = findStatusProperty(ti.type().name(), stateWord, ti.relation());
+        return new Filter(statusProp, stateWord, null, null);
+    }
+
+    private static MemberId findStatusProperty(String typeName, String stateWord, RelationDescriptor relation) {
+        // For now, return a member id for the state word on the type
+        // In a full implementation this would look up which enum property holds this word
+        return new MemberId(relation != null ? relation.memberId().namespace() : "default", "status");
+    }
+}

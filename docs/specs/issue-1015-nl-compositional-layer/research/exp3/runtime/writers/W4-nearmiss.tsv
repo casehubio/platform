@@ -1,0 +1,26 @@
+W4-B03-n	invoice I: I.status ≠ overdue
+W4-B06-n	order O: O.amount > $1,000 ∧ O.customer.status ≠ suspended
+W4-B09-n	customer C: #{I ∈ C.invoices : I.status = overdue} ≤ 3
+W4-B12-n	invoice I: I.status = pending ∧ 0 < I.dueDate − now ≤ 14 days
+W4-B15-n	customer C: #{I ∈ C.invoices} ≥ 5
+W4-B18-n	customer C, order A, order B: A.customer = C ∧ B.customer = C ∧ A.product ≠ B.product
+W4-B21-n	customer C: C.name = "Acme" ∧ C.status = active
+W4-B24-n	customer C: ↑(C.creditScore > 500) ∧ C.status = active
+W4-B27-n	customer C: earliest{P ∈ C.payments}.amount < $100
+W4-B30-n	customer C, invoice I, payment P: I ∈ C.invoices ∧ P ∈ C.payments ∧ P.amount > I.total
+W4-T03-n	flight F: F.status = scheduled
+W4-T06-n	order O, item I: I ∈ O.items ∧ I.cost > $10,000
+W4-T09-n	flight F, customer C: C ∈ F.passengers ∧ C.category ≠ gold
+W4-T12-n	rental R, driver D: D ∈ R.drivers ∧ D.barred = no
+W4-T15-n	rental R: R.pickupBranch = R.returnBranch
+W4-T18-n	customer C, trip A, trip B: A ∈ C.trips ∧ B ∈ C.trips ∧ B.startDate > A.endDate
+W4-P03-n	person J [name = "John"]: J.height > 180
+W4-P06-n	company A [name = "Acme"]: A.size < 250
+W4-P09-n	person A [name = "Anna"]: A.status = active
+W4-P12-n	pet O [name = "Oscar"]: O.colour = white
+W4-P15-n	person M [name = "Mark"], pet D: M.hairColour = brown; D ∈ M.pets; D.kind = dog; D.colour = white
+W4-P18-n	person T [name = "Tom"], person A [name = "Anna"]: T.hairColour = black; A.eyeColour = blue
+W4-P21-n	person M [name = "Mark"]: M.hairColour = grey; M.employer.status = inactive; M.employer.size = 1200
+W4-P24-n	person O [name = "Owen"], person R [name = "Ruth"]: O.hairColour = black; R.hairColour = grey; O.status = active; R.status = inactive
+W4-P27-n	person M [name = "Mark"], person J [name = "John"]: M.height < J.height
+W4-P30-n	person B [name = "Ben"], person L [name = "Leo"]: B.employer = L.employer

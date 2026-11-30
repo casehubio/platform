@@ -1,0 +1,17 @@
+# smoke proposals
+P-lower [billing] LT: <property:property> is lower than <value>
+    origin: the invoice's total is lower than $100
+P-tops [billing] GT: <property:property> tops <value>
+    origin: the invoice's total tops $500
+P-well [billing] GE: <property:property> is [well] over <value:money>
+    origin: the invoice's total is well over $500
+P-asof [billing] EQ: <property:property> is <value:state> (as of today|as of|as)
+    origin: the customer's status is suspended as of today
+    note: deliberately truncation-tolerant, to exercise check (e)
+P-star [*] LT: <property> is beneath <value>
+    origin: the invoice's total is beneath $100
+P-slot [billing] GT: <property:property> is over <value> <extra>
+    origin: the invoice's total is over $500 today
+P-lower2 [billing] LE: <property:property> is lower than <value>
+    origin: the invoice's total is lower than $200
+    note: individually fine; jointly conflicts with P-lower, to exercise check (f)

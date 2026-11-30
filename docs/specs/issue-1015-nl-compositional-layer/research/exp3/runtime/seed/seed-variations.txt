@@ -1,0 +1,873 @@
+# Round 8 seed variations (casehubio/platform#1015), written ahead of time without seeing the writer text.
+# 433 variations: billing 145, travel 158, people 130. Every one was admitted by #admit (checks a-f) against
+# runtime/seed/regression.tsv; check f was run cumulatively (each batch admitted with all earlier admitted seeds loaded),
+# in the order of this file. Ids: S-<family>.<form>.<model initial>. See seed-notes.md.
+S-gt.above.b [billing] GT: <property:property> is above <value>
+    origin: a customer's credit score is above 700
+S-gt.above.t [travel] GT: <property:property> is above <value>
+    origin: a customer's age is above 65
+S-gt.above.p [people] GT: <property:property> is above <value>
+    origin: a person's height is above 180
+S-gt.higher.b [billing] GT: <property:property> is higher than <value>
+    origin: a customer's credit score is higher than 700
+S-gt.higher.t [travel] GT: <property:property> is higher than <value>
+    origin: a customer's age is higher than 65
+S-gt.higher.p [people] GT: <property:property> is higher than <value>
+    origin: a person's height is higher than 180
+S-gt.larger.b [billing] GT: <property:property> is (larger|bigger) than <value>
+    origin: a customer's credit score is larger than 700
+S-gt.larger.t [travel] GT: <property:property> is (larger|bigger) than <value>
+    origin: a customer's age is larger than 65
+S-gt.larger.p [people] GT: <property:property> is (larger|bigger) than <value>
+    origin: a person's height is larger than 180
+S-gt.h.over.b [billing] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] over <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a credit score over 700
+S-gt.h.over.t [travel] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] over <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a age over 65
+S-gt.h.over.p [people] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] over <value> => property = <t>'s <p> ; value = <value>
+    origin: a person with a height over 180
+S-gt.h.more.b [billing] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] more than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a credit score more than 700
+S-gt.h.more.t [travel] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] more than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a age more than 65
+S-gt.h.more.p [people] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] more than <value> => property = <t>'s <p> ; value = <value>
+    origin: a person with a height more than 180
+S-gt.h.above.b [billing] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] above <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a credit score above 700
+S-gt.h.above.t [travel] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] above <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a age above 65
+S-gt.h.above.p [people] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] above <value> => property = <t>'s <p> ; value = <value>
+    origin: a person with a height above 180
+S-gt.h.higher.b [billing] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] higher than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a credit score higher than 700
+S-gt.h.higher.t [travel] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] higher than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a age higher than 65
+S-gt.h.higher.p [people] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] higher than <value> => property = <t>'s <p> ; value = <value>
+    origin: a person with a height higher than 180
+S-gt.h.larger.b [billing] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] (larger|bigger) than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a credit score larger than 700
+S-gt.h.larger.t [travel] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] (larger|bigger) than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a age larger than 65
+S-gt.h.larger.p [people] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] (larger|bigger) than <value> => property = <t>'s <p> ; value = <value>
+    origin: a person with a height larger than 180
+S-gt.h.exceeding.b [billing] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] exceeding <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a credit score exceeding 700
+S-gt.h.exceeding.t [travel] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] exceeding <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a age exceeding 65
+S-gt.h.exceeding.p [people] GT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] exceeding <value> => property = <t>'s <p> ; value = <value>
+    origin: a person with a height exceeding 180
+S-gt.w.over.b [billing] GT: [there is] <t:thing> whose <p:property> is over <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose credit score is over 700
+S-gt.w.over.t [travel] GT: [there is] <t:thing> whose <p:property> is over <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose age is over 65
+S-gt.w.over.p [people] GT: [there is] <t:thing> whose <p:property> is over <value> => property = <t>'s <p> ; value = <value>
+    origin: a person whose height is over 180
+S-gt.w.more.b [billing] GT: [there is] <t:thing> whose <p:property> is more than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose credit score is more than 700
+S-gt.w.more.t [travel] GT: [there is] <t:thing> whose <p:property> is more than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose age is more than 65
+S-gt.w.more.p [people] GT: [there is] <t:thing> whose <p:property> is more than <value> => property = <t>'s <p> ; value = <value>
+    origin: a person whose height is more than 180
+S-gt.w.exceeds.b [billing] GT: [there is] <t:thing> whose <p:property> exceeds <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose credit score exceeds 700
+S-gt.w.exceeds.t [travel] GT: [there is] <t:thing> whose <p:property> exceeds <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose age exceeds 65
+S-gt.w.exceeds.p [people] GT: [there is] <t:thing> whose <p:property> exceeds <value> => property = <t>'s <p> ; value = <value>
+    origin: a person whose height exceeds 180
+S-gt.w.above.b [billing] GT: [there is] <t:thing> whose <p:property> is above <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose credit score is above 700
+S-gt.w.above.t [travel] GT: [there is] <t:thing> whose <p:property> is above <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose age is above 65
+S-gt.w.above.p [people] GT: [there is] <t:thing> whose <p:property> is above <value> => property = <t>'s <p> ; value = <value>
+    origin: a person whose height is above 180
+S-gt.w.higher.b [billing] GT: [there is] <t:thing> whose <p:property> is higher than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose credit score is higher than 700
+S-gt.w.higher.t [travel] GT: [there is] <t:thing> whose <p:property> is higher than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose age is higher than 65
+S-gt.w.higher.p [people] GT: [there is] <t:thing> whose <p:property> is higher than <value> => property = <t>'s <p> ; value = <value>
+    origin: a person whose height is higher than 180
+S-gt.w.larger.b [billing] GT: [there is] <t:thing> whose <p:property> is (larger|bigger) than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose credit score is larger than 700
+S-gt.w.larger.t [travel] GT: [there is] <t:thing> whose <p:property> is (larger|bigger) than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose age is larger than 65
+S-gt.w.larger.p [people] GT: [there is] <t:thing> whose <p:property> is (larger|bigger) than <value> => property = <t>'s <p> ; value = <value>
+    origin: a person whose height is larger than 180
+S-lt.lower.b [billing] LT: <property:property> is lower than <value>
+    origin: a customer's credit score is lower than 700
+S-lt.lower.t [travel] LT: <property:property> is lower than <value>
+    origin: a customer's age is lower than 65
+S-lt.lower.p [people] LT: <property:property> is lower than <value>
+    origin: a person's height is lower than 180
+S-lt.smaller.b [billing] LT: <property:property> is smaller than <value>
+    origin: a customer's credit score is smaller than 700
+S-lt.smaller.t [travel] LT: <property:property> is smaller than <value>
+    origin: a customer's age is smaller than 65
+S-lt.smaller.p [people] LT: <property:property> is smaller than <value>
+    origin: a person's height is smaller than 180
+S-lt.h.under.b [billing] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] under <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a credit score under 700
+S-lt.h.under.t [travel] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] under <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a age under 65
+S-lt.h.under.p [people] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] under <value> => property = <t>'s <p> ; value = <value>
+    origin: a person with a height under 180
+S-lt.h.less.b [billing] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] less than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a credit score less than 700
+S-lt.h.less.t [travel] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] less than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a age less than 65
+S-lt.h.less.p [people] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] less than <value> => property = <t>'s <p> ; value = <value>
+    origin: a person with a height less than 180
+S-lt.h.below.b [billing] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] below <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a credit score below 700
+S-lt.h.below.t [travel] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] below <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a age below 65
+S-lt.h.below.p [people] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] below <value> => property = <t>'s <p> ; value = <value>
+    origin: a person with a height below 180
+S-lt.h.lower.b [billing] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] lower than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a credit score lower than 700
+S-lt.h.lower.t [travel] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] lower than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a age lower than 65
+S-lt.h.lower.p [people] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] lower than <value> => property = <t>'s <p> ; value = <value>
+    origin: a person with a height lower than 180
+S-lt.h.smaller.b [billing] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] smaller than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a credit score smaller than 700
+S-lt.h.smaller.t [travel] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] smaller than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a age smaller than 65
+S-lt.h.smaller.p [people] LT: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] smaller than <value> => property = <t>'s <p> ; value = <value>
+    origin: a person with a height smaller than 180
+S-lt.w.under.b [billing] LT: [there is] <t:thing> whose <p:property> is under <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose credit score is under 700
+S-lt.w.under.t [travel] LT: [there is] <t:thing> whose <p:property> is under <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose age is under 65
+S-lt.w.under.p [people] LT: [there is] <t:thing> whose <p:property> is under <value> => property = <t>'s <p> ; value = <value>
+    origin: a person whose height is under 180
+S-lt.w.less.b [billing] LT: [there is] <t:thing> whose <p:property> is less than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose credit score is less than 700
+S-lt.w.less.t [travel] LT: [there is] <t:thing> whose <p:property> is less than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose age is less than 65
+S-lt.w.less.p [people] LT: [there is] <t:thing> whose <p:property> is less than <value> => property = <t>'s <p> ; value = <value>
+    origin: a person whose height is less than 180
+S-lt.w.below.b [billing] LT: [there is] <t:thing> whose <p:property> is below <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose credit score is below 700
+S-lt.w.below.t [travel] LT: [there is] <t:thing> whose <p:property> is below <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose age is below 65
+S-lt.w.below.p [people] LT: [there is] <t:thing> whose <p:property> is below <value> => property = <t>'s <p> ; value = <value>
+    origin: a person whose height is below 180
+S-lt.w.lower.b [billing] LT: [there is] <t:thing> whose <p:property> is lower than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose credit score is lower than 700
+S-lt.w.lower.t [travel] LT: [there is] <t:thing> whose <p:property> is lower than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose age is lower than 65
+S-lt.w.lower.p [people] LT: [there is] <t:thing> whose <p:property> is lower than <value> => property = <t>'s <p> ; value = <value>
+    origin: a person whose height is lower than 180
+S-lt.w.smaller.b [billing] LT: [there is] <t:thing> whose <p:property> is smaller than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose credit score is smaller than 700
+S-lt.w.smaller.t [travel] LT: [there is] <t:thing> whose <p:property> is smaller than <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose age is smaller than 65
+S-lt.w.smaller.p [people] LT: [there is] <t:thing> whose <p:property> is smaller than <value> => property = <t>'s <p> ; value = <value>
+    origin: a person whose height is smaller than 180
+S-ge.h.b [billing] GE: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] at least <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a credit score of at least 700
+S-ge.h.t [travel] GE: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] at least <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a age of at least 65
+S-ge.h.p [people] GE: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] at least <value> => property = <t>'s <p> ; value = <value>
+    origin: a person with a height of at least 180
+S-ge.w.b [billing] GE: [there is] <t:thing> whose <p:property> is at least <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose credit score is at least 700
+S-ge.w.t [travel] GE: [there is] <t:thing> whose <p:property> is at least <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose age is at least 65
+S-ge.w.p [people] GE: [there is] <t:thing> whose <p:property> is at least <value> => property = <t>'s <p> ; value = <value>
+    origin: a person whose height is at least 180
+S-le.h.b [billing] LE: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] at most <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a credit score of at most 700
+S-le.h.t [travel] LE: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] at most <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer with a age of at most 65
+S-le.h.p [people] LE: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] at most <value> => property = <t>'s <p> ; value = <value>
+    origin: a person with a height of at most 180
+S-le.w.b [billing] LE: [there is] <t:thing> whose <p:property> is at most <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose credit score is at most 700
+S-le.w.t [travel] LE: [there is] <t:thing> whose <p:property> is at most <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose age is at most 65
+S-le.w.p [people] LE: [there is] <t:thing> whose <p:property> is at most <value> => property = <t>'s <p> ; value = <value>
+    origin: a person whose height is at most 180
+S-bt.h.b [billing] BETWEEN: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] between <low> and <high> => property = <t>'s <p> ; low = <low> ; high = <high>
+    origin: a customer with a credit score between 500 and 800
+S-bt.h.t [travel] BETWEEN: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] between <low> and <high> => property = <t>'s <p> ; low = <low> ; high = <high>
+    origin: a customer with a age between 18 and 30
+S-bt.h.p [people] BETWEEN: [there is] <t:thing> (has a|has an|has the|with a|with an|with the|that has a|that has an|which has a|which has an|who has a|who has an) <p:property> [of] between <low> and <high> => property = <t>'s <p> ; low = <low> ; high = <high>
+    origin: a person with a height between 150 and 190
+S-bt.w.b [billing] BETWEEN: [there is] <t:thing> whose <p:property> is between <low> and <high> => property = <t>'s <p> ; low = <low> ; high = <high>
+    origin: a customer whose credit score is between 500 and 800
+S-bt.w.t [travel] BETWEEN: [there is] <t:thing> whose <p:property> is between <low> and <high> => property = <t>'s <p> ; low = <low> ; high = <high>
+    origin: a customer whose age is between 18 and 30
+S-bt.w.p [people] BETWEEN: [there is] <t:thing> whose <p:property> is between <low> and <high> => property = <t>'s <p> ; low = <low> ; high = <high>
+    origin: a person whose height is between 150 and 190
+S-bt.lies.b [billing] BETWEEN: <property:property> (lies|falls|is somewhere) between <low> and <high>
+    origin: a customer's credit score lies between 500 and 800
+S-bt.lies.t [travel] BETWEEN: <property:property> (lies|falls|is somewhere) between <low> and <high>
+    origin: a customer's age lies between 18 and 30
+S-bt.lies.p [people] BETWEEN: <property:property> (lies|falls|is somewhere) between <low> and <high>
+    origin: a person's height lies between 150 and 190
+S-eq.w.b [billing] EQ: [there is] <t:thing> whose <p:property> is <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose status is suspended
+S-eq.w.t [travel] EQ: [there is] <t:thing> whose <p:property> is <value> => property = <t>'s <p> ; value = <value>
+    origin: a flight whose status is cancelled
+S-eq.w.p [people] EQ: [there is] <t:thing> whose <p:property> is <value> => property = <t>'s <p> ; value = <value>
+    origin: a pet whose kind is dog
+S-ne.w.b [billing] NE: [there is] <t:thing> whose <p:property> is not <value> => property = <t>'s <p> ; value = <value>
+    origin: a customer whose status is not suspended
+S-ne.w.t [travel] NE: [there is] <t:thing> whose <p:property> is not <value> => property = <t>'s <p> ; value = <value>
+    origin: a flight whose status is not cancelled
+S-ne.w.p [people] NE: [there is] <t:thing> whose <p:property> is not <value> => property = <t>'s <p> ; value = <value>
+    origin: a pet whose kind is not dog
+S-eq.named.b [billing] EQ: <t:thing> is (named|called) <value:text> => property = <t>'s name ; value = <value>
+    origin: the customer is named "Acme"
+S-eq.named.t [travel] EQ: <t:thing> is (named|called) <value:text> => property = <t>'s name ; value = <value>
+    origin: the branch is called "Central"
+S-eq.named.p [people] EQ: <t:thing> is (named|called) <value:text> => property = <t>'s name ; value = <value>
+    origin: the company is named "Acme"
+S-bec.turns.b [billing] BECOMES: <thing:thing> (turns|gets|goes) <value:state>
+    origin: the invoice turns paid
+S-bec.turns.t [travel] BECOMES: <thing:thing> (turns|gets|goes) <value:state>
+    origin: the flight turns cancelled
+S-bec.turns.p [people] BECOMES: <thing:thing> (turns|gets|goes) <value:state>
+    origin: the person turns inactive
+S-bec.changes.b [billing] BECOMES: <thing:thing> (changes|switches|moves|transitions|turns|goes) to <value:state>
+    origin: the invoice's status changes to paid
+S-bec.changes.t [travel] BECOMES: <thing:thing> (changes|switches|moves|transitions|turns|goes) to <value:state>
+    origin: the flight's status changes to cancelled
+S-bec.changes.p [people] BECOMES: <thing:thing> (changes|switches|moves|transitions|turns|goes) to <value:state>
+    origin: the person's status changes to inactive
+S-dr.below.b [billing] DROPS: <property:property> (goes|dips|sinks|decreases|declines|slips) below <value>
+    origin: the customer's credit score goes below 500
+S-dr.below.t [travel] DROPS: <property:property> (goes|dips|sinks|decreases|declines|slips) below <value>
+    origin: the account's balance goes below $100
+S-dr.below.p [people] DROPS: <property:property> (goes|dips|sinks|decreases|declines|slips) below <value>
+    origin: the company's size goes below 10
+S-dr.under.b [billing] DROPS: <property:property> (drops|falls|goes|dips|decreases|declines|slips) under <value>
+    origin: the customer's credit score falls under 500
+S-dr.under.t [travel] DROPS: <property:property> (drops|falls|goes|dips|decreases|declines|slips) under <value>
+    origin: the account's balance falls under $100
+S-dr.under.p [people] DROPS: <property:property> (drops|falls|goes|dips|decreases|declines|slips) under <value>
+    origin: the company's size falls under 10
+S-dr.toless.b [billing] DROPS: <property:property> (drops|falls|goes|decreases|declines) to less than <value>
+    origin: the customer's credit score drops to less than 500
+S-dr.toless.t [travel] DROPS: <property:property> (drops|falls|goes|decreases|declines) to less than <value>
+    origin: the account's balance drops to less than $100
+S-dr.toless.p [people] DROPS: <property:property> (drops|falls|goes|decreases|declines) to less than <value>
+    origin: the company's size drops to less than 10
+S-dr.tobelow.b [billing] DROPS: <property:property> (drops|falls|goes|decreases|declines) to below <value>
+    origin: the customer's credit score falls to below 500
+S-dr.tobelow.t [travel] DROPS: <property:property> (drops|falls|goes|decreases|declines) to below <value>
+    origin: the account's balance falls to below $100
+S-dr.tobelow.p [people] DROPS: <property:property> (drops|falls|goes|decreases|declines) to below <value>
+    origin: the company's size falls to below 10
+S-ri.above.b [billing] RISES: <property:property> (goes|climbs|increases|jumps|grows|moves) above <value>
+    origin: the account's balance goes above $10,000
+S-ri.above.t [travel] RISES: <property:property> (goes|climbs|increases|jumps|grows|moves) above <value>
+    origin: the customer's balance goes above $5,000
+S-ri.above.p [people] RISES: <property:property> (goes|climbs|increases|jumps|grows|moves) above <value>
+    origin: the company's size goes above 100
+S-ri.over.b [billing] RISES: <property:property> (rises|goes|climbs|increases|jumps|grows) over <value>
+    origin: the account's balance rises over $10,000
+S-ri.over.t [travel] RISES: <property:property> (rises|goes|climbs|increases|jumps|grows) over <value>
+    origin: the customer's balance rises over $5,000
+S-ri.over.p [people] RISES: <property:property> (rises|goes|climbs|increases|jumps|grows) over <value>
+    origin: the company's size rises over 100
+S-ri.tomore.b [billing] RISES: <property:property> (rises|goes|climbs|increases|jumps|grows) to more than <value>
+    origin: the account's balance rises to more than $10,000
+S-ri.tomore.t [travel] RISES: <property:property> (rises|goes|climbs|increases|jumps|grows) to more than <value>
+    origin: the customer's balance rises to more than $5,000
+S-ri.tomore.p [people] RISES: <property:property> (rises|goes|climbs|increases|jumps|grows) to more than <value>
+    origin: the company's size rises to more than 100
+S-ri.toabove.b [billing] RISES: <property:property> (rises|goes|climbs|increases|jumps|grows) to above <value>
+    origin: the account's balance climbs to above $10,000
+S-ri.toabove.t [travel] RISES: <property:property> (rises|goes|climbs|increases|jumps|grows) to above <value>
+    origin: the customer's balance climbs to above $5,000
+S-ri.toabove.p [people] RISES: <property:property> (rises|goes|climbs|increases|jumps|grows) to above <value>
+    origin: the company's size climbs to above 100
+S-has.owns.b [billing] HAS: <owner:thing> owns <thing:thing>
+    origin: the customer owns an invoice
+S-has.owns.t [travel] HAS: <owner:thing> owns <thing:thing>
+    origin: the customer owns a rental
+S-has.belongs.b [billing] HAS: <thing:thing> belongs to <owner:thing>
+    origin: an invoice belongs to the customer
+S-has.belongs.t [travel] HAS: <thing:thing> belongs to <owner:thing>
+    origin: a rental belongs to the customer
+S-has.belongs.p [people] HAS: <thing:thing> belongs to <owner:thing>
+    origin: a pet belongs to the person
+S-has.for.b [billing] HAS: there (is|exists) <thing:thing> (for|of) <owner:thing>
+    origin: there is an invoice for the customer
+S-has.for.t [travel] HAS: there (is|exists) <thing:thing> (for|of) <owner:thing>
+    origin: there is a rental for the customer
+S-has.for.p [people] HAS: there (is|exists) <thing:thing> (for|of) <owner:thing>
+    origin: there is a pet for the person
+S-has.existsfor.b [billing] HAS: <thing:thing> exists (for|of) <owner:thing>
+    origin: an invoice exists for the customer
+S-has.existsfor.t [travel] HAS: <thing:thing> exists (for|of) <owner:thing>
+    origin: a rental exists for the customer
+S-has.existsfor.p [people] HAS: <thing:thing> exists (for|of) <owner:thing>
+    origin: a pet exists for the person
+S-has.with.b [billing] HAS: <owner:thing> with <thing:thing>
+    origin: a customer with an overdue invoice
+S-has.with.t [travel] HAS: <owner:thing> with <thing:thing>
+    origin: a customer with a trip
+S-has.that.b [billing] HAS: <owner:thing> has (a|an) <t:thing> (that|which) is <s:state> => owner = <owner> ; thing = a <s> <t>
+    origin: the customer has an invoice that is overdue
+S-has.that.p [people] HAS: <owner:thing> has (a|an) <t:thing> (that|which) is <s:state> => owner = <owner> ; thing = a <s> <t>
+    origin: the person has a pet that is black
+S-has.passive.b [billing] HAS: <thing:thing> is (owned|held|placed|made|issued|assigned) (by|to|for) <owner:thing>
+    origin: an order is placed by the customer
+S-has.passive.t [travel] HAS: <thing:thing> is (owned|held|placed|made|issued|assigned) (by|to|for) <owner:thing>
+    origin: a rental is held by the customer
+S-has.passive.p [people] HAS: <thing:thing> is (owned|held|placed|made|issued|assigned) (by|to|for) <owner:thing>
+    origin: a pet is owned by the person
+S-has.made.b [billing] HAS: <owner:thing> has (made|placed|received|got|taken) <thing:thing>
+    origin: the customer has made a payment
+S-has.made.t [travel] HAS: <owner:thing> has (made|placed|received|got|taken) <thing:thing>
+    origin: the customer has taken a trip
+S-has.made.p [people] HAS: <owner:thing> has (made|placed|received|got|taken) <thing:thing>
+    origin: the person has got a pet
+S-has.works.p [people] HAS: <owner:thing> (works for|is employed by|is an employee of|is employed at|works at) <thing:thing>
+    origin: a person works for a company
+S-eq.worksthe.p [people] EQ: <p:thing> (works for|is employed by|is an employee of|is employed at|works at) the <c:thing> => property = <p>'s employer ; value = the <c>
+    origin: the person works for the company
+S-has.employs.p [people] HAS: <owner:thing> employs <thing:thing>
+    origin: a company employs a person
+S-hasno.owns.b [billing] HAS_NO: <owner:thing> owns no <things>
+    origin: the customer owns no invoices
+S-hasno.owns.t [travel] HAS_NO: <owner:thing> owns no <things>
+    origin: the customer owns no rentals
+S-hasno.owns.p [people] HAS_NO: <owner:thing> owns no <things>
+    origin: the person owns no pets
+S-hasno.thereare.b [billing] HAS_NO: there (is|are) no <things> (for|of) <owner:thing>
+    origin: there are no invoices for the customer
+S-hasno.thereare.t [travel] HAS_NO: there (is|are) no <things> (for|of) <owner:thing>
+    origin: there are no rentals for the customer
+S-hasno.thereare.p [people] HAS_NO: there (is|are) no <things> (for|of) <owner:thing>
+    origin: there are no pets for the person
+S-hasno.belong.b [billing] HAS_NO: no <things> (belong|belongs) to <owner:thing>
+    origin: no invoices belong to the customer
+S-hasno.belong.t [travel] HAS_NO: no <things> (belong|belongs) to <owner:thing>
+    origin: no rentals belong to the customer
+S-hasno.belong.p [people] HAS_NO: no <things> (belong|belongs) to <owner:thing>
+    origin: no pets belong to the person
+S-hasno.without.b [billing] HAS_NO: <owner:thing> [is] without <things>
+    origin: a customer without invoices
+S-hasno.without.t [travel] HAS_NO: <owner:thing> [is] without <things>
+    origin: a customer without trips
+S-hasno.without.p [people] HAS_NO: <owner:thing> [is] without <things>
+    origin: a person without pets
+S-hasno.that.b [billing] HAS_NO: <owner:thing> has no <t:thing> (that|which) (are|is) <s:state> => owner = <owner> ; things = <s> <t>
+    origin: the customer has no invoices that are overdue
+S-hasno.that.t [travel] HAS_NO: <owner:thing> has no <t:thing> (that|which) (are|is) <s:state> => owner = <owner> ; things = <s> <t>
+    origin: the customer has no rentals that are open
+S-hasno.that.p [people] HAS_NO: <owner:thing> has no <t:thing> (that|which) (are|is) <s:state> => owner = <owner> ; things = <s> <t>
+    origin: the person has no pets that are black
+S-hasno.notown.b [billing] HAS_NO: <owner:thing> does not own (a|an) <things>
+    origin: the customer does not own an invoice
+S-hasno.notown.t [travel] HAS_NO: <owner:thing> does not own (a|an) <things>
+    origin: the customer does not own a rental
+S-hasno.notown.p [people] HAS_NO: <owner:thing> does not own (a|an) <things>
+    origin: the person does not own a pet
+S-nex.exists.b [billing] NOT_EXISTS: no <things> (exists|exist)
+    origin: no suspended customer exists
+S-nex.exists.t [travel] NOT_EXISTS: no <things> (exists|exist)
+    origin: no cancelled flight exists
+S-nex.exists.p [people] NOT_EXISTS: no <things> (exists|exist)
+    origin: no inactive company exists
+S-nex.nois.b [billing] NOT_EXISTS: no <t:thing> (is|are) <s:state> => things = <s> <t>
+    origin: no customer is suspended
+S-nex.nois.t [travel] NOT_EXISTS: no <t:thing> (is|are) <s:state> => things = <s> <t>
+    origin: no flight is cancelled
+S-nex.nois.p [people] NOT_EXISTS: no <t:thing> (is|are) <s:state> => things = <s> <t>
+    origin: no company is inactive
+S-nex.none.b [billing] NOT_EXISTS: none of the <t:thing> (is|are) <s:state> => things = <s> <t>
+    origin: none of the customers are suspended
+S-nex.none.t [travel] NOT_EXISTS: none of the <t:thing> (is|are) <s:state> => things = <s> <t>
+    origin: none of the flights are cancelled
+S-nex.none.p [people] NOT_EXISTS: none of the <t:thing> (is|are) <s:state> => things = <s> <t>
+    origin: none of the companies are inactive
+S-ex.exists.b [billing] EXISTS: there exists <thing:thing>
+    origin: there exists a customer
+S-ex.exists.t [travel] EXISTS: there exists <thing:thing>
+    origin: there exists a flight
+S-ex.exists.p [people] EXISTS: there exists <thing:thing>
+    origin: there exists a person
+S-ex.exists2.b [billing] EXISTS: <thing:thing> exists
+    origin: an overdue invoice exists
+S-ex.exists2.t [travel] EXISTS: <thing:thing> exists
+    origin: a cancelled flight exists
+S-ex.exists2.p [people] EXISTS: <thing:thing> exists
+    origin: a person exists
+S-has_ge.belong.b [billing] HAS_GE: at least <count:number> <things> (belong|belongs) to <owner:thing>
+    origin: at least 3 invoices belong to the customer
+S-has_ge.belong.t [travel] HAS_GE: at least <count:number> <things> (belong|belongs) to <owner:thing>
+    origin: at least 3 rentals belong to the customer
+S-has_ge.belong.p [people] HAS_GE: at least <count:number> <things> (belong|belongs) to <owner:thing>
+    origin: at least 3 pets belong to the person
+S-has_ge.thereare.b [billing] HAS_GE: there (are|is) at least <count:number> <things> (for|of) <owner:thing>
+    origin: there are at least 3 invoices for the customer
+S-has_ge.thereare.t [travel] HAS_GE: there (are|is) at least <count:number> <things> (for|of) <owner:thing>
+    origin: there are at least 3 rentals for the customer
+S-has_ge.thereare.p [people] HAS_GE: there (are|is) at least <count:number> <things> (for|of) <owner:thing>
+    origin: there are at least 3 pets for the person
+S-has_ge.that.b [billing] HAS_GE: <owner:thing> has at least <count:number> <t:thing> (that|which) (are|is) <s:state> => owner = <owner> ; count = <count> ; things = <s> <t>
+    origin: the customer has at least 3 invoices that are overdue
+S-has_ge.that.t [travel] HAS_GE: <owner:thing> has at least <count:number> <t:thing> (that|which) (are|is) <s:state> => owner = <owner> ; count = <count> ; things = <s> <t>
+    origin: the customer has at least 3 rentals that are open
+S-has_ge.that.p [people] HAS_GE: <owner:thing> has at least <count:number> <t:thing> (that|which) (are|is) <s:state> => owner = <owner> ; count = <count> ; things = <s> <t>
+    origin: the person has at least 3 pets that are black
+S-has_ge.owns.b [billing] HAS_GE: <owner:thing> owns at least <count:number> <things>
+    origin: the customer owns at least 3 invoices
+S-has_ge.owns.t [travel] HAS_GE: <owner:thing> owns at least <count:number> <things>
+    origin: the customer owns at least 3 rentals
+S-has_ge.owns.p [people] HAS_GE: <owner:thing> owns at least <count:number> <things>
+    origin: the person owns at least 3 pets
+S-has_le.belong.b [billing] HAS_LE: at most <count:number> <things> (belong|belongs) to <owner:thing>
+    origin: at most 3 invoices belong to the customer
+S-has_le.belong.t [travel] HAS_LE: at most <count:number> <things> (belong|belongs) to <owner:thing>
+    origin: at most 3 rentals belong to the customer
+S-has_le.belong.p [people] HAS_LE: at most <count:number> <things> (belong|belongs) to <owner:thing>
+    origin: at most 3 pets belong to the person
+S-has_le.thereare.b [billing] HAS_LE: there (are|is) at most <count:number> <things> (for|of) <owner:thing>
+    origin: there are at most 3 invoices for the customer
+S-has_le.thereare.t [travel] HAS_LE: there (are|is) at most <count:number> <things> (for|of) <owner:thing>
+    origin: there are at most 3 rentals for the customer
+S-has_le.thereare.p [people] HAS_LE: there (are|is) at most <count:number> <things> (for|of) <owner:thing>
+    origin: there are at most 3 pets for the person
+S-has_le.that.b [billing] HAS_LE: <owner:thing> has at most <count:number> <t:thing> (that|which) (are|is) <s:state> => owner = <owner> ; count = <count> ; things = <s> <t>
+    origin: the customer has at most 3 invoices that are overdue
+S-has_le.that.t [travel] HAS_LE: <owner:thing> has at most <count:number> <t:thing> (that|which) (are|is) <s:state> => owner = <owner> ; count = <count> ; things = <s> <t>
+    origin: the customer has at most 3 rentals that are open
+S-has_le.that.p [people] HAS_LE: <owner:thing> has at most <count:number> <t:thing> (that|which) (are|is) <s:state> => owner = <owner> ; count = <count> ; things = <s> <t>
+    origin: the person has at most 3 pets that are black
+S-has_le.owns.b [billing] HAS_LE: <owner:thing> owns at most <count:number> <things>
+    origin: the customer owns at most 3 invoices
+S-has_le.owns.t [travel] HAS_LE: <owner:thing> owns at most <count:number> <things>
+    origin: the customer owns at most 3 rentals
+S-has_le.owns.p [people] HAS_LE: <owner:thing> owns at most <count:number> <things>
+    origin: the person owns at most 3 pets
+S-has_eq.belong.b [billing] HAS_EQ: exactly <count:number> <things> (belong|belongs) to <owner:thing>
+    origin: exactly 3 invoices belong to the customer
+S-has_eq.belong.t [travel] HAS_EQ: exactly <count:number> <things> (belong|belongs) to <owner:thing>
+    origin: exactly 3 rentals belong to the customer
+S-has_eq.belong.p [people] HAS_EQ: exactly <count:number> <things> (belong|belongs) to <owner:thing>
+    origin: exactly 3 pets belong to the person
+S-has_eq.thereare.b [billing] HAS_EQ: there (are|is) exactly <count:number> <things> (for|of) <owner:thing>
+    origin: there are exactly 3 invoices for the customer
+S-has_eq.thereare.t [travel] HAS_EQ: there (are|is) exactly <count:number> <things> (for|of) <owner:thing>
+    origin: there are exactly 3 rentals for the customer
+S-has_eq.thereare.p [people] HAS_EQ: there (are|is) exactly <count:number> <things> (for|of) <owner:thing>
+    origin: there are exactly 3 pets for the person
+S-has_eq.that.b [billing] HAS_EQ: <owner:thing> has exactly <count:number> <t:thing> (that|which) (are|is) <s:state> => owner = <owner> ; count = <count> ; things = <s> <t>
+    origin: the customer has exactly 3 invoices that are overdue
+S-has_eq.that.t [travel] HAS_EQ: <owner:thing> has exactly <count:number> <t:thing> (that|which) (are|is) <s:state> => owner = <owner> ; count = <count> ; things = <s> <t>
+    origin: the customer has exactly 3 rentals that are open
+S-has_eq.that.p [people] HAS_EQ: <owner:thing> has exactly <count:number> <t:thing> (that|which) (are|is) <s:state> => owner = <owner> ; count = <count> ; things = <s> <t>
+    origin: the person has exactly 3 pets that are black
+S-has_eq.owns.b [billing] HAS_EQ: <owner:thing> owns exactly <count:number> <things>
+    origin: the customer owns exactly 3 invoices
+S-has_eq.owns.t [travel] HAS_EQ: <owner:thing> owns exactly <count:number> <things>
+    origin: the customer owns exactly 3 rentals
+S-has_eq.owns.p [people] HAS_EQ: <owner:thing> owns exactly <count:number> <things>
+    origin: the person owns exactly 3 pets
+S-haseq.only.b [billing] HAS_EQ: <owner:thing> has only <count:number> <things>
+    origin: the customer has only 2 invoices
+S-haseq.only.t [travel] HAS_EQ: <owner:thing> has only <count:number> <things>
+    origin: the customer has only 2 rentals
+S-haseq.only.p [people] HAS_EQ: <owner:thing> has only <count:number> <things>
+    origin: the person has only 2 pets
+S-haseq.onlyone.b [billing] HAS_EQ: <owner:thing> has only (one|a single) <things> => owner = <owner> ; count = 1 ; things = <things>
+    origin: the customer has only one invoice
+S-haseq.onlyone.t [travel] HAS_EQ: <owner:thing> has only (one|a single) <things> => owner = <owner> ; count = 1 ; things = <things>
+    origin: the customer has only one rental
+S-haseq.onlyone.p [people] HAS_EQ: <owner:thing> has only (one|a single) <things> => owner = <owner> ; count = 1 ; things = <things>
+    origin: the person has only one pet
+S-hadno.past.b [billing] HAD_NO: <owner:thing> has had no <things> (in|during|for) the (past|previous|preceding) <duration:duration>
+    origin: the customer has had no payments in the past 90 days
+S-hadno.past.t [travel] HAD_NO: <owner:thing> has had no <things> (in|during|for) the (past|previous|preceding) <duration:duration>
+    origin: the sensor has had no readings in the past 90 days
+S-hadno.for.b [billing] HAD_NO: <owner:thing> has had no <things> for <duration:duration>
+    origin: the customer has had no payments for 90 days
+S-hadno.for.t [travel] HAD_NO: <owner:thing> has had no <things> for <duration:duration>
+    origin: the sensor has had no readings for 90 days
+S-hadno.duringlast.b [billing] HAD_NO: <owner:thing> has had no <things> (during|for) the last <duration:duration>
+    origin: the customer has had no payments during the last 90 days
+S-hadno.duringlast.t [travel] HAD_NO: <owner:thing> has had no <things> (during|for) the last <duration:duration>
+    origin: the sensor has had no readings during the last 90 days
+S-hadno.withinlast.b [billing] HAD_NO: <owner:thing> has had no <things> within the last <duration:duration>
+    origin: the customer has had no payments within the last 90 days
+S-hadno.withinlast.t [travel] HAD_NO: <owner:thing> has had no <things> within the last <duration:duration>
+    origin: the sensor has had no readings within the last 90 days
+S-hadno.withinpast.b [billing] HAD_NO: <owner:thing> has had no <things> within the (past|previous|preceding) <duration:duration>
+    origin: the customer has had no payments within the past 90 days
+S-hadno.withinpast.t [travel] HAD_NO: <owner:thing> has had no <things> within the (past|previous|preceding) <duration:duration>
+    origin: the sensor has had no readings within the past 90 days
+S-hadno.therebeen.b [billing] HAD_NO: there has been no <things> (for|by|of) <owner:thing> (in|during|for) the last <duration:duration>
+    origin: there has been no payment for the customer in the last 90 days
+S-hadno.therebeen.t [travel] HAD_NO: there has been no <things> (for|by|of) <owner:thing> (in|during|for) the last <duration:duration>
+    origin: there has been no reading for the sensor in the last 90 days
+S-hadno.therebeenfrom.b [billing] HAD_NO: there has been no <things> from <owner:thing> (in|during|for) the last <duration:duration>
+    origin: there has been no payment from the customer in the last 90 days
+S-hadno.therebeenfrom.t [travel] HAD_NO: there has been no <things> from <owner:thing> (in|during|for) the last <duration:duration>
+    origin: there has been no reading from the sensor in the last 90 days
+S-had.past.b [billing] HAD: <owner:thing> has had (a|an) <things> (in|during|for) the (past|previous|preceding) <duration:duration>
+    origin: the customer has had a payment in the past 30 days
+S-had.past.t [travel] HAD: <owner:thing> has had (a|an) <things> (in|during|for) the (past|previous|preceding) <duration:duration>
+    origin: the sensor has had a reading in the past 30 days
+S-had.duringlast.b [billing] HAD: <owner:thing> has had (a|an) <things> (during|for) the last <duration:duration>
+    origin: the customer has had a payment during the last 30 days
+S-had.duringlast.t [travel] HAD: <owner:thing> has had (a|an) <things> (during|for) the last <duration:duration>
+    origin: the sensor has had a reading during the last 30 days
+S-had.withinlast.b [billing] HAD: <owner:thing> has had (a|an) <things> within the last <duration:duration>
+    origin: the customer has had a payment within the last 30 days
+S-had.withinlast.t [travel] HAD: <owner:thing> has had (a|an) <things> within the last <duration:duration>
+    origin: the sensor has had a reading within the last 30 days
+S-had.withinpast.b [billing] HAD: <owner:thing> has had (a|an) <things> within the (past|previous|preceding) <duration:duration>
+    origin: the customer has had a payment within the past 30 days
+S-had.withinpast.t [travel] HAD: <owner:thing> has had (a|an) <things> within the (past|previous|preceding) <duration:duration>
+    origin: the sensor has had a reading within the past 30 days
+S-ago.over.b [billing] AGO_GT: <date:date> is over <duration:duration> ago
+    origin: the invoice's due date is over 30 days ago
+S-ago.over.t [travel] AGO_GT: <date:date> is over <duration:duration> ago
+    origin: the trip's start date is over 30 days ago
+S-wl.inlast.b [billing] WITHIN_LAST: <date:date> (is|falls|lies) (in|during) the last <duration:duration>
+    origin: the invoice's due date is in the last 30 days
+S-wl.inlast.t [travel] WITHIN_LAST: <date:date> (is|falls|lies) (in|during) the last <duration:duration>
+    origin: the trip's start date is in the last 30 days
+S-wl.withinpast.b [billing] WITHIN_LAST: <date:date> (is|falls|lies) within the (past|previous|preceding) <duration:duration>
+    origin: the invoice's due date is within the past 30 days
+S-wl.withinpast.t [travel] WITHIN_LAST: <date:date> (is|falls|lies) within the (past|previous|preceding) <duration:duration>
+    origin: the trip's start date is within the past 30 days
+S-wl.falls.b [billing] WITHIN_LAST: <date:date> (falls|lies) within the last <duration:duration>
+    origin: the invoice's due date falls within the last 30 days
+S-wl.falls.t [travel] WITHIN_LAST: <date:date> (falls|lies) within the last <duration:duration>
+    origin: the trip's start date falls within the last 30 days
+S-wn.innext.b [billing] WITHIN_NEXT: <date:date> (is|falls|lies) (in|during) the next <duration:duration>
+    origin: the invoice's due date is in the next 7 days
+S-wn.innext.t [travel] WITHIN_NEXT: <date:date> (is|falls|lies) (in|during) the next <duration:duration>
+    origin: the trip's start date is in the next 7 days
+S-wn.coming.b [billing] WITHIN_NEXT: <date:date> (is|falls|lies) within the (coming|upcoming|following) <duration:duration>
+    origin: the invoice's due date is within the coming 7 days
+S-wn.coming.t [travel] WITHIN_NEXT: <date:date> (is|falls|lies) within the (coming|upcoming|following) <duration:duration>
+    origin: the trip's start date is within the coming 7 days
+S-wn.falls.b [billing] WITHIN_NEXT: <date:date> (falls|lies) within the next <duration:duration>
+    origin: the invoice's due date falls within the next 7 days
+S-wn.falls.t [travel] WITHIN_NEXT: <date:date> (falls|lies) within the next <duration:duration>
+    origin: the trip's start date falls within the next 7 days
+S-aw.over.b [billing] AWAY_GT: <date:date> is over <duration:duration> away
+    origin: the invoice's due date is over 7 days away
+S-aw.over.t [travel] AWAY_GT: <date:date> is over <duration:duration> away
+    origin: the trip's start date is over 7 days away
+S-aw.future.b [billing] AWAY_GT: <date:date> is more than <duration:duration> in the future
+    origin: the invoice's due date is more than 7 days in the future
+S-aw.future.t [travel] AWAY_GT: <date:date> is more than <duration:duration> in the future
+    origin: the trip's start date is more than 7 days in the future
+S-bf.verb.b [billing] BEFORE: <date:date> (comes|falls|occurs|happens|lies) before <o:date> => date = <date> ; other-date = <o>
+    origin: the invoice's due date comes before the customer's last payment date
+S-bf.verb.t [travel] BEFORE: <date:date> (comes|falls|occurs|happens|lies) before <o:date> => date = <date> ; other-date = <o>
+    origin: the trip's start date comes before the rental's start date
+S-af.verb.b [billing] AFTER: <date:date> (comes|falls|occurs|happens|lies) after <o:date> => date = <date> ; other-date = <o>
+    origin: the invoice's due date falls after the customer's last payment date
+S-af.verb.t [travel] AFTER: <date:date> (comes|falls|occurs|happens|lies) after <o:date> => date = <date> ; other-date = <o>
+    origin: the trip's start date falls after the rental's start date
+S-ob.alt.b [billing] ON_OR_BEFORE: <date:date> (is|falls|comes) (before or on|at or before) <o:date> => date = <date> ; other-date = <o>
+    origin: the invoice's due date is before or on the customer's last payment date
+S-ob.alt.t [travel] ON_OR_BEFORE: <date:date> (is|falls|comes) (before or on|at or before) <o:date> => date = <date> ; other-date = <o>
+    origin: the trip's start date is before or on the rental's start date
+S-ob.verb.b [billing] ON_OR_BEFORE: <date:date> (falls|comes|occurs) on or before <o:date> => date = <date> ; other-date = <o>
+    origin: the invoice's due date falls on or before the customer's last payment date
+S-ob.verb.t [travel] ON_OR_BEFORE: <date:date> (falls|comes|occurs) on or before <o:date> => date = <date> ; other-date = <o>
+    origin: the trip's start date falls on or before the rental's start date
+S-oa.alt.b [billing] ON_OR_AFTER: <date:date> (is|falls|comes) (after or on|at or after) <o:date> => date = <date> ; other-date = <o>
+    origin: the invoice's due date is after or on the customer's last payment date
+S-oa.alt.t [travel] ON_OR_AFTER: <date:date> (is|falls|comes) (after or on|at or after) <o:date> => date = <date> ; other-date = <o>
+    origin: the trip's start date is after or on the rental's start date
+S-oa.verb.b [billing] ON_OR_AFTER: <date:date> (falls|comes|occurs) on or after <o:date> => date = <date> ; other-date = <o>
+    origin: the invoice's due date falls on or after the customer's last payment date
+S-oa.verb.t [travel] ON_OR_AFTER: <date:date> (falls|comes|occurs) on or after <o:date> => date = <date> ; other-date = <o>
+    origin: the trip's start date falls on or after the rental's start date
+S-sd.alt.b [billing] SAME_DAY: <date:date> (is|falls|occurs|happens) (the same day as|on the same date as|the same date as) <o:date> => date = <date> ; other-date = <o>
+    origin: the invoice's due date is the same day as the customer's last payment date
+S-sd.alt.t [travel] SAME_DAY: <date:date> (is|falls|occurs|happens) (the same day as|on the same date as|the same date as) <o:date> => date = <date> ; other-date = <o>
+    origin: the trip's start date is the same day as the rental's start date
+S-sd.verb.b [billing] SAME_DAY: <date:date> (falls|occurs|happens) on the same day as <o:date> => date = <date> ; other-date = <o>
+    origin: the invoice's due date falls on the same day as the customer's last payment date
+S-sd.verb.t [travel] SAME_DAY: <date:date> (falls|occurs|happens) on the same day as <o:date> => date = <date> ; other-date = <o>
+    origin: the trip's start date falls on the same day as the rental's start date
+S-wo.verb.b [billing] WITHIN_OF: <date:date> (falls|lies|occurs) within <duration:duration> of <o:date> => date = <date> ; other-date = <o> ; duration = <duration>
+    origin: the invoice's due date falls within 3 days of the customer's last payment date
+S-wo.verb.t [travel] WITHIN_OF: <date:date> (falls|lies|occurs) within <duration:duration> of <o:date> => date = <date> ; other-date = <o> ; duration = <duration>
+    origin: the trip's start date falls within 3 days of the rental's start date
+S-wa.verb.b [billing] WITHIN_AFTER: <date:date> (falls|lies|occurs|comes) within <duration:duration> after <o:date> => date = <date> ; other-date = <o> ; duration = <duration>
+    origin: the invoice's due date falls within 3 days after the customer's last payment date
+S-wa.verb.t [travel] WITHIN_AFTER: <date:date> (falls|lies|occurs|comes) within <duration:duration> after <o:date> => date = <date> ; other-date = <o> ; duration = <duration>
+    origin: the trip's start date falls within 3 days after the rental's start date
+S-wb.verb.b [billing] WITHIN_BEFORE: <date:date> (falls|lies|occurs|comes) within <duration:duration> before <o:date> => date = <date> ; other-date = <o> ; duration = <duration>
+    origin: the invoice's due date falls within 3 days before the customer's last payment date
+S-wb.verb.t [travel] WITHIN_BEFORE: <date:date> (falls|lies|occurs|comes) within <duration:duration> before <o:date> => date = <date> ; other-date = <o> ; duration = <duration>
+    origin: the trip's start date falls within 3 days before the rental's start date
+S-ga.over.b [billing] GT_AFTER: <date:date> is over <duration:duration> after <o:date> => date = <date> ; other-date = <o> ; duration = <duration>
+    origin: the invoice's due date is over 3 days after the customer's last payment date
+S-ga.over.t [travel] GT_AFTER: <date:date> is over <duration:duration> after <o:date> => date = <date> ; other-date = <o> ; duration = <duration>
+    origin: the trip's start date is over 3 days after the rental's start date
+S-gb.over.b [billing] GT_BEFORE: <date:date> is over <duration:duration> before <o:date> => date = <date> ; other-date = <o> ; duration = <duration>
+    origin: the invoice's due date is over 3 days before the customer's last payment date
+S-gb.over.t [travel] GT_BEFORE: <date:date> is over <duration:duration> before <o:date> => date = <date> ; other-date = <o> ; duration = <duration>
+    origin: the trip's start date is over 3 days before the rental's start date
+S-due.aw.b [billing] AWAY_GT: <t:thing> is due in more than <d:duration> => date = <t>'s due date ; duration = <d>
+    origin: the invoice is due in more than 7 days
+S-due.bf.b [billing] BEFORE: <t:thing> is due before <o:date> => date = <t>'s due date ; other-date = <o>
+    origin: the invoice is due before the customer's last payment date
+S-due.af.b [billing] AFTER: <t:thing> is due after <o:date> => date = <t>'s due date ; other-date = <o>
+    origin: the invoice is due after the customer's last payment date
+S-start.ago.t [travel] AGO_GT: <t:thing> (started|began) more than <d:duration> ago => date = <t>'s start date ; duration = <d>
+    origin: the trip started more than 30 days ago
+S-start.aw.t [travel] AWAY_GT: <t:thing> (starts|begins) in more than <d:duration> => date = <t>'s start date ; duration = <d>
+    origin: the rental starts in more than 7 days
+S-start.bf.t [travel] BEFORE: <t:thing> (starts|begins) before <o:date> => date = <t>'s start date ; other-date = <o>
+    origin: the trip starts before the rental's start date
+S-start.af.t [travel] AFTER: <t:thing> (starts|begins) after <o:date> => date = <t>'s start date ; other-date = <o>
+    origin: the trip starts after the rental's end date
+S-end.bf.t [travel] BEFORE: <t:thing> (ends|finishes) before <o:date> => date = <t>'s end date ; other-date = <o>
+    origin: the trip ends before the rental's end date
+S-end.af.t [travel] AFTER: <t:thing> (ends|finishes) after <o:date> => date = <t>'s end date ; other-date = <o>
+    origin: the rental ends after the trip's end date
+S-same.are.b [billing] SAME: <a:thing> and <b:thing> (are|are of) the same <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: payment A and order B are the same customer
+S-same.are.t [travel] SAME: <a:thing> and <b:thing> (are|are of) the same <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: customer A and customer B are the same category
+S-same.are.p [people] SAME: <a:thing> and <b:thing> (are|are of) the same <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: person A and person B are the same hair colour
+S-same.share.b [billing] SAME: <a:thing> and <b:thing> share the same <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: payment A and order B share the same customer
+S-same.share.t [travel] SAME: <a:thing> and <b:thing> share the same <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: customer A and customer B share the same category
+S-same.share.p [people] SAME: <a:thing> and <b:thing> share the same <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: person A and person B share the same hair colour
+S-same.equal.b [billing] SAME: <a:thing> and <b:thing> have (equal|the equal) <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: payment A and order B have equal customer
+S-same.equal.t [travel] SAME: <a:thing> and <b:thing> have (equal|the equal) <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: customer A and customer B have equal category
+S-same.equal.p [people] SAME: <a:thing> and <b:thing> have (equal|the equal) <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: person A and person B have equal hair colour
+S-diff.a.b [billing] DIFFERENT: <a:thing> and <b:thing> (have a|are of|are of a) different <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: payment A and order B have a different customer
+S-diff.a.t [travel] DIFFERENT: <a:thing> and <b:thing> (have a|are of|are of a) different <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: customer A and customer B have a different category
+S-diff.a.p [people] DIFFERENT: <a:thing> and <b:thing> (have a|are of|are of a) different <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: person A and person B have a different hair colour
+S-diff.are.b [billing] DIFFERENT: <a:thing> and <b:thing> are different <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: payment A and order B are different customer
+S-diff.are.t [travel] DIFFERENT: <a:thing> and <b:thing> are different <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: customer A and customer B are different category
+S-diff.are.p [people] DIFFERENT: <a:thing> and <b:thing> are different <p:property> => thing = <a> ; other-thing = <b> ; property = <p>
+    origin: person A and person B are different hair colour
+S-ev.happens.b [billing] EVENT_OCCURS: <event:thing> (happens|takes place|is recorded|is registered|is logged)
+    origin: a logout happens
+S-ev.happens.t [travel] EVENT_OCCURS: <event:thing> (happens|takes place|is recorded|is registered|is logged)
+    origin: a purchase happens
+S-ev.made.t [travel] EVENT_OCCURS: <event:thing> is (made|raised|issued|received|taken)
+    origin: a withdrawal is made
+S-ev.login.b [billing] EVENT_login_failure: a (login|log in|sign in|login attempt|log in attempt|sign in attempt) (fails|is unsuccessful|is rejected)
+    origin: a login attempt fails
+S-ev.login2.b [billing] EVENT_login_failure: (a user|someone|somebody|an account holder) (fails to log in|fails to login|fails to sign in)
+    origin: a user fails to log in
+S-ev.login3.b [billing] EVENT_login_failure: (a failed login|a failed login attempt|a failed sign in) (occurs|happens|takes place|is recorded)
+    origin: a failed login attempt occurs
+S-ev.login4.b [billing] EVENT_login_failure: there is a failed (login|login attempt|sign in)
+    origin: there is a failed login
+S-ev.reset.b [billing] EVENT_password_reset: (a user|someone|somebody) requests a password reset
+    origin: someone requests a password reset
+S-ev.reset2.b [billing] EVENT_password_reset: a password reset (gets requested|is asked for|request is made|request is submitted|request is received|request occurs)
+    origin: a password reset request is made
+S-ev.treq.b [billing] EVENT_transfer_request: (a user|someone|somebody) requests a transfer
+    origin: someone requests a transfer
+S-ev.treq2.b [billing] EVENT_transfer_request: a transfer (gets requested|request is made|request is submitted|request is received|request is placed)
+    origin: a transfer request is made
+S-ev.tapp.b [billing] EVENT_transfer_approval: a transfer (gets approved|is authorised|is authorized|request is approved)
+    origin: a transfer request is approved
+S-ev.tapp2.b [billing] EVENT_transfer_approval: (someone|somebody) approves a transfer
+    origin: someone approves a transfer
+S-ev.logout.b [billing] EVENT_logout: (a user|someone|somebody) (logs out|signs out|logs off)
+    origin: a user logs out
+S-ev.depart.t [travel] EVENT_OCCURS: a flight (departs|takes off|leaves) => event = a departure
+    origin: a flight departs
+S-ev.arrive.t [travel] EVENT_OCCURS: a flight (arrives|lands) => event = an arrival
+    origin: a flight lands
+S-ev.login.t.t [travel] EVENT_OCCURS: (a user|someone|somebody) (logs in|signs in) => event = a login
+    origin: someone logs in
+S-ev.reading.t [travel] EVENT_OCCURS: a sensor (reports|sends|produces|records) a reading => event = a reading
+    origin: a sensor reports a reading
+S-pp.age.p [people] EQ: <p:thing> is <n:number> (years old|years of age|year old) => property = <p>'s age ; value = <n>
+    origin: the person is 51 years old
+S-pp.aged.p [people] EQ: <p:thing> is aged <n:number> => property = <p>'s age ; value = <n>
+    origin: the person is aged 51
+S-pp.age.over.p [people] GT: <p:thing> is over <n:number> (years old|years of age) => property = <p>'s age ; value = <n>
+    origin: the person is over 50 years old
+S-pp.age.more.p [people] GT: <p:thing> is more than <n:number> (years old|years of age) => property = <p>'s age ; value = <n>
+    origin: the person is more than 50 years old
+S-pp.age.older.p [people] GT: <p:thing> is older than <n:number> => property = <p>'s age ; value = <n>
+    origin: the person is older than 50
+S-pp.age.oldery.p [people] GT: <p:thing> is older than <n:number> years [old] => property = <p>'s age ; value = <n>
+    origin: the person is older than 50 years
+S-pp.age.under.p [people] LT: <p:thing> is under <n:number> (years old|years of age) => property = <p>'s age ; value = <n>
+    origin: the person is under 18 years old
+S-pp.age.less.p [people] LT: <p:thing> is less than <n:number> (years old|years of age) => property = <p>'s age ; value = <n>
+    origin: the person is less than 18 years old
+S-pp.age.younger.p [people] LT: <p:thing> is younger than <n:number> => property = <p>'s age ; value = <n>
+    origin: the person is younger than 18
+S-pp.age.youngery.p [people] LT: <p:thing> is younger than <n:number> years [old] => property = <p>'s age ; value = <n>
+    origin: the person is younger than 18 years
+S-pp.age.ge.p [people] GE: <p:thing> is at least <n:number> (years old|years of age) => property = <p>'s age ; value = <n>
+    origin: the person is at least 18 years old
+S-pp.age.le.p [people] LE: <p:thing> is at most <n:number> (years old|years of age) => property = <p>'s age ; value = <n>
+    origin: the person is at most 30 years old
+S-pp.age.bt.p [people] BETWEEN: <p:thing> is between <lo:number> and <hi:number> (years old|years of age) => property = <p>'s age ; low = <lo> ; high = <hi>
+    origin: the person is between 18 and 30 years old
+S-pp.older.t.p [people] GT: <a:thing> is older than <b:thing> => property = <a>'s age ; value = <b>'s age
+    origin: person A is older than person B
+S-pp.younger.t.p [people] LT: <a:thing> is younger than <b:thing> => property = <a>'s age ; value = <b>'s age
+    origin: person A is younger than person B
+S-pp.h.p [people] EQ: <p:thing> is <n:number> (cm|centimetres|centimeters) (tall|in height) => property = <p>'s height ; value = <n>
+    origin: the person is 180 cm tall
+S-pp.h.over.p [people] GT: <p:thing> is over <n:number> (cm|centimetres|centimeters) (tall|in height) => property = <p>'s height ; value = <n>
+    origin: the person is over 180 cm tall
+S-pp.h.more.p [people] GT: <p:thing> is more than <n:number> (cm|centimetres|centimeters) (tall|in height) => property = <p>'s height ; value = <n>
+    origin: the person is more than 180 cm tall
+S-pp.h.taller.p [people] GT: <p:thing> is taller than <n:number> (cm|centimetres|centimeters) => property = <p>'s height ; value = <n>
+    origin: the person is taller than 180 cm
+S-pp.h.under.p [people] LT: <p:thing> is under <n:number> (cm|centimetres|centimeters) (tall|in height) => property = <p>'s height ; value = <n>
+    origin: the person is under 150 cm tall
+S-pp.h.less.p [people] LT: <p:thing> is less than <n:number> (cm|centimetres|centimeters) (tall|in height) => property = <p>'s height ; value = <n>
+    origin: the person is less than 150 cm tall
+S-pp.h.shorter.p [people] LT: <p:thing> is shorter than <n:number> (cm|centimetres|centimeters) => property = <p>'s height ; value = <n>
+    origin: the person is shorter than 150 cm
+S-pp.h.ge.p [people] GE: <p:thing> is at least <n:number> (cm|centimetres|centimeters) (tall|in height) => property = <p>'s height ; value = <n>
+    origin: the person is at least 180 cm tall
+S-pp.h.le.p [people] LE: <p:thing> is at most <n:number> (cm|centimetres|centimeters) (tall|in height) => property = <p>'s height ; value = <n>
+    origin: the person is at most 150 cm tall
+S-pp.taller.t.p [people] GT: <a:thing> is taller than <b:thing> => property = <a>'s height ; value = <b>'s height
+    origin: person A is taller than person B
+S-pp.shorter.t.p [people] LT: <a:thing> is shorter than <b:thing> => property = <a>'s height ; value = <b>'s height
+    origin: person A is shorter than person B
+S-pp.nohair.p [people] NE: <p:thing> does not have <v:state> hair => property = <p>'s hair colour ; value = <v>
+    origin: the person does not have brown hair
+S-pp.noeyes.p [people] NE: <p:thing> does not have <v:state> eyes => property = <p>'s eye colour ; value = <v>
+    origin: the person does not have blue eyes
+S-pp.whoseeyes.p [people] EQ: [there is] <p:thing> whose eyes are <v:state> => property = <p>'s eye colour ; value = <v>
+    origin: a person whose eyes are green
+S-pp.size.p [people] EQ: <c:thing> has a (size|head count|headcount) of <n:number> => property = <c>'s size ; value = <n>
+    origin: the company has a head count of 50
+S-pp.size.gt.p [people] GT: <c:thing> has a (size|head count|headcount) of more than <n:number> => property = <c>'s size ; value = <n>
+    origin: the company has a head count of more than 50
+S-eq.marked.b [billing] EQ: <t> is (marked|flagged|recorded) [as] <value:state> => property = <t> ; value = <value>
+    origin: the invoice is marked as overdue
+S-eq.marked.t [travel] EQ: <t> is (marked|flagged|recorded) [as] <value:state> => property = <t> ; value = <value>
+    origin: the rental is marked as returned
+S-eq.marked.p [people] EQ: <t> is (marked|flagged|recorded) [as] <value:state> => property = <t> ; value = <value>
+    origin: the person is marked as inactive
+S-ne.marked.b [billing] NE: <t> is not (marked|flagged|recorded) [as] <value:state> => property = <t> ; value = <value>
+    origin: the invoice is not marked as overdue
+S-ne.marked.t [travel] NE: <t> is not (marked|flagged|recorded) [as] <value:state> => property = <t> ; value = <value>
+    origin: the rental is not marked as returned
+S-ne.marked.p [people] NE: <t> is not (marked|flagged|recorded) [as] <value:state> => property = <t> ; value = <value>
+    origin: the person is not marked as inactive
+S-eq.that.b [billing] EQ: there (is|exists) <t> (that|which|who) is <value:state> => property = <t> ; value = <value>
+    origin: there is a customer that is suspended
+S-eq.that.t [travel] EQ: there (is|exists) <t> (that|which|who) is <value:state> => property = <t> ; value = <value>
+    origin: there is a flight that is cancelled
+S-eq.that.p [people] EQ: there (is|exists) <t> (that|which|who) is <value:state> => property = <t> ; value = <value>
+    origin: there is a person who is inactive
+S-ne.notin.b [billing] NE: <t> is not in (the|an|a) <value:state> (state|status|category) => property = <t> ; value = <value>
+    origin: the invoice is not in the overdue state
+S-ne.notin.t [travel] NE: <t> is not in (the|an|a) <value:state> (state|status|category) => property = <t> ; value = <value>
+    origin: the customer is not in the gold category
+S-ne.notin.p [people] NE: <t> is not in (the|an|a) <value:state> (state|status|category) => property = <t> ; value = <value>
+    origin: the person is not in the active state
+S-ne.that.b [billing] NE: there (is|exists) <t> (that|which|who) is not <value:state> => property = <t> ; value = <value>
+    origin: there is a customer that is not suspended
+S-ne.that.t [travel] NE: there (is|exists) <t> (that|which|who) is not <value:state> => property = <t> ; value = <value>
+    origin: there is a flight that is not cancelled
+S-ne.that.p [people] NE: there (is|exists) <t> (that|which|who) is not <value:state> => property = <t> ; value = <value>
+    origin: there is a person who is not inactive
+S-has.ofis.b [billing] HAS: (a|an) <t:thing> (of|for|belonging to) <owner:thing> is <s:state> => owner = <owner> ; thing = a <s> <t>
+    origin: an invoice of the customer is overdue
+S-has.ofis.p [people] HAS: (a|an) <t:thing> (of|for|belonging to) <owner:thing> is <s:state> => owner = <owner> ; thing = a <s> <t>
+    origin: a pet of the person is black
+S-eq.zero.p [people] EQ: <property:property> is zero => property = <property> ; value = 0
+    origin: the company's size is zero
+S-eq.member.t [travel] EQ: <t> is a <value:state> (customer|member) => property = <t> ; value = <value>
+    origin: the customer is a gold member
+S-due.wn.b [billing] WITHIN_NEXT: <t:thing> is due within the next <d:duration> => date = <t>'s due date ; duration = <d>
+    origin: the invoice is due within the next 7 days
+S-due.wn2.b [billing] WITHIN_NEXT: <t:thing> is due (in|during) the next <d:duration> => date = <t>'s due date ; duration = <d>
+    origin: the invoice is due in the next 7 days
+S-start.wn.t [travel] WITHIN_NEXT: <t:thing> (starts|begins) within the next <d:duration> => date = <t>'s start date ; duration = <d>
+    origin: the trip starts within the next 7 days
+S-start.wn2.t [travel] WITHIN_NEXT: <t:thing> (starts|begins) (in|during) the next <d:duration> => date = <t>'s start date ; duration = <d>
+    origin: the trip starts in the next 7 days
+S-end.wl.t [travel] WITHIN_LAST: <t:thing> (ended|finished) within the last <d:duration> => date = <t>'s end date ; duration = <d>
+    origin: the trip ended within the last 3 days
+S-end.wl2.t [travel] WITHIN_LAST: <t:thing> (ended|finished) (in|during) the last <d:duration> => date = <t>'s end date ; duration = <d>
+    origin: the trip ended in the last 3 days
+S-tr.age.t [travel] EQ: <p:thing> is <n:number> (years old|years of age) => property = <p>'s age ; value = <n>
+    origin: the customer is 70 years old
+S-tr.age.over.t [travel] GT: <p:thing> is over <n:number> (years old|years of age) => property = <p>'s age ; value = <n>
+    origin: the customer is over 65 years old
+S-tr.age.more.t [travel] GT: <p:thing> is more than <n:number> (years old|years of age) => property = <p>'s age ; value = <n>
+    origin: the customer is more than 65 years old
+S-tr.age.older.t [travel] GT: <p:thing> is older than <n:number> => property = <p>'s age ; value = <n>
+    origin: the customer is older than 65
+S-tr.age.oldery.t [travel] GT: <p:thing> is older than <n:number> years [old] => property = <p>'s age ; value = <n>
+    origin: the customer is older than 65 years
+S-tr.age.under.t [travel] LT: <p:thing> is under <n:number> (years old|years of age) => property = <p>'s age ; value = <n>
+    origin: the customer is under 18 years old
+S-tr.age.less.t [travel] LT: <p:thing> is less than <n:number> (years old|years of age) => property = <p>'s age ; value = <n>
+    origin: the customer is less than 18 years old
+S-tr.age.younger.t [travel] LT: <p:thing> is younger than <n:number> => property = <p>'s age ; value = <n>
+    origin: the customer is younger than 18
+S-tr.age.youngery.t [travel] LT: <p:thing> is younger than <n:number> years [old] => property = <p>'s age ; value = <n>
+    origin: the customer is younger than 18 years
+S-tr.age.ge.t [travel] GE: <p:thing> is at least <n:number> (years old|years of age) => property = <p>'s age ; value = <n>
+    origin: the customer is at least 18 years old
+S-tr.age.le.t [travel] LE: <p:thing> is at most <n:number> (years old|years of age) => property = <p>'s age ; value = <n>
+    origin: the customer is at most 25 years old
+S-tr.age.bt.t [travel] BETWEEN: <p:thing> is between <lo:number> and <hi:number> (years old|years of age) => property = <p>'s age ; low = <lo> ; high = <hi>
+    origin: the customer is between 18 and 25 years old
+S-tr.older.t.t [travel] GT: <a:thing> is older than <b:thing> => property = <a>'s age ; value = <b>'s age
+    origin: customer A is older than customer B
+S-tr.younger.t.t [travel] LT: <a:thing> is younger than <b:thing> => property = <a>'s age ; value = <b>'s age
+    origin: customer A is younger than customer B
+S-eq.pastdue.b [billing] EQ: <t> is past due => property = <t> ; value = overdue
+    origin: the invoice is past due
+S-hasno.withno.b [billing] HAS_NO: <owner:thing> with no <things>
+    origin: a customer with no payments
+S-hasno.withno.t [travel] HAS_NO: <owner:thing> with no <things>
+    origin: a customer with no trips
+S-hasno.withno.p [people] HAS_NO: <owner:thing> with no <things>
+    origin: a person with no pets
+S-eq.belongs.b [billing] EQ: the <t:thing> belongs to <o> => property = the <t>'s customer ; value = <o>
+    origin: the invoice belongs to the customer
+S-eq.belongs.t [travel] EQ: the <t:thing> belongs to <o> => property = the <t>'s customer ; value = <o>
+    origin: the trip belongs to the customer
+S-eq.belongs.p [people] EQ: the <t:thing> belongs to <o> => property = the <t>'s owner ; value = <o>
+    origin: the pet belongs to the person
+S-has.owns2.p [people] HAS: <owner:thing> owns <thing>
+    origin: Mark owns a dog
+    note: untyped thing so that a pet kind word (a dog) can fill it; the typed has.owns needs a type word
+S-has.petis.p [people] HAS: <owner:thing> has a pet (that|which) is a <k:state> => owner = <owner> ; thing = a <k> pet
+    origin: the person has a pet that is a dog
+S-has.with2.p [people] HAS: <owner:thing> with <thing>
+    origin: a person with a dog
+S-has.ofis2.t [travel] HAS: (a|an) <t:thing> (of|for|belonging to) <owner:thing> is <s> => owner = <owner> ; thing = a <s> <t>
+    origin: a driver of the rental is barred
+    note: untyped <s> so that a yes/no property (barred, qualified) can fill it; a state slot takes only state words
+S-has.that2.t [travel] HAS: <owner:thing> has (a|an) <t:thing> (that|which|who) is <s> => owner = <owner> ; thing = a <s> <t>
+    origin: the rental has a driver who is barred
+S-ne.hasstatus.b [billing] NE: <t> has no <value:state> (status|state|category) => property = <t> ; value = <value>
+    origin: the invoice does not have an overdue status
+    note: written in the round 5 normalised form; 'does not have (a|an)' with an alternative group is not normalised in the literal and never matches
+S-ne.hasstatus.t [travel] NE: <t> has no <value:state> (status|state|category) => property = <t> ; value = <value>
+    origin: the customer does not have a gold category
+S-ne.hasstatus.p [people] NE: <t> has no <value:state> (status|state|category) => property = <t> ; value = <value>
+    origin: the company does not have an active status

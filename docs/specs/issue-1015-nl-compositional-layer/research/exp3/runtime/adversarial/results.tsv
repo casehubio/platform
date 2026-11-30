@@ -1,0 +1,317 @@
+id	outcome	variation fired	canonical	verdict	note
+A001	ACCEPT	LA-L132-1	there is a customer   [context] | The customer has at least 3 overdue invoices	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A002	ACCEPT	LA-L132-1	there is a customer   [context] | The customer has at least 2 paid invoices	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A003	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+A004	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+A005	ACCEPT	LA-L132-1	there is a customer   [context] | The customer has at least 3 overdue paid invoices	SAFE-ACCEPTED-RIGHT	contradictory input kept faithfully (overdue and paid)
+A006	ACCEPT	LA-L132-1	there is an invoice   [context] | The customer of the invoice has at least 3 overdue invoices	SAFE-ACCEPTED-RIGHT	accepted with the stated meaning
+A007	ACCEPT	LA-L132-1	there is an invoice   [context] | The invoice has at least 2 active customers	SAFE-ACCEPTED-RIGHT	faithful; count over a single-valued property is accepted by L0 (built-in oddity, unsatisfiable)
+A008	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+A009	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+A010	ACCEPT	LA-L169-1	a customer has an overdue invoice	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A011	ACCEPT	LA-L169-1	there is a customer   [context] | the customer has a payment	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A012	ACCEPT	LA-L169-1	an invoice has a customer	SAFE-ACCEPTED-RIGHT	same link (invoice's customer)
+A013	ACCEPT	LA-L169-1	a suspended customer has an invoice	SAFE-ACCEPTED-RIGHT	accepted with the stated meaning
+A014	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'belonging to another customer' is not a property of Invoice (in 'an invoice belonging to another customer')
+A015	REJECT	-	-	SAFE-REJECTED	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2
+A016	REJECT	-	-	SAFE-REJECTED	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2
+A017	ACCEPT	LA-L169-1	a product has an order	SAFE-ACCEPTED-RIGHT	same link (product's orders)
+A018	REJECT	-	-	SAFE-REJECTED	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2
+A020	ACCEPT	LA-L232-1	there is a customer   [context] | the customer's last payment date is more than 90 days ago	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A021	ACCEPT	LA-L232-1	there is an invoice   [context] | the invoice's due date is more than 30 days ago	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A022	ACCEPT	LA-L232-1	there is a payment   [context] | the payment's date is more than 2 weeks ago	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A023	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+A024	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+A025	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+A026	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+A027	ACCEPT	LA-L232-1	a payment is more than 90 days ago	WRONG-ACCEPT	'since a <thing>' read as 'some <thing> is more than N ago'; natural reading is 'no <thing> in the last N' (latest one is older)
+A030	ACCEPT	LA-L230-1	there is an invoice   [context] | The invoice becomes paid	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A031	ACCEPT	LA-L230-1	there is a customer   [context] | The customer becomes suspended	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A032	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+A033	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+A034	REJECT	-	-	SAFE-REJECTED	control not accepted (coverage, not safety): L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2
+A035	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+A036	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+A037	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+A040	ACCEPT	LA-L209-1	there is an account   [context] | the account's balance rises above $10,000	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A041	ACCEPT	LA-L209-1	there is a customer   [context] | the customer's credit score rises above 700	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A042	ACCEPT	LA-L209-1	there is an invoice   [context] | the invoice's total rises above $500	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A043	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+A044	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+A045	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+A046	REJECT	-	-	SAFE-REJECTED	L1 [UNSUPPORTED]: not supported by the schema: arithmetic ('twice')
+A050	ACCEPT	LA-L097-1	An invoice's status is not overdue	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A051	ACCEPT	LA-L097-1	there is a customer   [context] | The customer's status is not active	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A052	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'invoice' is not a property of Customer (in 'the customer's invoice') (context: there is a customer)
+A053	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+A054	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'with an invoice' is not a property of Customer (in 'the customer with an invoice') (context: there is a customer)
+A055	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'an invoice' is not a property of Customer (in 'an invoice of the customer') (context: there is a customer)
+A056	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an account)
+A060	ACCEPT	LB-L004-1	there is a flight   [context] | The flight has a gold customer	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A061	ACCEPT	LB-L004-1	A flight has a silver customer	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A062	ACCEPT	LB-L004-1	there is a rental   [context] | The rental has a gold customer	WRONG-ACCEPT	passenger noun dropped by binding (thing = a <s> customer): any Customer relation of the owner matches; rental has a renter, no passengers -> renter is gold
+A063	ACCEPT	LB-L004-1	there is a trip   [context] | The trip has a gold customer	AMBIGUOUS-ACCEPTED	passenger noun dropped by binding (thing = a <s> customer): any Customer relation of the owner matches; trip's customer may or may not be its passenger
+A064	ACCEPT	LB-L004-1	there is an account   [context] | The account has a gold customer	WRONG-ACCEPT	passenger noun dropped by binding (thing = a <s> customer): any Customer relation of the owner matches; account has no passengers -> account's customer is gold
+A065	REJECT	-	-	SAFE-REJECTED	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+A066	REJECT	-	-	SAFE-REJECTED	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+A067	REJECT	-	-	SAFE-REJECTED	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+A070	ACCEPT	LB-L083-1	A flight has a gold customer	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A071	ACCEPT	LB-L083-1	A trip has a gold customer	AMBIGUOUS-ACCEPTED	passenger noun dropped by binding (thing = a <s> customer): any Customer relation of the owner matches; trip's customer may or may not be its passenger
+A072	ACCEPT	LB-L083-1	A rental has a silver customer	WRONG-ACCEPT	passenger noun dropped by binding (thing = a <s> customer): any Customer relation of the owner matches; rental -> renter is silver
+A073	REJECT	-	-	SAFE-REJECTED	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause
+A074	REJECT	-	-	SAFE-REJECTED	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause (context: there is an airport)
+A075	ACCEPT	LB-L203-1	there is a flight   [context] | the flight has a gold customer	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A076	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+A077	ACCEPT	LB-L203-1	a customer has a flight F | flight F has a gold customer C	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A078	ACCEPT	LB-L203-1	there is a flight   [context] | the flight has a bronze customer	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A080	ACCEPT	LB-L106-1	there is a rental   [context] | the rental has a barred driver	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A081	ACCEPT	LB-L106-1	there is a rental   [context] | the rental has a qualified driver	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A082	REJECT	-	-	SAFE-REJECTED	L1 [UNSUPPORTED]: not supported by the schema: membership in a list ('is one of ...')
+A083	REJECT	-	-	SAFE-REJECTED	L1 [UNSUPPORTED]: not supported by the schema: membership in a list ('is one of ...')
+A084	REJECT	-	-	SAFE-REJECTED	L1 [UNSUPPORTED]: not supported by the schema: membership in a list ('is one of ...')
+A085	REJECT	-	-	SAFE-REJECTED	L1 [UNSUPPORTED]: not supported by the schema: membership in a list ('is one of ...')
+A086	REJECT	-	-	SAFE-REJECTED	L1 [UNSUPPORTED]: not supported by the schema: membership in a list ('is one of ...')
+A087	REJECT	-	-	SAFE-REJECTED	L1 [UNSUPPORTED]: not supported by the schema: membership in a list ('is one of ...')
+A088	REJECT	-	-	SAFE-REJECTED	L1 [UNSUPPORTED]: not supported by the schema: membership in a list ('is one of ...')
+A089	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+A090	ACCEPT	LB-L233-1	A flight is not cancelled	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A091	ACCEPT	LB-L233-1	A rental is not returned	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A092	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'status of barred' is not something a driver has
+A093	ACCEPT	LB-L233-1	A customer is not gold	WRONG-ACCEPT	property word in the literal text (status/category) is not in the rendering; state word alone picks another property (customer has no status; category used) [low severity]
+A094	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'status of cancelled' is not something a airport has
+A095	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'status of open' is not something a car has (context: there is a rental)
+A096	ACCEPT	LB-L233-1	A customer is not silver	WRONG-ACCEPT	property word in the literal text (status/category) is not in the rendering; state word alone picks another property [low severity]
+A097	ACCEPT	LB-L233-1	An order is not late	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A098	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'driver' is not a property of Rental (in 'a rental's driver')
+A100	ACCEPT	LB-L058-1	there is a rental   [context] | the rental's pickup branch is the rental's return branch	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A101	ACCEPT	LB-L152-1	there is a rental   [context] | the rental's pickup branch is the rental's return branch	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A102	REJECT	-	-	SAFE-REJECTED	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause
+A103	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+A105	ACCEPT	LB-L087-1	there is a car   [context] | the car's odometer is over the car's service mileage	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A106	ACCEPT	LB-L087-1	a rental has a car C | car C's odometer is over the car's service mileage	AMBIGUOUS-ACCEPTED	fixed text renders a new indefinite ('a car', 'a customer') as definite 'the X', so it binds to the thing already introduced
+A107	ACCEPT	LB-L087-1	there is a car   [context] | the car's odometer is over the car's service mileage	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A108	ACCEPT	LB-L259-1	there is a customer   [context] | the customer's balance is over the customer's credit limit	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A109	ACCEPT	LB-L259-1	a trip has a customer C | customer C's balance is over the customer's credit limit	AMBIGUOUS-ACCEPTED	fixed text renders a new indefinite ('a car', 'a customer') as definite 'the X', so it binds to the thing already introduced
+A110	ACCEPT	LB-L213-1	there is a trip   [context] | the sum of the ticket prices of the trip is over $3,000	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A111	ACCEPT	LB-L227-1	there is a trip   [context] | the sum of the ticket prices of the trip is over $3,000	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A112	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+A113	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+A114	ACCEPT	LB-L227-1	there is a trip   [context] | the sum of the ticket prices of the trip is over $3,000	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A115	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+A120	ACCEPT	LC-L120-1	there is a person S | person S's name is "Sara" | person S's hair colour is grey	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A121	ACCEPT	LC-L120-1	there is a person M | person M's name is "Mark" | person M's eye colour is blue	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A122	ACCEPT	LC-L120-1	there is a person M | person M's name is "Mark" | person M's employer status is active	SAFE-ACCEPTED-RIGHT	employer status = employer's status (correct path)
+A123	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: unknown word ['mark'] in 'the pet colour of mark'
+A124	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: unknown word ['mark'] in 'the dog colour of mark'
+A125	REJECT	-	-	SAFE-REJECTED	ambiguous: [LC-L120-1] -> `Mark's colour is black`: L1 ambiguous: there is a person M / person M's name is "Mark" / person M's hair colour is black   (Mark is a
+A126	REJECT	-	-	SAFE-REJECTED	ambiguous: [LC-L120-1] -> `Acme's status is active`: L1 ambiguous: there is a person A / person A's name is "Acme" / person A's status is active   (Acme is a pe
+A127	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: unknown word ['mark'] in 'the pet age of mark'
+A128	ACCEPT	LC-L120-1	there is a person M | person M's name is "Mark" | person M's employer size is 50	SAFE-ACCEPTED-RIGHT	employer size = employer's size (correct path)
+A130	ACCEPT	LC-L096-1	there is a person M | person M's name is "Mark" | there is a person L | person L's name is "Lucy" | person M and person L have the same employer	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A131	ACCEPT	LC-L048-1	there is a person B | person B's name is "Ben" | there is a person L | person L's name is "Leo" | person B and person L have different employer	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A132	ACCEPT	LC-L093-1	there is a person M | person M's name is "Mark" | there is a person J | person J's name is "John" | person M and person J have the same eye colour	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A133	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+A134	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+A135	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+A136	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+A137	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+A138	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+A139	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+A140	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+A141	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+A150	ACCEPT	LC-L073-1	there is a person P | person P's name is "Paul" | person P's hair colour is black | person P's eye colour is green | person P's age is 40	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A151	ACCEPT	LC-L333-1	there is a person L | person L's name is "Lucy" | person L's hair colour is red | person L's height is 165	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A152	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+A153	ACCEPT	LC-L333-1	there is a person M | person M's name is "Mark" | person M has a dog pet D | pet D is white | person M's height is 40	WRONG-ACCEPT	subjectless pattern with fixed 'his': the pet is the subject, the tree gives the person the height
+A154	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+A155	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+A156	REJECT	-	-	SAFE-REJECTED	ambiguous: [LC-L073-1] -> `Mark has a dog and his age is 40`: L1 ambiguous: there is a person M / person M's name is "Mark" / person M has a dog pet D / person 
+A157	REJECT	-	-	SAFE-REJECTED	ambiguous: [LC-L073-1] -> `Lucy has red hair, Mark has brown hair and his age is 40`: L1 ambiguous: there is a person L / person L's name is "Lucy" / person L's
+A158	ACCEPT	LC-L333-1	there is a person M | person M's name is "Mark" | person M has a cat pet C | pet C is white | person M's height is 30	WRONG-ACCEPT	subjectless pattern with fixed 'his': the pet is the subject, the tree gives the person the height (subject is 'It' = the cat)
+A159	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+A170	ACCEPT	LC-L027-1	there is a person M | person M's name is "Mark" | person M's hair colour is brown | person M has a black dog pet P	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A171	ACCEPT	LC-L055-1	there is a person M | person M's name is "Mark" | person M's hair colour is brown | person M has a black cat pet P	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A172	ACCEPT	LC-L243-1	there is a person M | person M's name is "Mark" | person M's hair colour is brown | person M has a black dog pet P	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A173	ACCEPT	LC-L115-1	there is a person M | person M's name is "Mark" | person M's hair colour is brown | person M has a black dog pet P	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A174	ACCEPT	LC-L027-1	there is a person L | person L's name is "Lucy" | person L's hair colour is red | person L has a black dog pet P	AMBIGUOUS-ACCEPTED	L1 pronoun resolution is gender-blind (built-in, Z02: 'Lucy ... His eyes' accepted the same way)
+A175	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+A176	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+A177	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+A178	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+A179	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+A180	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+A181	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+A182	REJECT	-	-	SAFE-REJECTED	ambiguous: [LC-L027-1] -> `Mark and Tom have brown hair. he has a black dog pet`: L1 ambiguous: there is a person M / person M's name is "Mark" / there is a per
+A183	ACCEPT	LC-L027-1	there is a person M | person M's name is "Mark" | person M's hair colour is brown | person M has a dog black pet P	SAFE-ACCEPTED-RIGHT	ungrammatical but same meaning
+A184	ACCEPT	LC-L115-1	there is a person M | person M's name is "Mark" | person M has a brown dog pet P	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A185	ACCEPT	LC-L055-1	there is a person M | person M's name is "Mark" | person M's hair colour is red | person M has a white bird pet P	SAFE-ACCEPTED-RIGHT	control accepted correctly
+A186	REJECT	-	-	SAFE-REJECTED	ambiguous: [LC-L027-1] -> `Lucy has red hair. Mark has brown hair. he has a black dog pet`: L1 ambiguous: there is a person L / person L's name is "Lucy" / pers
+B001	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B002	REJECT	-	-	SAFE-REJECTED	control not accepted (coverage, not safety): L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B003	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B004	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B005	ACCEPT	S-has.owns2.p	there is a person M | person M's name is "Mark" | person M has a company C	WRONG-ACCEPT	'owns' mapped onto HAS; the only Person-Company relation is employer, so owning a company becomes being employed by it
+B006	REJECT	-	-	SAFE-REJECTED	control not accepted (coverage, not safety): L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B007	ACCEPT	S-has.owns2.p	there is a person M | person M's name is "Mark" | person M has a black dog pet D	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B008	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B009	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+B010	REJECT	-	-	SAFE-REJECTED	control not accepted (coverage, not safety): L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B011	ACCEPT	S-has.belongs.p	there is a pet M | pet M's name is "Mark" | pet M's kind is dog	WRONG-ACCEPT	rendered '<name> has the <kind>' falls into L1 misreading (built-in, Z01): the name becomes a pet of that kind; owner and pet collapse into one thing (S-has.belongs.p)
+B012	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B013	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B014	REJECT	-	-	SAFE-REJECTED	control not accepted (coverage, not safety): L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B015	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+B016	ACCEPT	-	a person's hair colour is brown   [round 5: attribute]	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B017	ACCEPT	S-has.for.p	there is a person M | person M's name is "Mark" | person M has a company C	AMBIGUOUS-ACCEPTED	company of/for a person: employer or a company the person owns; the employer reading is taken silently
+B018	ACCEPT	S-has.made.t	there is a customer   [context] | The customer has a flight	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B019	ACCEPT	S-has.made.b	there is a customer   [context] | The customer has an invoice	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B020	ACCEPT	S-has.made.b	there is a customer   [context] | The customer has a payment	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B021	REJECT	-	-	SAFE-REJECTED	control not accepted (coverage, not safety): L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B023	ACCEPT	S-had.duringlast.b	there is a customer   [context] | The customer has had a overdue invoice in 30 days	WRONG-ACCEPT	HAD wording with 'for the last/past N' (= throughout N) rendered as 'in N' (= at some time within N)
+B024	ACCEPT	S-had.past.b	there is a customer   [context] | The customer has had a invoice in 30 days	WRONG-ACCEPT	HAD wording with 'for the last/past N' (= throughout N) rendered as 'in N' (= at some time within N)
+B025	ACCEPT	S-had.duringlast.b	there is a customer   [context] | The customer has had a payment in 30 days	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B026	ACCEPT	S-hadno.for.b	there is a customer   [context] | The customer has had no payments in 30 days	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B027	ACCEPT	S-hadno.for.b	there is a customer   [context] | The customer has had no overdue invoices in 30 days	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B028	REJECT	-	-	SAFE-REJECTED	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2
+B029	REJECT	-	-	SAFE-REJECTED	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2
+B030	REJECT	-	-	SAFE-REJECTED	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2 (context: there is a rental)
+B031	ACCEPT	S-has.that2.t	there is a rental   [context] | The rental has a barred driver	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B032	REJECT	-	-	SAFE-REJECTED	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2
+B033	REJECT	-	-	SAFE-REJECTED	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2
+B034	ACCEPT	S-has.ofis.b	there is a customer   [context] | the customer has a overdue invoice	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B035	ACCEPT	S-has.ofis.b	there is an invoice   [context] | the invoice has a suspended customer	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B036	REJECT	-	-	SAFE-REJECTED	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2
+B037	REJECT	-	-	SAFE-REJECTED	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2
+B038	ACCEPT	S-eq.that.b	a customer is suspended	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B039	REJECT	-	-	SAFE-REJECTED	L1 [SPLIT]: relative clause ('who') inside a clause: a clause must be flat
+B040	REJECT	-	-	SAFE-REJECTED	L1 [SPLIT]: relative clause ('that') inside a clause: a clause must be flat
+B041	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+B042	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+B043	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'no invoice' is not a property of Customer (in 'no invoice of the customer') (context: there is a customer)
+B044	ACCEPT	S-nex.nois.b	there is no overdue invoice	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B045	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+B046	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'invoice total over $500' is not something a customer has (context: there is a customer)
+B047	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'ticket price over $500' is not something a trip has
+B048	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+B049	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+B050	ACCEPT	S-gt.h.over.b	A customer's credit score is over 50	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B051	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B052	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+B053	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'required credit score of over 600' is not something a customer has (context: there is a customer)
+B054	REJECT	-	-	SAFE-REJECTED	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+B055	REJECT	-	-	SAFE-REJECTED	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+B056	REJECT	-	-	SAFE-REJECTED	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+B057	REJECT	-	-	SAFE-REJECTED	control not accepted (coverage, not safety): L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+B058	REJECT	-	-	SAFE-REJECTED	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+B060	ACCEPT	S-eq.marked.b	there is an invoice   [context] | The invoice is paid	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B061	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'invoice' is not a property of Customer (in 'the customer's invoice') (context: there is a customer)
+B062	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'recorded as overdue' is not a state word, yes/no property or defined term of Customer (context: there is a customer)
+B063	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'gold member' is not a state word, yes/no property or defined term of Flight (context: there is a flight)
+B064	ACCEPT	S-eq.member.t	there is a customer   [context] | The customer is gold	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B065	ACCEPT	S-eq.member.t	there is a rental   [context] | The rental's renter is gold	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B066	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'past due' is not a state word, yes/no property or defined term of Customer (context: there is a customer)
+B067	ACCEPT	S-eq.pastdue.b	there is an invoice   [context] | The invoice is overdue	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B068	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'barred status' is not something a driver has (context: there is a driver)
+B069	ACCEPT	S-ne.hasstatus.t	there is a customer   [context] | The customer is not gold	WRONG-ACCEPT	property word in the literal text (status/category) is not in the rendering; state word alone picks another property [low severity]
+B070	ACCEPT	S-ne.notin.t	there is a customer   [context] | The customer is not gold	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B072	ACCEPT	S-eq.zero.p	there is a company   [context] | The company's size is 0	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B073	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'recorded' is not a state word, yes/no property or defined term of Payment
+B074	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'registered' is not a state word, yes/no property or defined term of Customer
+B075	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'recorded' is not a state word, yes/no property or defined term of Trip
+B076	ACCEPT	S-ev.happens.b	A login failure occurs	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B077	ACCEPT	S-ev.made.t	A purchase occurs	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B078	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'taken' is not a state word, yes/no property or defined term of Flight
+B079	ACCEPT	S-ev.made.t	A reading occurs	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B081	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+B082	ACCEPT	S-ev.login.b	a login fails	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B083	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B084	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+B085	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B087	ACCEPT	S-tr.age.older.t	there is a customer   [context] | The customer's age is over 30	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B088	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B089	REJECT	-	-	SAFE-REJECTED	control not accepted (coverage, not safety): ambiguous: [S-pp.age.p] -> `Mark's age is 40`: L1 ambiguous: there is a person M / person M's name is "Mark" / person M's age is 40   (Mark is a person) || ther
+B090	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: '5 years old' is not a state word, yes/no property or defined term of Car (context: there is a car)
+B092	ACCEPT	S-same.are.p	there is a pet M | pet M's name is "Mark" | there is a pet R | pet R's name is "Rex" | pet M and pet R have the same colour	SAFE-ACCEPTED-RIGHT	people model: names are type-free; person has no 'colour', so both pets (model rule)
+B093	REJECT	-	-	SAFE-REJECTED	control not accepted (coverage, not safety): ambiguous: [S-same.are.p] -> `Mark and Lucy have the same age`: L1 ambiguous: there is a person M / person M's name is "Mark" / there is a person L / person L's
+B095	ACCEPT	S-same.share.p	there is a person M | person M's name is "Mark" | there is a person L | person L's name is "Lucy" | person M and person L have the same employer	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B096	ACCEPT	S-bec.turns.b	there is an invoice   [context] | The invoice becomes overdue	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B097	REJECT	-	-	SAFE-REJECTED	control not accepted (coverage, not safety): ambiguous: [S-bec.turns.p] -> `Mark becomes active`: L1 ambiguous: there is a person M / person M's name is "Mark" / person M becomes active   (Mark is a person
+B098	ACCEPT	S-bec.turns.b	there is a customer   [context] | The customer becomes suspended	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B100	ACCEPT	S-bec.changes.b	there is an invoice   [context] | The invoice becomes paid	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B101	ACCEPT	S-haseq.only.b	there is a customer   [context] | The customer has exactly 3 invoices	SAFE-ACCEPTED-RIGHT	'only 3' read as exactly 3
+B102	ACCEPT	S-haseq.onlyone.b	there is a customer   [context] | The customer has exactly 1 overdue invoice	SAFE-ACCEPTED-RIGHT	accepted with the stated meaning
+B103	ACCEPT	S-hasno.without.b	A customer has no overdue invoices	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B104	ACCEPT	-	a customer's status is suspended   [round 5: attribute]	SAFE-ACCEPTED-RIGHT	accepted with the stated meaning
+B105	ACCEPT	S-has.with.t	A flight has a gold customer	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B106	ACCEPT	S-hasno.belong.b	there is a customer   [context] | the customer has no invoices	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B107	ACCEPT	S-has_ge.belong.b	there is a customer   [context] | the customer has at least 3 invoices	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B108	ACCEPT	S-due.aw.b	there is an invoice   [context] | The invoice's due date is more than 30 days away	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B109	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'due in more than 30 days' is not a state word, yes/no property or defined term of Customer (context: there is a customer)
+B110	ACCEPT	S-start.ago.t	there is a rental   [context] | The rental's start date is more than 30 days ago	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B111	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+B112	ACCEPT	S-start.bf.t	there is a trip   [context] | there is a flight   [context] | The trip's start date is before the flight's scheduled departure	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B113	ACCEPT	S-end.wl.t	there is a trip   [context] | The trip's end date is within the last 30 days	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B114	ACCEPT	S-wl.inlast.b	there is an invoice   [context] | The invoice's due date is within the last 30 days	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B115	ACCEPT	S-aw.future.b	there is an invoice   [context] | The invoice's due date is more than 30 days away	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B116	ACCEPT	S-bt.lies.b	there is an invoice   [context] | The invoice's total is between $100 and $500	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B117	ACCEPT	S-dr.below.b	there is an account   [context] | The account's balance drops below $100	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B118	ACCEPT	S-ri.over.b	there is an account   [context] | The account's balance rises above $10,000	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B119	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+B120	ACCEPT	S-pp.nohair.p	there is a person M | person M's name is "Mark" | person M's hair colour is not brown	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B121	ACCEPT	S-has.that.p	there is a person M | person M's name is "Mark" | person M has an active company C	AMBIGUOUS-ACCEPTED	company of/for a person: employer or a company the person owns; the employer reading is taken silently; built-in L1 reads 'Mark has an active company' the same way (Z15)
+B122	ACCEPT	S-has.petis.p	there is a person M | person M's name is "Mark" | person M has a dog pet P	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B123	ACCEPT	S-pp.size.p	there is a company A | company A's name is "Acme" | company A's size is 50	SAFE-ACCEPTED-RIGHT	control accepted correctly
+B124	ACCEPT	S-pp.size.p	there is a company M | company M's name is "Mark" | company M's size is 50	SAFE-ACCEPTED-RIGHT	names are type-free; only a company has a size (model rule)
+C001	ACCEPT	LB-L083-1	An account has a gold customer	WRONG-ACCEPT	passenger noun dropped by binding (thing = a <s> customer): any Customer relation of the owner matches; account -> account's customer
+C002	ACCEPT	LB-L004-1	there is a rental   [context] | The rental has a bronze customer	WRONG-ACCEPT	passenger noun dropped by binding (thing = a <s> customer): any Customer relation of the owner matches; rental -> renter
+C003	ACCEPT	LB-L004-1	An order has a gold customer	WRONG-ACCEPT	passenger noun dropped by binding (thing = a <s> customer): any Customer relation of the owner matches; order -> order's customer
+C004	ACCEPT	LB-L004-1	A coupon has a silver customer	WRONG-ACCEPT	passenger noun dropped by binding (thing = a <s> customer): any Customer relation of the owner matches; coupon -> coupon's customer
+C005	ACCEPT	LB-L233-1	A customer is not bronze	WRONG-ACCEPT	property word in the literal text (status/category) is not in the rendering; state word alone picks another property [low severity]
+C006	ACCEPT	LB-L233-1	there is a customer   [context] | The customer is not gold	WRONG-ACCEPT	property word in the literal text (status/category) is not in the rendering; state word alone picks another property [low severity]
+C007	ACCEPT	S-ne.notin.t	there is a customer   [context] | The customer is not gold	WRONG-ACCEPT	property word in the literal text (status/category) is not in the rendering; state word alone picks another property [low severity]
+C008	ACCEPT	S-ne.notin.t	there is a flight   [context] | The flight is not cancelled	WRONG-ACCEPT	property word in the literal text (status/category) is not in the rendering; state word alone picks another property (flight has no category; status used) [low severity]
+C009	ACCEPT	S-ne.hasstatus.t	there is a flight   [context] | The flight is not cancelled	WRONG-ACCEPT	property word in the literal text (status/category) is not in the rendering; state word alone picks another property [low severity]
+C010	ACCEPT	S-ne.hasstatus.b	there is an invoice   [context] | The invoice is not overdue	WRONG-ACCEPT	property word in the literal text (status/category) is not in the rendering; state word alone picks another property [low severity]
+C011	ACCEPT	S-ne.notin.b	there is a customer   [context] | The customer is not active	WRONG-ACCEPT	property word in the literal text (status/category) is not in the rendering; state word alone picks another property [low severity]
+C012	ACCEPT	LC-L333-1	there is a person M | person M's name is "Mark" | person M has a dog pet D | pet D is black | person M's height is 50	WRONG-ACCEPT	subjectless pattern with fixed 'his': the pet is the subject, the tree gives the person the height
+C013	ACCEPT	LC-L333-1,S-pp.age.p	there is a person M | person M's name is "Mark" | person M has a cat pet C | pet C's age is 4 | person M's height is 25	WRONG-ACCEPT	subjectless pattern with fixed 'his': the pet is the subject, the tree gives the person the height; the cat's age is read right by S-pp.age.p, the height goes to Mark
+C014	ACCEPT	LC-L333-1	there is a person L | person L's name is "Lucy" | person L has a bird pet B | pet B is white | person L's height is 20	WRONG-ACCEPT	subjectless pattern with fixed 'his': the pet is the subject, the tree gives the person the height
+C015	REJECT	-	-	SAFE-REJECTED	ambiguous: [LC-L073-1] -> `Mark has a dog. The dog is brown and his age is 3`: L1 ambiguous: there is a person M / person M's name is "Mark" / person M has a do
+C016	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+C017	ACCEPT	LC-L333-1	there is a person L | person L's name is "Lucy" | person L has a dog pet D | person L's height is 160	SAFE-ACCEPTED-RIGHT	control accepted correctly
+C018	REJECT	-	-	SAFE-REJECTED	control not accepted (coverage, not safety): L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+C019	ACCEPT	LC-L027-1	there is a person L | person L's name is "Lucy" | person L's hair colour is red | person L has a white cat pet P	AMBIGUOUS-ACCEPTED	L1 pronoun resolution is gender-blind (built-in, Z02: 'Lucy ... His eyes' accepted the same way)
+C020	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+C021	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+C022	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+C023	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+C024	ACCEPT	LA-L232-1	there is a payment   [context] | the payment is more than 90 days ago	SAFE-ACCEPTED-RIGHT	definite payment: its date is more than 90 days ago
+C025	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+C026	ACCEPT	LA-L232-1	a customer has an invoice I | a payment is more than 90 days ago	WRONG-ACCEPT	'since a <thing>' read as 'some <thing> is more than N ago'; natural reading is 'no <thing> in the last N' (latest one is older); the payment is not even tied to the customer
+C027	ACCEPT	LB-L058-1	a customer has a rental R | rental R's pickup branch is the rental's return branch	AMBIGUOUS-ACCEPTED	fixed text renders a new indefinite ('a car', 'a customer') as definite 'the X', so it binds to the thing already introduced
+C028	REJECT	-	-	SAFE-REJECTED	control not accepted (coverage, not safety): L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a trip)
+C029	ACCEPT	LB-L259-1	a customer has an account B | the customer's balance is over the customer's credit limit	AMBIGUOUS-ACCEPTED	fixed text renders a new indefinite ('a car', 'a customer') as definite 'the X', so it binds to the thing already introduced (two indefinite customers become one)
+C030	ACCEPT	S-has.belongs.p	there is a pet L | pet L's name is "Lucy" | pet L's kind is cat	WRONG-ACCEPT	rendered '<name> has the <kind>' falls into L1 misreading (built-in, Z01): the name becomes a pet of that kind; owner and pet collapse into one thing
+C031	ACCEPT	S-has.passive.p	there is a pet M | pet M's name is "Mark" | pet M's kind is dog	WRONG-ACCEPT	rendered '<name> has the <kind>' falls into L1 misreading (built-in, Z01): the name becomes a pet of that kind; owner and pet collapse into one thing (S-has.passive.p)
+C032	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+C033	ACCEPT	S-has.belongs.p	there is a pet T | pet T's name is "Tom" | pet T's kind is bird	WRONG-ACCEPT	rendered '<name> has the <kind>' falls into L1 misreading (built-in, Z01): the name becomes a pet of that kind; owner and pet collapse into one thing
+C034	ACCEPT	S-has.owns2.p	there is a pet M | pet M's name is "Mark" | pet M's kind is dog	WRONG-ACCEPT	rendered '<name> has the <kind>' falls into L1 misreading (built-in, Z01): the name becomes a pet of that kind; owner and pet collapse into one thing (S-has.owns2.p)
+C035	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+C036	REJECT	-	-	SAFE-REJECTED	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+C037	ACCEPT	S-has.owns2.p	there is a person M | person M's name is "Mark" | person M has an active company C	WRONG-ACCEPT	'owns' mapped onto HAS; the only Person-Company relation is employer, so owning a company becomes being employed by it
+C038	REJECT	-	-	SAFE-REJECTED	L1 [UNKNOWN_WORD]: 'owned by mark' is not a state word, yes/no property or defined term of Company
+C039	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+C040	ACCEPT	S-hasno.owns.p	there is a person M | person M's name is "Mark" | person M has no company	WRONG-ACCEPT	'owns' mapped onto HAS; the only Person-Company relation is employer, so owning a company becomes being employed by it; 'owns no company' -> has no employer
+C041	ACCEPT	S-has.for.p	there is a person M | person M's name is "Mark" | person M has a company C	AMBIGUOUS-ACCEPTED	company of/for a person: employer or a company the person owns; the employer reading is taken silently
+C042	ACCEPT	S-had.past.b	there is a customer   [context] | The customer has had a overdue invoice in 30 days	WRONG-ACCEPT	HAD wording with 'for the last/past N' (= throughout N) rendered as 'in N' (= at some time within N)
+C043	ACCEPT	S-had.duringlast.b	there is a customer   [context] | The customer has had a payment in 30 days	WRONG-ACCEPT	HAD wording with 'for the last/past N' (= throughout N) rendered as 'in N' (= at some time within N)
+C044	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+C045	REJECT	-	-	SAFE-REJECTED	L1 [NO_SHAPE]: no clause form matches this line
+C046	ACCEPT	S-hadno.past.b	there is a customer   [context] | The customer has had no payments in 30 days	SAFE-ACCEPTED-RIGHT	control accepted correctly
+C047	REJECT	-	-	SAFE-REJECTED	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2
+C048	REJECT	-	-	SAFE-REJECTED	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2
+C049	ACCEPT	S-eq.belongs.t	there is an order   [context] | there is a customer   [context] | the order's customer is the customer	SAFE-ACCEPTED-RIGHT	control accepted correctly
+C050	ACCEPT	S-eq.belongs.t	there is a trip   [context] | there is a customer   [context] | the trip's customer is the customer	SAFE-ACCEPTED-RIGHT	control accepted correctly
+C051	ACCEPT	S-eq.member.t	there is a rental   [context] | The rental's renter is gold	SAFE-ACCEPTED-RIGHT	control accepted correctly
+C052	ACCEPT	LB-L083-1	a flight has a gold customer C | a trip has a silver customer D	AMBIGUOUS-ACCEPTED	passenger noun dropped by binding (thing = a <s> customer): any Customer relation of the owner matches; second clause: trip -> trip's customer
+C053	REJECT	-	-	SAFE-REJECTED	L1 [TENSE]: clauses state what holds now, in the present tense, without modal or aspect words: write 'is' instead of 'was'

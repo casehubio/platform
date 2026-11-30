@@ -1,0 +1,186 @@
+W3-B01-a	billing	the invoice total is more than $10,000
+W3-B01-b	billing	an invoice has a total greater than $10,000
+W3-B02-a	billing	the customer's credit score is below 500
+W3-B02-b	billing	a customer has a credit score of less than 500
+W3-B03-a	billing	the invoice status is overdue
+W3-B03-b	billing	an invoice is overdue
+W3-B03-n	billing	the invoice status is not overdue
+W3-B04-a	billing	the invoice total is at least $1,000 and the invoice status is not paid
+W3-B04-b	billing	an invoice of $1,000 or more has not been paid
+W3-B05-a	billing	the account balance is $100 or less
+W3-B05-b	billing	an account has a balance of at most $100
+W3-B06-a	billing	the order amount is more than $1,000 and the order's customer is suspended
+W3-B06-b	billing	a suspended customer places an order with an amount over $1,000
+W3-B06-n	billing	the order amount is more than $1,000 and the order's customer is active
+W3-B07-a	billing	the customer has an overdue invoice
+W3-B07-b	billing	one of the customer's invoices has status overdue
+W3-B08-a	billing	the customer has an overdue invoice with a total over $10,000
+W3-B08-b	billing	one of the customer's invoices is overdue and its total is more than $10,000
+W3-B09-a	billing	the customer has at least 3 overdue invoices
+W3-B09-b	billing	the number of overdue invoices of the customer is 3 or more
+W3-B09-n	billing	the customer has at most 3 overdue invoices
+W3-B10-a	billing	the customer is active and has no pending invoices
+W3-B10-b	billing	the customer's status is active and none of the customer's invoices is pending
+W3-B11-a	billing	the customer's last payment date is more than 90 days ago
+W3-B11-b	billing	the customer has not paid in the last 90 days, going by the last payment date
+W3-B12-a	billing	the invoice is pending and its due date is more than 14 days from now
+W3-B12-b	billing	a pending invoice is due more than 14 days in the future
+W3-B12-n	billing	the invoice is pending and its due date is more than 14 days ago
+W3-B13-a	billing	the customer has a payment dated after the due date of one of the customer's invoices
+W3-B13-b	billing	one of the customer's payments was made after the due date of one of the customer's invoices
+W3-B14-a	billing	the customer has an overdue invoice and has made no payment in the last 60 days
+W3-B14-b	billing	one of the customer's invoices is overdue and none of the customer's payments is dated within the last 60 days
+W3-B15-a	billing	the customer has at least 5 orders
+W3-B15-b	billing	5 or more orders have been placed by the customer
+W3-B15-n	billing	the customer has fewer than 5 orders
+W3-B16-a	billing	the total of the customer's overdue invoices is more than $20,000
+W3-B16-b	billing	the customer's overdue invoices add up to more than $20,000
+W3-B17-a	billing	the customer has placed at least 3 orders over $1,000 in the last 30 days
+W3-B17-b	billing	in the last 30 days the customer has 3 or more orders whose amount is greater than $1,000
+W3-B18-a	billing	the customer has two orders for the same product
+W3-B18-b	billing	two different orders of the customer are for the same product
+W3-B18-n	billing	the customer has two orders for different products
+W3-B19-a	billing	the customer has two payments with the same amount
+W3-B19-b	billing	two of the customer's payments are for the same amount
+W3-B20-a	billing	the order amount is more than $2,000 and the order's product category is "machinery"
+W3-B20-b	billing	an order of over $2,000 is for a product in the "machinery" category
+W3-B21-a	billing	the customer named "Acme" is suspended
+W3-B21-b	billing	a customer has name "Acme" and status suspended
+W3-B21-n	billing	the customer named "Acme" is active
+W3-B22-a	billing	the invoice status becomes paid
+W3-B22-b	billing	an invoice is paid
+W3-B23-a	billing	the account balance rises above $10,000
+W3-B23-b	billing	an account's balance goes over $10,000
+W3-B24-a	billing	the credit score of an active customer drops below 500
+W3-B24-b	billing	the customer is active and the customer's credit score falls below 500
+W3-B24-n	billing	the credit score of a suspended customer drops below 500
+W3-B25-a	billing	the customer is active and has no order with an amount over $200
+W3-B25-b	billing	the customer's status is active and none of the customer's orders is for more than $200
+W3-B26-a	billing	the customer's largest invoice total is more than $50,000
+W3-B26-b	billing	the highest total among the customer's invoices exceeds $50,000
+W3-B27-a	billing	the amount of the customer's most recent payment is less than $100
+W3-B27-b	billing	the customer's latest payment was for under $100
+W3-B27-n	billing	the amount of the customer's most recent payment is more than $100
+W3-B28-a	billing	two customers have the same name
+W3-B28-b	billing	one customer's name is the same as another customer's name
+W3-B29-a	billing	the invoice due date is more than 30 days ago and the invoice is not paid
+W3-B29-b	billing	an unpaid invoice is more than 30 days past its due date
+W3-B30-a	billing	the customer has a payment whose amount is at least the total of one of the customer's invoices
+W3-B30-b	billing	one of the customer's payments is equal to or greater than the total of one of the customer's invoices
+W3-B30-n	billing	the customer has a payment whose amount is less than the total of one of the customer's invoices
+W3-T01-a	travel	the customer's age is under 18
+W3-T01-b	travel	a customer is younger than 18
+W3-T02-a	travel	the customer is in category gold and has a balance over $5,000
+W3-T02-b	travel	a gold customer has a balance greater than $5,000
+W3-T03-a	travel	the flight status is cancelled
+W3-T03-b	travel	a flight is cancelled
+W3-T03-n	travel	the flight status is departed
+W3-T04-a	travel	the customer's balance is greater than the customer's credit limit
+W3-T04-b	travel	a customer's balance exceeds their credit limit
+W3-T05-a	travel	the order total is more than $200 and the order status is not delivered
+W3-T05-b	travel	an order with a total over $200 has not been delivered
+W3-T06-a	travel	the order has an item with a price over $10,000
+W3-T06-b	travel	one of the order's items has a price above $10,000
+W3-T06-n	travel	the order has an item with a cost over $10,000
+W3-T07-a	travel	the order has at least 10 items
+W3-T07-b	travel	the number of items in the order is 10 or more
+W3-T08-a	travel	the flight is scheduled and its capacity is 50 or less
+W3-T08-b	travel	a scheduled flight has a capacity of at most 50
+W3-T09-a	travel	the flight has a gold customer among its passengers
+W3-T09-b	travel	one of the flight's passengers is in category gold
+W3-T09-n	travel	the flight has a bronze customer among its passengers
+W3-T10-a	travel	the flight's origin country is different from its destination country
+W3-T10-b	travel	a flight goes from an airport in one country to an airport in another country
+W3-T11-a	travel	the rental is open and its end date is more than 3 days ago
+W3-T11-b	travel	an open rental is more than 3 days past its end date
+W3-T12-a	travel	the rental has a barred driver
+W3-T12-b	travel	one of the rental's drivers is barred
+W3-T12-n	travel	the rental has a driver who is not qualified
+W3-T13-a	travel	the rental is reserved and has a driver who is not qualified
+W3-T13-b	travel	a reserved rental has an unqualified driver among its drivers
+W3-T14-a	travel	the total price of the trip's tickets is more than $3,000
+W3-T14-b	travel	the trip's tickets add up to over $3,000
+W3-T15-a	travel	the rental's pickup branch is different from its return branch
+W3-T15-b	travel	a rental is returned to a different branch from the one it was picked up at
+W3-T15-n	travel	the rental's pickup branch is the same as its return branch
+W3-T16-a	travel	the car's odometer is greater than its service mileage
+W3-T16-b	travel	a car's odometer reading exceeds its service mileage
+W3-T17-a	travel	the customer is in category bronze and has at least 3 coupons
+W3-T17-b	travel	a bronze customer has 3 or more coupons
+W3-T18-a	travel	the customer has a trip that starts on or before the end date of another of the customer's trips
+W3-T18-b	travel	one of the customer's trips has a start date no later than the end date of a different trip of the customer
+W3-T18-n	travel	the customer has a trip that starts after the end date of another of the customer's trips
+W3-T19-a	travel	the customer has a flight whose destination is the origin of another of the customer's flights
+W3-T19-b	travel	one of the customer's flights arrives at the airport another of the customer's flights departs from
+W3-T20-a	travel	a withdrawal of more than $1,000 occurs
+W3-T20-b	travel	there is a withdrawal with an amount over $1,000
+W3-P01-a	people	Mark has brown hair.
+W3-P01-b	people	Mark's hair colour is brown.
+W3-P02-a	people	Lucy has green eyes.
+W3-P02-b	people	Lucy's eye colour is green.
+W3-P03-a	people	John is 180 cm tall.
+W3-P03-b	people	John's height is 180.
+W3-P03-n	people	John is 180 years old.
+W3-P04-a	people	Rex is a dog.
+W3-P04-b	people	Rex's kind is dog.
+W3-P05-a	people	Bella is white.
+W3-P05-b	people	Bella's colour is white.
+W3-P06-a	people	Acme has 250 employees.
+W3-P06-b	people	Acme's size is 250.
+W3-P06-n	people	Acme has more than 250 employees.
+W3-P07-a	people	Sara has grey hair.
+W3-P07-b	people	Sara's hair colour is grey.
+W3-P08-a	people	Tom has brown eyes.
+W3-P08-b	people	Tom's eye colour is brown.
+W3-P09-a	people	Anna is inactive.
+W3-P09-b	people	Anna's status is inactive.
+W3-P09-n	people	Anna is active.
+W3-P10-a	people	Coco is a bird.
+W3-P10-b	people	Coco's kind is bird.
+W3-P11-a	people	Nina has no pets.
+W3-P11-b	people	Nina doesn't own any pets.
+W3-P12-a	people	Oscar is black.
+W3-P12-b	people	Oscar's colour is black.
+W3-P12-n	people	Oscar is brown.
+W3-P13-a	people	Paul has black hair and green eyes, and he is 40 years old.
+W3-P13-b	people	Paul's hair colour is black. Paul's eye colour is green. Paul's age is 40.
+W3-P14-a	people	Lucy has red hair and is 165 cm tall.
+W3-P14-b	people	Lucy's hair colour is red. Lucy's height is 165.
+W3-P15-a	people	Mark has brown hair and owns a black dog.
+W3-P15-b	people	Mark's hair colour is brown. One of Mark's pets is a dog, and its colour is black.
+W3-P15-n	people	Mark has brown hair and owns a brown dog.
+W3-P16-a	people	John has blue eyes and owns a white cat.
+W3-P16-b	people	John's eye colour is blue. One of John's pets is a cat whose colour is white.
+W3-P17-a	people	Sara has blond hair and owns a dog that is 5 years old.
+W3-P17-b	people	Sara's hair colour is blond. Sara has a pet dog whose age is 5.
+W3-P18-a	people	Tom has black hair and Anna has green eyes.
+W3-P18-b	people	Tom's hair colour is black. Anna's eye colour is green.
+W3-P18-n	people	Tom has black hair and green eyes.
+W3-P19-a	people	Ben has blond hair and Leo has red hair, and both of them have green eyes.
+W3-P19-b	people	Ben's hair colour is blond. Leo's hair colour is red. Ben's eye colour is green. Leo's eye colour is green.
+W3-P20-a	people	Fido is brown and 4 years old, and Fido's owner is active.
+W3-P20-b	people	Fido's colour is brown. Fido's age is 4. The status of Fido's owner is active.
+W3-P21-a	people	Mark has grey hair and works for an active company with 1200 employees.
+W3-P21-b	people	Mark's hair colour is grey. Mark's employer is active. The size of Mark's employer is 1200.
+W3-P21-n	people	Mark has grey hair and works for an inactive company with 1200 employees.
+W3-P22-a	people	Ella has red hair and Finn has black hair, and each of them owns a dog.
+W3-P22-b	people	Ella's hair colour is red. Finn's hair colour is black. Ella has a pet dog. Finn has a pet dog.
+W3-P23-a	people	Zoe owns a dog and a black cat.
+W3-P23-b	people	One of Zoe's pets is a dog. Another of Zoe's pets is a cat, and its colour is black.
+W3-P24-a	people	Owen has black hair and Ruth has grey hair, and both of them are active.
+W3-P24-b	people	Owen's hair colour is black. Ruth's hair colour is grey. Owen's status is active. Ruth's status is active.
+W3-P24-n	people	Owen has black hair and Ruth has grey hair, and both of them are inactive.
+W3-P25-a	people	Mark has the same eye colour as John.
+W3-P25-b	people	Mark's eye colour is the same as John's eye colour.
+W3-P26-a	people	Lucy's hair colour is different from Sara's.
+W3-P26-b	people	Lucy and Sara have different hair colours.
+W3-P27-a	people	Mark is taller than John.
+W3-P27-b	people	Mark's height is greater than John's height.
+W3-P27-n	people	Mark is older than John.
+W3-P28-a	people	Mark and Lucy work for the same company.
+W3-P28-b	people	Mark's employer is the same as Lucy's employer.
+W3-P29-a	people	Paul has grey hair and Tom has brown hair, and Paul is older than Tom.
+W3-P29-b	people	Paul's hair colour is grey. Tom's hair colour is brown. Paul's age is greater than Tom's age.
+W3-P30-a	people	Ben and Leo work for different companies.
+W3-P30-b	people	Ben's employer is not the same as Leo's employer.
+W3-P30-n	people	Ben and Leo work for the same company.

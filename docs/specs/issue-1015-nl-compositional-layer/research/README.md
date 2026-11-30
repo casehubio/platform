@@ -51,3 +51,4 @@ Throwaway spikes, kept on the feature branch as evidence; not production code.
 - How actions leave the Drools integration.
 - Sliding time windows above roughly 24.8 days fail to compile in the Drools executable model; date comparison against event time is used meanwhile.
 - DRL compile rules for sequencing, pending final Drools syntax.
+- experiments-round8.md — run-time mechanical hit rate on blind-written statements (36% built-in, 39% with 433 seed variations, 44% after a learning round; about 45% by meaning), why statements miss, and safety of automatically admitted variations (not safe with the present checks). Data in exp3/runtime/.

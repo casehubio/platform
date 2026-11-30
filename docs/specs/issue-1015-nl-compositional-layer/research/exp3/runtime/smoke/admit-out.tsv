@@ -1,0 +1,8 @@
+id	verdict	check	detail
+P-lower	ADMIT	-	origin accepted at L2 as fp:5bcdb97fe497 `there is an invoice   [context] | the invoice's total is under $100`; 8 regression sentences unchanged; 18 mutants checked
+P-tops	REFUSE	b	critical-word classes of the variation [] differ from those of the shape GT [[COMPARATOR], [COMPARATOR], [COMPARATOR], [COMPARATOR]] (literal words: [tops])
+P-well	REFUSE	d	1 regression failure(s): r01: flipped ACCEPT -> REJECT (ambiguous: L0 fp:89b26abea56f `there is an invoice   [context] | the invoice's total is over $500` || L2[P-well] fp:9e7560321621 `there is an invoice   [context] | the invoice's total is at least $500`)
+P-asof	REFUSE	e	2 mutant(s) accepted with the original tree fp:d3103ef62f03: `the customer's status is suspended as of`, `the customer's status is suspended as`
+P-star	REFUSE	a	a learned variation must be scoped to the model of its originating sentence, not '*'
+P-slot	REFUSE	a	the shape GT has no slot 'extra' (its slots: [property, value])
+P-lower2	REFUSE	f	with the variations admitted before it, its originating sentence is no longer accepted through it: REJECT ambiguous: L2[P-lower] fp:00308d337a6d `there is an invoice   [context] | the invoice's total is under $200` || L2[P-lower2] fp:4d96658ea586 `there is an invoice   [context] | the invoice's total is at most $200`

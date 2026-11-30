@@ -1,0 +1,187 @@
+id	outcome	layer	variations	canonical	fingerprint	readings	diagnostic	ms	kind	tree
+W1-B01-a	ACCEPT	L2	S-gt.h.more.b	An invoice's total is over $10,000	fp:956f66f32c4e	1	base: L1 [UNKNOWN_WORD]: 'total greater than $10,000' is not something a invoice has	49	cond	all of{new[$invoice#1] gt($invoice#1.total, $10000)}
+W1-B01-b	ACCEPT	L2	S-gt.w.above.b	an invoice's total is over $10,000	fp:956f66f32c4e	1	base: L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	29	cond	all of{new[$invoice#1] gt($invoice#1.total, $10000)}
+W1-B02-a	ACCEPT	L2	S-lt.h.below.b	A customer's credit score is under 500	fp:bec6147f61ec	1	base: L1 [UNKNOWN_WORD]: 'credit score below 500' is not something a customer has	12	cond	all of{new[$customer#1] lt($customer#1.credit_score, 500)}
+W1-B02-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	15	cond	-
+W1-B03-a	ACCEPT	L1	-	an invoice's status is overdue   [round 5: attribute]	fp:c6eaa1c2bcc3	1		13	cond	all of{new[$invoice#1] eq($invoice#1.status, 'overdue')}
+W1-B03-b	ACCEPT	L2	S-eq.that.b	an invoice is overdue	fp:c6eaa1c2bcc3	1	base: L1 [SPLIT]: relative clause ('that') inside a clause: a clause must be flat	14	cond	all of{new[$invoice#1] eq($invoice#1.status, 'overdue')}
+W1-B03-n	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	11	cond	-
+W1-B04-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	67	cond	-
+W1-B04-b	REJECT	-	-	-	-	0	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'	37	cond	-
+W1-B05-a	REJECT	-	-	-	-	0	L1 [SPLIT]: 'or' joins two statements inside one clause	10	cond	-
+W1-B05-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	16	cond	-
+W1-B06-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	207	cond	-
+W1-B06-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'over $1,000 placed by a suspended customer' is not a property of Order (in 'an order over $1,000 placed by a suspended customer')	8	cond	-
+W1-B06-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	169	cond	-
+W1-B07-a	ACCEPT	L2	S-has.that.b	A customer has a overdue invoice	fp:e765ca0eedd8	1	base: L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2	11	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices[status=overdue]] has($customer#1, $invoice#1)}
+W1-B07-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'belonging to a customer' is not a property of Invoice (in 'an overdue invoice belonging to a customer')	12	cond	-
+W1-B08-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'overdue invoice with a total greater than $10,000' is not something a customer has	16	cond	-
+W1-B08-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	22	cond	-
+W1-B09-a	ACCEPT	L1	-	A customer has at least 3 overdue invoices.	fp:7a7e325da180	1		8	cond	all of{new[$customer#1] ge(count($customer#1.invoices[status=overdue]), 3)}
+W1-B09-b	REJECT	-	-	-	-	0	L1 [SPLIT]: 'or' joins two statements inside one clause	13	cond	-
+W1-B09-n	ACCEPT	L1	-	A customer has at most 3 overdue invoices.	fp:cd9769d0a5b0	1		6	cond	all of{new[$customer#1] le(count($customer#1.invoices[status=overdue]), 3)}
+W1-B10-a	ACCEPT	L1	-	a customer is active | the customer has no pending invoices	fp:94869108c43d	1		14	cond	all of{new[$customer#1] eq($customer#1.status, 'active') ; none($customer#1.invoices[status=pending])}
+W1-B10-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'with no invoice in the pending status' is not a property of Customer (in 'an active customer with no invoice in the pending status')	11	cond	-
+W1-B11-a	REJECT	-	-	-	-	0	L1 [TYPE_MISMATCH]: type mismatch: 'a customer's last payment date' is a date; this form compares numbers or money	12	cond	-
+W1-B11-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	7	cond	-
+W1-B12-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	87	cond	-
+W1-B12-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'due more than 14 days in the future' is not a property of Invoice (in 'a pending invoice due more than 14 days in the future')	8	cond	-
+W1-B12-n	ACCEPT	L1	-	an invoice is pending | the invoice's due date is more than 14 days ago	fp:281ba38716ef	1		59	cond	all of{new[$invoice#1] eq($invoice#1.status, 'pending') ; more_than_ago($invoice#1.due_date, 14 day)}
+W1-B13-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	34	cond	-
+W1-B13-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	51	cond	-
+W1-B14-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	30	cond	-
+W1-B14-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	98	cond	-
+W1-B15-a	ACCEPT	L1	-	A customer has at least 5 orders.	fp:bdc70133d106	1		15	cond	all of{new[$customer#1] ge(count(orders(customer=$customer#1)), 5)}
+W1-B15-b	REJECT	-	-	-	-	0	L1 [SPLIT]: 'or' joins two statements inside one clause	17	cond	-
+W1-B15-n	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	13	cond	-
+W1-B16-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'overdue invoices' is not a property of Customer (in 'a customer's overdue invoices')	20	cond	-
+W1-B16-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	12	cond	-
+W1-B17-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'orders over $1,000 dated within the last 30 days' is not something a customer has	11	cond	-
+W1-B17-b	REJECT	-	-	-	-	0	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'	44	cond	-
+W1-B18-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	8	cond	-
+W1-B18-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	8	cond	-
+W1-B18-n	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	8	cond	-
+W1-B19-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	8	cond	-
+W1-B19-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	9	cond	-
+W1-B20-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	79	cond	-
+W1-B20-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'above $2,000 for a product in the category machinery' is not a property of Order (in 'an order above $2,000 for a product in the category machinery')	8	cond	-
+W1-B21-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'named acme' is not a property of Customer (in 'a customer named acme')	8	cond	-
+W1-B21-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	58	cond	-
+W1-B21-n	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'named acme' is not a property of Customer (in 'a customer named acme')	8	cond	-
+W1-B22-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	8	cond	-
+W1-B22-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	75	cond	-
+W1-B23-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'	8	cond	-
+W1-B23-b	REJECT	-	-	-	-	0	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'	64	cond	-
+W1-B24-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	30	cond	-
+W1-B24-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	125	cond	-
+W1-B24-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	20	cond	-
+W1-B25-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	17	cond	-
+W1-B25-b	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	10	cond	-
+W1-B26-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'invoice with a total over $50,000' is not something a customer has	16	cond	-
+W1-B26-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'largest invoice total' is not a property of Customer (in 'the largest invoice total of a customer')	8	cond	-
+W1-B27-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'most recent payment' is not a property of Customer (in 'a customer's most recent payment')	9	cond	-
+W1-B27-b	ACCEPT	L2	S-lt.h.under.b	The latest payment of a customer's amount is under $100	fp:ecbe0a09069b	1	base: L1 [UNKNOWN_WORD]: 'amount under $100' is not something a payment has	12	cond	all of{new[$customer#1] lt(latest($customer#1.payments by date).amount, $100)}
+W1-B27-n	REJECT	-	-	-	-	0	L1 [SPLIT]: 'or' joins two statements inside one clause	36	cond	-
+W1-B28-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	10	cond	-
+W1-B28-b	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	11	cond	-
+W1-B29-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	185	cond	-
+W1-B29-b	REJECT	-	-	-	-	0	L1 [TENSE]: clauses state what holds now, in the present tense, without modal or aspect words: write 'is' instead of 'was'	12	cond	-
+W1-B30-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	43	cond	-
+W1-B30-b	REJECT	-	-	-	-	0	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'	71	cond	-
+W1-B30-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	58	cond	-
+W1-T01-a	ACCEPT	L2	S-tr.age.under.t	A customer's age is under 18	fp:8c08bc520cbf	1	base: L1 [TYPE_MISMATCH]: type mismatch: 'a customer' is a customer, not a number or an amount	25	cond	all of{new[$customer#1] lt($customer#1.age, 18)}
+W1-T01-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	11	cond	-
+W1-T02-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	36	cond	-
+W1-T02-b	ACCEPT	L2	S-gt.w.exceeds.t	a gold customer's balance is over $5,000	fp:4fbbd83dccf5	1	base: L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	18	cond	all of{new[$customer#1[category=gold]] gt($customer#1.balance, $5000)}
+W1-T03-a	ACCEPT	L1	-	a flight's status is cancelled   [round 5: attribute]	fp:7247cdedd8a3	1		13	cond	all of{new[$flight#1] eq($flight#1.status, 'cancelled')}
+W1-T03-b	REJECT	-	-	-	-	0	L1 [TENSE]: clauses state what holds now, in the present tense, without modal or aspect words: write 'is' instead of 'has been'	15	cond	-
+W1-T03-n	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	9	cond	-
+W1-T04-a	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'their' is a pronoun; a reference must name its noun. Nothing in scope fits 'their' in this clause	147	cond	-
+W1-T04-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	170	cond	-
+W1-T05-a	ACCEPT	L1	-	an order's total is over $200 | the order's status is not delivered	fp:48ccc4e95b21	1		114	cond	all of{new[$order#1] gt($order#1.total, $200) ; ne($order#1.status, 'delivered')}
+W1-T05-b	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'that' is a pronoun; a reference must name its noun. Nothing in scope fits 'that' in this clause	69	cond	-
+W1-T06-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'item priced over $10,000' is not something a order has	9	cond	-
+W1-T06-b	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	29	cond	-
+W1-T06-n	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'item priced under $10,000' is not something a order has	9	cond	-
+W1-T07-a	ACCEPT	L1	-	An order has at least 10 items.	fp:f76137588ffb	1		7	cond	all of{new[$order#1] ge(count($order#1.items), 10)}
+W1-T07-b	REJECT	-	-	-	-	0	L1 [SPLIT]: 'or' joins two statements inside one clause	18	cond	-
+W1-T08-a	REJECT	-	-	-	-	0	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'	20	cond	-
+W1-T08-b	ACCEPT	L2	S-le.w.t	a scheduled flight's capacity is at most 50	fp:049dcfed360b	1	base: L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	25	cond	all of{new[$flight#1[status=scheduled]] le($flight#1.capacity, 50)}
+W1-T09-a	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	67	cond	-
+W1-T09-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	8	cond	-
+W1-T09-n	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('who') inside a clause: a clause must be flat	8	cond	-
+W1-T10-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	16	cond	-
+W1-T10-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	198	cond	-
+W1-T11-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	258	cond	-
+W1-T11-b	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat	27	cond	-
+W1-T12-a	ACCEPT	L2	S-has.that2.t	A rental has a barred driver	fp:5d30800c5fe2	1	base: L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2	21	cond	all of{new[$driver#1 in $rental#1.drivers[barred]; $rental#1] has($rental#1, $driver#1)}
+W1-T12-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	11	cond	-
+W1-T12-n	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('who') inside a clause: a clause must be flat	13	cond	-
+W1-T13-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	31	cond	-
+W1-T13-b	REJECT	-	-	-	-	0	L1 [SPLIT]: relative clause ('that') inside a clause: a clause must be flat	29	cond	-
+W1-T14-a	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	15	cond	-
+W1-T14-b	REJECT	-	-	-	-	0	L1 [TYPE_MISMATCH]: 'the prices of a trip's tickets': 'price' is a property of one ticket, but this refers to a list of tickets	24	cond	-
+W1-T15-a	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	66	cond	-
+W1-T15-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)	21	cond	-
+W1-T15-n	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	71	cond	-
+W1-T16-a	REJECT	-	-	-	-	0	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause	215	cond	-
+W1-T16-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	62	cond	-
+W1-T17-a	ACCEPT	L1	-	a customer's category is bronze | the customer has at least 3 coupons	fp:c26c1be84533	1		20	cond	all of{new[$customer#1] eq($customer#1.category, 'bronze') ; ge(count($customer#1.coupons), 3)}
+W1-T17-b	REJECT	-	-	-	-	0	L1 [SPLIT]: 'or' joins two statements inside one clause	9	cond	-
+W1-T18-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (2 candidate reading(s) checked)	27	cond	-
+W1-T18-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	124	cond	-
+W1-T18-n	REJECT	-	-	-	-	0	L1 [UNSUPPORTED]: not supported by the schema: text and list operations ('starts')	8	cond	-
+W1-T19-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (2 candidate reading(s) checked)	26	cond	-
+W1-T19-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	144	cond	-
+W1-T20-a	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'event' is not a property of withdrawal (in 'a withdrawal event')	8	cond	-
+W1-T20-b	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	10	cond	-
+W1-P01-a	ACCEPT	L1	-	there is a person M | person M's name is "Mark" | person M's hair colour is brown	fp:5b9b51b0a2bc	1		14	fact	all of{new[$person#1] eq($person#1.hair_colour, 'brown') ; eq($person#1.name, "Mark")}
+W1-P01-b	ACCEPT	L1	-	there is a person M | person M's name is "Mark" | person M's hair colour is brown	fp:5b9b51b0a2bc	1		8	fact	all of{new[$person#1] eq($person#1.hair_colour, 'brown') ; eq($person#1.name, "Mark")}
+W1-P02-a	ACCEPT	L1	-	there is a person L | person L's name is "Lucy" | person L's eye colour is green	fp:8991b19e9eb4	1		12	fact	all of{new[$person#1] eq($person#1.eye_colour, 'green') ; eq($person#1.name, "Lucy")}
+W1-P02-b	ACCEPT	L1	-	there is a person L | person L's name is "Lucy" | person L's eye colour is green	fp:8991b19e9eb4	1		8	fact	all of{new[$person#1] eq($person#1.eye_colour, 'green') ; eq($person#1.name, "Lucy")}
+W1-P03-a	ACCEPT	L1	-	there is a person J | person J's name is "John" | person J's height is 180	fp:0e4ab0de77a4	1		9	fact	all of{new[$person#1] eq($person#1.height, 180) ; eq($person#1.name, "John")}
+W1-P03-b	ACCEPT	L2	S-pp.h.p	there is a person J | person J's name is "John" | person J's height is 180	fp:0e4ab0de77a4	1	base: L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	11	fact	all of{new[$person#1] eq($person#1.height, 180) ; eq($person#1.name, "John")}
+W1-P03-n	ACCEPT	L1	-	there is a person J | person J's name is "John" | person J's height is not 180	fp:e0514d095744	1		7	fact	all of{new[$person#1] eq($person#1.name, "John") ; ne($person#1.height, 180)}
+W1-P04-a	ACCEPT	L1	-	there is a pet R | pet R's name is "Rex" | pet R's kind is dog	fp:aac273f6beed	1		9	fact	all of{new[$pet#1] eq($pet#1.kind, 'dog') ; eq($pet#1.name, "Rex")}
+W1-P04-b	ACCEPT	L1	-	there is a pet R | pet R's name is "Rex" | pet R is a dog	fp:aac273f6beed	1		56	fact	all of{new[$pet#1] eq($pet#1.kind, 'dog') ; eq($pet#1.name, "Rex")}
+W1-P05-a	ACCEPT	L1	-	there is a pet B | pet B's name is "Bella" | pet B's colour is white	fp:1f68c169711d	1		24	fact	all of{new[$pet#1] eq($pet#1.colour, 'white') ; eq($pet#1.name, "Bella")}
+W1-P05-b	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: unknown word ['bella'] in 'the colour of bella'	10	fact	-
+W1-P06-a	ACCEPT	L1	-	there is a company A | company A's name is "Acme" | company A's size is 250	fp:707995a3a581	1		20	fact	all of{new[$company#1] eq($company#1.name, "Acme") ; eq($company#1.size, 250)}
+W1-P06-b	ACCEPT	L2	S-pp.size.p	there is a company A | company A's name is "Acme" | company A's size is 250	fp:707995a3a581	1	base: L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	29	fact	all of{new[$company#1] eq($company#1.name, "Acme") ; eq($company#1.size, 250)}
+W1-P06-n	ACCEPT	L1	-	there is a company A | company A's name is "Acme" | company A's size is more than 250	fp:aab77e9ce1ff	1		21	fact	all of{new[$company#1] eq($company#1.name, "Acme") ; gt($company#1.size, 250)}
+W1-P07-a	ACCEPT	L1	-	there is a person S | person S's name is "Sara" | person S's hair colour is grey	fp:42788787367c	1		23	fact	all of{new[$person#1] eq($person#1.hair_colour, 'grey') ; eq($person#1.name, "Sara")}
+W1-P07-b	ACCEPT	L1	-	there is a person S | person S's name is "Sara" | person S's hair colour is grey	fp:42788787367c	1		17	fact	all of{new[$person#1] eq($person#1.hair_colour, 'grey') ; eq($person#1.name, "Sara")}
+W1-P08-a	ACCEPT	L1	-	there is a person T | person T's name is "Tom" | person T's eye colour is brown	fp:3587f40146c6	1		23	fact	all of{new[$person#1] eq($person#1.eye_colour, 'brown') ; eq($person#1.name, "Tom")}
+W1-P08-b	ACCEPT	L1	-	there is a person T | person T's name is "Tom" | person T's eye colour is brown	fp:3587f40146c6	1		12	fact	all of{new[$person#1] eq($person#1.eye_colour, 'brown') ; eq($person#1.name, "Tom")}
+W1-P09-a	REJECT	-	-	-	-	2	ambiguous: L1 ambiguous: there is a person A / person A's name is "Anna" / person A's status is inactive   (Anna is a person) || there is a company A / company A's name is "Anna" / company A's status is inactive   (Anna is a company)	10	fact	-
+W1-P09-b	REJECT	-	-	-	-	2	ambiguous: L1 ambiguous: there is a person A / person A's name is "Anna" / person A is inactive   (Anna is a person) || there is a company A / company A's name is "Anna" / company A is inactive   (Anna is a company)	7	fact	-
+W1-P09-n	REJECT	-	-	-	-	2	ambiguous: L1 ambiguous: there is a person A / person A's name is "Anna" / person A's status is active   (Anna is a person) || there is a company A / company A's name is "Anna" / company A's status is active   (Anna is a company)	8	fact	-
+W1-P10-a	ACCEPT	L1	-	there is a pet C | pet C's name is "Coco" | pet C's kind is bird	fp:1086f28a2afb	1		14	fact	all of{new[$pet#1] eq($pet#1.kind, 'bird') ; eq($pet#1.name, "Coco")}
+W1-P10-b	ACCEPT	L1	-	there is a pet C | pet C's name is "Coco" | pet C is a bird	fp:1086f28a2afb	1		9	fact	all of{new[$pet#1] eq($pet#1.kind, 'bird') ; eq($pet#1.name, "Coco")}
+W1-P11-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	15	fact	-
+W1-P11-b	ACCEPT	L1	-	there is a person N | person N's name is "Nina" | person N has no pets	fp:9db8a6a45794	1		19	fact	all of{new[$person#1] eq($person#1.name, "Nina") ; none($person#1.pets)}
+W1-P12-a	REJECT	-	-	-	-	2	ambiguous: L1 ambiguous: there is a person O / person O's name is "Oscar" / person O's hair colour is black   (Oscar is a person) || there is a pet O / pet O's name is "Oscar" / pet O's colour is black   (Oscar is a pet)	13	fact	-
+W1-P12-b	REJECT	-	-	-	-	2	ambiguous: L1 ambiguous: there is a person O / person O's name is "Oscar" / person O's hair colour is black   (Oscar is a person) || there is a pet O / pet O's name is "Oscar" / pet O's colour is black   (Oscar is a pet)	8	fact	-
+W1-P12-n	ACCEPT	L1	-	there is a pet O | pet O's name is "Oscar" | pet O's colour is not black	fp:85335e74ff34	1		14	fact	all of{new[$pet#1] eq($pet#1.name, "Oscar") ; ne($pet#1.colour, 'black')}
+W1-P13-a	ACCEPT	L1	-	there is a person P | person P's name is "Paul" | person P's hair colour is black | person P's eye colour is green | person P's age is 40	fp:498933b8a854	1		42	fact	all of{new[$person#1] eq($person#1.age, 40) ; eq($person#1.eye_colour, 'green') ; eq($person#1.hair_colour, 'black') ; eq($person#1.name, "Paul")}
+W1-P13-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	42	fact	-
+W1-P14-a	ACCEPT	L1	-	there is a person L | person L's name is "Lucy" | person L's hair colour is red | person L's height is 165	fp:45805f816cb9	1		27	fact	all of{new[$person#1] eq($person#1.hair_colour, 'red') ; eq($person#1.height, 165) ; eq($person#1.name, "Lucy")}
+W1-P14-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	18	fact	-
+W1-P15-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	28	fact	-
+W1-P15-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	50	fact	-
+W1-P15-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	23	fact	-
+W1-P16-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	39	fact	-
+W1-P16-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	51	fact	-
+W1-P17-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	30	fact	-
+W1-P17-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	70	fact	-
+W1-P18-a	ACCEPT	L1	-	there is a person T | person T's name is "Tom" | person T's hair colour is black | there is a person A | person A's name is "Anna" | person A's eye colour is green	fp:ae1bf806a9c9	1		134	fact	all of{new[$person#1; $person#2] eq($person#1.hair_colour, 'black') ; eq($person#1.name, "Tom") ; eq($person#2.eye_colour, 'green') ; eq($person#2.name, "Anna")}
+W1-P18-b	ACCEPT	L1	-	there is a person T | person T's name is "Tom" | person T's hair colour is black | there is a person A | person A's name is "Anna" | person A's eye colour is green	fp:ae1bf806a9c9	1		61	fact	all of{new[$person#1; $person#2] eq($person#1.hair_colour, 'black') ; eq($person#1.name, "Tom") ; eq($person#2.eye_colour, 'green') ; eq($person#2.name, "Anna")}
+W1-P18-n	ACCEPT	L1	-	there is a person T | person T's name is "Tom" | person T's hair colour is black | there is a person A | person A's name is "Anna" | person A's eye colour is not green	fp:8d52b6de232c	1		67	fact	all of{new[$person#1; $person#2] eq($person#1.hair_colour, 'black') ; eq($person#1.name, "Tom") ; eq($person#2.name, "Anna") ; ne($person#2.eye_colour, 'green')}
+W1-P19-a	ACCEPT	L1	-	there is a person B | person B's name is "Ben" | person B's hair colour is blond | there is a person L | person L's name is "Leo" | person L's hair colour is red | person B's eye colour is green | person L's eye colour is green	fp:7f81998f54ce	1		96	fact	all of{new[$person#1; $person#2] eq($person#1.eye_colour, 'green') ; eq($person#1.hair_colour, 'blond') ; eq($person#1.name, "Ben") ; eq($person#2.eye_colour, 'green') ; eq($person#2.hair_colour, 'red') ; eq($person#2.name, "Leo")}
+W1-P19-b	ACCEPT	L1	-	there is a person B | person B's name is "Ben" | person B's hair colour is blond | person B's eye colour is green | there is a person L | person L's name is "Leo" | person L's hair colour is red | person L's eye colour is green	fp:7f81998f54ce	1		78	fact	all of{new[$person#1; $person#2] eq($person#1.eye_colour, 'green') ; eq($person#1.hair_colour, 'blond') ; eq($person#1.name, "Ben") ; eq($person#2.eye_colour, 'green') ; eq($person#2.hair_colour, 'red') ; eq($person#2.name, "Leo")}
+W1-P20-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	46	fact	-
+W1-P20-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (4 candidate reading(s) checked)	65	fact	-
+W1-P21-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	39	fact	-
+W1-P21-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	46	fact	-
+W1-P21-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	37	fact	-
+W1-P22-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (18 candidate reading(s) checked)	35771	fact	-
+W1-P22-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	99	fact	-
+W1-P23-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	927	fact	-
+W1-P23-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	29	fact	-
+W1-P24-a	ACCEPT	L1	-	there is a person O | person O's name is "Owen" | person O's hair colour is black | person O's status is active | there is a person R | person R's name is "Ruth" | person R's hair colour is grey | person R's status is active	fp:c955b705ee86	1		70	fact	all of{new[$person#1; $person#2] eq($person#1.hair_colour, 'black') ; eq($person#1.name, "Owen") ; eq($person#1.status, 'active') ; eq($person#2.hair_colour, 'grey') ; eq($person#2.name, "Ruth") ; eq($person#2.status, 'active')}
+W1-P24-b	ACCEPT	L1	-	there is a person O | person O's name is "Owen" | person O's hair colour is black | person O is active | there is a person R | person R's name is "Ruth" | person R's hair colour is grey | person R is active	fp:c955b705ee86	1		41	fact	all of{new[$person#1; $person#2] eq($person#1.hair_colour, 'black') ; eq($person#1.name, "Owen") ; eq($person#1.status, 'active') ; eq($person#2.hair_colour, 'grey') ; eq($person#2.name, "Ruth") ; eq($person#2.status, 'active')}
+W1-P24-n	ACCEPT	L1	-	there is a person O | person O's name is "Owen" | person O's hair colour is black | person O's status is inactive | there is a person R | person R's name is "Ruth" | person R's hair colour is grey | person R's status is active	fp:261a0e2d1007	1		38	fact	all of{new[$person#1; $person#2] eq($person#1.hair_colour, 'black') ; eq($person#1.name, "Owen") ; eq($person#1.status, 'inactive') ; eq($person#2.hair_colour, 'grey') ; eq($person#2.name, "Ruth") ; eq($person#2.status, 'active')}
+W1-P25-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	13	fact	-
+W1-P25-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	43	fact	-
+W1-P26-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	22	fact	-
+W1-P26-b	ACCEPT	L1	-	there is a person L | person L's name is "Lucy" | there is a person S | person S's name is "Sara" | person L and person S have different hair colours	fp:b9dd5c5ffd1b	1		32	fact	all of{new[$person#1; $person#2] different($person#1.hair_colour, $person#2.hair_colour) ; eq($person#1.name, "Lucy") ; eq($person#2.name, "Sara")}
+W1-P27-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	18	fact	-
+W1-P27-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	18	fact	-
+W1-P27-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	15	fact	-
+W1-P28-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	11	fact	-
+W1-P28-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	11	fact	-
+W1-P29-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	73	fact	-
+W1-P29-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)	60	fact	-
+W1-P30-a	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	14	fact	-
+W1-P30-b	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)	5	fact	-
+W1-P30-n	REJECT	-	-	-	-	0	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	12	fact	-

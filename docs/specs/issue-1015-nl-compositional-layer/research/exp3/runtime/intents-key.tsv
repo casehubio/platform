@@ -1,0 +1,80 @@
+B01	billing	an invoice's total is over $10,000	cond
+B02	billing	a customer's credit score is under 500	cond
+B03	billing	an invoice is overdue	cond
+B04	billing	an invoice's total is at least $1,000 | the invoice is not paid	cond
+B05	billing	an account's balance is at most $100	cond
+B06	billing	an order's amount is over $1,000 | the order's customer is suspended	cond
+B07	billing	a customer has an overdue invoice	cond
+B08	billing	a customer has an overdue invoice | the invoice's total is over $10,000	cond
+B09	billing	a customer has at least 3 overdue invoices	cond
+B10	billing	a customer is active | the customer has no pending invoices	cond
+B11	billing	a customer's last payment date is more than 90 days ago	cond
+B12	billing	an invoice is pending | the invoice's due date is more than 14 days away	cond
+B13	billing	a customer has an invoice | the customer has a payment | the payment's date is after the invoice's due date	cond
+B14	billing	a customer has an overdue invoice | the customer has had no payment in 60 days	cond
+B15	billing	a customer has at least 5 orders	cond
+B16	billing	there is a customer | the sum of the overdue invoice totals of the customer is over $20,000	cond
+B17	billing	there is a customer | the number of orders of the customer with amount over $1,000 in the last 30 days is at least 3	cond
+B18	billing	a customer has an order A | the customer has an order B | order A and order B have the same product	cond
+B19	billing	a customer has a payment A | the customer has a payment B | payment A and payment B have the same amount	cond
+B20	billing	an order's amount is over $2,000 | the order's product's category is "machinery"	cond
+B21	billing	a customer's name is "Acme" | the customer is suspended	cond
+B22	billing	an invoice becomes paid	cond
+B23	billing	an account's balance rises above $10,000	cond
+B24	billing	a customer's credit score drops below 500 | the customer is active	cond
+B25	billing	a customer is active | the number of orders of the customer with amount over $200 is 0	cond
+B26	billing	there is a customer | the highest invoice total of the customer is over $50,000	cond
+B27	billing	there is a customer | the amount of the most recent payment of the customer is under $100	cond
+B28	billing	there is a customer A | there is a customer B | customer A and customer B have the same name	cond
+B29	billing	an invoice's due date is more than 30 days ago | the invoice is not paid	cond
+B30	billing	a customer has an invoice | the customer has a payment | the payment's amount is at least the invoice's total	cond
+T01	travel	a customer's age is under 18	cond
+T02	travel	a customer is gold | the customer's balance is over $5,000	cond
+T03	travel	a flight is cancelled	cond
+T04	travel	there is a customer | the customer's balance is over the customer's credit limit	cond
+T05	travel	an order's total is over $200 | the order is not delivered	cond
+T06	travel	an order has an item | the item's price is over $10,000	cond
+T07	travel	an order has at least 10 items	cond
+T08	travel	a flight is scheduled | the flight's capacity is at most 50	cond
+T09	travel	a flight has a passenger | the customer is gold	cond
+T10	travel	there is a flight | the flight's origin's country is not the flight's destination's country	cond
+T11	travel	a rental is open | the rental's end date is more than 3 days ago	cond
+T12	travel	a rental has a driver | the driver is barred	cond
+T13	travel	a rental is reserved | the rental has a driver | the driver is not qualified	cond
+T14	travel	there is a trip | the sum of the ticket prices of the trip is over $3,000	cond
+T15	travel	there is a rental | the rental's pickup branch is not the rental's return branch	cond
+T16	travel	there is a car | the car's odometer is over the car's service mileage	cond
+T17	travel	a customer is bronze | the customer has at least 3 coupons	cond
+T18	travel	a customer has a trip A | the customer has a trip B | trip B's start date is on or before trip A's end date	cond
+T19	travel	a customer has a flight A | the customer has a flight B | the destination of flight A is the origin of flight B	cond
+T20	travel	a withdrawal occurs | the withdrawal's amount is over $1,000	cond
+P01	people	Mark has brown hair	fact
+P02	people	Lucy has green eyes	fact
+P03	people	John's height is 180	fact
+P04	people	Rex's kind is dog	fact
+P05	people	Bella is white	fact
+P06	people	Acme's size is 250	fact
+P07	people	Sara has grey hair	fact
+P08	people	Tom has brown eyes	fact
+P09	people	there is a person A | person A's name is "Anna" | person A is inactive	fact
+P10	people	Coco's kind is bird	fact
+P11	people	Nina has no pets	fact
+P12	people	Oscar's colour is black	fact
+P13	people	Paul has black hair, his eyes are green and his age is 40	fact
+P14	people	Lucy has red hair and her height is 165	fact
+P15	people	Mark has brown hair. He has a pet dog. The dog is black.	fact
+P16	people	John has blue eyes. He has a pet cat. The cat is white.	fact
+P17	people	Sara has blond hair. She has a pet dog. The dog's age is 5.	fact
+P18	people	Tom has black hair and Anna has green eyes	fact
+P19	people	Ben has blond hair and Leo has red hair. They both have green eyes.	fact
+P20	people	Fido is brown, his age is 4 and his owner is active	fact
+P21	people	Mark has grey hair, his employer is active and his employer's size is 1200	fact
+P22	people	Ella has red hair and Finn has black hair. Each of them has a dog.	fact
+P23	people	Zoe has a dog and a cat. The cat is black.	fact
+P24	people	Owen has black hair and Ruth has grey hair. They are active.	fact
+P25	people	Mark and John have the same eye colour	fact
+P26	people	Lucy and Sara have different hair colours	fact
+P27	people	Mark's height is over John's height	fact
+P28	people	Mark and Lucy have the same employer	fact
+P29	people	Paul has grey hair, Tom has brown hair and Paul's age is over Tom's age	fact
+P30	people	Ben and Leo have different employers	fact

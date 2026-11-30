@@ -1,0 +1,102 @@
+L001	DECLINE-FORMAT	two clauses (NE delivered + GT total) and tense "has not been"
+L004	VARIATION	LB-L004-1
+L006	DECLINE-FORMAT	two clauses (HAS item + GT item price); "one of" form
+L009	DECLINE-FORMAT	"Some" is a QUANTIFIER and "their" a pronoun; needs closed equivalence some=a and pronoun handling
+L013	DECLINE-FORMAT	several clauses joined by "and" plus relative clause
+L018	DECLINE-FORMAT	tense "has been" (TENSE) plus relative clause; two clauses
+L021	VARIATION	LB-L004-1 (same variation, silver)
+L023	DECLINE-FORMAT	compound "all of:" / ";" item whose segments are individually canonical; fails at item level, not a wording gap; needs L1 item handling
+L025	DECLINE-FORMAT	relative clause with negated state; two clauses
+L033	DECLINE-FORMAT	two clauses: HAS driver plus NE barred
+L038	DECLINE-FORMAT	"Some" quantifier plus relative clause; two clauses
+L041	DECLINE-FORMAT	"or more" (CONNECTIVE) and number word "three"; needs closed equivalence "N or more" = at least N and number words
+L050	DECLINE-FORMAT	event plus amount condition = two clauses; clause splitting
+L051	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L052	DECLINE-FORMAT	ordinals first/second, negated comparator "no later than", two clauses
+L058	VARIATION	LB-L058-1
+L059	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L061	DECLINE-FORMAT	compound ";" item, segments canonical; item-level failure, not a wording gap
+L067	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L080	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L083	VARIATION	LB-L083-1
+L087	VARIATION	LB-L087-1
+L094	DECLINE-FORMAT	compound ";" item, segments canonical; item-level failure, not a wording gap
+L098	DECLINE-FORMAT	"Some" quantifier is critical; needs closed equivalence some=a (meaning: rental has a barred driver)
+L099	DECLINE-FORMAT	two clauses plus negated comparator "no later than"; clause splitting
+L106	VARIATION	LB-L106-1
+L109	DECLINE-FORMAT	"or fewer" plus two clauses; needs closed equivalence and clause splitting
+L112	DECLINE-FORMAT	"Some" quantifier is critical; needs closed equivalence some=a
+L113	DECLINE-FORMAT	"or more" plus number word; needs closed equivalences
+L114	DECLINE-FORMAT	multiple clauses (two HAS plus ON_OR_BEFORE); clause splitting
+L117	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L126	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L128	DECLINE-FORMAT	relative clause "that has not been delivered": two clauses plus tense
+L129	DECLINE-FORMAT	"add up to" contains BOUNDARY word "up", so check b would refuse; needs a closed equivalence "add up to" = sum is
+L131	DECLINE-FORMAT	compound "all of:" / ";" item; also "not after" is a negated comparator
+L134	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L135	DECLINE-FORMAT	relative clause and "place where" paraphrase of origin/destination equality; clause splitting
+L136	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L138	DECLINE-FORMAT	"one country ... another" paraphrase of origin country differs from destination country; two clauses
+L141	DECLINE-FORMAT	relative clause, "another", pronoun; multiple clauses
+L145	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L146	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L152	VARIATION	LB-L152-1
+L153	DECLINE-FORMAT	"or less" plus two clauses; needs closed equivalence and clause splitting
+L157	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L160	DECLINE-FORMAT	two clauses (HAS item + GT item cost)
+L161	DECLINE-FORMAT	compound ";" item, segments canonical; item-level failure, not a wording gap
+L162	DECLINE-FORMAT	relative clause, negative adjective "unqualified" (no NEGATION word), two clauses
+L164	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L174	DECLINE-FORMAT	two clauses: HAS driver plus NE barred
+L183	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L184	DECLINE-FORMAT	multiple clauses (two HAS plus BEFORE); clause splitting
+L185	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L186	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L189	DECLINE-FORMAT	"different from" (COMPARATOR+BOUNDARY) cannot be NE; nested origin/destination country path; needs closed equivalence "different from" = is not
+L192	DECLINE-FORMAT	relative clause, "another", pronoun; multiple clauses
+L203	VARIATION	LB-L203-1
+L210	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L211	DECLINE-FORMAT	two clauses joined by "and"
+L212	DECLINE-FORMAT	two clauses plus tense "was"
+L213	VARIATION	LB-L213-1
+L214	DECLINE-FORMAT	event plus amount condition = two clauses; clause splitting
+L215	DECLINE-FORMAT	leading "For a flight," plus comma, pronoun and nested country paths; clause splitting
+L216	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L220	DECLINE-FORMAT	"and" inside the property pair adds CONNECTIVE and NE has no such wording; needs clause splitting or a closed equivalence
+L223	DECLINE-FORMAT	two clauses plus "in the past" (not an AGO_GT wording)
+L227	VARIATION	LB-L227-1
+L233	VARIATION	LB-L233-1
+L237	DECLINE-AMBIGUOUS	state (balance over limit) vs change (crossing it); property unspecified; pronoun and tense
+L239	DECLINE-FORMAT	"or more" plus aggregate; needs closed equivalence "N or more" = at least N
+L241	DECLINE-FORMAT	"differs from" has BOUNDARY class, NE has NEGATION; needs closed equivalence "differs from" = is not
+L244	DECLINE-FORMAT	event plus amount condition = two clauses; "event" is not a property word
+L245	DECLINE-FORMAT	two clauses (open + date more than 3 days after end date) plus pronoun
+L249	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L250	DECLINE-FORMAT	"contains", number word and "or more"; needs closed equivalences
+L255	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L259	VARIATION	LB-L259-1
+L260	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L263	DECLINE-FORMAT	two clauses (HAS item + GT item price)
+L264	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L266	DECLINE-FORMAT	relative clause "whose", number word "three", "in the past"; two clauses
+L275	DECLINE-FORMAT	compound ";" item, segments canonical; item-level failure, not a wording gap
+L278	DECLINE-FORMAT	"For some" quantifier plus comma and negated "not the same"; needs equivalence and clause splitting
+L279	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L287	DECLINE-FORMAT	"starts" verb, "one ... the other", two clauses
+L289	DECLINE-AMBIGUOUS	"has passed" is a state (odometer over service mileage) or a change (crossing it); also "Some" and pronoun
+L294	DECLINE-FORMAT	two property paths via airports, "in different countries"; needs clause splitting and a new equivalence
+L299	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L306	DECLINE-FORMAT	two clauses (HAS item + GT item price); "priced"
+L309	DECLINE-FORMAT	"is different from" (COMPARATOR+BOUNDARY) cannot be NE; needs closed equivalence "different from" = is not
+L311	VARIATION	LB-L311-1
+L315	DECLINE-FORMAT	two clauses (HAS item + LT item price); "priced"
+L324	DECLINE-AMBIGUOUS	"has gone past" is a state (odometer over service mileage) or a change (crossing it); pronoun
+L328	DECLINE-FORMAT	relative/"where" clause, two flights, multiple clauses; clause splitting
+L331	DECLINE-FORMAT	relative clause "whose": two clauses
+L345	DECLINE-FORMAT	two clauses joined by "and"
+L347	DECLINE-FORMAT	relative clause with negation; two clauses
+L352	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L359	DECLINE-FORMAT	compound ";" item, segments canonical; item-level failure, not a wording gap
+L367	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap
+L371	DECLINE-FORMAT	multiple clauses (two HAS plus EQ of destination and origin); clause splitting
+L372	DECLINE-FORMAT	compound "all of:" / ";" item, segments canonical; item-level failure, not a wording gap

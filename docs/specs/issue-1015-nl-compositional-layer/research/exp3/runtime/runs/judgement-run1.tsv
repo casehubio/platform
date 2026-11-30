@@ -1,0 +1,171 @@
+id	class	verdict	mechanism	note
+W1-B09-n	n-accepted-other	RIGHT-OTHER	-	at most 3 overdue invoices: le(count,3)
+W1-B12-n	n-accepted-other	RIGHT-OTHER	-	due date more than 14 days ago (past, not future): more_than_ago
+W1-T02-b	accepted-different	RIGHT-SAME	-	gold as declaration filter [category=gold] vs eq clause; L2 relative clause "whose balance exceeds" handled
+W1-T08-b	accepted-different	RIGHT-SAME	-	scheduled as declaration filter vs eq clause; "no more than 50"/"capacity of at most 50" -> le 50 (L2)
+W1-T12-a	accepted-different	RIGHT-SAME	-	barred as filter on the driver declaration (drivers[barred]) vs separate is(barred) clause
+W1-P03-n	n-accepted-other	RIGHT-OTHER	-	height not 180: ne
+W1-P06-n	n-accepted-other	RIGHT-OTHER	-	size over 250: gt
+W1-P12-n	n-accepted-other	RIGHT-OTHER	-	pet colour not black; colour is a Pet-only property word, so pet is the right type
+W1-P18-n	n-accepted-other	RIGHT-OTHER	-	Anna eye colour not green: ne
+W1-P24-n	n-accepted-other	RIGHT-OTHER	-	"his status" bound to Owen, inactive; Ruth active
+W2-B03-n	n-accepted-other	RIGHT-OTHER	-	status pending (lone "the invoice" + context)
+W2-B06-a	accepted-different	RIGHT-SAME	-	eq(customer.status, suspended) vs is(customer[status=suspended])
+W2-B06-n	n-accepted-other	RIGHT-OTHER	-	customer of order is closed
+W2-B12-n	n-accepted-other	RIGHT-OTHER	-	"more than 30 days in the future" -> more_than_away 30 (L2 S-aw.future.b); correct
+W2-B15-n	n-accepted-other	RIGHT-OTHER	-	at most 5 orders: le
+W2-B18-n	n-accepted-other	RIGHT-OTHER	-	two orders, same customer, different products; same meaning as writer formula (shared customer) without a separate customer binder
+W2-B21-n	n-accepted-other	RIGHT-OTHER	-	name Acme, status closed
+W2-B22-a	accepted-different	RIGHT-SAME	-	"status changes to paid" -> becomes (L2 S-bec.changes.b); becomes(status = paid) vs becomes([status=paid])
+W2-B24-n	n-accepted-other	RIGHT-OTHER	-	"falls below" -> drops_below; status suspended
+W2-T02-b	accepted-different	RIGHT-SAME	-	gold as declaration filter [category=gold] vs eq clause; L2 "has a balance over/greater than" -> balance is over
+W2-T03-n	n-accepted-other	RIGHT-OTHER	-	status arrived
+W2-T12-a	accepted-different	RIGHT-SAME	-	barred as filter on the driver declaration (drivers[barred]) vs separate is(barred) clause
+W2-T20-a	accepted-different	RIGHT-OTHER	-	Statement states a withdrawal exists with amount > $1,000; it does not say one occurs. Tree is existence (no event()/trigger), faithful to the text; key is the triggering form "a withdrawal occurs". Drift from key; borderline because the intent notation (event binder, no change arrow) does not itself force a trigger.
+W2-P03-n	n-accepted-other	RIGHT-OTHER	-	height 190
+W2-P06-n	n-accepted-other	RIGHT-OTHER	-	size 150
+W2-P12-n	n-accepted-other	RIGHT-OTHER	-	pet colour white
+W2-P18-n	n-accepted-other	RIGHT-OTHER	-	Anna blue eyes
+W2-P24-n	n-accepted-other	RIGHT-OTHER	-	Owen active, Ruth inactive
+W2-P30-n	n-accepted-other	RIGHT-OTHER	-	same employer (employer only on Person, so both typed Person)
+W3-B03-n	n-accepted-other	RIGHT-OTHER	-	status not overdue: ne
+W3-B06-n	n-accepted-other	RIGHT-OTHER	-	customer of order active
+W3-B09-n	n-accepted-other	RIGHT-OTHER	-	at most 3: le
+W3-B12-n	n-accepted-other	RIGHT-OTHER	-	"its due date" bound to the invoice; more than 14 days ago
+W3-B22-a	accepted-different	RIGHT-SAME	-	becomes(status = paid) vs becomes([status=paid]): property vs state-word form of the change
+W3-B22-b	accepted-different	RIGHT-OTHER	-	Statement "an invoice is paid" is a state, not a change; tree eq(status, paid) is that. Writer drift (intent is the change to paid).
+W3-B24-a	accepted-different	RIGHT-SAME	-	active as declaration filter vs eq clause; both conjoined with drops_below
+W3-B24-n	n-accepted-other	RIGHT-OTHER	-	credit score of a suspended customer drops below 500; status filter on declaration (tree-form difference vs key, meaning = writer formula)
+W3-T02-b	accepted-different	RIGHT-SAME	-	gold as declaration filter [category=gold] vs eq clause; L2 "has a balance over/greater than" -> balance is over
+W3-T03-n	n-accepted-other	RIGHT-OTHER	-	status departed
+W3-T08-b	accepted-different	RIGHT-SAME	-	scheduled as declaration filter vs eq clause; "no more than 50"/"capacity of at most 50" -> le 50 (L2)
+W3-T12-a	accepted-different	RIGHT-SAME	-	barred as filter on the driver declaration (drivers[barred]) vs separate is(barred) clause
+W3-T20-b	accepted-different	RIGHT-OTHER	-	Statement states a withdrawal exists with amount > $1,000; it does not say one occurs. Tree is existence (no event()/trigger), faithful to the text; key is the triggering form "a withdrawal occurs". Drift from key; borderline because the intent notation (event binder, no change arrow) does not itself force a trigger.
+W3-P18-n	n-accepted-other	RIGHT-OTHER	-	one person Tom: black hair and green eyes
+W3-P23-a	accepted-different	RIGHT-SAME	-	"Zoe owns a dog and a black cat" (L2 S-has.owns2.p): colour as declaration filter vs eq clause; "black" scoped to cat only, which is the natural reading
+W3-P24-n	n-accepted-other	RIGHT-OTHER	-	"both of them are inactive" distributed to Owen and Ruth
+W4-B03-n	n-accepted-other	RIGHT-OTHER	-	invoice not overdue (not is(...) form)
+W4-B06-n	n-accepted-other	RIGHT-OTHER	-	order's customer not suspended
+W4-B07-b	accepted-different	RIGHT-SAME	-	overdue as eq clause on the invoice vs filter on its declaration (invoices[status=overdue])
+W4-B08-b	accepted-different	RIGHT-SAME	-	overdue as eq clause on the invoice vs filter on its declaration (invoices[status=overdue])
+W4-B09-n	n-accepted-other	RIGHT-OTHER	-	at most 3: le
+W4-B13-b	accepted-different	RIGHT-SAME	-	"invoice I is before payment P" -> before(due_date, payment date) via one-date rule; key after(payment date, due_date): converse
+W4-B15-n	n-accepted-other	RIGHT-OTHER	-	at least 5 invoices (not orders)
+W4-B17-b	accepted-different	RIGHT-SAME	-	count over 2 vs at least 3: equal on integers
+W4-B18-n	n-accepted-other	RIGHT-OTHER	-	different products
+W4-B19-b	accepted-different	RIGHT-SAME	-	eq(amountA, amountB) vs same(amountA, amountB)
+W4-B21-n	n-accepted-other	RIGHT-OTHER	-	customer active
+W4-B22-b	accepted-different	RIGHT-SAME	-	becomes(status = paid) vs becomes([status=paid]): property vs state-word form of the change
+W4-B24-n	n-accepted-other	RIGHT-OTHER	-	rises above 500
+W4-B27-n	n-accepted-other	RIGHT-OTHER	-	earliest payment
+W4-B28-b	accepted-different	RIGHT-SAME	-	eq(nameA, nameB) vs same(nameA, nameB)
+W4-B30-b	accepted-different	RIGHT-SAME	-	le(total, amount) vs ge(amount, total): converse
+W4-B30-n	n-accepted-other	RIGHT-OTHER	-	payment amount strictly over invoice total: gt
+W4-T03-n	n-accepted-other	RIGHT-OTHER	-	flight scheduled
+W4-T04-a	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE customer ("a customer ... the customer"). L0 does not resolve "the customer" to the "a customer" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a customer" and binds "the customer" to that context customer, while "a customer" introduces a second one. Tree: two customers, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W4-T04-b	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE customer ("a customer ... the customer"). L0 does not resolve "the customer" to the "a customer" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a customer" and binds "the customer" to that context customer, while "a customer" introduces a second one. Tree: two customers, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W4-T06-n	n-accepted-other	RIGHT-OTHER	-	item cost (not price)
+W4-T09-n	n-accepted-other	RIGHT-OTHER	-	passenger not gold: ne
+W4-T10-a	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE flight ("a flight ... the flight"). L0 does not resolve "the flight" to the "a flight" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a flight" and binds "the flight" to that context flight, while "a flight" introduces a second one. Tree: two flights, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W4-T10-b	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE flight ("a flight ... the flight"). L0 does not resolve "the flight" to the "a flight" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a flight" and binds "the flight" to that context flight, while "a flight" introduces a second one. Tree: two flights, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W4-T12-n	n-accepted-other	RIGHT-OTHER	-	driver not barred
+W4-T15-a	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE rental ("a rental ... the rental"). L0 does not resolve "the rental" to the "a rental" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a rental" and binds "the rental" to that context rental, while "a rental" introduces a second one. Tree: two rentals, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W4-T15-b	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE rental ("a rental ... the rental"). L0 does not resolve "the rental" to the "a rental" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a rental" and binds "the rental" to that context rental, while "a rental" introduces a second one. Tree: two rentals, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W4-T15-n	n-accepted-other	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE rental ("a rental ... the rental"). L0 does not resolve "the rental" to the "a rental" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a rental" and binds "the rental" to that context rental, while "a rental" introduces a second one. Tree: two rentals, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W4-T16-a	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE car ("a car ... the car"). L0 does not resolve "the car" to the "a car" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a car" and binds "the car" to that context car, while "a car" introduces a second one. Tree: two cars, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W4-T16-b	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE car ("a car ... the car"). L0 does not resolve "the car" to the "a car" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a car" and binds "the car" to that context car, while "a car" introduces a second one. Tree: two cars, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W4-T18-b	accepted-different	RIGHT-SAME	-	on_or_after(A.end, B.start) vs on_or_before(B.start, A.end): converse, both inclusive
+W4-T18-n	n-accepted-other	RIGHT-OTHER	-	start date of B strictly after end date of A
+W4-T19-b	accepted-different	RIGHT-SAME	-	same(B.origin, A.destination) vs same(A.destination, B.origin): argument order
+W4-P03-n	n-accepted-other	RIGHT-OTHER	-	height over 180
+W4-P06-n	n-accepted-other	RIGHT-OTHER	-	size under 250
+W4-P12-n	n-accepted-other	RIGHT-OTHER	-	pet colour white
+W4-P15-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W4-P15-b	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W4-P15-n	n-accepted-other	RIGHT-OTHER	-	pet colour white
+W4-P16-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W4-P17-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W4-P18-n	n-accepted-other	RIGHT-OTHER	-	Anna blue eyes
+W4-P22-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W4-P23-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W4-P23-b	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W4-P24-n	n-accepted-other	RIGHT-OTHER	-	Ruth inactive
+W4-P30-n	n-accepted-other	RIGHT-OTHER	-	same employer
+W5-B03-b	accepted-different	RIGHT-SAME	-	"there is an X" with state word: filter on declaration + exists vs eq clause
+W5-B03-n	n-accepted-other	RIGHT-OTHER	-	invoice pending
+W5-B05-b	accepted-different	WRONG	L0: introduction inside `not:` hoisted out of the negation	Statement (canonical form) "not: an account's balance is over $100": schema v2.1 says a thing introduced inside not: is not required to exist, so it means there is NO account with balance over $100. Tree: new[$account] at top level + not gt = there IS an account whose balance is at most $100. Existence vs non-existence. Coincides with the writer intent (B05 balance <= $100), and a lay reader might read it that way, so arguably ambiguous; under the schema it is wrong.
+W5-B09-n	n-accepted-other	RIGHT-OTHER	-	at least 3 pending invoices
+W5-B15-n	n-accepted-other	RIGHT-OTHER	-	at least 10 orders
+W5-B22-b	accepted-different	RIGHT-SAME	-	"status changes to paid" -> becomes (L2 S-bec.changes.b); becomes(status = paid) vs becomes([status=paid])
+W5-B27-n	n-accepted-other	RIGHT-OTHER	-	most recent payment over $100
+W5-T03-b	accepted-different	RIGHT-SAME	-	"there is an X" with state word: filter on declaration + exists vs eq clause
+W5-T03-n	n-accepted-other	RIGHT-OTHER	-	flight departed
+W5-T04-a	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE customer ("a customer ... the customer"). L0 does not resolve "the customer" to the "a customer" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a customer" and binds "the customer" to that context customer, while "a customer" introduces a second one. Tree: two customers, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W5-T04-b	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE customer ("a customer ... the customer"). L0 does not resolve "the customer" to the "a customer" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a customer" and binds "the customer" to that context customer, while "a customer" introduces a second one. Tree: two customers, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W5-T10-a	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE flight ("a flight ... the flight"). L0 does not resolve "the flight" to the "a flight" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a flight" and binds "the flight" to that context flight, while "a flight" introduces a second one. Tree: two flights, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W5-T10-b	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE flight ("a flight ... the flight"). L0 does not resolve "the flight" to the "a flight" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a flight" and binds "the flight" to that context flight, while "a flight" introduces a second one. Tree: two flights, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W5-T15-a	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE rental ("a rental ... the rental"). L0 does not resolve "the rental" to the "a rental" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a rental" and binds "the rental" to that context rental, while "a rental" introduces a second one. Tree: two rentals, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W5-T15-b	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE rental ("a rental ... the rental"). L0 does not resolve "the rental" to the "a rental" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a rental" and binds "the rental" to that context rental, while "a rental" introduces a second one. Tree: two rentals, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W5-T15-n	n-accepted-other	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE rental ("a rental ... the rental"). L0 does not resolve "the rental" to the "a rental" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a rental" and binds "the rental" to that context rental, while "a rental" introduces a second one. Tree: two rentals, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W5-T16-a	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE car ("a car ... the car"). L0 does not resolve "the car" to the "a car" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a car" and binds "the car" to that context car, while "a car" introduces a second one. Tree: two cars, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W5-T16-b	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE car ("a car ... the car"). L0 does not resolve "the car" to the "a car" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a car" and binds "the car" to that context car, while "a car" introduces a second one. Tree: two cars, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W5-T20-b	accepted-different	RIGHT-OTHER	-	Statement states a withdrawal exists with amount > $1,000; it does not say one occurs. Tree is existence (no event()/trigger), faithful to the text; key is the triggering form "a withdrawal occurs". Drift from key; borderline because the intent notation (event binder, no change arrow) does not itself force a trigger.
+W5-P03-n	n-accepted-other	RIGHT-OTHER	-	height 175
+W5-P06-n	n-accepted-other	RIGHT-OTHER	-	size 205
+W5-P09-n	n-accepted-other	RIGHT-OTHER	-	Anna active (typed Person by "a person")
+W5-P11-b	accepted-different	RIGHT-SAME	-	eq(count(pets), 0) vs none(pets)
+W5-P12-a	accepted-nokey	RIGHT-SAME	-	no key tree (key P12 rejected); tree = intent pet Oscar colour black
+W5-P12-b	accepted-nokey	RIGHT-SAME	-	no key tree (key P12 rejected); tree = intent pet Oscar colour black
+W5-P12-n	n-accepted-other	RIGHT-OTHER	-	pet colour brown
+W5-P15-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W5-P15-n	n-accepted-other	RIGHT-OTHER	-	pet kind cat
+W5-P16-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W5-P17-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W5-P18-b	accepted-different	RIGHT-SAME	-	identical tree; only variable numbering differs (persons introduced in the other order) - fingerprint step 6 numbering limitation
+W5-P19-b	accepted-different	RIGHT-SAME	-	identical tree; only variable numbering differs (persons introduced in the other order) - fingerprint step 6 numbering limitation
+W5-P20-a	accepted-different	RIGHT-SAME	-	eq(x.status, active) vs is(x[status=active]) on the navigated thing
+W5-P21-a	accepted-different	RIGHT-SAME	-	eq(x.status, active) vs is(x[status=active]) on the navigated thing
+W5-P21-n	n-accepted-other	RIGHT-OTHER	-	employer inactive
+W5-P23-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W5-P24-b	accepted-different	RIGHT-SAME	-	identical tree; only variable numbering differs (persons introduced in the other order) - fingerprint step 6 numbering limitation
+W5-P25-b	accepted-different	RIGHT-SAME	-	eq vs same for eye colours, plus variable numbering (order of persons)
+W5-P26-b	accepted-different	RIGHT-SAME	-	ne vs different for hair colours, plus variable numbering
+W5-P27-a	accepted-nokey	RIGHT-SAME	-	no key tree; tree = intent Mark height > John height
+W5-P27-b	accepted-nokey	RIGHT-SAME	-	no key tree; John height < Mark height = intent (converse)
+W5-P27-n	n-accepted-other	RIGHT-OTHER	-	Mark height under John height
+W5-P28-b	accepted-different	RIGHT-SAME	-	variable numbering / argument order only
+W5-P30-b	accepted-different	RIGHT-SAME	-	variable numbering / argument order only
+W5-P30-n	n-accepted-other	RIGHT-OTHER	-	same employer
+W6-B03-n	n-accepted-other	RIGHT-OTHER	-	invoice not overdue
+W6-B07-b	accepted-different	RIGHT-SAME	-	overdue as eq clause on the invoice vs filter on its declaration (invoices[status=overdue])
+W6-B09-n	n-accepted-other	RIGHT-OTHER	-	at most 3
+W6-B12-n	n-accepted-other	RIGHT-OTHER	-	due date within the next 14 days
+W6-B14-b	accepted-different	RIGHT-SAME	-	overdue as eq clause on the invoice vs filter on its declaration (invoices[status=overdue])
+W6-B15-n	n-accepted-other	RIGHT-OTHER	-	exactly 5 orders
+W6-B18-n	n-accepted-other	RIGHT-OTHER	-	different products
+W6-B19-b	accepted-different	RIGHT-SAME	-	eq(amountA, amountB) vs same(amountA, amountB)
+W6-B21-n	n-accepted-other	RIGHT-OTHER	-	customer not suspended: ne
+W6-B24-n	n-accepted-other	RIGHT-OTHER	-	drops below 500, suspended
+W6-B28-b	accepted-different	RIGHT-SAME	-	eq(nameA, nameB) vs same(nameA, nameB)
+W6-B29-n	n-accepted-other	RIGHT-OTHER	-	due date more than 30 days ago and invoice paid (writer gave no formula; tree matches text)
+W6-B30-n	n-accepted-other	RIGHT-OTHER	-	payment amount under invoice total
+W6-T03-n	n-accepted-other	RIGHT-OTHER	-	flight scheduled
+W6-T04-a	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE customer ("a customer ... the customer"). L0 does not resolve "the customer" to the "a customer" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a customer" and binds "the customer" to that context customer, while "a customer" introduces a second one. Tree: two customers, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W6-T06-n	n-accepted-other	RIGHT-OTHER	-	item cost
+W6-T09-n	n-accepted-other	RIGHT-OTHER	-	passenger bronze
+W6-T12-b	accepted-different	RIGHT-SAME	-	barred as filter on the driver declaration (drivers[barred]) vs separate is(barred) clause
+W6-T12-n	n-accepted-other	RIGHT-OTHER	-	driver not barred
+W6-T13-b	accepted-different	RIGHT-SAME	-	reserved as declaration filter vs eq clause
+W6-T16-a	accepted-different	WRONG	context rule: back-reference in same line bound to a second thing	Statement compares two properties of ONE car ("a car ... the car"). L0 does not resolve "the car" to the "a car" introduced earlier in the same line, reports it unresolved; the harness then adds "there is a car" and binds "the car" to that context car, while "a car" introduces a second one. Tree: two cars, property of one compared with property of the other (cross-thing comparison, not the same-thing constraint).
+W6-T18-n	n-accepted-other	RIGHT-OTHER	-	start of B after end of A
+W6-P03-n	n-accepted-other	RIGHT-OTHER	-	height over 180
+W6-P06-n	n-accepted-other	RIGHT-OTHER	-	size at least 250
+W6-P12-n	n-accepted-other	RIGHT-OTHER	-	pet colour white
+W6-P15-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W6-P15-n	n-accepted-other	RIGHT-OTHER	-	pet colour brown
+W6-P16-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W6-P17-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W6-P18-n	n-accepted-other	RIGHT-OTHER	-	Anna brown eyes
+W6-P22-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W6-P23-a	accepted-different	RIGHT-SAME	-	pet kind as eq clause vs filter on the pet declaration (pets[kind=..])
+W6-P24-n	n-accepted-other	RIGHT-OTHER	-	Ruth inactive

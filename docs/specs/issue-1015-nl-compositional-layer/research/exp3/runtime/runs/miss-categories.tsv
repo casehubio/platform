@@ -1,0 +1,662 @@
+id	model	variant	primary	secondary	mechanism	step	note
+W6-B01-b	billing	b	SEPARATOR	-	iii	1	
+W1-B02-b	billing	b	SOME	-	iv	2	
+W6-B02-b	billing	b	SEPARATOR	-	iii	1	
+W1-B03-n	billing	n	CMP-WORDING	-	iv	2	
+W1-B04-a	billing	a	REL	COORD	iii	7	has X and Y (elided has) + relative 'that is not paid'
+W1-B04-b	billing	b	REL	OR-CMP	iii	7	
+W2-B04-b	billing	b	OR-CMP	LEX	iv	5	'unpaid' negative adjective; '$1,000 or more'
+W3-B04-b	billing	b	WITH	OR-CMP,TENSE	iii	7	
+W4-B04-b	billing	b	SEPARATOR	-	iii	1	
+W5-B04-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B04-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W6-B04-b	billing	b	SEPARATOR	-	iii	1	
+W1-B05-a	billing	a	OR-CMP	-	iv	2	
+W1-B05-b	billing	b	SOME	-	iv	2	
+W2-B05-b	billing	b	OR-CMP	-	iv	2	
+W3-B05-a	billing	a	OR-CMP	-	iv	2	
+W6-B05-b	billing	b	SEPARATOR	-	iii	1	
+W1-B06-a	billing	a	ATTR-HAS	-	ii	8	'its customer has a status of suspended': has-attribute on a navigated thing
+W1-B06-b	billing	b	WITH	TENSE	iii	7	
+W1-B06-n	billing	n	ATTR-HAS	-	ii	8	as W1-B06-a
+W2-B06-b	billing	b	LEX	-	v	5	'the order is for more than $1,000' (thing stands for its amount)
+W3-B06-b	billing	b	WITH	LEX	iii	7	'places an order with an amount over'
+W4-B06-b	billing	b	SEPARATOR	-	iii	1	
+W5-B06-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B06-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W5-B06-n	billing	n	OUTLINE	SEPARATOR	iii	1	
+W6-B06-a	billing	a	SEPARATOR	-	iii	1	
+W6-B06-b	billing	b	SEPARATOR	-	iii	1	
+W6-B06-n	billing	n	SEPARATOR	-	iii	1	
+W1-B07-b	billing	b	WITH	-	iii	7	participle 'belonging to'
+W2-B07-a	billing	a	MEMBER	-	iii	7	
+W3-B07-b	billing	b	MEMBER	LEX	iii	7	
+W5-B07-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W1-B08-a	billing	a	WITH	-	iii	7	
+W1-B08-b	billing	b	REL	SOME	iii	7	'of some customer that is ... and whose'
+W2-B08-a	billing	a	MEMBER	-	iii	7	
+W2-B08-b	billing	b	WITH	-	iii	7	
+W3-B08-a	billing	a	WITH	-	iii	7	
+W3-B08-b	billing	b	MEMBER	-	iii	7	'one of the customer's invoices'
+W5-B08-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B08-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W6-B08-b	billing	b	SEPARATOR	-	iii	1	
+W1-B09-b	billing	b	WITH	OR-CMP	iii	7	
+W2-B09-a	billing	a	WITH-STATE	-	i	3	'has at least 3 invoices with status overdue' -> has at least 3 overdue invoices (one HAS_GE line)
+W2-B09-b	billing	b	MEMBER	OR-CMP,NUMWORD	iii	7	'Three or more of the customer's invoices are overdue'
+W2-B09-n	billing	n	WITH-STATE	-	i	3	as W2-B09-a
+W3-B09-b	billing	b	OR-CMP	-	iv	2	
+W6-B09-b	billing	b	SEPARATOR	-	iii	1	
+W1-B10-b	billing	b	WITH-STATE	LEX	i	5	'an active customer with no invoice in the pending status' -> an active customer has no pending invoices
+W2-B10-a	billing	a	WITH-STATE	-	i	3	'has no invoice with status pending' -> has no pending invoices
+W2-B10-b	billing	b	NONE-OF	PRON	i	4	'none of their invoices is pending'
+W3-B10-b	billing	b	NONE-OF	-	i	3	'none of the customer's invoices is pending' -> has no pending invoices (one line)
+W5-B10-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B10-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W6-B10-b	billing	b	SEPARATOR	-	iii	1	
+W1-B11-a	billing	a	CMP-WORDING	-	iv	2	
+W1-B11-b	billing	b	CMP-WORDING	LEX	iv	5	'most recent payment date' for 'last payment date'; 'lies'
+W2-B11-a	billing	a	CMP-WORDING	-	i	3	'more than 90 days have passed since D' -> 'D is more than 90 days ago'; classes {COMPARATOR,BOUNDARY} match AGO_GT
+W3-B11-b	billing	b	PARA	-	ix	residue	
+W6-B11-b	billing	b	SEPARATOR	-	iii	1	
+W1-B12-a	billing	a	CMP-WORDING	-	iv	2	
+W1-B12-b	billing	b	WITH	CMP-WORDING	iii	7	participle 'invoice due ...'; 'in the future'
+W2-B12-b	billing	b	COORD	-	iii	7	
+W3-B12-a	billing	a	CMP-WORDING	-	iv	2	
+W3-B12-b	billing	b	CMP-WORDING	-	iv	2	
+W4-B12-b	billing	b	SEPARATOR	-	iii	1	
+W4-B12-n	billing	n	SEPARATOR	-	iii	1	
+W5-B12-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B12-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W5-B12-n	billing	n	OUTLINE	SEPARATOR	iii	1	
+W6-B12-b	billing	b	SEPARATOR	-	iii	1	
+W1-B13-a	billing	a	REL	-	iii	7	'where the payment date is after ...'
+W1-B13-b	billing	b	MEMBER	WITH,SOME,CMP-WORDING,PRON	iii	7	'Some'; 'dated later than'; 'one of its invoices'
+W2-B13-a	billing	a	WITH	ATTR-HAS	iii	8	'A payment of the customer has a date after the due date of an invoice of the customer': two introductions by 'of', has-attribute
+W2-B13-b	billing	b	MEMBER	TENSE,CMP-WORDING,PRON	iii	7	'made a payment later than ... one of their invoices'
+W3-B13-a	billing	a	MEMBER	WITH	iii	7	
+W3-B13-b	billing	b	MEMBER	TENSE	iii	7	
+W5-B13-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B13-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W6-B13-b	billing	b	SEPARATOR	-	iii	1	
+W1-B14-a	billing	a	NONE-OF	-	i	3	'none of the customer's payments is dated within the last 60 days' -> has had no payment in 60 days
+W1-B14-b	billing	b	WITH	-	iii	7	'a customer with an overdue invoice and no payment in the last 60 days'
+W2-B14-a	billing	a	NONE-OF	-	i	3	as W1-B14-a
+W2-B14-b	billing	b	COORD	TENSE	iii	7	
+W3-B14-a	billing	a	COORD	TENSE	iii	7	
+W3-B14-b	billing	b	MEMBER	NONE-OF	iii	7	'one of the customer's invoices'; 'none of the customer's payments'
+W5-B14-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B14-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W1-B15-b	billing	b	WITH	OR-CMP,TENSE	iii	7	
+W1-B15-n	billing	n	CMP-WORDING	-	iv	2	'has fewer than 5' (schema lists as unsupported); = at most 4 by integer arithmetic
+W2-B15-b	billing	b	REL	OR-CMP	iii	7	
+W3-B15-b	billing	b	WITH	OR-CMP,TENSE	iii	7	
+W3-B15-n	billing	n	CMP-WORDING	-	iv	2	as W1-B15-n
+W6-B15-b	billing	b	SEPARATOR	-	iii	1	
+W1-B16-a	billing	a	AGG	-	v	5	
+W1-B16-b	billing	b	AGG	-	v	5	'overdue invoices add up to': Invoice has exactly one money property, so sum of totals is derivable from the model
+W2-B16-a	billing	a	AGG	-	v	5	'the sum of the totals of the customer's overdue invoices' (reordered aggregate)
+W2-B16-b	billing	b	AGG	-	v	5	as W1-B16-b
+W3-B16-a	billing	a	AGG	-	v	5	
+W3-B16-b	billing	b	AGG	-	v	5	as W1-B16-b
+W6-B16-a	billing	a	SEPARATOR	-	iii	1	
+W6-B16-b	billing	b	SEPARATOR	AGG	iii	5	
+W1-B17-a	billing	a	WITH	-	iii	7	
+W1-B17-b	billing	b	REL	WITH,OR-CMP,NUMWORD	iii	7	'orders that are over $1,000 and dated in ...' 'three or more'
+W2-B17-a	billing	a	WITH	-	iii	7	
+W2-B17-b	billing	b	OR-CMP	NUMWORD,TENSE,LEX	iv	5	'In the last 30 days, the customer placed three or more orders of more than $1,000 each'
+W3-B17-a	billing	a	WITH	TENSE	iii	7	'has placed at least 3 orders over $1,000 in the last 30 days'
+W3-B17-b	billing	b	REL	OR-CMP	iii	7	
+W5-B17-b	billing	b	WITH	-	iii	7	'has at least 3 orders with amount over $1,000 in the last 30 days' -> number of ... is at least 3
+W6-B17-a	billing	a	SEPARATOR	-	iii	1	
+W6-B17-b	billing	b	SEPARATOR	-	iii	1	
+W1-B18-a	billing	a	PAIR	-	ii	8	
+W1-B18-b	billing	b	PAIR	SOME,TENSE	ii	8	'Some customer has placed two separate orders for one product'
+W1-B18-n	billing	n	PAIR	-	ii	8	
+W2-B18-a	billing	a	PAIR	-	ii	8	'Order A and order B have the same customer and the same product': letters never introduced; shared customer as SAME
+W2-B18-b	billing	b	PAIR	TENSE	ii	8	
+W3-B18-a	billing	a	PAIR	-	ii	8	
+W3-B18-b	billing	b	PAIR	-	ii	8	
+W3-B18-n	billing	n	PAIR	-	ii	8	
+W5-B18-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B18-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W5-B18-n	billing	n	OUTLINE	SEPARATOR	iii	1	
+W1-B19-a	billing	a	PAIR	WITH	ii	8	
+W1-B19-b	billing	b	PAIR	WITH,SOME	ii	8	
+W2-B19-a	billing	a	PAIR	-	ii	8	'Payment A and payment B of the customer have the same amount': letters introduced inside the clause
+W2-B19-b	billing	b	PAIR	WITH	ii	8	
+W3-B19-a	billing	a	PAIR	WITH	ii	8	
+W3-B19-b	billing	b	PAIR	-	ii	8	'two of the customer's payments are for the same amount'
+W5-B19-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B19-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W1-B20-a	billing	a	COORD	LEX	iii	7	'An order is over $2,000' (thing for amount); 'its product is in the machinery category'
+W1-B20-b	billing	b	WITH	-	iii	7	
+W2-B20-b	billing	b	WITH	COORD,LEX	iii	7	'is for a product in the "machinery" category and exceeds'
+W3-B20-b	billing	b	WITH	-	iii	7	'an order of over $2,000 is for a product in the ... category'
+W4-B20-a	billing	a	SEPARATOR	-	iii	1	
+W4-B20-b	billing	b	SEPARATOR	-	iii	1	
+W5-B20-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B20-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W6-B20-a	billing	a	SEPARATOR	-	iii	1	
+W6-B20-b	billing	b	SEPARATOR	-	iii	1	
+W1-B21-a	billing	a	NAMEPROP	-	vi	5	
+W1-B21-b	billing	b	NAMEPROP	-	vi	5	'a customer called Acme'
+W1-B21-n	billing	n	NAMEPROP	-	vi	5	
+W2-B21-b	billing	b	NAMEPROP	-	vi	5	
+W3-B21-a	billing	a	NAMEPROP	-	vi	5	
+W3-B21-b	billing	b	COORD	LEX	iii	7	'has name "Acme" and status suspended'
+W3-B21-n	billing	n	NAMEPROP	-	vi	5	
+W4-B21-b	billing	b	SEPARATOR	-	iii	1	
+W5-B21-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B21-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W5-B21-n	billing	n	OUTLINE	SEPARATOR	iii	1	
+W1-B22-a	billing	a	TENSE	-	iv	2	
+W1-B22-b	billing	b	PARA	SOME,TENSE	ix	residue	
+W2-B22-b	billing	b	TENSE	-	iv	2	
+W1-B23-a	billing	a	TENSE	-	iv	2	
+W1-B23-b	billing	b	PARA	OR-CMP,TENSE	ix	residue	
+W2-B23-b	billing	b	TENSE	-	iv	2	
+W1-B24-a	billing	a	TENSE	-	iv	2	
+W1-B24-b	billing	b	COORD	TENSE,PRON	iii	7	'At this moment ... has dropped under 500, while their status is active'
+W1-B24-n	billing	n	TENSE	-	iv	2	
+W2-B24-b	billing	b	TENSE	PRON	iv	4	'their credit score has just dropped below 500'
+W4-B24-b	billing	b	SEPARATOR	-	iii	1	
+W5-B24-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B24-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W5-B24-n	billing	n	OUTLINE	SEPARATOR	iii	1	
+W1-B25-a	billing	a	WITH	COORD	iii	7	'is active and has no order over $200'
+W1-B25-b	billing	b	REL	WITH	iii	7	'with no order whose amount is more than $200'
+W2-B25-a	billing	a	NONE-OF	ATTR-HAS	i	8	'no order of the customer has an amount over $200' -> zero count with filter
+W2-B25-b	billing	b	WITH	COORD	iii	7	
+W3-B25-a	billing	a	WITH	COORD	iii	7	
+W3-B25-b	billing	b	NONE-OF	LEX	i	5	'none of the customer's orders is for more than $200'
+W4-B25-a	billing	a	SEPARATOR	-	iii	1	
+W4-B25-b	billing	b	SEPARATOR	-	iii	1	
+W5-B25-a	billing	a	OUTLINE	SEPARATOR,WITH	iii	7	
+W5-B25-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W6-B25-a	billing	a	SEPARATOR	-	iii	1	
+W6-B25-b	billing	b	SEPARATOR	-	iii	1	
+W1-B26-a	billing	a	WITH	-	iii	7	'has an invoice with a total over $50,000' (logically equal to highest total > $50,000 but a different tree)
+W1-B26-b	billing	b	AGG	-	v	5	
+W2-B26-b	billing	b	AGG	-	v	5	
+W3-B26-a	billing	a	AGG	-	v	5	
+W3-B26-b	billing	b	MEMBER	AGG	iii	7	
+W4-B26-b	billing	b	AGG	-	v	5	
+W5-B26-b	billing	b	AGG	-	v	5	
+W6-B26-a	billing	a	SEPARATOR	-	iii	1	
+W6-B26-b	billing	b	SEPARATOR	-	iii	1	schema selection form 'the invoice of the customer with the highest total' is valid
+W1-B27-a	billing	a	AGG	LEX	v	5	'a customer's most recent payment is for less than $100'
+W1-B27-n	billing	n	OR-CMP	AGG	iv	5	
+W2-B27-a	billing	a	AGG	-	v	5	
+W2-B27-b	billing	b	TENSE	AGG	iv	5	
+W2-B27-n	billing	n	AGG	-	v	5	
+W3-B27-a	billing	a	AGG	-	v	5	
+W3-B27-b	billing	b	TENSE	AGG	iv	5	
+W3-B27-n	billing	n	AGG	-	v	5	
+W5-B27-b	billing	b	ATTR-HAS	-	ii	8	'the most recent payment of a customer has an amount under $100': seeded has-form renders '<thing>'s amount', invalid after an of-phrase
+W6-B27-a	billing	a	SEPARATOR	-	iii	1	
+W6-B27-b	billing	b	SEPARATOR	ATTR-HAS	iii	8	as W5-B27-b, multi-sentence
+W6-B27-n	billing	n	SEPARATOR	-	iii	1	
+W1-B28-a	billing	a	PAIR	-	ii	8	
+W1-B28-b	billing	b	PAIR	REL	ii	8	'two different customers whose names match'
+W2-B28-b	billing	b	PAIR	-	ii	8	
+W3-B28-a	billing	a	PAIR	-	ii	8	
+W3-B28-b	billing	b	PAIR	SAME-AS	ii	8	'one customer's name is the same as another customer's name'
+W5-B28-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B28-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W1-B29-a	billing	a	COORD	CMP-WORDING	iii	7	'is more than 30 days past its due date and is not paid'
+W1-B29-b	billing	b	TENSE	LEX	iv	5	
+W2-B29-a	billing	a	CMP-WORDING	-	iv	2	
+W2-B29-b	billing	b	COORD	TENSE,LEX	iii	7	
+W3-B29-b	billing	b	CMP-WORDING	LEX,PRON	iv	5	
+W4-B29-b	billing	b	SEPARATOR	-	iii	1	
+W5-B29-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B29-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W6-B29-b	billing	b	SEPARATOR	-	iii	1	
+W1-B30-a	billing	a	REL	-	iii	7	'has an invoice and a payment where ...'
+W1-B30-b	billing	b	MEMBER	REL,SOME,OR-CMP,PRON	iii	7	
+W1-B30-n	billing	n	MEMBER	REL,SOME,PRON	iii	7	
+W2-B30-a	billing	a	WITH	ATTR-HAS,OR-CMP	iii	8	'A payment of the customer has an amount at least equal to the total of an invoice of the customer'
+W2-B30-b	billing	b	MEMBER	REL,OR-CMP,PRON	iii	7	
+W2-B30-n	billing	n	WITH	ATTR-HAS	iii	8	as W2-B30-a
+W3-B30-a	billing	a	MEMBER	REL	iii	7	
+W3-B30-b	billing	b	MEMBER	OR-CMP	iii	7	
+W3-B30-n	billing	n	MEMBER	REL	iii	7	
+W5-B30-a	billing	a	OUTLINE	SEPARATOR	iii	1	
+W5-B30-b	billing	b	OUTLINE	SEPARATOR	iii	1	
+W5-B30-n	billing	n	OUTLINE	SEPARATOR	iii	1	
+W6-B30-b	billing	b	SEPARATOR	-	iii	1	
+W4-P01-b	people	b	NAME-OF	-	iii	4	
+W6-P01-b	people	b	NAME-OF	-	iii	4	
+W4-P02-b	people	b	NAME-OF	-	iii	4	
+W6-P02-b	people	b	NAME-OF	-	iii	4	
+W3-P03-n	people	n	AMBIG	-	viii	residue	'John is 180 years old': Person and Pet both have age (n; the matcher is right)
+W4-P03-b	people	b	NAME-OF	-	iii	4	
+W5-P03-b	people	b	SEPARATOR	-	iii	1	
+W6-P03-b	people	b	NAME-OF	-	iii	4	
+W4-P04-b	people	b	NAME-OF	-	iii	4	
+W6-P04-b	people	b	NAME-OF	-	iii	4	
+W1-P05-b	people	b	NAME-OF	-	iii	4	
+W4-P05-b	people	b	NAME-OF	-	iii	4	
+W6-P05-b	people	b	NAME-OF	-	iii	4	
+W3-P06-a	people	a	MODEL-GAP	-	vi	residue	'Acme has 250 employees': literal reading is a count of the employees list, intent is size
+W3-P06-n	people	n	MODEL-GAP	-	vi	residue	as W3-P06-a
+W4-P06-b	people	b	NAME-OF	-	iii	4	
+W6-P06-b	people	b	NAME-OF	-	iii	4	
+W4-P07-b	people	b	NAME-OF	-	iii	4	
+W6-P07-b	people	b	NAME-OF	-	iii	4	
+W4-P08-b	people	b	NAME-OF	-	iii	4	
+W6-P08-b	people	b	NAME-OF	-	iii	4	
+W1-P09-a	people	a	AMBIG	-	viii	residue	
+W1-P09-b	people	b	AMBIG	-	viii	residue	
+W1-P09-n	people	n	AMBIG	-	viii	residue	
+W2-P09-a	people	a	AMBIG	-	viii	residue	
+W2-P09-b	people	b	AMBIG	-	viii	residue	
+W2-P09-n	people	n	AMBIG	-	viii	residue	
+W3-P09-a	people	a	AMBIG	-	viii	residue	
+W3-P09-b	people	b	AMBIG	-	viii	residue	
+W3-P09-n	people	n	AMBIG	-	viii	residue	
+W4-P09-a	people	a	AMBIG	-	viii	residue	
+W4-P09-b	people	b	NAME-OF	-	iii	4	
+W4-P09-n	people	n	AMBIG	-	viii	residue	
+W6-P09-a	people	a	AMBIG	-	viii	residue	
+W6-P09-b	people	b	NAME-OF	-	iii	4	
+W6-P09-n	people	n	AMBIG	-	viii	residue	
+W4-P10-b	people	b	NAME-OF	-	iii	4	
+W6-P10-b	people	b	NAME-OF	-	iii	4	
+W1-P11-a	people	a	LEX	-	iv	2	'pets list is empty' -> has no pets
+W2-P11-b	people	b	LEX	-	iv	2	'list of pets is empty' -> has no pets
+W3-P11-b	people	b	LEX	-	iv	2	'doesn't own any pets' (negative-polarity any; seeding limit 7)
+W4-P11-b	people	b	LEX	-	iv	2	as W2-P11-b
+W6-P11-b	people	b	NAME-OF	-	iii	4	
+W1-P12-a	people	a	L1-PROPWORD	-	vii	6	
+W1-P12-b	people	b	LEX	L1-PROPWORD	v	6	'is coloured black'; then L1 reads colour as hair colour
+W2-P12-a	people	a	L1-PROPWORD	-	vii	6	
+W2-P12-b	people	b	AMBIG	-	viii	residue	
+W3-P12-a	people	a	AMBIG	-	viii	residue	
+W3-P12-b	people	b	L1-PROPWORD	-	vii	6	
+W3-P12-n	people	n	AMBIG	-	viii	residue	
+W4-P12-a	people	a	L1-PROPWORD	-	vii	6	
+W4-P12-b	people	b	NAME-OF	-	iii	4	
+W6-P12-a	people	a	L1-PROPWORD	-	vii	6	
+W6-P12-b	people	b	NAME-OF	-	iii	4	
+W1-P13-b	people	b	COORD	-	iii	7	'has black hair and green eyes, and he is 40 years old': seeded age phrase does not compose with the elliptic coordination
+W2-P13-a	people	a	COORD	-	iii	7	
+W3-P13-a	people	a	COORD	-	iii	7	as W1-P13-b
+W4-P13-b	people	b	NAME-OF	-	iii	4	
+W6-P13-b	people	b	NAME-OF	-	iii	4	
+W1-P14-b	people	b	COORD	-	iii	7	
+W3-P14-a	people	a	COORD	-	iii	7	
+W4-P14-b	people	b	NAME-OF	-	iii	4	
+W6-P14-b	people	b	NAME-OF	-	iii	4	
+W1-P15-a	people	a	MEMBER	REL	iii	7	'One of Mark's pets is a dog that is black'
+W1-P15-b	people	b	MEMBER	-	iii	7	'One of his pets is a black dog'
+W1-P15-n	people	n	MEMBER	-	iii	7	'One of Mark's pets is a black cat'
+W2-P15-a	people	a	REL	-	iii	7	'He has a dog whose colour is black'
+W2-P15-b	people	b	MEMBER	-	iii	7	'one of his pets is a black dog'
+W2-P15-n	people	n	REL	-	iii	7	as W2-P15-a
+W3-P15-a	people	a	COORD	-	iii	7	'has brown hair and owns a black dog' ('owns' is seeded; the elided subject is the stop)
+W3-P15-b	people	b	MEMBER	-	iii	7	'One of Mark's pets is a dog, and its colour is black'
+W3-P15-n	people	n	COORD	-	iii	7	as W3-P15-a
+W5-P15-b	people	b	SEPARATOR	-	iii	1	'a person has the pet' inverse introduction; expected fine as separate lines
+W6-P15-b	people	b	SEPARATOR	NAME-OF	iii	4	'The hair colour of Mark'; 'The kind of the pet'
+W1-P16-a	people	a	MEMBER	REL	iii	7	as W1-P15-a
+W1-P16-b	people	b	MEMBER	-	iii	7	as W1-P15-b
+W2-P16-a	people	a	REL	-	iii	7	as W2-P15-a
+W2-P16-b	people	b	MEMBER	-	iii	7	as W2-P15-b
+W3-P16-a	people	a	COORD	-	iii	7	as W3-P15-a
+W3-P16-b	people	b	MEMBER	REL	iii	7	'One of John's pets is a cat whose colour is white'
+W4-P16-b	people	b	NAME-OF	-	iii	4	
+W5-P16-b	people	b	SEPARATOR	-	iii	1	as W5-P15-b
+W6-P16-b	people	b	SEPARATOR	NAME-OF	iii	4	as W6-P15-b
+W1-P17-a	people	a	MEMBER	WITH	iii	7	'One of Sara's pets is a dog aged 5'
+W1-P17-b	people	b	LEX	REF	v	5	'has a dog as a pet, and that dog is 5 years old'
+W2-P17-a	people	a	REL	-	iii	7	'She has a dog whose age is 5'
+W2-P17-b	people	b	MEMBER	WITH	iii	7	'one of her pets is a 5-year-old dog'
+W3-P17-a	people	a	REL	COORD	iii	7	'and owns a dog that is 5 years old'
+W3-P17-b	people	b	REL	-	iii	7	'Sara has a pet dog whose age is 5'
+W4-P17-b	people	b	NAME-OF	-	iii	4	
+W5-P17-b	people	b	SEPARATOR	-	iii	1	as W5-P15-b
+W6-P17-b	people	b	SEPARATOR	NAME-OF	iii	4	as W6-P15-b
+W4-P18-b	people	b	NAME-OF	-	iii	4	
+W5-P18-a	people	a	HARNESS	SEPARATOR	vii	1	
+W5-P18-n	people	n	HARNESS	SEPARATOR	vii	1	
+W6-P18-b	people	b	NAME-OF	-	iii	4	
+W2-P19-b	people	b	COORD	-	iii	7	'both Ben and Leo have green eyes' (distributive subject); 'Leo's is red' is handled elsewhere (W2-P22-b)
+W4-P19-b	people	b	NAME-OF	-	iii	4	
+W5-P19-a	people	a	HARNESS	SEPARATOR	vii	1	
+W6-P19-b	people	b	NAME-OF	-	iii	4	
+W1-P20-a	people	a	ATTR-HAS	-	ii	8	'Fido's owner has a status of active'
+W1-P20-b	people	b	REL	COORD	iii	7	'Fido is brown and 4 years old'; 'The person who owns Fido'
+W2-P20-b	people	b	REL	WITH,LEX	iii	7	'a 4-year-old brown pet whose owner has status active'
+W3-P20-a	people	a	COORD	-	iii	7	'Fido is brown and 4 years old'
+W3-P20-b	people	b	NAME-OF	-	iii	4	
+W4-P20-a	people	a	NAME-OF	-	iii	4	
+W4-P20-b	people	b	NAME-OF	-	iii	4	
+W6-P20-a	people	a	NAME-OF	-	iii	4	
+W6-P20-b	people	b	NAME-OF	-	iii	4	
+W1-P21-a	people	a	COORD	ATTR-HAS	iii	8	'Mark's employer has a status of active and a size of 1200'
+W1-P21-b	people	b	COORD	ATTR-HAS	iii	8	'His employer is active and has a size of 1200'
+W1-P21-n	people	n	COORD	ATTR-HAS	iii	8	as W1-P21-a
+W2-P21-a	people	a	PRON	-	iii	4	'His employer's status is active and its size is 1200': 'its' = the employer (0 candidates)
+W2-P21-b	people	b	WITH	-	iii	7	'works for an active company with a size of 1200'
+W2-P21-n	people	n	PRON	-	iii	4	as W2-P21-a
+W3-P21-a	people	a	MODEL-GAP	WITH,COORD	vi	residue	'and works for an active company with 1200 employees' (employees count is not size)
+W3-P21-b	people	b	NAME-OF	-	iii	4	
+W3-P21-n	people	n	MODEL-GAP	WITH,COORD	vi	residue	as W3-P21-a
+W4-P21-a	people	a	NAME-OF	-	iii	4	
+W4-P21-b	people	b	NAME-OF	-	iii	4	
+W4-P21-n	people	n	NAME-OF	-	iii	4	
+W5-P21-b	people	b	SEPARATOR	REF	iii	4	'the employer's size': role noun, not the type word
+W6-P21-a	people	a	NAME-OF	-	iii	4	
+W6-P21-b	people	b	ATTR-HAS	NAME-OF	ii	8	'The status of the employer of Mark'; 'has size 1200'
+W6-P21-n	people	n	NAME-OF	-	iii	4	
+W1-P22-a	people	a	MEMBER	REF	iii	7	'has a dog among her pets'; 'it is a different dog'
+W1-P22-b	people	b	LEX	REF	v	5	'has a dog as a pet'; 'a different dog as a pet'
+W3-P22-a	people	a	COORD	-	iii	7	'each of them owns a dog' (distributive)
+W4-P22-b	people	b	NAME-OF	-	iii	4	
+W5-P22-a	people	a	HARNESS	SEPARATOR	vii	1	
+W5-P22-b	people	b	HARNESS	SEPARATOR	vii	1	
+W6-P22-b	people	b	NAME-OF	-	iii	4	
+W1-P23-a	people	a	MEMBER	REF	iii	7	'a cat among her pets, and that cat is black'
+W1-P23-b	people	b	MEMBER	REL	iii	7	'Among Zoe's pets there is a dog, and there is also a cat that is black'
+W2-P23-b	people	b	MEMBER	-	iii	7	'One of Zoe's pets is a dog, and another is a black cat'
+W3-P23-b	people	b	MEMBER	-	iii	7	'One of Zoe's pets ... Another of Zoe's pets'
+W5-P23-b	people	b	HARNESS	SEPARATOR	vii	1	
+W6-P23-b	people	b	SEPARATOR	-	iii	1	'The kind of the pet', 'the other pet' in a multi-sentence item
+W2-P24-a	people	a	COORD	-	iii	7	'Owen and Ruth are both active' (distributive)
+W4-P24-b	people	b	NAME-OF	-	iii	4	
+W5-P24-a	people	a	HARNESS	SEPARATOR	vii	1	
+W5-P24-n	people	n	HARNESS	SEPARATOR	vii	1	
+W6-P24-b	people	b	NAME-OF	-	iii	4	
+W1-P25-a	people	a	SAME-AS	NAME-OBJECT	iv	6	
+W1-P25-b	people	b	LEX	-	v	5	'have eyes of the same colour'
+W2-P25-b	people	b	SAME-AS	NAME-OBJECT	iv	6	
+W3-P25-a	people	a	SAME-AS	NAME-OBJECT	ii	8	'Mark has the same eye colour as John': needs the property slot twice (seeding limit 9)
+W3-P25-b	people	b	SAME-AS	NAME-OBJECT	iv	6	
+W4-P25-b	people	b	NAME-OF	NAME-OBJECT	iii	6	
+W6-P25-b	people	b	NAME-OF	NAME-OBJECT	iii	6	
+W1-P26-a	people	a	CMP-WORDING	SAME-AS,NAME-OBJECT	iv	6	
+W2-P26-b	people	b	CMP-WORDING	SAME-AS,NAME-OBJECT	iv	6	
+W3-P26-a	people	a	CMP-WORDING	NAME-OBJECT	iv	6	'is different from Sara's'
+W4-P26-b	people	b	NAME-OF	NAME-OBJECT	iii	6	
+W6-P26-b	people	b	NAME-OBJECT	-	vii	6	
+W1-P27-a	people	a	NAME-OBJECT	-	vii	6	
+W1-P27-b	people	b	NAME-OBJECT	-	vii	6	
+W1-P27-n	people	n	NAME-OBJECT	-	vii	6	
+W2-P27-a	people	a	NAME-OBJECT	-	vii	6	
+W2-P27-b	people	b	NAME-OBJECT	-	vii	6	
+W2-P27-n	people	n	NAME-OBJECT	-	vii	6	
+W3-P27-a	people	a	NAME-OBJECT	-	vii	6	
+W3-P27-b	people	b	NAME-OBJECT	-	vii	6	
+W3-P27-n	people	n	NAME-OBJECT	-	vii	6	
+W4-P27-a	people	a	NAME-OBJECT	-	vii	6	
+W4-P27-b	people	b	NAME-OF	NAME-OBJECT	iii	6	
+W4-P27-n	people	n	NAME-OBJECT	-	vii	6	
+W6-P27-a	people	a	NAME-OBJECT	-	vii	6	
+W6-P27-b	people	b	NAME-OF	NAME-OBJECT	iii	6	
+W6-P27-n	people	n	NAME-OBJECT	-	vii	6	
+W1-P28-a	people	a	SEED-GAP	-	i	3	'Mark and Lucy work for the same company' -> have the same employer (one SAME line)
+W1-P28-b	people	b	SAME-AS	NAME-OBJECT	iv	6	
+W2-P28-b	people	b	NAME-OBJECT	-	vii	6	
+W3-P28-a	people	a	SEED-GAP	-	i	3	as W1-P28-a
+W3-P28-b	people	b	SAME-AS	NAME-OBJECT	iv	6	
+W4-P28-b	people	b	NAME-OF	NAME-OBJECT	iii	6	
+W6-P28-a	people	a	NAME-OBJECT	-	vii	6	
+W1-P29-a	people	a	NAME-OBJECT	-	vii	6	
+W1-P29-b	people	b	NAME-OBJECT	-	vii	6	
+W2-P29-a	people	a	NAME-OBJECT	-	vii	6	
+W2-P29-b	people	b	REL	NAME-OBJECT	iii	7	'Paul, who has grey hair, is older than Tom, who has brown hair'
+W3-P29-a	people	a	NAME-OBJECT	-	vii	6	
+W3-P29-b	people	b	NAME-OBJECT	-	vii	6	
+W4-P29-a	people	a	NAME-OBJECT	-	vii	6	
+W4-P29-b	people	b	NAME-OF	NAME-OBJECT	iii	6	
+W5-P29-a	people	a	HARNESS	SEPARATOR	vii	1	
+W5-P29-b	people	b	HARNESS	SEPARATOR	vii	1	
+W6-P29-a	people	a	NAME-OBJECT	-	vii	6	
+W6-P29-b	people	b	NAME-OF	NAME-OBJECT	iii	6	
+W1-P30-a	people	a	CMP-WORDING	SAME-AS,NAME-OBJECT	iv	6	
+W1-P30-b	people	b	SEED-GAP	-	i	3	'work for different companies' -> have different employers
+W1-P30-n	people	n	SAME-AS	NAME-OBJECT	iv	6	
+W2-P30-b	people	b	NAME-OBJECT	-	vii	6	
+W3-P30-a	people	a	SEED-GAP	-	i	3	as W1-P30-b
+W3-P30-b	people	b	CMP-WORDING	SAME-AS,NAME-OBJECT	iv	6	
+W3-P30-n	people	n	SEED-GAP	-	i	3	as W1-P28-a
+W4-P30-b	people	b	NAME-OF	NAME-OBJECT	iii	6	
+W6-P30-a	people	a	NAME-OBJECT	-	vii	6	
+W6-P30-n	people	n	NAME-OBJECT	-	vii	6	
+W1-T01-b	travel	b	SOME	-	iv	2	
+W6-T01-b	travel	b	SEPARATOR	-	iii	1	
+W1-T02-a	travel	a	COORD	LEX	iii	7	
+W3-T02-a	travel	a	COORD	LEX	iii	7	
+W4-T02-a	travel	a	SEPARATOR	-	iii	1	
+W5-T02-a	travel	a	OUTLINE	SEPARATOR	iii	1	
+W5-T02-b	travel	b	OUTLINE	SEPARATOR	iii	1	
+W6-T02-b	travel	b	SEPARATOR	-	iii	1	
+W1-T03-b	travel	b	REL	TENSE	iii	7	
+W1-T03-n	travel	n	CMP-WORDING	-	iv	2	
+W1-T04-a	travel	a	PRON	-	iii	4	
+W1-T04-b	travel	b	REL	SOME,PRON	iii	7	
+W2-T04-b	travel	b	TENSE	PRON	iv	4	
+W3-T04-b	travel	b	PRON	-	iii	4	
+W6-T04-b	travel	b	SEPARATOR	-	iii	1	
+W1-T05-b	travel	b	REL	WITH,TENSE	iii	7	
+W2-T05-b	travel	b	COORD	TENSE,LEX	iii	7	
+W3-T05-b	travel	b	WITH	TENSE	iii	7	
+W4-T05-b	travel	b	SEPARATOR	-	iii	1	
+W5-T05-a	travel	a	OUTLINE	SEPARATOR	iii	1	
+W5-T05-b	travel	b	OUTLINE	SEPARATOR	iii	1	
+W1-T06-a	travel	a	WITH	-	iii	7	
+W1-T06-b	travel	b	REL	-	iii	7	
+W1-T06-n	travel	n	WITH	-	iii	7	
+W2-T06-a	travel	a	WITH	-	iii	7	
+W2-T06-b	travel	b	MEMBER	-	iii	7	
+W2-T06-n	travel	n	WITH	-	iii	7	
+W3-T06-a	travel	a	WITH	-	iii	7	
+W3-T06-b	travel	b	MEMBER	-	iii	7	
+W3-T06-n	travel	n	WITH	-	iii	7	
+W5-T06-a	travel	a	OUTLINE	SEPARATOR	iii	1	
+W5-T06-b	travel	b	OUTLINE	SEPARATOR	iii	1	
+W5-T06-n	travel	n	OUTLINE	SEPARATOR	iii	1	
+W6-T06-b	travel	b	SEPARATOR	-	iii	1	
+W1-T07-b	travel	b	OR-CMP	-	iv	2	
+W2-T07-b	travel	b	OR-CMP	NUMWORD,LEX	iv	5	'The order contains ten or more items' ('contains' is a schema-excluded list operation word)
+W3-T07-b	travel	b	OR-CMP	-	iv	2	
+W6-T07-b	travel	b	SEPARATOR	-	iii	1	
+W1-T08-a	travel	a	COORD	OR-CMP	iii	7	
+W2-T08-b	travel	b	COORD	OR-CMP	iii	7	
+W3-T08-a	travel	a	OR-CMP	-	iv	2	
+W4-T08-a	travel	a	SEPARATOR	-	iii	1	
+W5-T08-a	travel	a	OUTLINE	SEPARATOR	iii	1	
+W5-T08-b	travel	b	OUTLINE	SEPARATOR	iii	1	
+W6-T08-b	travel	b	SEPARATOR	-	iii	1	
+W1-T09-a	travel	a	MEMBER	-	iii	7	'has a gold customer among its passengers'
+W1-T09-b	travel	b	REL	SOME	iii	7	'Some flight has a passenger who is a gold customer'
+W1-T09-n	travel	n	REL	-	iii	7	
+W2-T09-a	travel	a	REL	-	iii	7	
+W2-T09-b	travel	b	MEMBER	-	iii	7	
+W2-T09-n	travel	n	REL	-	iii	7	
+W3-T09-a	travel	a	MEMBER	-	iii	7	as W1-T09-a
+W3-T09-b	travel	b	MEMBER	LEX	iii	7	
+W3-T09-n	travel	n	MEMBER	-	iii	7	as W1-T09-a
+W5-T09-a	travel	a	OUTLINE	SEPARATOR	iii	1	
+W5-T09-b	travel	b	OUTLINE	SEPARATOR	iii	1	'a flight has the customer' inverse; expected fine as separate lines
+W5-T09-n	travel	n	OUTLINE	SEPARATOR	iii	1	
+W1-T10-a	travel	a	COORD	LEX	iii	7	'origin and destination airports are in different countries' (coordinated properties)
+W1-T10-b	travel	b	LEX	PRON,REF	v	5	'For a flight, the country of its origin airport ...'
+W2-T10-a	travel	a	CMP-WORDING	LEX	iv	5	
+W2-T10-b	travel	b	PARA	LEX	ix	residue	
+W3-T10-a	travel	a	CMP-WORDING	LEX,PRON	iv	5	'origin country is different from its destination country'
+W3-T10-b	travel	b	PARA	LEX	ix	residue	
+W6-T10-a	travel	a	SEPARATOR	-	iii	1	
+W6-T10-b	travel	b	SEPARATOR	-	iii	1	
+W1-T11-a	travel	a	TENSE	-	iv	2	'its end date was more than 3 days ago'
+W1-T11-b	travel	b	REL	NUMWORD,CMP-WORDING	iii	7	'whose end date lies more than three days in the past'
+W2-T11-a	travel	a	CMP-WORDING	-	iv	2	
+W2-T11-b	travel	b	PARA	PRON	ix	residue	
+W3-T11-b	travel	b	CMP-WORDING	PRON	iv	4	'is more than 3 days past its end date'
+W4-T11-a	travel	a	SEPARATOR	-	iii	1	
+W5-T11-a	travel	a	OUTLINE	SEPARATOR	iii	1	
+W5-T11-b	travel	b	OUTLINE	SEPARATOR	iii	1	
+W6-T11-b	travel	b	SEPARATOR	-	iii	1	
+W1-T12-b	travel	b	WITH	SOME	iii	7	'Some driver on a rental is barred'
+W1-T12-n	travel	n	REL	-	iii	7	
+W2-T12-b	travel	b	MEMBER	-	iii	7	
+W2-T12-n	travel	n	REL	-	iii	7	
+W3-T12-b	travel	b	MEMBER	-	iii	7	
+W3-T12-n	travel	n	REL	-	iii	7	
+W5-T12-a	travel	a	OUTLINE	SEPARATOR	iii	1	
+W5-T12-b	travel	b	OUTLINE	SEPARATOR	iii	1	as W5-T09-b
+W5-T12-n	travel	n	OUTLINE	SEPARATOR	iii	1	
+W1-T13-a	travel	a	REL	COORD	iii	7	
+W1-T13-b	travel	b	REL	WITH,LEX	iii	7	'with a driver that is unqualified'
+W2-T13-a	travel	a	SEED-GAP	-	i	3	'a driver of the rental is not qualified': the seeded 'a <thing> of <owner> is <state>' has no negated twin
+W2-T13-b	travel	b	REL	-	iii	7	
+W3-T13-a	travel	a	REL	COORD	iii	7	
+W3-T13-b	travel	b	MEMBER	LEX	iii	7	'an unqualified driver among its drivers'
+W4-T13-a	travel	a	SEPARATOR	-	iii	1	'rental R' used before introduction; the context rule supplies 'there is a rental R' on a line
+W5-T13-a	travel	a	OUTLINE	SEPARATOR	iii	1	
+W5-T13-b	travel	b	OUTLINE	SEPARATOR	iii	1	as W5-T09-b
+W1-T14-a	travel	a	AGG	-	v	5	'tickets of a trip add up to': Ticket has one money property (price)
+W1-T14-b	travel	b	AGG	-	v	5	
+W2-T14-a	travel	a	AGG	-	v	5	
+W2-T14-b	travel	b	AGG	LEX	v	5	'tickets ... cost more than $3,000 in total'
+W3-T14-a	travel	a	AGG	-	v	5	
+W3-T14-b	travel	b	AGG	-	v	5	as W1-T14-a
+W6-T14-a	travel	a	SEPARATOR	-	iii	1	
+W6-T14-b	travel	b	SEPARATOR	AGG	iii	5	
+W1-T15-a	travel	a	CMP-WORDING	PRON	iv	4	
+W1-T15-b	travel	b	SOME	SAME-AS,REF	iv	4	'For some rental, the pickup branch is not the same as the return branch'
+W1-T15-n	travel	n	SAME-AS	-	iv	2	
+W2-T15-a	travel	a	CMP-WORDING	-	iv	2	
+W2-T15-b	travel	b	COORD	SAME-AS	iii	7	'pickup branch and return branch are not the same' (coordinated properties)
+W2-T15-n	travel	n	SAME-AS	-	iv	2	
+W3-T15-a	travel	a	CMP-WORDING	PRON	iv	4	
+W3-T15-b	travel	b	PARA	TENSE,PRON	ix	residue	
+W3-T15-n	travel	n	SAME-AS	-	iv	2	
+W6-T15-a	travel	a	SEPARATOR	-	iii	1	
+W6-T15-n	travel	n	SEPARATOR	-	iii	1	
+W1-T16-a	travel	a	LEX	PRON	v	5	'odometer reading'; 'than its service mileage'
+W1-T16-b	travel	b	PARA	SOME,TENSE,LEX,PRON	ix	residue	
+W2-T16-b	travel	b	PARA	TENSE,CMP-WORDING,LEX,PRON	ix	residue	
+W3-T16-a	travel	a	PRON	-	iii	4	
+W3-T16-b	travel	b	LEX	PRON	v	5	as W1-T16-a
+W6-T16-b	travel	b	SEPARATOR	-	iii	1	
+W1-T17-b	travel	b	WITH	OR-CMP,NUMWORD	iii	7	'holding three or more coupons'
+W2-T17-b	travel	b	OR-CMP	NUMWORD,LEX	iv	5	'holds three or more coupons'
+W3-T17-b	travel	b	OR-CMP	-	iv	2	
+W4-T17-b	travel	b	SEPARATOR	-	iii	1	
+W5-T17-a	travel	a	OUTLINE	SEPARATOR	iii	1	
+W5-T17-b	travel	b	OUTLINE	SEPARATOR	iii	1	
+W6-T17-b	travel	b	SEPARATOR	-	iii	1	
+W1-T18-a	travel	a	PAIR	REL,CMP-WORDING,LEX	ii	8	'two different trips, A and B, where B starts no later than A ends'
+W1-T18-b	travel	b	MEMBER	REL,SOME,PRON	iii	7	
+W1-T18-n	travel	n	PAIR	REL,LEX	ii	8	'two different trips where one starts after the other ends'
+W2-T18-a	travel	a	MEMBER	COORD	iii	7	
+W2-T18-b	travel	b	PAIR	CMP-WORDING,LEX,REF	ii	8	'two trips, and the second starts no later than the first ends'
+W2-T18-n	travel	n	MEMBER	COORD	iii	7	
+W3-T18-a	travel	a	MEMBER	REL,LEX	iii	7	'a trip that starts on or before the end date of another of the customer's trips'
+W3-T18-b	travel	b	MEMBER	CMP-WORDING	iii	7	
+W3-T18-n	travel	n	MEMBER	REL,LEX	iii	7	as W3-T18-a
+W5-T18-a	travel	a	OUTLINE	SEPARATOR	iii	1	
+W5-T18-b	travel	b	OUTLINE	SEPARATOR	iii	1	
+W5-T18-n	travel	n	OUTLINE	SEPARATOR	iii	1	
+W1-T19-a	travel	a	PAIR	REL	ii	8	'two different flights, A and B, where A's destination is B's origin'
+W1-T19-b	travel	b	PARA	MEMBER,SOME	ix	residue	'a flight that lands at the airport another of its flights departs from'
+W2-T19-a	travel	a	MEMBER	COORD	iii	7	
+W2-T19-b	travel	b	PARA	REL,PRON	ix	residue	'departs from the place where their flight A arrives'
+W3-T19-a	travel	a	MEMBER	REL	iii	7	
+W3-T19-b	travel	b	PARA	MEMBER	ix	residue	'arrives at the airport another of the customer's flights departs from'
+W5-T19-a	travel	a	OUTLINE	SEPARATOR	iii	1	
+W5-T19-b	travel	b	OUTLINE	SEPARATOR	iii	1	
+W1-T20-a	travel	a	LEX	-	v	5	'a withdrawal event'
+W1-T20-b	travel	b	WITH	-	iii	7	
+W2-T20-b	travel	b	WITH	-	iii	7	
+W3-T20-a	travel	a	WITH	-	iii	7	
+W5-T20-a	travel	a	OUTLINE	SEPARATOR	iii	1	
+W6-T20-b	travel	b	SEPARATOR	-	iii	1	
+W5-B03-b	billing	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W5-B05-b	billing	b	ACC-FP-OPFORM	-	vii	0	same meaning; converse or equivalent operator (le/ge swapped, before/after swapped, eq vs same, ne vs different, not gt vs le, count 0 vs none, over 2 vs at least 3)
+W2-B06-a	billing	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-B07-b	billing	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W6-B07-b	billing	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-B08-b	billing	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-B13-b	billing	b	ACC-FP-OPFORM	-	vii	0	same meaning; converse or equivalent operator (le/ge swapped, before/after swapped, eq vs same, ne vs different, not gt vs le, count 0 vs none, over 2 vs at least 3)
+W6-B14-b	billing	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-B17-b	billing	b	ACC-FP-OPFORM	-	vii	0	same meaning; converse or equivalent operator (le/ge swapped, before/after swapped, eq vs same, ne vs different, not gt vs le, count 0 vs none, over 2 vs at least 3)
+W4-B19-b	billing	b	ACC-FP-OPFORM	-	vii	0	same meaning; converse or equivalent operator (le/ge swapped, before/after swapped, eq vs same, ne vs different, not gt vs le, count 0 vs none, over 2 vs at least 3)
+W6-B19-b	billing	b	ACC-FP-OPFORM	-	vii	0	same meaning; converse or equivalent operator (le/ge swapped, before/after swapped, eq vs same, ne vs different, not gt vs le, count 0 vs none, over 2 vs at least 3)
+W2-B22-a	billing	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W3-B22-a	billing	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W3-B22-b	billing	b	ACC-WRITER-DIFF	-	viii	0	writer wrote a state ("an invoice is paid"), not the change
+W4-B22-b	billing	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W5-B22-b	billing	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W3-B24-a	billing	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-B28-b	billing	b	ACC-FP-OPFORM	-	vii	0	same meaning; converse or equivalent operator (le/ge swapped, before/after swapped, eq vs same, ne vs different, not gt vs le, count 0 vs none, over 2 vs at least 3)
+W6-B28-b	billing	b	ACC-FP-OPFORM	-	vii	0	same meaning; converse or equivalent operator (le/ge swapped, before/after swapped, eq vs same, ne vs different, not gt vs le, count 0 vs none, over 2 vs at least 3)
+W4-B30-b	billing	b	ACC-FP-OPFORM	-	vii	0	same meaning; converse or equivalent operator (le/ge swapped, before/after swapped, eq vs same, ne vs different, not gt vs le, count 0 vs none, over 2 vs at least 3)
+W5-P11-b	people	b	ACC-FP-OPFORM	-	vii	0	same meaning; converse or equivalent operator (le/ge swapped, before/after swapped, eq vs same, ne vs different, not gt vs le, count 0 vs none, over 2 vs at least 3)
+W5-P12-a	people	a	ACC-NOKEY-CORRECT	-	vii	0	correct; the key item itself is rejected by L1 defects, so there is no key fingerprint
+W5-P12-b	people	b	ACC-NOKEY-CORRECT	-	vii	0	correct; the key item itself is rejected by L1 defects, so there is no key fingerprint
+W4-P15-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-P15-b	people	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W5-P15-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W6-P15-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-P16-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W5-P16-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W6-P16-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-P17-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W5-P17-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W6-P17-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W5-P18-b	people	b	ACC-FP-ORDER	-	vii	0	same meaning; two named persons introduced in the other order, variable numbering differs
+W5-P19-b	people	b	ACC-FP-ORDER	-	vii	0	same meaning; two named persons introduced in the other order, variable numbering differs
+W5-P20-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W5-P21-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-P22-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W6-P22-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W3-P23-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-P23-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-P23-b	people	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W5-P23-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W6-P23-a	people	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W5-P24-b	people	b	ACC-FP-ORDER	-	vii	0	same meaning; two named persons introduced in the other order, variable numbering differs
+W5-P25-b	people	b	ACC-FP-OPFORM	-	vii	0	same meaning; converse or equivalent operator (le/ge swapped, before/after swapped, eq vs same, ne vs different, not gt vs le, count 0 vs none, over 2 vs at least 3)
+W5-P26-b	people	b	ACC-FP-OPFORM	-	vii	0	same meaning; converse or equivalent operator (le/ge swapped, before/after swapped, eq vs same, ne vs different, not gt vs le, count 0 vs none, over 2 vs at least 3)
+W5-P27-a	people	a	ACC-NOKEY-CORRECT	-	vii	0	correct; the key item itself is rejected by L1 defects, so there is no key fingerprint
+W5-P27-b	people	b	ACC-NOKEY-CORRECT	-	vii	0	correct; the key item itself is rejected by L1 defects, so there is no key fingerprint
+W5-P28-b	people	b	ACC-FP-ORDER	-	vii	0	same meaning; two named persons introduced in the other order, variable numbering differs
+W5-P30-b	people	b	ACC-FP-ORDER	-	vii	0	same meaning; two named persons introduced in the other order, variable numbering differs
+W1-T02-b	travel	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W2-T02-b	travel	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W3-T02-b	travel	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W5-T03-b	travel	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-T04-a	travel	a	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W4-T04-b	travel	b	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W5-T04-a	travel	a	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W5-T04-b	travel	b	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W6-T04-a	travel	a	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W1-T08-b	travel	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W3-T08-b	travel	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-T10-a	travel	a	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W4-T10-b	travel	b	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W5-T10-a	travel	a	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W5-T10-b	travel	b	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W1-T12-a	travel	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W2-T12-a	travel	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W3-T12-a	travel	a	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W6-T12-b	travel	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W6-T13-b	travel	b	ACC-FP-STATEFORM	-	vii	0	same meaning; state word as a filter on the introduction (or a status/kind clause, or becomes on .status) instead of the key form; fingerprint step 5 does not unify
+W4-T15-a	travel	a	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W4-T15-b	travel	b	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W5-T15-a	travel	a	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W5-T15-b	travel	b	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W4-T16-a	travel	a	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W4-T16-b	travel	b	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W5-T16-a	travel	a	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W5-T16-b	travel	b	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W6-T16-a	travel	a	ACC-WRONG-CONTEXT	-	vii	0	WRONG tree: harness context rule adds "there is a <type>" for the same-line "the <type>", so the item compares two different things
+W4-T18-b	travel	b	ACC-FP-OPFORM	-	vii	0	same meaning; converse or equivalent operator (le/ge swapped, before/after swapped, eq vs same, ne vs different, not gt vs le, count 0 vs none, over 2 vs at least 3)
+W4-T19-b	travel	b	ACC-FP-OPFORM	-	vii	0	same meaning; converse or equivalent operator (le/ge swapped, before/after swapped, eq vs same, ne vs different, not gt vs le, count 0 vs none, over 2 vs at least 3)
+W2-T20-a	travel	a	ACC-EVENT-MARK	-	-	0	no event() conjunct: the withdrawal is read as a thing, not as an occurring event; needs a judge
+W3-T20-b	travel	b	ACC-EVENT-MARK	-	-	0	no event() conjunct: the withdrawal is read as a thing, not as an occurring event; needs a judge
+W5-T20-b	travel	b	ACC-EVENT-MARK	-	-	0	no event() conjunct: the withdrawal is read as a thing, not as an occurring event; needs a judge

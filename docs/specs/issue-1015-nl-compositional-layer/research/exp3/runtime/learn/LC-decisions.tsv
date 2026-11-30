@@ -1,0 +1,120 @@
+L003	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L005	DECLINE-FORMAT	equality/inequality of a property between two named things: names in object position, slot would be used twice, SAME needs "and" (check b), negation+comparator for the "not the same" forms; needs a built-in equivalence ("X's p is the same as Y's p" -> "X and Y have the same p") in L1
+L011	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L014	VARIATION	covered by LC-L120-1 (segments "The <property> of <Name> is <value>" rewritten; rest is L1 item material)
+L015	DECLINE-FORMAT	a pet with kind AND age in one sentence needs two clauses (HAS plus age); needs clause splitting
+L016	VARIATION	covered by LC-L120-1 (same wording, other name/property/value; name type fixed by property, e.g. height/kind/size/eye colour/white)
+L019	VARIATION	covered by LC-L120-1 (segments "The <property> of <Name> is <value>" rewritten; rest is L1 item material)
+L020	VARIATION	covered by LC-L120-1 (same wording, other name/property/value; name type fixed by property, e.g. height/kind/size/eye colour/white)
+L022	DECLINE-FORMAT	equality/inequality of a property between two named things: names in object position, slot would be used twice, SAME needs "and" (check b), negation+comparator for the "not the same" forms; needs a built-in equivalence ("X's p is the same as Y's p" -> "X and Y have the same p") in L1
+L027	VARIATION	LC-L027-1: "one of his pets is a <colour> <kind>" -> "he has a <colour> <kind> pet" (L292/L304 segment of a compound item)
+L028	DECLINE-AMBIGUOUS	Oscar is a person (hair colour black) or a pet (colour black)
+L031	DECLINE-FORMAT	a pet with kind AND age in one sentence needs two clauses (HAS plus age); needs clause splitting
+L045	DECLINE-AMBIGUOUS	Anna is a person or a company (status/active-inactive are on both)
+L046	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L047	DECLINE-AMBIGUOUS	Anna is a person or a company (status/active-inactive are on both)
+L048	VARIATION	LC-L048-1: "<A> and <B> work for different companies" -> DIFFERENT employer
+L055	VARIATION	LC-L055-1: "one of <Name>'s pets is a <colour> <kind>" -> "<Name> has a <colour> <kind> pet"
+L060	VARIATION	LC-L060-1: verbless segment "<colour> eyes" -> "his eye colour is <colour>" (segment after "and"); he-is-40 part already seeded
+L062	VARIATION	covered by LC-L120-1 (same wording, other name/property/value; name type fixed by property, e.g. height/kind/size/eye colour/white)
+L066	VARIATION	covered by LC-L120-1 (segments "The <property> of <Name> is <value>" rewritten; rest is L1 item material)
+L068	DECLINE-AMBIGUOUS	Anna is a person or a company (status/active-inactive are on both)
+L069	DECLINE-AMBIGUOUS	Oscar is a person (hair colour black) or a pet (colour black)
+L070	DECLINE-FORMAT	attributes of Mark's employer (status, size) need introduction of a related company plus several clauses; possessive chain through a proper name unsupported; needs clause splitting / L1 extension
+L071	DECLINE-FORMAT	attributes of Mark's employer (status, size) need introduction of a related company plus several clauses; possessive chain through a proper name unsupported; needs clause splitting / L1 extension
+L073	VARIATION	LC-L073-1: subjectless segment "is <n> years old" -> "his age is <n>" (pronoun resolved by L1 inside the item)
+L075	DECLINE-FORMAT	"list of pets is empty" means HAS_NO but "empty" is not a NEGATION word, so check b refuses; needs a built-in equivalence
+L076	DECLINE-AMBIGUOUS	Anna is a person or a company (status/active-inactive are on both)
+L077	DECLINE-FORMAT	two pet facts in one sentence plus "another"/"that cat" anaphora; needs clause splitting and anaphora (another is a critical QUANTIFIER)
+L082	DECLINE-AMBIGUOUS	Oscar is a person (hair colour black) or a pet (colour black)
+L084	VARIATION	LC-L084-1: "<thing> is a <state>" (a pet is a dog) -> "<thing> is <state>"
+L085	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L088	DECLINE-FORMAT	two pet facts in one sentence plus "another"/"that cat" anaphora; needs clause splitting and anaphora (another is a critical QUANTIFIER)
+L092	DECLINE-FORMAT	equality/inequality of a property between two named things: names in object position, slot would be used twice, SAME needs "and" (check b), negation+comparator for the "not the same" forms; needs a built-in equivalence ("X's p is the same as Y's p" -> "X and Y have the same p") in L1
+L093	VARIATION	LC-L093-1: "<A> and <B> have eyes of the same colour" -> SAME eye colour
+L095	VARIATION	LC-L027-1: "one of his pets is a <colour> <kind>" -> "he has a <colour> <kind> pet" (L292/L304 segment of a compound item)
+L096	VARIATION	LC-L096-1: "<A> and <B> work for the same company" -> SAME employer
+L104	DECLINE-FORMAT	equality/inequality of a property between two named things: names in object position, slot would be used twice, SAME needs "and" (check b), negation+comparator for the "not the same" forms; needs a built-in equivalence ("X's p is the same as Y's p" -> "X and Y have the same p") in L1
+L107	VARIATION	covered by LC-L084-1 (segment "a pet is a dog" / "pet C is a cat" / "pet C is a dog"); L238 and L125 also show crash/timeout, so engine load may remain
+L108	DECLINE-FORMAT	equality/inequality of a property between two named things: names in object position, slot would be used twice, SAME needs "and" (check b), negation+comparator for the "not the same" forms; needs a built-in equivalence ("X's p is the same as Y's p" -> "X and Y have the same p") in L1
+L115	VARIATION	LC-L115-1: "<owner> has a <kind> whose colour is <colour>" -> "<owner> has a <colour> <kind> pet"
+L116	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L118	VARIATION	LC-L243-1: "one of <Name>'s pets is a <kind> that is <colour>" -> "<Name> has a <colour> <kind> pet" (L118 same form)
+L120	VARIATION	LC-L120-1: "the <property> of <Name> is <value>" -> "<Name>'s <property> is <value>"
+L122	DECLINE-FORMAT	already canonical wording; failure is TIMEOUT/OOM in the engine on multi-person canonical items, not a wording gap; no variation can help
+L123	VARIATION	covered by LC-L120-1 (segments "The <property> of <Name> is <value>" rewritten; rest is L1 item material)
+L125	VARIATION	covered by LC-L084-1 (segment "a pet is a dog" / "pet C is a cat" / "pet C is a dog"); L238 and L125 also show crash/timeout, so engine load may remain
+L127	DECLINE-FORMAT	equality/inequality of a property between two named things: names in object position, slot would be used twice, SAME needs "and" (check b), negation+comparator for the "not the same" forms; needs a built-in equivalence ("X's p is the same as Y's p" -> "X and Y have the same p") in L1
+L139	DECLINE-MALFORMED	"the person's employer is active" gives a status to a relation, and "the employer's size" refers to a property name rather than the type word; not well-formed in the schema
+L143	VARIATION	covered by LC-L120-1 (segments "The <property> of <Name> is <value>" rewritten; rest is L1 item material)
+L148	DECLINE-FORMAT	equality/inequality of a property between two named things: names in object position, slot would be used twice, SAME needs "and" (check b), negation+comparator for the "not the same" forms; needs a built-in equivalence ("X's p is the same as Y's p" -> "X and Y have the same p") in L1
+L149	DECLINE-FORMAT	attributes of Mark's employer (status, size) need introduction of a related company plus several clauses; possessive chain through a proper name unsupported; needs clause splitting / L1 extension
+L151	DECLINE-AMBIGUOUS	Anna is a person or a company (status/active-inactive are on both)
+L155	DECLINE-FORMAT	a pet with kind AND age in one sentence needs two clauses (HAS plus age); needs clause splitting
+L165	DECLINE-FORMAT	attributes of Mark's employer (status, size) need introduction of a related company plus several clauses; possessive chain through a proper name unsupported; needs clause splitting / L1 extension
+L168	DECLINE-FORMAT	attributes of Fido's owner (status) need a related thing plus several clauses (L320, L369 also relative clauses); needs clause splitting / L1 extension
+L173	DECLINE-FORMAT	equality/inequality of a property between two named things: names in object position, slot would be used twice, SAME needs "and" (check b), negation+comparator for the "not the same" forms; needs a built-in equivalence ("X's p is the same as Y's p" -> "X and Y have the same p") in L1
+L177	DECLINE-FORMAT	equality/inequality of a property between two named things: names in object position, slot would be used twice, SAME needs "and" (check b), negation+comparator for the "not the same" forms; needs a built-in equivalence ("X's p is the same as Y's p" -> "X and Y have the same p") in L1
+L178	DECLINE-FORMAT	two pet facts in one sentence plus "another"/"that cat" anaphora; needs clause splitting and anaphora (another is a critical QUANTIFIER)
+L181	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L188	DECLINE-FORMAT	attributes of Fido's owner (status) need a related thing plus several clauses (L320, L369 also relative clauses); needs clause splitting / L1 extension
+L190	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L191	DECLINE-FORMAT	attributes of Mark's employer (status, size) need introduction of a related company plus several clauses; possessive chain through a proper name unsupported; needs clause splitting / L1 extension
+L195	VARIATION	covered by LC-L120-1 (same wording, other name/property/value; name type fixed by property, e.g. height/kind/size/eye colour/white)
+L197	VARIATION	covered by LC-L120-1 (same wording, other name/property/value; name type fixed by property, e.g. height/kind/size/eye colour/white)
+L198	VARIATION	covered by LC-L120-1 (segments "The <property> of <Name> is <value>" rewritten; rest is L1 item material)
+L199	DECLINE-FORMAT	"both"/ellipsis ("Leo's is red", "Owen and Ruth are both active") needs distribution over two subjects; both is a QUANTIFIER; needs clause splitting
+L201	VARIATION	covered by LC-L120-1 (same wording, other name/property/value; name type fixed by property, e.g. height/kind/size/eye colour/white)
+L204	DECLINE-AMBIGUOUS	Oscar/Anna: name can be person, pet or company ("colour": person hair colour or pet colour; "status": person or company); the variation would stay ambiguous, as the model intends
+L205	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L207	DECLINE-FORMAT	a pet with kind AND age in one sentence needs two clauses (HAS plus age); needs clause splitting
+L222	DECLINE-FORMAT	already canonical wording; failure is TIMEOUT/OOM in the engine on multi-person canonical items, not a wording gap; no variation can help
+L224	DECLINE-FORMAT	already canonical wording; failure is TIMEOUT/OOM in the engine on multi-person canonical items, not a wording gap; no variation can help
+L225	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L228	DECLINE-AMBIGUOUS	Anna is a person or a company (status/active-inactive are on both)
+L229	DECLINE-FORMAT	already canonical wording; failure is TIMEOUT/OOM in the engine on multi-person canonical items, not a wording gap; no variation can help
+L238	VARIATION	covered by LC-L084-1 (segment "a pet is a dog" / "pet C is a cat" / "pet C is a dog"); L238 and L125 also show crash/timeout, so engine load may remain
+L242	DECLINE-FORMAT	attributes of Mark's employer (status, size) need introduction of a related company plus several clauses; possessive chain through a proper name unsupported; needs clause splitting / L1 extension
+L243	VARIATION	LC-L243-1: "one of <Name>'s pets is a <kind> that is <colour>" -> "<Name> has a <colour> <kind> pet" (L118 same form)
+L248	DECLINE-FORMAT	equality/inequality of a property between two named things: names in object position, slot would be used twice, SAME needs "and" (check b), negation+comparator for the "not the same" forms; needs a built-in equivalence ("X's p is the same as Y's p" -> "X and Y have the same p") in L1
+L252	DECLINE-FORMAT	equality/inequality of a property between two named things: names in object position, slot would be used twice, SAME needs "and" (check b), negation+comparator for the "not the same" forms; needs a built-in equivalence ("X's p is the same as Y's p" -> "X and Y have the same p") in L1
+L257	VARIATION	covered by LC-L120-1 (same wording, other name/property/value; name type fixed by property, e.g. height/kind/size/eye colour/white)
+L258	DECLINE-AMBIGUOUS	Anna is a person or a company (status/active-inactive are on both)
+L261	VARIATION	covered by LC-L084-1 (segment "a pet is a dog" / "pet C is a cat" / "pet C is a dog"); L238 and L125 also show crash/timeout, so engine load may remain
+L268	DECLINE-FORMAT	already canonical wording; failure is TIMEOUT/OOM in the engine on multi-person canonical items, not a wording gap; no variation can help
+L276	DECLINE-FORMAT	attributes of Mark's employer (status, size) need introduction of a related company plus several clauses; possessive chain through a proper name unsupported; needs clause splitting / L1 extension
+L280	VARIATION	covered by LC-L120-1 (same wording, other name/property/value; name type fixed by property, e.g. height/kind/size/eye colour/white)
+L284	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L286	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L291	VARIATION	LC-L115-1: "<owner> has a <kind> whose colour is <colour>" -> "<owner> has a <colour> <kind> pet"
+L292	VARIATION	LC-L027-1: "one of his pets is a <colour> <kind>" -> "he has a <colour> <kind> pet" (L292/L304 segment of a compound item)
+L293	DECLINE-FORMAT	already canonical wording; failure is TIMEOUT/OOM in the engine on multi-person canonical items, not a wording gap; no variation can help
+L300	DECLINE-FORMAT	"both"/ellipsis ("Leo's is red", "Owen and Ruth are both active") needs distribution over two subjects; both is a QUANTIFIER; needs clause splitting
+L301	DECLINE-FORMAT	attributes of Fido's owner (status) need a related thing plus several clauses (L320, L369 also relative clauses); needs clause splitting / L1 extension
+L303	DECLINE-AMBIGUOUS	Oscar/Anna: name can be person, pet or company ("colour": person hair colour or pet colour; "status": person or company); the variation would stay ambiguous, as the model intends
+L304	VARIATION	LC-L027-1: "one of his pets is a <colour> <kind>" -> "he has a <colour> <kind> pet" (L292/L304 segment of a compound item)
+L305	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L308	DECLINE-FORMAT	equality/inequality of a property between two named things: names in object position, slot would be used twice, SAME needs "and" (check b), negation+comparator for the "not the same" forms; needs a built-in equivalence ("X's p is the same as Y's p" -> "X and Y have the same p") in L1
+L318	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L319	DECLINE-FORMAT	attributes of Mark's employer (status, size) need introduction of a related company plus several clauses; possessive chain through a proper name unsupported; needs clause splitting / L1 extension
+L320	DECLINE-FORMAT	attributes of Fido's owner (status) need a related thing plus several clauses (L320, L369 also relative clauses); needs clause splitting / L1 extension
+L322	VARIATION	LC-L322-1: "the <property> of a <type> is <value>" -> "a <type>'s <property> is <value>"
+L323	DECLINE-FORMAT	already canonical wording; failure is TIMEOUT/OOM in the engine on multi-person canonical items, not a wording gap; no variation can help
+L326	VARIATION	covered by LC-L120-1 (segments "The <property> of <Name> is <value>" rewritten; rest is L1 item material)
+L327	DECLINE-AMBIGUOUS	Oscar is a person (hair colour black) or a pet (colour black)
+L332	DECLINE-AMBIGUOUS	Oscar is a person (hair colour black) or a pet (colour black)
+L333	VARIATION	LC-L333-1: subjectless segment "is <n> centimetres tall" -> "his height is <n>"; gender of pronoun is not checked by L1 as far as known (unverified)
+L334	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L336	DECLINE-FORMAT	equality/inequality of a property between two named things: names in object position, slot would be used twice, SAME needs "and" (check b), negation+comparator for the "not the same" forms; needs a built-in equivalence ("X's p is the same as Y's p" -> "X and Y have the same p") in L1
+L338	VARIATION	covered by LC-L120-1 (segments "The <property> of <Name> is <value>" rewritten; rest is L1 item material)
+L339	DECLINE-FORMAT	attributes of Mark's employer (status, size) need introduction of a related company plus several clauses; possessive chain through a proper name unsupported; needs clause splitting / L1 extension
+L342	VARIATION	LC-L115-1: "<owner> has a <kind> whose colour is <colour>" -> "<owner> has a <colour> <kind> pet"
+L343	DECLINE-FORMAT	comparison between two named people: names in object position (L1 limit, seed note 14); needs L1 extension or clause splitting (L225 also has relative clauses)
+L349	DECLINE-FORMAT	"a different dog" asserts two distinct pets across owners; needs letter introduction and a distinctness clause; not one shape
+L353	DECLINE-FORMAT	"a different dog" asserts two distinct pets across owners; needs letter introduction and a distinctness clause; not one shape
+L357	VARIATION	covered by LC-L120-1 (same wording, other name/property/value; name type fixed by property, e.g. height/kind/size/eye colour/white)
+L358	DECLINE-AMBIGUOUS	Anna is a person or a company (status/active-inactive are on both)
+L360	DECLINE-FORMAT	"list of pets is empty" means HAS_NO but "empty" is not a NEGATION word, so check b refuses; needs a built-in equivalence
+L369	DECLINE-FORMAT	attributes of Fido's owner (status) need a related thing plus several clauses (L320, L369 also relative clauses); needs clause splitting / L1 extension
+L373	DECLINE-FORMAT	already canonical wording; failure is TIMEOUT/OOM in the engine on multi-person canonical items, not a wording gap; no variation can help
+L374	DECLINE-FORMAT	"list of pets is empty" means HAS_NO but "empty" is not a NEGATION word, so check b refuses; needs a built-in equivalence

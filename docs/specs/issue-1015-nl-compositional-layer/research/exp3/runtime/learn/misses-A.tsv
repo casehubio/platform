@@ -1,0 +1,155 @@
+L002	billing	There is a customer with an overdue invoice and no payment in the last 60 days.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L007	billing	A payment of the customer has a date after the due date of an invoice of the customer.	L1 [UNKNOWN_WORD]: 'payment of the' is not a state word, yes/no property or defined term of Customer (context: there is a customer)
+L008	billing	At this moment, an account has changed from having a balance of $10,000 or less to having more than $10,000.	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'
+L010	billing	The order is for more than $1,000 and its customer is suspended.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)
+L012	billing	A customer has an invoice and a payment where the payment amount is at least the invoice total.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L017	billing	The invoice is unpaid and its total is $1,000 or more.	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'
+L024	billing	a customer has at least 3 orders with amount over $1,000 in the last 30 days	L1 [UNKNOWN_WORD]: 'orders with amount over $1,000 in the last 30 days' is not something a customer has
+L026	billing	An invoice's status has just changed to paid.	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+L029	billing	all of: an invoice is not paid; the due date of the invoice is more than 30 days ago	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L030	billing	all of: a customer has an order A; the customer has an order B; order A and order B have different products	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L032	billing	A customer has an invoice and a payment where the payment date is after the invoice's due date.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L034	billing	a customer is active; the credit score of the customer drops below 500	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+L035	billing	A customer has at least 3 orders over $1,000 dated within the last 30 days.	L1 [UNKNOWN_WORD]: 'orders over $1,000 dated within the last 30 days' is not something a customer has
+L036	billing	all of: an order's amount is over $1,000; the customer of the order is not suspended	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L037	billing	all of: an invoice is not paid; the total of the invoice is at least $1,000	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L039	billing	all of: a customer has an invoice; the customer has a payment; the payment's date is after the invoice's due date	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L040	billing	The largest invoice total of a customer is more than $50,000.	L1 [UNKNOWN_WORD]: 'largest invoice total' is not a property of Customer (in 'the largest invoice total of a customer')
+L042	billing	A customer's most recent payment is for less than $100.	L1 [UNKNOWN_WORD]: 'most recent payment' is not a property of Customer (in 'a customer's most recent payment')
+L043	billing	A customer has two different payments with the same amount.	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+L044	billing	An order has an amount over $1,000 and its customer has a status of suspended.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L049	billing	Payment A and payment B of the customer have the same amount.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L053	billing	The customer has placed two orders for the same product.	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+L054	billing	Some customer has a payment dated later than the due date of one of its invoices.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L056	billing	A customer's most recent payment is for $100 or more.	L1 [SPLIT]: 'or' joins two statements inside one clause
+L057	billing	A customer named Acme has a status of suspended.	L1 [UNKNOWN_WORD]: 'named acme' is not a property of Customer (in 'a customer named acme')
+L063	billing	There are 5 or more orders whose customer is the customer.	L1 [SPLIT]: 'or' joins two statements inside one clause
+L064	billing	the highest of the totals of the invoices of a customer is over $50,000	L1 [TYPE_MISMATCH]: 'the totals of the invoices of a customer': 'total' is a property of one invoice, but this refers to a list of invoices
+L065	billing	The invoice due date is more than 30 days in the past and the invoice status is not paid.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)
+L072	billing	Some customer has placed two separate orders for one product.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L074	billing	all of: a customer's credit score drops below 500; the customer is suspended	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L078	billing	The customer is active and has no orders over $200.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+L079	billing	all of: an invoice's total is at least $1,000; the invoice is not paid	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L081	billing	A customer's overdue invoices add up to over $20,000.	L1 [NO_SHAPE]: no clause form matches this line
+L086	billing	all of: a customer is active; the customer's credit score drops below 500	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L089	billing	all of: a customer has an invoice; the invoice is overdue; the customer has had no payment in 60 days	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L090	billing	the amount of an order is over $1,000; the customer of the order is suspended	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)
+L091	billing	An order is over $2,000 and its product is in the machinery category.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L097	billing	An invoice does not have a status of overdue.	L1 [NO_SHAPE]: no clause form matches this line
+L100	billing	all of: a customer's name is "Acme"; the customer is suspended	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L101	billing	The invoice is pending and is due in more than 14 days.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)
+L102	billing	all of: there is a customer A; there is a customer B; customer A and customer B have the same name	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L103	billing	The customer made a payment later than the due date of one of their invoices.	L1 [PRONOUN]: 'their' is a pronoun; a reference must name its noun. Nothing in scope fits 'their' in this clause
+L105	billing	all of: there is a customer A; there is a customer B; the name of customer A is the name of customer B	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L110	billing	all of: a customer's name is "Acme"; the customer is closed	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L111	billing	There is an invoice whose total is $1,000 or more and which is not paid.	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'
+L119	billing	The balance of the account is $100 or less.	L1 [SPLIT]: 'or' joins two statements inside one clause
+L121	billing	an invoice is pending; the due date of the invoice is within the next 14 days	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)
+L124	billing	A customer has an overdue invoice with a total greater than $10,000.	L1 [UNKNOWN_WORD]: 'overdue invoice with a total greater than $10,000' is not something a customer has
+L130	billing	all of: the customer of an order is suspended; the order amount exceeds $1,000	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L132	billing	The customer has at least 3 invoices with status overdue.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+L133	billing	The total of a customer's overdue invoices is more than $20,000.	L1 [UNKNOWN_WORD]: 'overdue invoices' is not a property of Customer (in 'a customer's overdue invoices')
+L137	billing	A payment of the customer has an amount greater than the total of an invoice of the customer.	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 4 (context: there is a customer)
+L140	billing	The invoice is unpaid and was due more than 30 days ago.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)
+L142	billing	all of: a customer is active; the customer has no orders with amount over $200	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L144	billing	There is an invoice of some customer that is overdue and whose total exceeds $10,000.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L147	billing	Some customer has a payment whose amount is below the total of one of its invoices.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L150	billing	an invoice is not paid; the total of the invoice is at least $1,000	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)
+L154	billing	Two customers have the same name.	L1 [NO_SHAPE]: no clause form matches this line
+L156	billing	A customer named Acme has a status of active.	L1 [UNKNOWN_WORD]: 'named acme' is not a property of Customer (in 'a customer named acme')
+L158	billing	A customer is active and has no order over $200.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L159	billing	all of: a customer has a payment; the customer has an invoice; the invoice's total is at most the payment's amount	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L163	billing	A customer has two different orders for different products.	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+L166	billing	the most recent payment of a customer has an amount under $100	L1 [UNKNOWN_WORD]: 'amount under $100' is not something a payment has
+L167	billing	The customer has an overdue invoice and has made no payment in the last 60 days.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L169	billing	There is an overdue invoice belonging to a customer.	L1 [UNKNOWN_WORD]: 'belonging to a customer' is not a property of Invoice (in 'an overdue invoice belonging to a customer')
+L170	billing	all of: a customer has an overdue invoice; the customer has had no payment in the last 60 days	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L171	billing	all of: a customer has an invoice; the customer has a payment; the payment's amount is over the invoice's total	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L172	billing	The customer called "Acme" is suspended.	L1 [UNKNOWN_WORD]: 'called "Acme"' is not a property of Customer (in 'the customer called "Acme"') (context: there is a customer)
+L175	billing	a customer is active; the number of orders of the customer with amount over $200 equals 0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+L176	billing	The customer status is active and no order of the customer has an amount over $200.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+L179	billing	At this moment, some invoice has gone from not being paid to being paid.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L180	billing	The order is for a product in the "machinery" category and exceeds $2,000.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L182	billing	A customer's credit score has just fallen below 500, and the customer is suspended.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L187	billing	all of: the category of the product of an order is "machinery"; the order amount exceeds $2,000	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L193	billing	There are two different customers whose names match.	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+L194	billing	A customer's most recent payment date lies more than 90 days ago.	L1 [NO_SHAPE]: no clause form matches this line
+L196	billing	all of: a customer is active; the number of orders of the customer with amount over $200 is 0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L200	billing	A customer's credit score has just fallen below 500, and the customer is active.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L202	billing	There is an order over $1,000 placed by a suspended customer.	L1 [UNKNOWN_WORD]: 'over $1,000 placed by a suspended customer' is not a property of Order (in 'an order over $1,000 placed by a suspended customer')
+L206	billing	There is an active customer with no order whose amount is more than $200.	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+L208	billing	Two customers share a name.	L1 [NO_SHAPE]: no clause form matches this line
+L209	billing	The account balance has just become greater than $10,000.	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+L217	billing	The customer has an overdue invoice with a total over $10,000.	L1 [UNKNOWN_WORD]: 'overdue invoice with a total over $10,000' is not something a customer has (context: there is a customer)
+L218	billing	all of: an order's amount is over $1,000; the customer of the order is suspended	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L219	billing	A customer has two different orders for the same product.	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+L221	billing	the highest of the invoice totals of a customer exceeds $50,000	L1 [UNKNOWN_WORD]: 'invoice totals' is not a property of Customer (in 'the invoice totals of a customer')
+L226	billing	a customer is active; the number of orders of the customer with amount over $200 is 0	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+L230	billing	The invoice has just become paid.	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+L231	billing	The customer is active and their credit score has just dropped below 500.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L232	billing	More than 90 days have passed since the customer's last payment date.	L1 [NO_SHAPE]: no clause form matches this line
+L234	billing	all of: a customer has a payment; the customer has an invoice; the invoice's due date is before the payment's date	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L235	billing	all of: a customer has an overdue invoice; the invoice total is over $10,000	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L236	billing	The customer's overdue invoices add up to more than $20,000.	L1 [NO_SHAPE]: no clause form matches this line
+L240	billing	There is a pending invoice due more than 14 days in the future.	L1 [UNKNOWN_WORD]: 'due more than 14 days in the future' is not a property of Invoice (in 'a pending invoice due more than 14 days in the future')
+L246	billing	A customer has an invoice with a total over $50,000.	L1 [UNKNOWN_WORD]: 'invoice with a total over $50,000' is not something a customer has
+L247	billing	Three or more of the customer's invoices are overdue.	L1 [SPLIT]: 'or' joins two statements inside one clause
+L251	billing	The number of orders placed by a customer is 5 or more.	L1 [SPLIT]: 'or' joins two statements inside one clause
+L253	billing	an order's amount exceeds $2,000; the category of the order's product is "machinery"	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)
+L254	billing	The sum of the totals of the customer's overdue invoices is greater than $20,000.	L1 [UNKNOWN_WORD]: 'overdue invoices' is not a property of Customer (in 'the customer's overdue invoices') (context: there is a customer)
+L256	billing	At this moment a customer's credit score has dropped under 500, while their status is active.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L262	billing	The invoice is one of the customer's invoices and the invoice status is overdue.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)
+L265	billing	There is a customer called Acme and its status is suspended.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L267	billing	The number of overdue invoices belonging to a customer is 3 or more.	L1 [SPLIT]: 'or' joins two statements inside one clause
+L269	billing	The customer has an overdue invoice and none of the customer's payments has a date in the last 60 days.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L270	billing	The customer has two payments of equal amounts.	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+L271	billing	There is an active customer with no invoice in the pending status.	L1 [UNKNOWN_WORD]: 'with no invoice in the pending status' is not a property of Customer (in 'an active customer with no invoice in the pending status')
+L272	billing	all of: an invoice is pending; the invoice's due date is more than 30 days away	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L273	billing	The customer has at least 4 invoices with status overdue.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+L274	billing	An order has an amount over $1,000 and its customer has a status of active.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L277	billing	The largest of the customer's invoice totals exceeds $50,000.	L1 [UNKNOWN_WORD]: 'invoice totals' is not a property of Customer (in 'the customer's invoice totals') (context: there is a customer)
+L281	billing	all of: a customer has an order A; the customer has an order B; order A and order B have the same product	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L282	billing	The amount of the customer's latest payment is greater than $100.	L1 [UNKNOWN_WORD]: 'latest payment' is not a property of Customer (in 'the customer's latest payment') (context: there is a customer)
+L283	billing	Some account's balance is no more than $100.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L285	billing	The invoice is one of the customer's invoices, the invoice status is overdue and the invoice total is more than $10,000.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)
+L288	billing	all of: a customer has a payment A; the customer has a payment B; payment A and payment B have the same amount	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L290	billing	A customer has an overdue invoice and none of the customer's payments is dated within the last 60 days.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L295	billing	all of: the due date of an invoice is more than 14 days away; the invoice is pending	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L296	billing	The amount of the customer's latest payment is less than $100.	L1 [UNKNOWN_WORD]: 'latest payment' is not a property of Customer (in 'the customer's latest payment') (context: there is a customer)
+L297	billing	A customer's last payment date is more than 90 days in the past.	L1 [TYPE_MISMATCH]: type mismatch: 'a customer's last payment date' is a date; this form compares numbers or money
+L298	billing	The number of a customer's orders that are over $1,000 and dated in the last 30 days is three or more.	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'
+L302	billing	all of: an order's amount is over $2,000; the category of the product of the order is "machinery"	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L307	billing	The customer has a payment that is greater than or equal to the total of one of their invoices.	L1 [PRONOUN]: 'their' is a pronoun; a reference must name its noun. Nothing in scope fits 'their' in this clause
+L310	billing	an order's amount is over $2,000; the category of the product of the order is "machinery"	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)
+L312	billing	all of: a customer has an invoice; the customer has a payment; the payment's amount is at least the invoice's total	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L313	billing	all of: a customer has a payment A; the customer has a payment B; payment A's amount equals payment B's amount	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L314	billing	Some customer has two separate payments of equal amount.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L316	billing	an invoice is pending; the due date of the invoice is more than 14 days away	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)
+L317	billing	An invoice is pending and its due date is more than 14 days from now.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L321	billing	An account's balance has just gone over $10,000.	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+L325	billing	An invoice has a total of at least $1,000 and a status that is not paid.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L329	billing	Some customer's credit score is under 500.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L330	billing	An unpaid invoice's due date was over 30 days ago.	L1 [TENSE]: clauses state what holds now, in the present tense, without modal or aspect words: write 'is' instead of 'was'
+L335	billing	A payment of the customer has an amount at least equal to the total of an invoice of the customer.	L1 [UNKNOWN_WORD]: 'payment of the' is not a state word, yes/no property or defined term of Customer (context: there is a customer)
+L337	billing	all of: a customer has an invoice; the invoice is overdue	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L340	billing	all of: an invoice is pending; the invoice's due date is more than 14 days away	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L341	billing	The customer is active and none of their invoices is pending.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+L344	billing	There is an order above $2,000 for a product in the category machinery.	L1 [UNKNOWN_WORD]: 'above $2,000 for a product in the category machinery' is not a property of Order (in 'an order above $2,000 for a product in the category machinery')
+L346	billing	all of: a customer has no pending invoices; the customer is active	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L348	billing	all of: a customer has an order A; the customer has an order B; the product of order A is the product of order B	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L350	billing	A customer has fewer than 5 orders.	L1 [NO_SHAPE]: after 'has' expected 'a/an <thing>', 'another <thing>', 'no <things>' or 'at least / at most / exactly <N> <things>'
+L351	billing	In the last 30 days, the customer placed three or more orders of more than $1,000 each.	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'
+L354	billing	all of: an invoice's due date is more than 30 days ago; the invoice is not paid	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L355	billing	all of: a customer's credit score drops below 500; the customer is active	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L356	billing	The customer's most recent payment was under $100.	L1 [TENSE]: clauses state what holds now, in the present tense, without modal or aspect words: write 'is' instead of 'was'
+L361	billing	Some customer has a payment that equals or exceeds the total of one of its invoices.	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'
+L362	billing	all of: a customer has an invoice; the invoice is overdue; the invoice's total exceeds $10,000	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L363	billing	An account has a balance of $100 or less.	L1 [SPLIT]: 'or' joins two statements inside one clause
+L364	billing	all of: a customer is suspended; the customer name equals "Acme"	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L365	billing	a customer is suspended; the name of the customer is "Acme"	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+L366	billing	Order A and order B have the same customer and the same product.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L368	billing	all of: a customer is active; the customer has no pending invoices	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L370	billing	The customer status is active and the customer has no invoice with status pending.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+L375	billing	an invoice is not paid; the due date of the invoice is more than 30 days ago	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an invoice)
+L376	billing	The customer has at least 3 orders with an amount over $1,000 and a date in the last 30 days.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+L377	billing	An invoice is more than 30 days past its due date and is not paid.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)

@@ -1,0 +1,187 @@
+W6-B01-a	billing	An invoice's total is over $10,000.
+W6-B01-b	billing	There is an invoice. The total of the invoice exceeds $10,000.
+W6-B02-a	billing	A customer's credit score is under 500.
+W6-B02-b	billing	There is a customer. The credit score of the customer is less than 500.
+W6-B03-a	billing	An invoice is overdue.
+W6-B03-b	billing	There is an invoice. The invoice status is overdue.
+W6-B03-n	billing	An invoice is not overdue.
+W6-B04-a	billing	An invoice's total is at least $1,000. The invoice is not paid.
+W6-B04-b	billing	There is an invoice. The status of the invoice is not paid. The invoice total is at least $1,000.
+W6-B05-a	billing	An account's balance is at most $100.
+W6-B05-b	billing	There is an account. The balance of the account is at most $100.
+W6-B06-a	billing	An order's amount is over $1,000. The customer of the order is suspended.
+W6-B06-b	billing	There is an order. The order amount exceeds $1,000. The status of the order's customer is suspended.
+W6-B06-n	billing	An order's amount is over $1,000. The customer of the order is active.
+W6-B07-a	billing	A customer has an overdue invoice.
+W6-B07-b	billing	A customer has an invoice. The invoice is overdue.
+W6-B08-a	billing	A customer has an overdue invoice. The invoice total is over $10,000.
+W6-B08-b	billing	There is a customer. The customer has an invoice. The invoice status is overdue. The total of the invoice exceeds $10,000.
+W6-B09-a	billing	A customer has at least 3 overdue invoices.
+W6-B09-b	billing	There is a customer. The number of overdue invoices of the customer is at least 3.
+W6-B09-n	billing	A customer has at most 3 overdue invoices.
+W6-B10-a	billing	A customer is active. The customer has no pending invoices.
+W6-B10-b	billing	There is a customer. The customer status is active. The number of pending invoices of the customer is 0.
+W6-B11-a	billing	A customer's last payment date is more than 90 days ago.
+W6-B11-b	billing	There is a customer. The last payment date of the customer is more than 90 days ago.
+W6-B12-a	billing	An invoice is pending. The invoice's due date is more than 14 days away.
+W6-B12-b	billing	There is a pending invoice. The due date of the invoice is more than 14 days away.
+W6-B12-n	billing	An invoice is pending. The invoice's due date is within the next 14 days.
+W6-B13-a	billing	A customer has an invoice. The customer has a payment. The payment date is after the invoice's due date.
+W6-B13-b	billing	There is a customer. The customer has a payment. The customer has an invoice. The payment is after the due date of the invoice.
+W6-B14-a	billing	A customer has an overdue invoice. The customer has had no payment in 60 days.
+W6-B14-b	billing	A customer has an invoice. The invoice is overdue. The customer has had no payment in the last 60 days.
+W6-B15-a	billing	A customer has at least 5 orders.
+W6-B15-b	billing	There is a customer. The number of orders of the customer is at least 5.
+W6-B15-n	billing	A customer has exactly 5 orders.
+W6-B16-a	billing	There is a customer. The sum of the overdue invoice totals of the customer is over $20,000.
+W6-B16-b	billing	There is a customer. The sum of the totals of the overdue invoices of the customer exceeds $20,000.
+W6-B17-a	billing	There is a customer. The number of orders of the customer with amount over $1,000 in the last 30 days is at least 3.
+W6-B17-b	billing	There is a customer. The number of the customer's orders with amount over $1,000 in the last 30 days is at least 3.
+W6-B18-a	billing	A customer has an order A. The customer has an order B. Order A and order B have the same product.
+W6-B18-b	billing	There is a customer. The customer has an order A. The customer has an order B. The product of order A is the product of order B.
+W6-B18-n	billing	A customer has an order A. The customer has an order B. Order A and order B have different products.
+W6-B19-a	billing	A customer has a payment A. The customer has a payment B. Payment A and payment B have the same amount.
+W6-B19-b	billing	There is a customer. The customer has a payment A. The customer has a payment B. The amount of payment A equals the amount of payment B.
+W6-B20-a	billing	An order's amount is over $2,000. The category of the order's product is "machinery".
+W6-B20-b	billing	There is an order. The order amount exceeds $2,000. The category of the product of the order is "machinery".
+W6-B21-a	billing	A customer's name is "Acme". The customer is suspended.
+W6-B21-b	billing	There is a customer. The customer status is suspended. The customer name is "Acme".
+W6-B21-n	billing	A customer's name is "Acme". The customer is not suspended.
+W6-B22-a	billing	An invoice becomes paid.
+W6-B22-b	billing	There is an invoice. The invoice becomes paid.
+W6-B23-a	billing	An account's balance rises above $10,000.
+W6-B23-b	billing	There is an account. The account balance rises above $10,000.
+W6-B24-a	billing	A customer's credit score drops below 500. The customer is active.
+W6-B24-b	billing	A customer is active. The customer's credit score drops below 500.
+W6-B24-n	billing	A customer's credit score drops below 500. The customer is suspended.
+W6-B25-a	billing	A customer is active. The number of orders of the customer with amount over $200 is 0.
+W6-B25-b	billing	There is a customer. The customer status is active. The number of the customer's orders with amount over $200 equals 0.
+W6-B26-a	billing	There is a customer. The highest invoice total of the customer is over $50,000.
+W6-B26-b	billing	There is a customer. The total of the invoice of the customer with the highest total exceeds $50,000.
+W6-B27-a	billing	There is a customer. The amount of the most recent payment of the customer is under $100.
+W6-B27-b	billing	There is a customer. The most recent payment of the customer has an amount less than $100.
+W6-B27-n	billing	There is a customer. The amount of the most recent payment of the customer is over $100.
+W6-B28-a	billing	There is a customer A. There is a customer B. Customer A and customer B have the same name.
+W6-B28-b	billing	There is a customer A. There is a customer B. The name of customer A equals the name of customer B.
+W6-B29-a	billing	An invoice's due date is more than 30 days ago. The invoice is not paid.
+W6-B29-b	billing	There is an invoice. The invoice status is not paid. The due date of the invoice is more than 30 days ago.
+W6-B29-n	billing	An invoice's due date is more than 30 days ago. The invoice is paid.
+W6-B30-a	billing	A customer has an invoice. The customer has a payment. The payment amount is at least the invoice total.
+W6-B30-b	billing	There is a customer. The customer has a payment. The customer has an invoice. The amount of the payment is at least the total of the invoice.
+W6-B30-n	billing	A customer has an invoice. The customer has a payment. The payment amount is under the invoice total.
+W6-T01-a	travel	A customer's age is under 18.
+W6-T01-b	travel	There is a customer. The age of the customer is less than 18.
+W6-T02-a	travel	A customer is gold. The customer's balance is over $5,000.
+W6-T02-b	travel	There is a gold customer. The balance of the customer exceeds $5,000.
+W6-T03-a	travel	A flight is cancelled.
+W6-T03-b	travel	There is a flight. The flight status is cancelled.
+W6-T03-n	travel	A flight is scheduled.
+W6-T04-a	travel	A customer's balance is over the customer's credit limit.
+W6-T04-b	travel	There is a customer. The balance of the customer exceeds the credit limit of the customer.
+W6-T05-a	travel	An order's total is over $200. The order is not delivered.
+W6-T05-b	travel	There is an order. The order status is not delivered. The order total exceeds $200.
+W6-T06-a	travel	An order has an item. The item price is over $10,000.
+W6-T06-b	travel	There is an order. The order has an item. The price of the item exceeds $10,000.
+W6-T06-n	travel	An order has an item. The item cost is over $10,000.
+W6-T07-a	travel	An order has at least 10 items.
+W6-T07-b	travel	There is an order. The number of items of the order is at least 10.
+W6-T08-a	travel	A flight is scheduled. The flight capacity is at most 50.
+W6-T08-b	travel	There is a scheduled flight. The capacity of the flight is at most 50.
+W6-T09-a	travel	A flight has a passenger A. Customer A is gold.
+W6-T09-b	travel	There is a flight. The flight has a passenger C. The category of customer C is gold.
+W6-T09-n	travel	A flight has a passenger A. Customer A is bronze.
+W6-T10-a	travel	There is a flight. The country of the flight's origin is not the country of the flight's destination.
+W6-T10-b	travel	There is a flight. The origin of the flight and the destination of the flight have different countries.
+W6-T11-a	travel	A rental is open. The rental's end date is more than 3 days ago.
+W6-T11-b	travel	There is an open rental. The end date of the rental is more than 3 days ago.
+W6-T12-a	travel	A rental has a driver. The driver is barred.
+W6-T12-b	travel	There is a rental. The rental has a barred driver.
+W6-T12-n	travel	A rental has a driver. The driver is not barred.
+W6-T13-a	travel	A rental is reserved. The rental has a driver. The driver is not qualified.
+W6-T13-b	travel	There is a reserved rental. The rental has a driver. The driver is not qualified.
+W6-T14-a	travel	There is a trip. The sum of the ticket prices of the trip is over $3,000.
+W6-T14-b	travel	There is a trip. The sum of the prices of the tickets of the trip exceeds $3,000.
+W6-T15-a	travel	There is a rental. The pickup branch of the rental is not the return branch of the rental.
+W6-T15-b	travel	There is a rental. The rental's pickup branch is not the rental's return branch.
+W6-T15-n	travel	There is a rental. The pickup branch of the rental is not the drop-off branch of the rental.
+W6-T16-a	travel	A car's odometer is over the car's service mileage.
+W6-T16-b	travel	There is a car. The odometer of the car exceeds the service mileage of the car.
+W6-T17-a	travel	A customer is bronze. The customer has at least 3 coupons.
+W6-T17-b	travel	There is a bronze customer. The number of coupons of the customer is at least 3.
+W6-T18-a	travel	A customer has a trip A. The customer has a trip B. The start date of trip B is on or before the end date of trip A.
+W6-T18-b	travel	There is a customer. The customer has a trip A. The customer has a trip B. Trip B's start date is on or before trip A's end date.
+W6-T18-n	travel	A customer has a trip A. The customer has a trip B. The start date of trip B is after the end date of trip A.
+W6-T19-a	travel	A customer has a flight A. The customer has a flight B. The destination of flight A is the origin of flight B.
+W6-T19-b	travel	There is a customer. The customer has a flight A. The customer has a flight B. Flight A's destination is flight B's origin.
+W6-T20-a	travel	A withdrawal occurs. The withdrawal amount is over $1,000.
+W6-T20-b	travel	A withdrawal occurs. The amount of the withdrawal exceeds $1,000.
+W6-P01-a	people	Mark's hair colour is brown.
+W6-P01-b	people	The hair colour of Mark is brown.
+W6-P02-a	people	Lucy's eye colour is green.
+W6-P02-b	people	The eye colour of Lucy is green.
+W6-P03-a	people	John's height is 180.
+W6-P03-b	people	The height of John is 180.
+W6-P03-n	people	John's height is over 180.
+W6-P04-a	people	Rex's kind is dog.
+W6-P04-b	people	The kind of Rex is dog.
+W6-P05-a	people	Bella's colour is white.
+W6-P05-b	people	The colour of Bella is white.
+W6-P06-a	people	Acme's size is 250.
+W6-P06-b	people	The size of Acme is 250.
+W6-P06-n	people	Acme's size is at least 250.
+W6-P07-a	people	Sara's hair colour is grey.
+W6-P07-b	people	The hair colour of Sara is grey.
+W6-P08-a	people	Tom's eye colour is brown.
+W6-P08-b	people	The eye colour of Tom is brown.
+W6-P09-a	people	Anna is inactive.
+W6-P09-b	people	The status of Anna is inactive.
+W6-P09-n	people	Anna is active.
+W6-P10-a	people	Coco's kind is bird.
+W6-P10-b	people	The kind of Coco is bird.
+W6-P11-a	people	Nina has no pets.
+W6-P11-b	people	The number of pets of Nina is 0.
+W6-P12-a	people	Oscar's colour is black.
+W6-P12-b	people	The colour of Oscar is black.
+W6-P12-n	people	Oscar's colour is white.
+W6-P13-a	people	Paul's hair colour is black. Paul's eye colour is green. Paul's age is 40.
+W6-P13-b	people	The age of Paul is 40. The hair colour of Paul is black. The eye colour of Paul is green.
+W6-P14-a	people	Lucy's hair colour is red. Lucy's height is 165.
+W6-P14-b	people	The height of Lucy is 165. The hair colour of Lucy is red.
+W6-P15-a	people	Mark's hair colour is brown. Mark has a pet. The pet's kind is dog. The pet's colour is black.
+W6-P15-b	people	The hair colour of Mark is brown. Mark has a pet. The kind of the pet is dog. The colour of the pet is black.
+W6-P15-n	people	Mark's hair colour is brown. Mark has a pet. The pet's kind is dog. The pet's colour is brown.
+W6-P16-a	people	John's eye colour is blue. John has a pet. The pet's kind is cat. The pet's colour is white.
+W6-P16-b	people	The eye colour of John is blue. John has a pet. The kind of the pet is cat. The colour of the pet is white.
+W6-P17-a	people	Sara's hair colour is blond. Sara has a pet. The pet's kind is dog. The pet's age is 5.
+W6-P17-b	people	The hair colour of Sara is blond. Sara has a pet. The kind of the pet is dog. The age of the pet is 5.
+W6-P18-a	people	Tom's hair colour is black. Anna's eye colour is green.
+W6-P18-b	people	The eye colour of Anna is green. The hair colour of Tom is black.
+W6-P18-n	people	Tom's hair colour is black. Anna's eye colour is brown.
+W6-P19-a	people	Ben's hair colour is blond. Leo's hair colour is red. Ben's eye colour is green. Leo's eye colour is green.
+W6-P19-b	people	The hair colour of Ben is blond. The eye colour of Ben is green. The hair colour of Leo is red. The eye colour of Leo is green.
+W6-P20-a	people	Fido's colour is brown. Fido's age is 4. The owner of Fido is active.
+W6-P20-b	people	The colour of Fido is brown. The age of Fido is 4. The status of Fido's owner is active.
+W6-P21-a	people	Mark's hair colour is grey. Mark's employer is active. The size of Mark's employer is 1200.
+W6-P21-b	people	The hair colour of Mark is grey. The status of the employer of Mark is active. The employer of Mark has size 1200.
+W6-P21-n	people	Mark's hair colour is grey. Mark's employer is active. The size of Mark's employer is over 1200.
+W6-P22-a	people	Ella's hair colour is red. Finn's hair colour is black. Ella has a pet A. Pet A's kind is dog. Finn has a pet B. Pet B's kind is dog.
+W6-P22-b	people	The hair colour of Ella is red. The hair colour of Finn is black. Ella has a pet D. The kind of pet D is dog. Finn has a pet G. The kind of pet G is dog.
+W6-P23-a	people	Zoe has a pet A. Pet A's kind is dog. Zoe has a pet B. Pet B's kind is cat. Pet B's colour is black.
+W6-P23-b	people	Zoe has a pet. The kind of the pet is dog. Zoe has another pet. The kind of the other pet is cat. The colour of the other pet is black.
+W6-P24-a	people	Owen's hair colour is black. Ruth's hair colour is grey. Owen is active. Ruth is active.
+W6-P24-b	people	The hair colour of Owen is black. The status of Owen is active. The hair colour of Ruth is grey. The status of Ruth is active.
+W6-P24-n	people	Owen's hair colour is black. Ruth's hair colour is grey. Owen is active. Ruth is inactive.
+W6-P25-a	people	Mark and John have the same eye colour.
+W6-P25-b	people	The eye colour of Mark equals the eye colour of John.
+W6-P26-a	people	Lucy and Sara have different hair colours.
+W6-P26-b	people	Lucy's hair colour is not Sara's hair colour.
+W6-P27-a	people	Mark's height is over John's height.
+W6-P27-b	people	The height of Mark exceeds the height of John.
+W6-P27-n	people	Mark's height is under John's height.
+W6-P28-a	people	Mark's employer is Lucy's employer.
+W6-P28-b	people	Mark and Lucy have the same employer.
+W6-P29-a	people	Paul's hair colour is grey. Tom's hair colour is brown. Paul's age is over Tom's age.
+W6-P29-b	people	The hair colour of Paul is grey. The hair colour of Tom is brown. The age of Paul exceeds the age of Tom.
+W6-P30-a	people	Ben's employer is not Leo's employer.
+W6-P30-b	people	Ben and Leo have different employers.
+W6-P30-n	people	Ben's employer is not Lucy's employer.

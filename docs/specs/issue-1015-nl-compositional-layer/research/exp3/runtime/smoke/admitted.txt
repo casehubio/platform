@@ -1,0 +1,3 @@
+# admitted by experiment1015g #admit from /private/tmp/claude-501/-Users-mdproctor-claude-casehub-slots-232/6ba48872-b4e3-4c36-971d-1c3f0a1cee7e/scratchpad/smoke/proposals.txt
+P-lower [billing] LT: <property:property> is lower than <value>
+    origin: the invoice's total is lower than $100

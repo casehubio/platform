@@ -1,0 +1,26 @@
+W5-B03-n	invoice I: I.status = pending
+W5-B06-n	order O: O.amount > $1,000 ∧ O.customer.status ≠ suspended
+W5-B09-n	customer C: #{I ∈ C.invoices : I.status = pending} ≥ 3
+W5-B12-n	invoice I: I.status = pending ∧ I.dueDate − now > 30 days
+W5-B15-n	customer C: #{O : O.customer = C} ≥ 10
+W5-B18-n	customer C, order A, order B: A.customer = C ∧ B.customer = C ∧ A.product ≠ B.product
+W5-B21-n	customer C: C.name = "Acme" ∧ C.status = closed
+W5-B24-n	customer C: ↑(C.creditScore < 500) ∧ C.status = suspended
+W5-B27-n	customer C: latest{P ∈ C.payments}.amount > $100
+W5-B30-n	customer C, invoice I, payment P: I ∈ C.invoices ∧ P ∈ C.payments ∧ P.amount > I.total
+W5-T03-n	flight F: F.status = departed
+W5-T06-n	order O, item I: I ∈ O.items ∧ I.cost > $10,000
+W5-T09-n	flight F, customer C: C ∈ F.passengers ∧ C.category = silver
+W5-T12-n	rental R, driver D: D ∈ R.drivers ∧ D.barred = no
+W5-T15-n	rental R: R.pickupBranch ≠ R.dropOffBranch
+W5-T18-n	customer C, trip A, trip B: A ∈ C.trips ∧ B ∈ C.trips ∧ B.startDate < A.endDate
+W5-P03-n	person J [name = "John"]: J.height = 175
+W5-P06-n	company A [name = "Acme"]: A.size = 205
+W5-P09-n	person A [name = "Anna"]: A.status = active
+W5-P12-n	pet O [name = "Oscar"]: O.colour = brown
+W5-P15-n	person M [name = "Mark"], pet D: M.hairColour = brown; D ∈ M.pets; D.kind = cat; D.colour = black
+W5-P18-n	person T [name = "Tom"], person A [name = "Anna"]: T.hairColour = black; A.eyeColour = blue
+W5-P21-n	person M [name = "Mark"]: M.hairColour = grey; M.employer.status = inactive; M.employer.size = 1200
+W5-P24-n	person O [name = "Owen"], person R [name = "Ruth"]: O.hairColour = black; R.hairColour = grey; O.status = active; R.status = inactive
+W5-P27-n	person M [name = "Mark"], person J [name = "John"]: M.height < J.height
+W5-P30-n	person B [name = "Ben"], person L [name = "Leo"]: B.employer = L.employer

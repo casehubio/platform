@@ -1,0 +1,21 @@
+id	outcome	layer	variations	canonical	fingerprint	readings	diagnostic	ms	kind	tree
+s01	ACCEPT	L0	-	there is an invoice   [context] | the invoice's total is over $500	fp:89b26abea56f	1	context: there is an invoice	23	cond	all of{new[$invoice#1] gt($invoice#1.total, $500)}
+s02	ACCEPT	L0	-	a customer has at least 3 overdue invoices	fp:7a7e325da180	1		3	cond	all of{new[$customer#1] ge(count($customer#1.invoices[status=overdue]), 3)}
+s03	ACCEPT	L1	-	there is a customer   [context] | the customer is not suspended   [round 5: three-class]	fp:015c6dfbe8ad	1	context: there is a customer	38	cond	all of{new[$customer#1] ne($customer#1.status, 'suspended')}
+s04	ACCEPT	L1	-	a customer A has an invoice B | invoice B is overdue	fp:ea4076dcc90b	1		16	cond	all of{new[$customer#1; $invoice#1 in $customer#1.invoices] eq($invoice#1.status, 'overdue') ; has($customer#1, $invoice#1)}
+s05	ACCEPT	L1	-	there is a person M | person M's name is "Mark" | person M's hair colour is brown | person M's eye colour is blue | person M's age is 51 | person M has a dog pet D	fp:1e27fae234ea	1		83	fact	all of{new[$person#1; $pet#1 in $person#1.pets[kind=dog]] eq($person#1.age, 51) ; eq($person#1.eye_colour, 'blue') ; eq($person#1.hair_colour, 'brown') ; eq($person#1.name, "Mark") ; has($person#1, $pet#1)}
+s06	REJECT	-	-	-	-	2	ambiguous: L0 ambiguous: 'brown' has 2 meanings for a person: [hair_colour=brown, eye_colour=brown]	3	cond	-
+s07	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	5	cond	-
+s08	ACCEPT	L0	-	there is a flight   [context] | the flight is cancelled	fp:7247cdedd8a3	1	context: there is a flight	3	cond	all of{new[$flight#1] eq($flight#1.status, 'cancelled')}
+s09	ACCEPT	L0	-	there is an invoice   [context] | the invoice's total is greater than $500	fp:89b26abea56f	1	context: there is an invoice	2	cond	all of{new[$invoice#1] gt($invoice#1.total, $500)}
+s10	REJECT	-	-	-	-	2	ambiguous: [V-age] -> `Mark's age is 51`: L1 ambiguous: there is a person M / person M's name is "Mark" / person M's age is 51   (Mark is a person) || there is a pet M / pet M's name is "Mark" / pet M's age is 51   (Mark is a pet)	19	fact	-
+s11	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: 'balance' is not a property of Customer (in 'the customer's balance') (context: there is a customer)	7	cond	-
+s12	ACCEPT	L2	V-turns	there is an invoice   [context] | the invoice becomes overdue	fp:1231ee904e06	1	base: L1 [NO_SHAPE]: no clause form matches this line	7	cond	all of{new[$invoice#1] becomes($invoice#1[status=overdue])}
+s13	ACCEPT	L0	-	there is an order   [context] | the order is late	fp:7a86a6c9fd85	1	context: there is an order	3	cond	all of{new[$order#1] eq($order#1.status, 'late')}
+s14	ACCEPT	L1	-	a customer's credit score is at least 600   [round 5: three-class]	fp:4630430a31ad	1		7	cond	all of{new[$customer#1] ge($customer#1.credit_score, 600)}
+s15	ACCEPT	L2	V-age	there is a person M | person M's name is "Mark" | person M's hair colour is brown | person M's age is 51	fp:56a233038911	1	base: L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)	41	fact	all of{new[$person#1] eq($person#1.age, 51) ; eq($person#1.hair_colour, 'brown') ; eq($person#1.name, "Mark")}
+s16	ACCEPT	L2	V-higher	there is an invoice   [context] | the invoice's total is over $500	fp:89b26abea56f	1	base: L1 [NO_SHAPE]: no clause form matches this wording (context: there is an invoice)	7	cond	all of{new[$invoice#1] gt($invoice#1.total, $500)}
+s17	REJECT	-	-	-	-	0	L1 [UNKNOWN_WORD]: unknown word ['higher'] in 'higher than $500' (context: there is an invoice)	8	cond	-
+s18	ACCEPT	L2	V-login	a login fails	fp:86f834209402	1	base: L1 [TENSE]: clauses state what holds now, in the present tense, without modal or aspect words: write 'fails' instead of 'failed'	3	cond	all of{new[$login_failure#1] event($login_failure#1)}
+s19	ACCEPT	L2	V-login	a login fails	fp:86f834209402	1	base: L1 [NO_SHAPE]: no clause form matches this line	1	cond	all of{new[$login_failure#1] event($login_failure#1)}
+s20	REJECT	-	-	-	-	0	L1 [NO_SHAPE]: no clause form matches this line	9	cond	-

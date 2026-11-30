@@ -1,0 +1,186 @@
+W5-B01-a	billing	an invoice's total is over $10,000
+W5-B01-b	billing	the total of an invoice is more than $10,000
+W5-B02-a	billing	a customer's credit score is under 500
+W5-B02-b	billing	the credit score of a customer is less than 500
+W5-B03-a	billing	an invoice is overdue
+W5-B03-b	billing	there is an overdue invoice
+W5-B03-n	billing	an invoice is pending
+W5-B04-a	billing	all of: an invoice's total is at least $1,000; the invoice is not paid
+W5-B04-b	billing	all of: an invoice is not paid; the total of the invoice is at least $1,000
+W5-B05-a	billing	an account's balance is at most $100
+W5-B05-b	billing	not: an account's balance is over $100
+W5-B06-a	billing	all of: an order's amount is over $1,000; the customer of the order is suspended
+W5-B06-b	billing	all of: the customer of an order is suspended; the order amount exceeds $1,000
+W5-B06-n	billing	all of: an order's amount is over $1,000; the customer of the order is not suspended
+W5-B07-a	billing	a customer has an overdue invoice
+W5-B07-b	billing	all of: a customer has an invoice; the invoice is overdue
+W5-B08-a	billing	all of: a customer has an overdue invoice; the invoice total is over $10,000
+W5-B08-b	billing	all of: a customer has an invoice; the invoice is overdue; the invoice's total exceeds $10,000
+W5-B09-a	billing	a customer has at least 3 overdue invoices
+W5-B09-b	billing	the number of overdue invoices of a customer is at least 3
+W5-B09-n	billing	a customer has at least 3 pending invoices
+W5-B10-a	billing	all of: a customer is active; the customer has no pending invoices
+W5-B10-b	billing	all of: a customer has no pending invoices; the customer is active
+W5-B11-a	billing	a customer's last payment date is more than 90 days ago
+W5-B11-b	billing	the last payment date of a customer is more than 90 days ago
+W5-B12-a	billing	all of: an invoice is pending; the invoice's due date is more than 14 days away
+W5-B12-b	billing	all of: the due date of an invoice is more than 14 days away; the invoice is pending
+W5-B12-n	billing	all of: an invoice is pending; the invoice's due date is more than 30 days away
+W5-B13-a	billing	all of: a customer has an invoice; the customer has a payment; the payment's date is after the invoice's due date
+W5-B13-b	billing	all of: a customer has a payment; the customer has an invoice; the invoice's due date is before the payment's date
+W5-B14-a	billing	all of: a customer has an overdue invoice; the customer has had no payment in the last 60 days
+W5-B14-b	billing	all of: a customer has an invoice; the invoice is overdue; the customer has had no payment in 60 days
+W5-B15-a	billing	a customer has at least 5 orders
+W5-B15-b	billing	the number of orders of a customer is at least 5
+W5-B15-n	billing	a customer has at least 10 orders
+W5-B16-a	billing	the sum of the overdue invoice totals of a customer is over $20,000
+W5-B16-b	billing	the sum of the totals of the overdue invoices of a customer exceeds $20,000
+W5-B17-a	billing	the number of orders of a customer with amount over $1,000 in the last 30 days is at least 3
+W5-B17-b	billing	a customer has at least 3 orders with amount over $1,000 in the last 30 days
+W5-B18-a	billing	all of: a customer has an order A; the customer has an order B; order A and order B have the same product
+W5-B18-b	billing	all of: a customer has an order A; the customer has an order B; the product of order A is the product of order B
+W5-B18-n	billing	all of: a customer has an order A; the customer has an order B; order A and order B have different products
+W5-B19-a	billing	all of: a customer has a payment A; the customer has a payment B; payment A and payment B have the same amount
+W5-B19-b	billing	all of: a customer has a payment A; the customer has a payment B; payment A's amount equals payment B's amount
+W5-B20-a	billing	all of: an order's amount is over $2,000; the category of the product of the order is "machinery"
+W5-B20-b	billing	all of: the category of the product of an order is "machinery"; the order amount exceeds $2,000
+W5-B21-a	billing	all of: a customer's name is "Acme"; the customer is suspended
+W5-B21-b	billing	all of: a customer is suspended; the customer name equals "Acme"
+W5-B21-n	billing	all of: a customer's name is "Acme"; the customer is closed
+W5-B22-a	billing	an invoice becomes paid
+W5-B22-b	billing	an invoice's status changes to paid
+W5-B23-a	billing	an account's balance rises above $10,000
+W5-B23-b	billing	the balance of an account rises above $10,000
+W5-B24-a	billing	all of: a customer's credit score drops below 500; the customer is active
+W5-B24-b	billing	all of: a customer is active; the customer's credit score drops below 500
+W5-B24-n	billing	all of: a customer's credit score drops below 500; the customer is suspended
+W5-B25-a	billing	all of: a customer is active; the customer has no orders with amount over $200
+W5-B25-b	billing	all of: a customer is active; the number of orders of the customer with amount over $200 is 0
+W5-B26-a	billing	the highest invoice total of a customer is over $50,000
+W5-B26-b	billing	the highest of the invoice totals of a customer exceeds $50,000
+W5-B27-a	billing	the amount of the most recent payment of a customer is under $100
+W5-B27-b	billing	the most recent payment of a customer has an amount under $100
+W5-B27-n	billing	the amount of the most recent payment of a customer is over $100
+W5-B28-a	billing	all of: there is a customer A; there is a customer B; customer A and customer B have the same name
+W5-B28-b	billing	all of: there is a customer A; there is a customer B; the name of customer A is the name of customer B
+W5-B29-a	billing	all of: an invoice's due date is more than 30 days ago; the invoice is not paid
+W5-B29-b	billing	all of: an invoice is not paid; the due date of the invoice is more than 30 days ago
+W5-B30-a	billing	all of: a customer has an invoice; the customer has a payment; the payment's amount is at least the invoice's total
+W5-B30-b	billing	all of: a customer has a payment; the customer has an invoice; the invoice's total is at most the payment's amount
+W5-B30-n	billing	all of: a customer has an invoice; the customer has a payment; the payment's amount is over the invoice's total
+W5-T01-a	travel	a customer's age is under 18
+W5-T01-b	travel	the age of a customer is less than 18
+W5-T02-a	travel	all of: a customer is gold; the customer's balance is over $5,000
+W5-T02-b	travel	all of: a customer's balance is more than $5,000; the customer is gold
+W5-T03-a	travel	a flight is cancelled
+W5-T03-b	travel	there is a cancelled flight
+W5-T03-n	travel	a flight is departed
+W5-T04-a	travel	a customer's balance exceeds the customer's credit limit
+W5-T04-b	travel	the credit limit of a customer is under the customer's balance
+W5-T05-a	travel	all of: an order's total is over $200; the order is not delivered
+W5-T05-b	travel	all of: an order is not delivered; the order total exceeds $200
+W5-T06-a	travel	all of: an order has an item; the item's price is over $10,000
+W5-T06-b	travel	all of: an item's price is more than $10,000; the item has an order
+W5-T06-n	travel	all of: an order has an item; the item's cost is over $10,000
+W5-T07-a	travel	an order has at least 10 items
+W5-T07-b	travel	the number of items of an order is at least 10
+W5-T08-a	travel	all of: a flight is scheduled; the flight's capacity is at most 50
+W5-T08-b	travel	all of: a flight's capacity is at most 50; the flight is scheduled
+W5-T09-a	travel	all of: a flight has a passenger A; customer A is gold
+W5-T09-b	travel	all of: a customer is gold; a flight has the customer
+W5-T09-n	travel	all of: a flight has a passenger A; customer A is silver
+W5-T10-a	travel	the country of the origin of a flight is not the country of the destination of the flight
+W5-T10-b	travel	the origin of a flight and the destination of the flight have different countries
+W5-T11-a	travel	all of: a rental is open; the rental's end date is more than 3 days ago
+W5-T11-b	travel	all of: a rental's end date is more than 3 days ago; the rental is open
+W5-T12-a	travel	all of: a rental has a driver; the driver is barred
+W5-T12-b	travel	all of: a driver is barred; a rental has the driver
+W5-T12-n	travel	all of: a rental has a driver; the driver is not barred
+W5-T13-a	travel	all of: a rental is reserved; the rental has a driver; the driver is not qualified
+W5-T13-b	travel	all of: a driver is not qualified; a rental has the driver; the rental is reserved
+W5-T14-a	travel	the sum of the ticket prices of a trip is over $3,000
+W5-T14-b	travel	the sum of the prices of the tickets of a trip exceeds $3,000
+W5-T15-a	travel	the pickup branch of a rental is not the return branch of the rental
+W5-T15-b	travel	the return branch of a rental is not the pickup branch of the rental
+W5-T15-n	travel	the pickup branch of a rental is not the drop-off branch of the rental
+W5-T16-a	travel	a car's odometer is over the car's service mileage
+W5-T16-b	travel	the service mileage of a car is under the car's odometer
+W5-T17-a	travel	all of: a customer is bronze; the customer has at least 3 coupons
+W5-T17-b	travel	all of: a customer is bronze; the number of coupons of the customer is at least 3
+W5-T18-a	travel	all of: a customer has a trip A; the customer has a trip B; the start date of trip B is on or before the end date of trip A
+W5-T18-b	travel	all of: a customer has a trip A; the customer has a trip B; the start date of trip B is not after the end date of trip A
+W5-T18-n	travel	all of: a customer has a trip A; the customer has a trip B; the start date of trip B is before the end date of trip A
+W5-T19-a	travel	all of: a customer has a flight A; the customer has a flight B; the destination of flight A is the origin of flight B
+W5-T19-b	travel	all of: a customer has a flight A; the customer has a flight B; the origin of flight B is the destination of flight A
+W5-T20-a	travel	all of: a withdrawal occurs; the withdrawal's amount is over $1,000
+W5-T20-b	travel	the amount of a withdrawal is more than $1,000
+W5-P01-a	people	a person's name is "Mark"; the person's hair colour is brown
+W5-P01-b	people	the hair colour of a person is brown; the person's name is "Mark"
+W5-P02-a	people	a person's name is "Lucy"; the person's eye colour is green
+W5-P02-b	people	the eye colour of a person is green; the person's name is "Lucy"
+W5-P03-a	people	a person's name is "John"; the person's height is 180
+W5-P03-b	people	the height of a person is 180; the name of the person is "John"
+W5-P03-n	people	a person's name is "John"; the person's height is 175
+W5-P04-a	people	a pet's name is "Rex"; the pet's kind is dog
+W5-P04-b	people	a pet's kind is dog; the pet's name is "Rex"
+W5-P05-a	people	a pet's name is "Bella"; the pet's colour is white
+W5-P05-b	people	the colour of a pet is white; the pet's name is "Bella"
+W5-P06-a	people	a company's name is "Acme"; the company's size is 250
+W5-P06-b	people	the size of a company is 250; the company's name is "Acme"
+W5-P06-n	people	a company's name is "Acme"; the company's size is 205
+W5-P07-a	people	a person's name is "Sara"; the person's hair colour is grey
+W5-P07-b	people	the hair colour of a person is grey; the person's name is "Sara"
+W5-P08-a	people	a person's name is "Tom"; the person's eye colour is brown
+W5-P08-b	people	the eye colour of a person is brown; the person's name is "Tom"
+W5-P09-a	people	a person's name is "Anna"; the person's status is inactive
+W5-P09-b	people	a person's name is "Anna"; the person is inactive
+W5-P09-n	people	a person's name is "Anna"; the person's status is active
+W5-P10-a	people	a pet's name is "Coco"; the pet's kind is bird
+W5-P10-b	people	a pet's kind is bird; the pet's name is "Coco"
+W5-P11-a	people	a person's name is "Nina"; the person has no pets
+W5-P11-b	people	the number of pets of a person is 0; the person's name is "Nina"
+W5-P12-a	people	a pet's name is "Oscar"; the pet's colour is black
+W5-P12-b	people	the colour of a pet is black; the pet's name is "Oscar"
+W5-P12-n	people	a pet's name is "Oscar"; the pet's colour is brown
+W5-P13-a	people	a person's name is "Paul"; the person's hair colour is black; the person's eye colour is green; the person's age is 40
+W5-P13-b	people	the age of a person is 40; the person's eye colour is green; the person's hair colour is black; the person's name is "Paul"
+W5-P14-a	people	a person's name is "Lucy"; the person's hair colour is red; the person's height is 165
+W5-P14-b	people	the height of a person is 165; the person's hair colour is red; the person's name is "Lucy"
+W5-P15-a	people	a person's name is "Mark"; the person's hair colour is brown; the person has a pet; the pet's kind is dog; the pet's colour is black
+W5-P15-b	people	a pet is a dog; the pet is black; a person has the pet; the person's hair colour is brown; the person's name is "Mark"
+W5-P15-n	people	a person's name is "Mark"; the person's hair colour is brown; the person has a pet; the pet's kind is cat; the pet's colour is black
+W5-P16-a	people	a person's name is "John"; the person's eye colour is blue; the person has a pet; the pet's kind is cat; the pet's colour is white
+W5-P16-b	people	a pet is a cat; the pet is white; a person has the pet; the person's eye colour is blue; the person's name is "John"
+W5-P17-a	people	a person's name is "Sara"; the person's hair colour is blond; the person has a pet; the pet's kind is dog; the pet's age is 5
+W5-P17-b	people	a pet is a dog; the pet's age is 5; a person has the pet; the person's hair colour is blond; the person's name is "Sara"
+W5-P18-a	people	there is a person A; person A's name is "Tom"; person A's hair colour is black; there is a person B; person B's name is "Anna"; person B's eye colour is green
+W5-P18-b	people	there is a person A; person A's name is "Anna"; the eye colour of person A is green; there is a person B; person B's name is "Tom"; the hair colour of person B is black
+W5-P18-n	people	there is a person A; person A's name is "Tom"; person A's hair colour is black; there is a person B; person B's name is "Anna"; person B's eye colour is blue
+W5-P19-a	people	there is a person A; person A's name is "Ben"; person A's hair colour is blond; person A's eye colour is green; there is a person B; person B's name is "Leo"; person B's hair colour is red; person B's eye colour is green
+W5-P19-b	people	there is a person A; person A's name is "Leo"; the hair colour of person A is red; the eye colour of person A is green; there is a person B; person B's name is "Ben"; the hair colour of person B is blond; the eye colour of person B is green
+W5-P20-a	people	a pet's name is "Fido"; the pet's colour is brown; the pet's age is 4; the status of the pet's owner is active
+W5-P20-b	people	a pet's name is "Fido"; the pet is brown; the pet's age is 4; the pet's owner is active
+W5-P21-a	people	a person's name is "Mark"; the person's hair colour is grey; the status of the person's employer is active; the size of the person's employer is 1200
+W5-P21-b	people	a person's name is "Mark"; the person's hair colour is grey; the person's employer is active; the employer's size is 1200
+W5-P21-n	people	a person's name is "Mark"; the person's hair colour is grey; the status of the person's employer is inactive; the size of the person's employer is 1200
+W5-P22-a	people	there is a person A; person A's name is "Ella"; person A's hair colour is red; person A has a pet C; pet C's kind is dog; there is a person B; person B's name is "Finn"; person B's hair colour is black; person B has a pet D; pet D's kind is dog
+W5-P22-b	people	there is a person A; person A's name is "Finn"; person A's hair colour is black; pet C is a dog; person A has pet C; there is a person B; person B's name is "Ella"; person B's hair colour is red; pet D is a dog; person B has pet D
+W5-P23-a	people	a person's name is "Zoe"; the person has a pet C; pet C's kind is dog; the person has a pet D; pet D's kind is cat; pet D's colour is black
+W5-P23-b	people	a person's name is "Zoe"; the person has a pet C; pet C is a cat; pet C is black; the person has a pet D; pet D is a dog
+W5-P24-a	people	there is a person A; person A's name is "Owen"; person A's hair colour is black; person A is active; there is a person B; person B's name is "Ruth"; person B's hair colour is grey; person B is active
+W5-P24-b	people	there is a person A; person A's name is "Ruth"; the hair colour of person A is grey; the status of person A is active; there is a person B; person B's name is "Owen"; the hair colour of person B is black; the status of person B is active
+W5-P24-n	people	there is a person A; person A's name is "Owen"; person A's hair colour is black; person A is active; there is a person B; person B's name is "Ruth"; person B's hair colour is grey; person B is inactive
+W5-P25-a	people	there is a person A; person A's name is "Mark"; there is a person B; person B's name is "John"; person A and person B have the same eye colour
+W5-P25-b	people	there is a person A; person A's name is "John"; there is a person B; person B's name is "Mark"; the eye colour of person A is the eye colour of person B
+W5-P26-a	people	there is a person A; person A's name is "Lucy"; there is a person B; person B's name is "Sara"; person A and person B have different hair colours
+W5-P26-b	people	there is a person A; person A's name is "Sara"; there is a person B; person B's name is "Lucy"; the hair colour of person A is not the hair colour of person B
+W5-P27-a	people	there is a person A; person A's name is "Mark"; there is a person B; person B's name is "John"; person A's height is over person B's height
+W5-P27-b	people	there is a person A; person A's name is "John"; there is a person B; person B's name is "Mark"; the height of person A is under the height of person B
+W5-P27-n	people	there is a person A; person A's name is "Mark"; there is a person B; person B's name is "John"; person A's height is under person B's height
+W5-P28-a	people	there is a person A; person A's name is "Mark"; there is a person B; person B's name is "Lucy"; the employer of person A is the employer of person B
+W5-P28-b	people	there is a person A; person A's name is "Lucy"; there is a person B; person B's name is "Mark"; the employer of person B is the employer of person A
+W5-P29-a	people	there is a person A; person A's name is "Paul"; person A's hair colour is grey; there is a person B; person B's name is "Tom"; person B's hair colour is brown; person A's age is over person B's age
+W5-P29-b	people	there is a person A; person A's name is "Tom"; person A's hair colour is brown; there is a person B; person B's name is "Paul"; person B's hair colour is grey; the age of person B is more than the age of person A
+W5-P30-a	people	there is a person A; person A's name is "Ben"; there is a person B; person B's name is "Leo"; the employer of person A is not the employer of person B
+W5-P30-b	people	there is a person A; person A's name is "Leo"; there is a person B; person B's name is "Ben"; the employer of person B is not the employer of person A
+W5-P30-n	people	there is a person A; person A's name is "Ben"; there is a person B; person B's name is "Leo"; the employer of person A is the employer of person B

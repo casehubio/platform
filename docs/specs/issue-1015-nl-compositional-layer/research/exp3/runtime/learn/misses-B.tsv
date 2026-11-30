@@ -1,0 +1,222 @@
+L001	travel	The order has not been delivered and totals more than $200.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L003	people	Paul has grey hair. Tom has brown hair. Paul's age is greater than Tom's age.	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)
+L004	travel	The flight has a passenger whose category is gold.	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+L005	people	Ben's employer is the same as Leo's employer.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L006	travel	One of the order's items has a price above $10,000.	L1 [UNSUPPORTED]: not supported by the schema: membership in a list ('is one of ...')
+L009	travel	Some customer has a balance that is greater than their credit limit.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L011	people	Paul's hair colour is grey. Tom's hair colour is brown. Paul's age is over Tom's age.	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)
+L013	travel	A rental is reserved and has a driver who is not qualified.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L014	people	The hair colour of Ben is blond. The hair colour of Leo is red. The eye colour of Ben is green. The eye colour of Leo is green.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L015	people	Sara's hair colour is blond. One of Sara's pets is a dog aged 5.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L016	people	The colour of Bella is white.	L1 [UNKNOWN_WORD]: unknown word ['bella'] in 'the colour of bella'
+L018	travel	There is a flight that has been cancelled.	L1 [TENSE]: clauses state what holds now, in the present tense, without modal or aspect words: write 'is' instead of 'has been'
+L019	people	The eye colour of John is blue. John has a pet C. Pet C's kind is cat. Pet C's colour is white.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L020	people	The height of John is 180.	L1 [UNKNOWN_WORD]: unknown word ['john'] in 'the height of john'
+L021	travel	The flight has a passenger whose category is silver.	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+L022	people	Ben's employer is not Leo's employer.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L023	travel	all of: an order is not delivered; the order total exceeds $200	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L025	travel	A flight has a passenger who is not a gold customer.	L1 [SPLIT]: relative clause ('who') inside a clause: a clause must be flat
+L027	people	Mark has brown hair. One of his pets is a black dog.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L028	people	Oscar's colour is black.	ambiguous: L1 ambiguous: there is a person O / person O's name is "Oscar" / person O's hair colour is black   (Oscar is a person) || there is a pet O / pet O's name is "Oscar" / pet O's colour is black   (Oscar is a pet)
+L031	people	Sara has blond hair. She has a dog whose age is 5.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L033	travel	The rental has a driver who is not barred.	L1 [SPLIT]: relative clause ('who') inside a clause: a clause must be flat
+L038	travel	Some flight has a passenger who is a gold customer.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L041	travel	A bronze customer holds three or more coupons.	L1 [SPLIT]: 'or' joins two statements inside one clause
+L045	people	Anna's status is inactive.	ambiguous: L1 ambiguous: there is a person A / person A's name is "Anna" / person A's status is inactive   (Anna is a person) || there is a company A / company A's name is "Anna" / company A's status is inactive   (Anna is a company)
+L046	people	Mark's height is greater than John's height.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L047	people	Anna is inactive.	ambiguous: L1 ambiguous: there is a person A / person A's name is "Anna" / person A is inactive   (Anna is a person) || there is a company A / company A's name is "Anna" / company A is inactive   (Anna is a company)
+L048	people	Ben and Leo work for different companies.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L050	travel	A withdrawal of over $1,000 occurs.	L1 [UNKNOWN_WORD]: 'a withdrawal of over $1,000' cannot be resolved to a thing, property or value here
+L051	travel	all of: a flight has a passenger A; customer A is silver	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L052	travel	The customer has two trips, and the second starts no later than the first ends.	L1 [ITEM]: no reading of this item is accepted (2 candidate reading(s) checked) (context: there is a customer)
+L055	people	Mark's hair colour is brown. One of Mark's pets is a black cat.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L058	travel	A rental's pickup branch is the same as its return branch.	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause
+L059	travel	all of: a driver is not qualified; a rental has the driver; the rental is reserved	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L060	people	Paul has black hair and green eyes, and he is 40 years old.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L061	travel	a customer's category is gold; the balance of the customer is over $5,000	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+L062	people	The kind of Rex is dog.	L1 [UNKNOWN_WORD]: unknown word ['rex'] in 'the kind of rex'
+L066	people	The hair colour of Ella is red. The hair colour of Finn is black. Ella has a pet D. Pet D's kind is dog. Finn has a pet G. Pet G's kind is dog.	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)
+L067	travel	a flight is scheduled; the capacity of the flight is at most 50	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a flight)
+L068	people	Anna's status is inactive.	ambiguous: L1 ambiguous: there is a person A / person A's name is "Anna" / person A's status is inactive   (Anna is a person) || there is a company A / company A's name is "Anna" / company A's status is inactive   (Anna is a company)
+L069	people	Oscar's colour is black.	ambiguous: L1 ambiguous: there is a person O / person O's name is "Oscar" / person O's hair colour is black   (Oscar is a person) || there is a pet O / pet O's name is "Oscar" / pet O's colour is black   (Oscar is a pet)
+L070	people	Mark's hair colour is grey. The status of Mark's employer is active. The size of Mark's employer is 1200.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L071	people	The hair colour of Mark is grey. Mark's employer's status is active. Mark's employer's size is 1200.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L073	people	Paul has black hair, green eyes and is 40 years old.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L075	people	Nina's pets list is empty.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L076	people	Anna's status is inactive.	ambiguous: L1 ambiguous: there is a person A / person A's name is "Anna" / person A's status is inactive   (Anna is a person) || there is a company A / company A's name is "Anna" / company A's status is inactive   (Anna is a company)
+L077	people	One of Zoe's pets is a dog, and another is a black cat.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L080	travel	all of: a customer is bronze; the customer has at least 3 coupons	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L082	people	Oscar is coloured black.	ambiguous: L1 ambiguous: there is a person O / person O's name is "Oscar" / person O's hair colour is black   (Oscar is a person) || there is a pet O / pet O's name is "Oscar" / pet O's colour is black   (Oscar is a pet)
+L083	travel	A flight has a gold customer among its passengers.	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause
+L084	people	a pet is a dog; the pet is black; a person has the pet; the person's hair colour is brown; the person's name is "Mark"	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L085	people	Mark's height is under John's height.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L087	travel	A car's odometer reading is greater than its service mileage.	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause
+L088	people	Zoe has a dog among her pets. Zoe also has a cat among her pets, and that cat is black.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L092	people	Lucy's hair colour is not the same as Sara's hair colour.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L093	people	Mark and John have eyes of the same colour.	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)
+L094	travel	a customer's category is bronze; the number of coupons of the customer is at least 3	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a customer)
+L095	people	John has blue eyes. One of his pets is a white cat.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L096	people	Mark and Lucy work for the same company.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L098	travel	Some driver on a rental is barred.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L099	travel	A customer has two different trips, A and B, where B starts no later than A ends.	L1 [ITEM]: no reading of this item is accepted (2 candidate reading(s) checked)
+L104	people	The employer of Mark is the employer of Lucy.	L1 [UNKNOWN_WORD]: unknown word ['mark'] in 'the employer of mark'
+L106	travel	One of the rental's drivers is barred.	L1 [UNSUPPORTED]: not supported by the schema: membership in a list ('is one of ...')
+L107	people	a pet is a dog; the pet's age is 5; a person has the pet; the person's hair colour is blond; the person's name is "Sara"	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L108	people	Mark's employer is the same as Lucy's employer.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L109	travel	A flight is scheduled and has a capacity of 50 or fewer.	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'
+L112	travel	Some customer's age is less than 18.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L113	travel	There is a bronze customer holding three or more coupons.	L1 [SPLIT]: 'or' joins two statements inside one clause
+L114	travel	Trip A and trip B are both trips of the customer, and trip B starts on or before the end date of trip A.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L115	people	Mark has brown hair. He has a dog whose colour is black.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L116	people	Mark's height is greater than John's height.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L117	travel	all of: a driver is barred; a rental has the driver	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L118	people	John's eye colour is blue. One of John's pets is a cat that is white.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L120	people	The hair colour of Sara is grey.	L1 [UNKNOWN_WORD]: unknown word ['sara'] in 'the hair colour of sara'
+L122	people	there is a person A; person A's name is "Tom"; person A's hair colour is black; there is a person B; person B's name is "Anna"; person B's eye colour is green	TIMEOUT
+L123	people	The hair colour of Lucy is red. The height of Lucy is 165.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L125	people	there is a person A; person A's name is "Finn"; person A's hair colour is black; pet C is a dog; person A has pet C; there is a person B; person B's name is "Ella"; person B's hair colour is red; pet D is a dog; person B has pet D	TIMEOUT
+L126	travel	all of: a customer's balance is more than $5,000; the customer is gold	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L127	people	Mark's eye colour is the same as John's eye colour.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L128	travel	There is an order over $200 that has not been delivered.	L1 [PRONOUN]: 'that' is a pronoun; a reference must name its noun. Nothing in scope fits 'that' in this clause
+L129	travel	The tickets of a trip add up to more than $3,000.	L1 [NO_SHAPE]: no clause form matches this line
+L131	travel	all of: a customer has a trip A; the customer has a trip B; the start date of trip B is not after the end date of trip A	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L134	travel	all of: a customer has a trip A; the customer has a trip B; the start date of trip B is on or before the end date of trip A	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L135	travel	The customer has a flight B that departs from the place where their flight A arrives.	L1 [PRONOUN]: 'that' is a pronoun; a reference must name its noun. Nothing in scope fits 'that' in this clause
+L136	travel	all of: an order has an item; the item's cost is over $10,000	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L138	travel	The flight leaves one country and arrives in another.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L139	people	a person's name is "Mark"; the person's hair colour is grey; the person's employer is active; the employer's size is 1200	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L141	travel	Some customer has a trip whose start date is on or before the end date of another of its trips.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L143	people	The hair colour of Tom is black. The eye colour of Anna is green.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L145	travel	all of: a flight is scheduled; the flight's capacity is at most 50	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L146	travel	all of: a customer has a flight A; the customer has a flight B; the origin of flight B is the destination of flight A	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L148	people	Lucy's hair colour is not the same as Sara's.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L149	people	Mark's hair colour is grey, and he works for an active company with a size of 1200.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L151	people	Anna is inactive.	ambiguous: L1 ambiguous: there is a person A / person A's name is "Anna" / person A is inactive   (Anna is a person) || there is a company A / company A's name is "Anna" / company A is inactive   (Anna is a company)
+L152	travel	The rental pickup branch is the same as the rental return branch.	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2 (context: there is a rental)
+L153	travel	The flight is scheduled and has a capacity of 50 or less.	L1 [ITEM]: 'or' is not a connective inside an item: only ',' and 'and' join statements, and they mean all of them. For alternatives write '- any of:' with one item per alternative; for an exception write '- not: …' or '- none of:'
+L155	people	Sara's hair colour is blond, and one of her pets is a 5-year-old dog.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L157	travel	all of: a rental has a driver; the driver is not barred	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L160	travel	The order has an item with a cost over $10,000.	L1 [UNKNOWN_WORD]: 'item with a cost over $10,000' is not something a order has (context: there is an order)
+L161	travel	rental R is reserved; rental R has a driver D; driver D is not qualified	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L162	travel	There is a reserved rental with a driver that is unqualified.	L1 [SPLIT]: relative clause ('that') inside a clause: a clause must be flat
+L164	travel	all of: a customer is bronze; the number of coupons of the customer is at least 3	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L165	people	Mark has grey hair. His employer is active and has a size of 1200.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L168	people	The colour of Fido is brown. The age of Fido is 4. Fido's owner's status is active.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L173	people	The eye colour of Mark equals the eye colour of John.	L1 [UNKNOWN_WORD]: unknown word ['mark'] in 'the eye colour of mark'
+L174	travel	A rental has a driver who is not barred.	L1 [SPLIT]: relative clause ('who') inside a clause: a clause must be flat
+L177	people	The hair colour of Lucy is not the hair colour of Sara.	L1 [UNKNOWN_WORD]: unknown word ['lucy'] in 'the hair colour of lucy'
+L178	people	Among Zoe's pets there is a dog, and there is also a cat that is black.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L181	people	Mark is taller than John.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L183	travel	all of: an item's price is more than $10,000; the item has an order	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L184	travel	Trip A and trip B are both trips of the customer, and trip B starts before the end date of trip A.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L185	travel	all of: a customer is gold; the customer's balance is over $5,000	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L186	travel	all of: a withdrawal occurs; the withdrawal's amount is over $1,000	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L188	people	Fido's colour is brown. Fido's age is 4. Fido's owner has a status of active.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L189	travel	The flight origin country is different from the flight destination country.	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2 (context: there is a flight)
+L190	people	Mark is taller than John.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L191	people	Mark's hair colour is grey. Mark's employer has a status of inactive and a size of 1200.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L192	travel	Some customer has a flight that lands at the airport another of its flights departs from.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L195	people	The eye colour of Lucy is green.	L1 [UNKNOWN_WORD]: unknown word ['lucy'] in 'the eye colour of lucy'
+L197	people	The size of Acme is 250.	L1 [UNKNOWN_WORD]: unknown word ['acme'] in 'the size of acme'
+L198	people	The hair colour of Sara is blond. Sara has a pet D. Pet D's kind is dog. Pet D's age is 5.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L199	people	Owen has black hair and Ruth has grey hair. Owen and Ruth are both active.	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)
+L201	people	The eye colour of Tom is brown.	L1 [UNKNOWN_WORD]: unknown word ['tom'] in 'the eye colour of tom'
+L203	travel	A gold customer is among the flight's passengers.	L1 [UNKNOWN_WORD]: 'among the flight 's passengers' is not a state word, yes/no property or defined term of Customer
+L204	people	The colour of Oscar is black.	L1 [UNKNOWN_WORD]: unknown word ['oscar'] in 'the colour of oscar'
+L205	people	Mark's height is less than John's height.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L207	people	Sara has blond hair. She has a dog as a pet, and that dog is 5 years old.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L210	travel	all of: a customer has a flight A; the customer has a flight B; the destination of flight A is the origin of flight B	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L211	travel	The rental status is reserved and a driver of the rental is not qualified.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a rental)
+L212	travel	A rental is open and its end date was more than 3 days ago.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L213	travel	The sum of the prices of a trip's tickets is over $3,000.	L1 [TYPE_MISMATCH]: 'the prices of a trip's tickets': 'price' is a property of one ticket, but this refers to a list of tickets
+L214	travel	A withdrawal occurs with an amount greater than $1,000.	L1 [NO_SHAPE]: no clause form matches this line
+L215	travel	For a flight, the country of its origin airport is not the country of its destination airport.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L216	travel	all of: a flight has a passenger A; customer A is gold	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L220	travel	The rental's pickup branch and return branch are not the same.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L222	people	there is a person A; person A's name is "Ben"; person A's hair colour is blond; person A's eye colour is green; there is a person B; person B's name is "Leo"; person B's hair colour is red; person B's eye colour is green	TIMEOUT
+L223	travel	The rental status is open and the rental end date is more than 3 days in the past.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a rental)
+L224	people	there is a person A; person A's name is "Tom"; person A's hair colour is brown; there is a person B; person B's name is "Paul"; person B's hair colour is grey; the age of person B is more than the age of person A	L1 CRASH java.lang.IllegalStateException: java.lang.OutOfMemoryError: Java heap space
+L225	people	Paul, who has grey hair, is older than Tom, who has brown hair.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L227	travel	The tickets of the trip cost more than $3,000 in total.	L1 [NO_SHAPE]: no clause form matches this line
+L228	people	Anna's status is active.	ambiguous: L1 ambiguous: there is a person A / person A's name is "Anna" / person A's status is active   (Anna is a person) || there is a company A / company A's name is "Anna" / company A's status is active   (Anna is a company)
+L229	people	there is a person A; person A's name is "Paul"; person A's hair colour is grey; there is a person B; person B's name is "Tom"; person B's hair colour is brown; person A's age is over person B's age	L1 CRASH java.lang.IllegalStateException: java.lang.OutOfMemoryError: Java heap space
+L233	travel	A flight does not have a status of cancelled.	L1 [NO_SHAPE]: no clause form matches this line
+L237	travel	The customer has exceeded their credit limit.	L1 [PRONOUN]: 'their' is a pronoun; a reference must name its noun. Nothing in scope fits 'their' in this clause
+L238	people	a person's name is "Zoe"; the person has a pet C; pet C is a cat; pet C is black; the person has a pet D; pet D is a dog	L1 CRASH java.lang.IllegalStateException: java.lang.OutOfMemoryError: Java heap space
+L239	travel	The number of items in an order is 10 or more.	L1 [SPLIT]: 'or' joins two statements inside one clause
+L241	travel	A rental's pickup branch differs from its return branch.	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause
+L242	people	Mark's hair colour is grey. The status of Mark's employer is inactive. The size of Mark's employer is 1200.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L243	people	Mark's hair colour is brown. One of Mark's pets is a dog that is black.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L244	travel	A withdrawal event has an amount over $1,000.	L1 [UNKNOWN_WORD]: 'event' is not a property of withdrawal (in 'a withdrawal event')
+L245	travel	The rental is still open more than 3 days after its end date.	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause (context: there is a rental)
+L248	people	Mark's eye colour is the same as John's.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L249	travel	all of: a flight's capacity is at most 50; the flight is scheduled	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L250	travel	The order contains ten or more items.	L1 [UNSUPPORTED]: not supported by the schema: text and list operations ('contains')
+L252	people	Mark's employer is Lucy's employer.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L255	travel	all of: a rental is open; the rental's end date is more than 3 days ago	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L257	people	The kind of Coco is bird.	L1 [UNKNOWN_WORD]: unknown word ['coco'] in 'the kind of coco'
+L258	people	Anna's status is active.	ambiguous: L1 ambiguous: there is a person A / person A's name is "Anna" / person A's status is active   (Anna is a person) || there is a company A / company A's name is "Anna" / company A's status is active   (Anna is a company)
+L259	travel	A customer has a balance above their credit limit.	L1 [PRONOUN]: 'their' is a pronoun; a reference must name its noun. Nothing in scope fits 'their' in this clause
+L260	travel	all of: an order's total is over $200; the order is not delivered	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L261	people	a pet is a cat; the pet is white; a person has the pet; the person's eye colour is blue; the person's name is "John"	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L263	travel	The order has an item with a price over $10,000.	L1 [UNKNOWN_WORD]: 'item with a price over $10,000' is not something a order has (context: there is an order)
+L264	travel	all of: a customer has a trip A; the customer has a trip B; the start date of trip B is before the end date of trip A	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L266	travel	There is an open rental whose end date lies more than three days in the past.	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+L268	people	there is a person A; person A's name is "Owen"; person A's hair colour is black; person A is active; there is a person B; person B's name is "Ruth"; person B's hair colour is grey; person B is inactive	L1 CRASH java.lang.IllegalStateException: java.lang.OutOfMemoryError: Java heap space
+L275	travel	an order is not delivered; the total of the order is over $200	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is an order)
+L276	people	Mark has grey hair. His employer's status is active and its size is 1200.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L278	travel	For some rental, the pickup branch is not the same as the return branch.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L279	travel	all of: a rental has a driver; the driver is barred	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L280	people	The colour of Bella is white.	L1 [UNKNOWN_WORD]: unknown word ['bella'] in 'the colour of bella'
+L284	people	Paul's hair colour is grey. Tom's hair colour is brown. Paul is older than Tom.	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)
+L286	people	Mark's height is over John's height.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L287	travel	A customer has two different trips where one starts after the other ends.	L1 [UNSUPPORTED]: not supported by the schema: text and list operations ('starts')
+L289	travel	Some car has passed its service mileage on the odometer.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L291	people	John has blue eyes. He has a cat whose colour is white.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L292	people	John's eye colour is blue, and one of his pets is a white cat.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L293	people	there is a person A; person A's name is "Owen"; person A's hair colour is black; person A is active; there is a person B; person B's name is "Ruth"; person B's hair colour is grey; person B is active	L1 CRASH java.lang.IllegalStateException: java.lang.OutOfMemoryError: Java heap space
+L294	travel	A flight's origin and destination airports are in different countries.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L299	travel	all of: a rental's end date is more than 3 days ago; the rental is open	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L300	people	Ben's hair colour is blond and Leo's is red; both Ben and Leo have green eyes.	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)
+L301	people	Fido's colour is brown. Fido's age is 4. The status of Fido's owner is active.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L303	people	The status of Anna is inactive.	L1 [UNKNOWN_WORD]: unknown word ['anna'] in 'the status of anna'
+L304	people	Mark's hair colour is brown, and one of his pets is a black dog.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L305	people	The height of Mark is more than the height of John.	L1 [UNKNOWN_WORD]: unknown word ['mark'] in 'the height of mark'
+L306	travel	An order has an item priced over $10,000.	L1 [UNKNOWN_WORD]: 'item priced over $10,000' is not something a order has
+L308	people	The employer of Ben is not the employer of Leo.	L1 [UNKNOWN_WORD]: unknown word ['ben'] in 'the employer of ben'
+L309	travel	The rental pickup branch is different from the rental return branch.	L1 [ATTRIBUTE]: an attribute statement names exactly one thing; this line names 2 (context: there is a rental)
+L311	travel	The sum of the prices of the trip's tickets is greater than $3,000.	L1 [TYPE_MISMATCH]: 'the prices of the trip's tickets': 'price' is a property of one ticket, but this refers to a list of tickets (context: there is a trip)
+L315	travel	An order has an item priced under $10,000.	L1 [UNKNOWN_WORD]: 'item priced under $10,000' is not something a order has
+L318	people	Mark is shorter than John.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L319	people	Mark's hair colour is grey. Mark's employer has a status of active and a size of 1200.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L320	people	Fido is brown and 4 years old. The person who owns Fido is active.	L1 [ITEM]: no reading of this item is accepted (4 candidate reading(s) checked)
+L322	people	the height of a person is 180; the name of the person is "John"	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a person)
+L323	people	there is a person A; person A's name is "Ella"; person A's hair colour is red; person A has a pet C; pet C's kind is dog; there is a person B; person B's name is "Finn"; person B's hair colour is black; person B has a pet D; pet D's kind is dog	TIMEOUT
+L324	travel	The car has gone past its service mileage.	L1 [PRONOUN]: 'its' is a pronoun; a reference must name its noun. Nothing in scope fits 'its' in this clause
+L326	people	The hair colour of Paul is black. The eye colour of Paul is green. The age of Paul is 40.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L327	people	Oscar's colour is black.	ambiguous: L1 ambiguous: there is a person O / person O's name is "Oscar" / person O's hair colour is black   (Oscar is a person) || there is a pet O / pet O's name is "Oscar" / pet O's colour is black   (Oscar is a pet)
+L328	travel	A customer has two different flights, A and B, where A's destination is B's origin.	L1 [ITEM]: no reading of this item is accepted (2 candidate reading(s) checked)
+L331	travel	There is an item in an order whose price is above $10,000.	L1 [SPLIT]: relative clause ('whose') inside a clause: a clause must be flat
+L332	people	Oscar is black.	ambiguous: L1 ambiguous: there is a person O / person O's name is "Oscar" / person O is black   (Oscar is a person) || there is a pet O / pet O's name is "Oscar" / pet O is black   (Oscar is a pet)
+L333	people	Lucy has red hair and is 165 centimetres tall.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L334	people	The hair colour of Paul is grey. The hair colour of Tom is brown. The age of Paul exceeds the age of Tom.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L336	people	Ben's employer is not the same as Leo's employer.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L338	people	The hair colour of Owen is black. The hair colour of Ruth is grey. The status of Owen is active. The status of Ruth is active.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L339	people	Mark has grey hair. His employer's status is inactive and its size is 1200.	L1 [ITEM]: no reading of this item is accepted (0 candidate reading(s) checked)
+L342	people	Mark has brown hair. He has a cat whose colour is black.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L343	people	Paul has grey hair. Tom has brown hair. Paul's age is greater than Tom's age.	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)
+L345	travel	A customer is in the gold category and has a balance over $5,000.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L347	travel	A reserved rental has a driver who is not qualified.	L1 [SPLIT]: relative clause ('who') inside a clause: a clause must be flat
+L349	people	Ella's hair colour is red. Finn's hair colour is black. Ella has a dog among her pets. Finn has a dog among his pets, and it is a different dog.	L1 [ITEM]: no reading of this item is accepted (18 candidate reading(s) checked)
+L352	travel	all of: a rental is reserved; the rental has a driver; the driver is not qualified	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L353	people	Ella has red hair. Finn has black hair. Ella has a dog as a pet and Finn has a different dog as a pet.	L1 [ITEM]: no reading of this item is accepted (9 candidate reading(s) checked)
+L357	people	The hair colour of Mark is brown.	L1 [UNKNOWN_WORD]: unknown word ['mark'] in 'the hair colour of mark'
+L358	people	Anna's status is active.	ambiguous: L1 ambiguous: there is a person A / person A's name is "Anna" / person A's status is active   (Anna is a person) || there is a company A / company A's name is "Anna" / company A's status is active   (Anna is a company)
+L359	travel	a rental is open; the end date of the rental is more than 3 days ago	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked) (context: there is a rental)
+L360	people	Nina's list of pets is empty.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L367	travel	all of: an order has an item; the item's price is over $10,000	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L369	people	Fido is a 4-year-old brown pet whose owner has status active.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)
+L371	travel	Flight A and flight B are both flights of the customer, and the destination of flight A is the origin of flight B.	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L372	travel	all of: a customer is gold; a flight has the customer	L1 [ITEM]: no reading of this item is accepted (1 candidate reading(s) checked)
+L373	people	there is a person A; person A's name is "Tom"; person A's hair colour is black; there is a person B; person B's name is "Anna"; person B's eye colour is blue	TIMEOUT
+L374	people	Nina's list of pets is empty.	L1 [ITEM]: no reading of this item is accepted (3 candidate reading(s) checked)

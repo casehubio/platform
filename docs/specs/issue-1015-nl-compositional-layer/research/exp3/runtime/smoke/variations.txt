@@ -1,0 +1,6 @@
+# smoke seed variations
+V-age [people] EQ: <person:thing> is <n:number> years old => property = <person>'s age ; value = <n>
+V-turns [billing] BECOMES: <thing:thing> (turns|goes) <value:state>
+V-higher [*] GT: <property:property> is higher than <value>
+V-bad [billing] GT: <property:property> tops <value>
+V-login [billing] EVENT_login_failure: a login attempt ~fail

@@ -1,0 +1,9 @@
+id	model	text	expected
+r01	billing	the invoice's total is over $500	fp:89b26abea56f
+r02	billing	the invoice's total is under $100	fp:5bcdb97fe497
+r03	billing	a customer has at least 3 overdue invoices	fp:7a7e325da180
+r04	billing	the customer is suspended	fp:d3103ef62f03
+r05	billing	the invoice's total is not over $500	REJECT
+r06	billing	the invoice's total tops $500	REJECT
+r07	billing	the customer's status is suspended	fp:d3103ef62f03
+r08	people	Mark has brown hair, his eyes are blue and his age is 51. He has a pet dog.	fp:1e27fae234ea

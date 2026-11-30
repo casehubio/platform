@@ -1,0 +1,496 @@
+id	model	text	expected
+pos-Q01	billing	a customer has an order | the customer has another order | the other order is after the order | the customer has no other orders	fp:e80e06a01154
+pos-Q01.1	billing	a customer has an order	fp:e4e07dac7a2a
+pos-Q02	billing	an account's balance rises above $10,000 | there is no suspended customer	fp:a879bd9a20b5
+pos-Q02.1	billing	an account's balance rises above $10,000	fp:3f0e5503971b
+pos-Q02.2	billing	there is no suspended customer	fp:16fe534d2777
+pos-Q03	billing	there is a customer | the amount of the order of the customer with the highest amount is over $5,000	fp:3f225ff08752
+pos-Q03.1	billing	there is a customer	fp:746a94136ad5
+pos-Q03.2	billing	the amount of the order of the customer with the highest amount is over $5,000	fp:3f225ff08752
+pos-Q04	billing	there is a customer | the number of orders of the customer with amount over $1,000 in the last 30 days is at least 3 | the sum of the payment amounts of the customer in the last 7 days is under $500	fp:d16aba0f62b5
+pos-Q04.2	billing	the number of orders of the customer with amount over $1,000 in the last 30 days is at least 3	fp:40b394782caa
+pos-Q04.3	billing	the sum of the payment amounts of the customer in the last 7 days is under $500	fp:71a653c3011c
+pos-Q09	billing	there is a payment P | there is an order O | payment P and order O have the same customer | payment P and order O have different dates | the customer of payment P is not the customer of order O	fp:1690688b6384
+pos-Q09.1	billing	there is a payment P	fp:c89569300798
+pos-Q09.2	billing	there is an order O	fp:98fdbce9e9ac
+pos-Q09.3	billing	payment P and order O have the same customer	fp:c0f47479b344
+pos-Q09.4	billing	payment P and order O have different dates	fp:2b547358ccfd
+pos-Q09.5	billing	the customer of payment P is not the customer of order O	fp:d6688b4cd6da
+pos-Q10	billing	a transfer request occurs | another transfer request occurs | the other transfer request is within 10 seconds after the transfer request | the transfer request and the other transfer request have the same account	fp:a21f983c3d6b
+pos-Q10.1	billing	a transfer request occurs	fp:15dca0b3cbed
+neg-P02	billing	an invoice is overdue and over $5,000	REJECT
+neg-P03	billing	an invoice is overdue | the invoice total is over 5000	REJECT
+neg-P04	billing	a customer's credit scor is under 500	REJECT
+neg-P05	billing	a customer has an order | the customer has an order | the order amount is over $100	REJECT
+neg-P12	billing	an invoice's due date is under 30 days	REJECT
+neg-P13	billing	there is a customer | every invoice of the customer is paid	REJECT
+neg-P14	billing	a customer has an invoice | the invoice total is over the customer credit score plus $100	REJECT
+neg-P15	billing	a customer is risky	REJECT
+neg-P17	billing	a customer A has an order A | invoice A's total is over $5	REJECT
+neg-P18	billing	a customer is suspended | suspend the customer	REJECT
+neg-P19	travel	a flight has a gold passenger A | passenger A's age is at most 15	REJECT
+neg-P20	travel	an order's placed is more than the normal delivery time of the order ago	REJECT
+neg-P21	travel	a rental has a branch | the branch country is "France"	REJECT
+neg-P23	travel	a flight's status is one of departed, arrived	REJECT
+neg-P25	travel	a rental has more than 3 drivers	REJECT
+mor-N01	billing	a customer has no invoices	fp:0214db0978a0
+mor-N02	billing	a customer has at least 3 overdue invoices	fp:7a7e325da180
+mor-N03	billing	there is a customer | the sum of the invoice totals of the customer is over $10,000	fp:50b688c8c82d
+mor-N03.2	billing	the sum of the invoice totals of the customer is over $10,000	fp:50b688c8c82d
+mor-N19	billing	a customer has exactly 1 overdue invoice	fp:b60a3d07f1d7
+mor-N21	billing	a customer has an invoice | the invoices are overdue	REJECT
+mor-N22	billing	there is a customer | all invoices of the customer are paid	REJECT
+mor-N23	billing	a customer has no invoice	fp:0214db0978a0
+mor-N25	billing	there is a customer | the customer's invoices are overdue	REJECT
+mor-V01	billing	a customer have an overdue invoice	REJECT
+mor-V02	billing	there is an invoice | the invoice total are over $500	REJECT
+mor-V03	billing	there is an account | there are no suspended customers	fp:6ebf6bdff821
+mor-V03.1	billing	there is an account	fp:57076c6dc1eb
+mor-V03.2	billing	there are no suspended customers	fp:16fe534d2777
+mor-V04	billing	there are a customer	REJECT
+mor-V06	billing	there is an invoice | the invoice total exceed $500	REJECT
+mor-V07	billing	there is an invoice | the invoice total equal $500	REJECT
+mor-V10	billing	there is a payment A | there is a payment B | payment A and payment B have different dates	fp:e834966558ec
+mor-V10.1	billing	there is a payment A	fp:c89569300798
+mor-V10.2	billing	there is a payment B	fp:c89569300798
+mor-V10.3	billing	payment A and payment B have different dates	fp:e834966558ec
+mor-V11	billing	there is a payment A | there is a payment B | payment A and payment B has the same customer	REJECT
+mor-V12	billing	there is an invoice | the invoice total do not equal $500	REJECT
+mor-V13	billing	there is an invoice | the invoice total does not equal $500	fp:0aee931d12bc
+mor-V13.1	billing	there is an invoice	fp:c28bd121815b
+mor-V13.2	billing	the invoice total does not equal $500	fp:0aee931d12bc
+mor-V14	billing	a customer are active	REJECT
+mor-V15	billing	there is a customer | the customer has had no payments in 90 days	fp:3e0259bdbe32
+mor-V15.2	billing	the customer has had no payments in 90 days	fp:3e0259bdbe32
+mor-V16	billing	there is a customer | the customer have had no payment in 90 days	REJECT
+mor-V17	billing	there is an account | there are no suspended customer	REJECT
+mor-V18	billing	an invoice become paid	REJECT
+mor-P01	billing	there is an invoice | it is overdue	REJECT
+mor-P02	billing	a customer has an invoice | it is overdue	REJECT
+mor-P03	billing	a customer has an order | the customer has a payment | its amount is over $500	REJECT
+mor-P04	billing	there is an invoice | its total is over $500	REJECT
+mor-P05	billing	a customer has an invoice | their credit score is under 500	REJECT
+mor-P06	billing	a customer has an invoice | they are suspended	REJECT
+mor-P08	billing	there is an invoice | this is overdue	REJECT
+mor-P09	billing	there is an invoice | that invoice is overdue	REJECT
+mor-P10	billing	a customer has an invoice A | the customer has an invoice B | those invoices are overdue	REJECT
+mor-P11	billing	a customer has a payment | his credit score is under 500	REJECT
+mor-P12	billing	a customer has a payment | her last payment date is more than 90 days ago	REJECT
+mor-P13	billing	a customer has a payment | she is suspended	REJECT
+mor-P14	billing	there is an order A | the product of order A is not itself	REJECT
+mor-P15	billing	a customer has an invoice A | the customer has an invoice B | the former is overdue | the latter is paid	REJECT
+mor-P16	billing	a customer has an order | the customer has another one	REJECT
+mor-P17	billing	a customer has an overdue invoice | the customer has no other such invoices	REJECT
+mor-P18	billing	there is a payment A | there is a payment B | payment A and payment B have the same	REJECT
+mor-P19	billing	a customer has an invoice A | the customer has an invoice B | both are overdue	REJECT
+mor-P20	billing	there is a customer | each invoice of the customer is paid	REJECT
+mor-P21	billing	a customer has an invoice A | the customer has an invoice B | either invoice is overdue | neither invoice is paid	REJECT
+mor-P23	billing	it is overdue	REJECT
+mor-P24	billing	a customer has an invoice | it becomes closed | its status is not pending	REJECT
+mor-S02	billing	a customer A has an order C | customer A's credit score is under 500	fp:ea6ba5e77d47
+mor-S02.1	billing	a customer A has an order C	fp:e4e07dac7a2a
+mor-S02.2	billing	customer A's credit score is under 500	fp:bec6147f61ec
+mor-S03	billing	there is an invoice | the invoice's customer's name is "Acme"	fp:125766dbd6c6
+mor-S03.2	billing	the invoice's customer's name is "Acme"	fp:125766dbd6c6
+mor-S04	billing	there is a customer | the customers' credit score is under 500	REJECT
+mor-S05	billing	there is a customer | the number of the customer's invoices is at least 3	REJECT
+mor-S06	billing	there is an invoice | the credit score of the invoice's customer is under 500	fp:4347778784f6
+mor-S06.2	billing	the credit score of the invoice's customer is under 500	fp:4347778784f6
+mor-S07	billing	there is a customer | the customers credit score is under 500	REJECT
+mor-S08	billing	a customer's invoice is overdue	REJECT
+mor-S09	billing	there is a customer | the customer’s credit score is under 500	fp:bec6147f61ec
+mor-S09.2	billing	the customer’s credit score is under 500	fp:bec6147f61ec
+mor-S10	billing	there is a customer | the most recent payment of the customer's amount is under $100	fp:ecbe0a09069b
+mor-S10.2	billing	the most recent payment of the customer's amount is under $100	fp:ecbe0a09069b
+mor-T01	billing	there is an invoice | the invoice was overdue	REJECT
+mor-T02	billing	there is an invoice | the invoice has been overdue	REJECT
+mor-T03	billing	a customer had an overdue invoice	REJECT
+mor-T04	billing	there is an invoice | the invoice will be overdue	REJECT
+mor-T05	billing	there is an invoice | the invoice total would be over $500	REJECT
+mor-T06	billing	there is an invoice | the invoice should be paid	REJECT
+mor-T07	billing	there is an invoice | the invoice must be paid	REJECT
+mor-T08	billing	there is an invoice | the invoice can be overdue | the invoice may be paid	REJECT
+mor-T09	billing	there is an invoice | the invoice is being paid	REJECT
+mor-T10	billing	an invoice has become paid	REJECT
+mor-T11	billing	an invoice becomes paid	fp:2c0a46dc032c
+mor-T14	billing	there is a customer | the customer is no longer active	REJECT
+mor-T15	billing	there is an invoice | the invoice is still overdue	REJECT
+mor-T16	billing	there is an invoice | the invoice is already paid	REJECT
+mor-T17	billing	there is a customer | the customer has never had a payment	REJECT
+mor-T18	billing	a customer's credit score dropped below 500	REJECT
+mor-T19	billing	there is a customer | the customer has had a payment in 30 days	fp:04bf709a74b6
+mor-T19.2	billing	the customer has had a payment in 30 days	fp:04bf709a74b6
+mor-T20	billing	there is an invoice | the invoice total were over $500	REJECT
+mor-D01	billing	customer has an overdue invoice	REJECT
+mor-D02	billing	there is a customer | the customer has any overdue invoice	REJECT
+mor-D03	billing	there is a customer | the customer has some overdue invoices	REJECT
+mor-D04	billing	every customer has an invoice	REJECT
+mor-D05	billing	all customers are active	REJECT
+mor-D07	billing	there is a invoice | an customer is active	fp:ef3c7f972b9e
+mor-D07.1	billing	there is a invoice	fp:c28bd121815b
+mor-D07.2	billing	an customer is active	fp:9c376954cc22
+mor-D08	billing	a customer A has an order C | the customer A is active	fp:10ec04563b9e
+mor-D08.2	billing	the customer A is active	fp:9c376954cc22
+mor-D09	billing	a customer has overdue invoices	REJECT
+mor-D10	billing	a customer has an invoice | invoice is overdue	REJECT
+mor-D11	billing	a customer has 3 overdue invoices	REJECT
+mor-D12	billing	there is one customer	REJECT
+mor-C01	billing	There is an invoice | The invoice is overdue	fp:c6eaa1c2bcc3
+mor-C01.1	billing	There is an invoice	fp:c28bd121815b
+mor-C01.2	billing	The invoice is overdue	fp:c6eaa1c2bcc3
+mor-C02	billing	there is an invoice | the invoice is OVERDUE	fp:c6eaa1c2bcc3
+mor-C02.2	billing	the invoice is OVERDUE	fp:c6eaa1c2bcc3
+mor-C03	billing	there is an invoice. | the invoice is overdue.	fp:c6eaa1c2bcc3
+mor-C03.1	billing	there is an invoice.	fp:c28bd121815b
+mor-C03.2	billing	the invoice is overdue.	fp:c6eaa1c2bcc3
+mor-C04	billing	there is an  invoice | the  invoice   is overdue	fp:c6eaa1c2bcc3
+mor-C04.1	billing	there is an  invoice	fp:c28bd121815b
+mor-C04.2	billing	the  invoice   is overdue	fp:c6eaa1c2bcc3
+mor-C05	billing	there is an invoice | the invoice total is over $10000	fp:956f66f32c4e
+mor-C05.2	billing	the invoice total is over $10000	fp:956f66f32c4e
+mor-C06	billing	there is an invoice | the invoice total is over $10,000	fp:956f66f32c4e
+mor-C06.2	billing	the invoice total is over $10,000	fp:956f66f32c4e
+mor-C07	billing	there is an invoice | the invoice total is over 10,000 dollars	REJECT
+mor-C08	billing	there is an invoice | the invoice total is over $10k	REJECT
+mor-C09	billing	there is a customer | the customer has had no payment in ninety days	REJECT
+mor-C10	billing	there is a customer | the customer has had no payment in 1 day	fp:51d5ab63a8ca
+mor-C10.2	billing	the customer has had no payment in 1 day	fp:51d5ab63a8ca
+mor-C12	billing	A CUSTOMER HAS AN OVERDUE INVOICE	fp:e765ca0eedd8
+mor-C13	billing	there is an invoice | the invoice total is over $10,00	REJECT
+mor-C14	billing	a customer has at least three overdue invoices	REJECT
+mor-C15	billing	there is a customer | the customer's name is "ACME Corp"	fp:e94499c63cdb
+mor-C15.2	billing	the customer's name is "ACME Corp"	fp:e94499c63cdb
+mor-C17	billing	there is an Invoice | the Invoice total is over $500	fp:89b26abea56f
+mor-C17.1	billing	there is an Invoice	fp:c28bd121815b
+mor-C17.2	billing	the Invoice total is over $500	fp:89b26abea56f
+mor-Q01	billing	there is an invoice | the invoice isn't paid	fp:821c43008d31
+mor-Q01.2	billing	the invoice isn't paid	fp:821c43008d31
+mor-Q02	billing	there is an invoice | the invoice total is greater than $500	fp:89b26abea56f
+mor-Q02.2	billing	the invoice total is greater than $500	fp:89b26abea56f
+mor-Q03	billing	there is a customer | the customer doesn't have any overdue invoices	fp:54fa08207e3b
+mor-Q03.2	billing	the customer doesn't have any overdue invoices	fp:54fa08207e3b
+mor-Q04	billing	there is a customer | the customer does not have any payments	fp:73b83c246453
+mor-Q04.2	billing	the customer does not have any payments	fp:73b83c246453
+mor-Q05	billing	there is a customer | the customer does not have an overdue invoice	fp:54fa08207e3b
+mor-Q05.2	billing	the customer does not have an overdue invoice	fp:54fa08207e3b
+mor-Q06	billing	there is an invoice | the invoice is not yet paid	REJECT
+mor-Q09	billing	there is an invoice | the invoice total is more than or equal to $500	fp:9e7560321621
+mor-Q09.2	billing	the invoice total is more than or equal to $500	fp:9e7560321621
+mor-Q10	billing	there is a customer | the customer has no fewer than 3 overdue invoices	fp:7a7e325da180
+mor-Q10.2	billing	the customer has no fewer than 3 overdue invoices	fp:7a7e325da180
+mor-Q11	billing	there is a customer | the customer has no more than 2 overdue invoices	fp:458ad742420f
+mor-Q11.2	billing	the customer has no more than 2 overdue invoices	fp:458ad742420f
+mor-Q12	billing	there is an invoice | the invoice total is no less than $500	fp:9e7560321621
+mor-Q12.2	billing	the invoice total is no less than $500	fp:9e7560321621
+mor-Q13	billing	there is a customer | the number of invoices of the customer is fewer than 3	fp:7c4a85eb383b
+mor-Q13.2	billing	the number of invoices of the customer is fewer than 3	fp:7c4a85eb383b
+mor-Q17	billing	there is a customer | the customer is currently suspended	fp:d3103ef62f03
+mor-Q17.2	billing	the customer is currently suspended	fp:d3103ef62f03
+mor-Q23	billing	there is an invoice | the invoice total is not equal to $500	fp:0aee931d12bc
+mor-Q23.2	billing	the invoice total is not equal to $500	fp:0aee931d12bc
+mor-Q24	billing	there is an invoice | the invoice total is less than or equal to $500	fp:68b772778c35
+mor-Q24.2	billing	the invoice total is less than or equal to $500	fp:68b772778c35
+mor-Q25	billing	there is an invoice | the invoice total isn't over $500	REJECT
+mor-Q26	billing	there is a customer | the customer doesn't have a payment	fp:73b83c246453
+mor-Q26.2	billing	the customer doesn't have a payment	fp:73b83c246453
+mor-Q27	billing	there is an invoice | then the invoice is overdue	fp:c6eaa1c2bcc3
+mor-Q27.2	billing	then the invoice is overdue	fp:c6eaa1c2bcc3
+mor-Q29	billing	there is a customer | the customer hasn't had a payment in 90 days	fp:3e0259bdbe32
+mor-Q29.2	billing	the customer hasn't had a payment in 90 days	fp:3e0259bdbe32
+mor-X01	billing	there is an invoice | the invoice total is great than $500	REJECT
+mor-X02	billing	there is an invoice | the invoice total is greatest than $500	REJECT
+mor-X03	billing	there is an invoice | the invoice is no long pending	REJECT
+mor-X04	billing	there is an invoice | the invoice is mark as paid	REJECT
+mor-X06	billing	there is an invoice | the invoice were overdue	REJECT
+mor-X07	billing	there is a customer | the customer had no invoices	REJECT
+mor-X09	billing	there is a customer | the customer did not have an invoice	REJECT
+mor-X10	billing	there is an invoice | the invoice total exceeded $10,000	REJECT
+mor-X11	billing	there was a customer	REJECT
+mor-A15	billing	there is an invoice | the invoice has overdue status	fp:c6eaa1c2bcc3
+mor-A15.2	billing	the invoice has overdue status	fp:c6eaa1c2bcc3
+mor-A16	billing	there is an invoice | the invoice has a status of overdue	fp:c6eaa1c2bcc3
+mor-A16.2	billing	the invoice has a status of overdue	fp:c6eaa1c2bcc3
+mor-A17	billing	there is an invoice | the status of the invoice is overdue	fp:c6eaa1c2bcc3
+mor-A17.2	billing	the status of the invoice is overdue	fp:c6eaa1c2bcc3
+mor-A18	billing	an invoice in overdue status	fp:c6eaa1c2bcc3
+mor-A19	billing	there is an invoice | the invoice is in an overdue state	fp:c6eaa1c2bcc3
+mor-A19.2	billing	the invoice is in an overdue state	fp:c6eaa1c2bcc3
+mor-A20	billing	there is a customer | the customer is of active status	fp:9c376954cc22
+mor-A20.2	billing	the customer is of active status	fp:9c376954cc22
+mor-A21	billing	a customer has an invoice | the customer's invoice is overdue	REJECT
+mor-A22	billing	a customer has an invoice | the customer and the invoice are overdue	REJECT
+mor-A42	billing	there is an invoice | the invoice status overdue	REJECT
+mor-K04	billing	there is an invoice | the invoice total is not more than $500	fp:68b772778c35
+mor-K04.2	billing	the invoice total is not more than $500	fp:68b772778c35
+mor-K05	billing	there is a customer | the customer does not have 3 invoices	REJECT
+mor-K06	billing	there is a customer | the customer does not have at least 3 invoices	REJECT
+mor-K10	billing	there is an invoice | the invoice is not currently overdue	fp:f5be5198d174
+mor-K10.2	billing	the invoice is not currently overdue	fp:f5be5198d174
+mor-B03	travel	there is a flight | the flight has departed	fp:13e688ba8de0
+mor-B03.1	travel	there is a flight	fp:8c2f9d57a520
+mor-B03.2	travel	the flight has departed	fp:13e688ba8de0
+mor-B15	billing	there is a customer | the customer has a closed account	REJECT
+cmp-C001	people	Mark has brown hair, his eyes are blue and his age is 51	fp:fa441ef13818
+cmp-C002	people	Mark has brown hair, his eyes are bule and his age is 51	REJECT
+cmp-C003	people	Mark has brown hair, his eyes are blue, his age is 51	fp:fa441ef13818
+cmp-C004	people	Mark has brown hair, his eyes are blue, and his age is 51	fp:fa441ef13818
+cmp-C005	people	Mark has brown hair. His eyes are blue. His age is 51.	fp:fa441ef13818
+cmp-C006	people	Mark is 51	REJECT
+cmp-C007	people	Mark is 51 years old	REJECT
+cmp-C008	people	Mark's hair is brown, eyes blue, age 51	REJECT
+cmp-C010	people	Mark has brown hair and his eye colour is not blue	fp:3fc0435d1ab9
+cmp-C012	people	Mark has brown hair and his age is over 50	fp:44729e2fd6c3
+cmp-C014	people	mark has brown hair	REJECT
+cmp-C015	people	Brown has brown hair	REJECT
+cmp-C016	people	Mark has brown	REJECT
+cmp-C017	people	Mark has brown hair and her eyes are blue	fp:79c72b754722
+cmp-C018	people	he has brown hair, his eyes are blue	REJECT
+cmp-C019	people	Mark has brown hair and Mark is active	fp:0a0600c8162f
+cmp-C020	people	Mark has brown hair or blue eyes	REJECT
+cmp-C021	people	Mark has brown hair but his eyes are blue	REJECT
+cmp-C022	people	Mark has brown hair, and not blue eyes	REJECT
+cmp-C023	people	Mark has brown hair and his dog is black	REJECT
+cmp-C024	people	Mark has brown hair and his pet is black	REJECT
+cmp-C025	people	Mark has brown hiar	REJECT
+cmp-C030	people	Rex has brown hair	fp:d8c53a521150
+cmp-C031	people	Rex is brown	REJECT
+cmp-C032	people	Rex is 5	REJECT
+cmp-C033	people	Rex's age is 5	REJECT
+cmp-C034	people	Rex is white	fp:84660fdb7d30
+cmp-C035	people	Rex's kind is dog	fp:aac273f6beed
+cmp-C036	people	Rex is brown and his owner is active	fp:8b918274b68d
+cmp-C040	billing	there is a customer | the customer is active, has an overdue invoice and has had no payment in 90 days	fp:a0ca8370dafb
+cmp-C041	billing	there is an invoice | the invoice is overdue and its total is over $10,000	fp:6dec29b41d5b
+cmp-C042	billing	a customer has an overdue invoice and its total is over $10,000	fp:d2236776025e
+cmp-C044	billing	there is an invoice | the invoice total is between $100 and $500 and the invoice is overdue	fp:75219a722951
+cmp-C046	billing	there is a customer | the customer is active and the customer has had no payment in 90 days	fp:878f1463a017
+cmp-C047	billing	there is a customer A | there is a customer B | customer A is active and customer B is suspended, they both have an overdue invoice	REJECT
+cmp-C048	billing	there is a customer A | there is a customer B | customer A and customer B are active	fp:4d8ed6d46f76
+cmp-C049	billing	there is a customer A | there is a customer B | customer A is active and customer B is suspended, each of them has an overdue invoice	fp:77f1e499b09c
+cmp-C060	people	Mark has brown hair and Lucy has blue eyes	fp:49bf064ed78f
+cmp-C061	people	Mark and Lucy have brown hair	fp:7cc2f81e1ea8
+cmp-C062	people	Mark and John have brown and black hair	REJECT
+cmp-C064	people	Mark has blond hair and Mark has blue eyes	fp:336c4894549a
+cmp-C070	people	Mark has brown hair, his eyes are blue and his age is 51. He has a pet dog.	fp:1e27fae234ea
+cmp-C071	people	MArk has brown hair, his eyes are bule and his age is 51. he has a pet dog.	REJECT
+cmp-C072	people	MArk has brown hair	REJECT
+cmp-C073	people	Mark has brown hair. he has a pet dog.	fp:154b3bd2cd8b
+cmp-C074	people	Mark has brown hair, his eyes are blue and his age is 51. He has a pet dog. It is black.	fp:cba543953c16
+cmp-C075	people	Mark has brown hair, his eyes are blue and his age is 51. He has a pet dog. The dog is black.	fp:cba543953c16
+cmp-C076	people	Mark has brown hair. He has a pet dog and a pet cat. The pet is black.	REJECT
+cmp-C077	people	Mark has brown hair. He has a brown dog.	fp:4234c778f71f
+cmp-C078	people	Mark has brown hair. He has two dogs.	REJECT
+cmp-C079	people	Mark has brown hair. He has at least 2 dogs.	fp:1d685402bdc1
+cmp-C080	people	Mark has brown hair. He has no pets.	fp:a083b0278ea7
+cmp-C081	people	Mark has brown hair. His dog is black.	REJECT
+cmp-C082	people	Mark has brown hair. His dog's age is over 5.	REJECT
+cmp-C083	people	Mark has brown hair. He has a pet dog. His dog's age is over 5.	fp:e12f2e7cc906
+cmp-C084	people	Mark has brown hair, his eyes are blue and his age is 51. She has a pet dog.	REJECT
+cmp-C085	people	Mark has brown hair. He has a pet dog. Lucy has a cat.	fp:541b2f608cf1
+cmp-C086	people	Mark has brown hair. He has a pet dog. The dog is black. He is active.	fp:47b60fc4e498
+cmp-C087	people	Mark has brown hair. He has a pet dog. It is 5.	fp:e6e338d63657
+cmp-C088	people	Mark has brown hair. He has a pet dog. He is 5.	REJECT
+cmp-C089	people	Mark has a pet dog. It is black.	REJECT
+cmp-C090	people	Mark has a pet dog. It is white.	fp:8cd59a28eb82
+cmp-C091	people	Mark has a dog	fp:f0196222ea96
+cmp-C092	people	Mark has a dog and a cat. The cat is black.	fp:b040efd0741c
+cmp-C093	people	Mark has a dog and a cat. It is black.	REJECT
+cmp-C094	people	Mark has a pet dog. Its age is over 5.	REJECT
+cmp-C095	people	Mark has a pet dog. His age is over 50.	REJECT
+cmp-C100	people	Mark has blonde hair and John has brown hair, they both have blue eyes	REJECT
+cmp-C102	people	Mark has blond hair and John has brown hair. They both have blue eyes.	fp:e4a6476e8838
+cmp-C103	people	Mark has blond hair and John has brown hair, they have blue eyes	fp:e4a6476e8838
+cmp-C104	people	Mark has blond hair and John has brown hair, both have blue eyes	fp:e4a6476e8838
+cmp-C105	people	Mark has blond hair and John has brown hair, each of them has blue eyes	fp:e4a6476e8838
+cmp-C106	people	Mark has blond hair and John has brown hair, he has blue eyes	REJECT
+cmp-C108	people	Mark has blond hair, John has brown hair and Lucy has red hair. They both have blue eyes.	REJECT
+cmp-C109	people	Mark has blond hair, John has brown hair and their ages are over 50	fp:7c2b7a792fe7
+cmp-C110	people	Mark has blond hair and John has brown hair. They have a dog.	REJECT
+cmp-C111	people	Mark has blond hair and John has brown hair. Each of them has a dog.	fp:b9cebd37a1ff
+cmp-C112	people	Mark has blond hair and John has brown hair. They have the same age.	fp:154d6275593c
+cmp-C113	people	Mark has blond hair and John has brown hair. They have the same eye colour.	fp:8a2e30ec9cb0
+cmp-C114	people	Mark has blond hair and John has brown hair. They have 3 dogs.	REJECT
+cmp-C115	people	Mark has blond hair and John's hair is brown	fp:0ace8291bca7
+cmp-C116	people	Mark has blond hair and John's hair is brown. They both have blue eyes.	fp:e4a6476e8838
+cmp-C117	people	Mark has a dog and John has a cat. They are black.	REJECT
+cmp-C118	people	Mark and John have blue eyes	fp:904350751c50
+cmp-C119	people	Mark has blond hair and John has brown hair. Their age is over 50.	REJECT
+cmp-C120	people	Mark has blond hair and John has brown hair. They have at least 2 dogs.	REJECT
+cmp-C121	people	Mark has blond hair and John has brown hair. They have no pets.	fp:256df3104791
+cmp-C122	people	Mark has blond hair and John has brown hair. They are active.	fp:f3256603e0b8
+cmp-C123	people	Mark has blond hair. They have blue eyes.	REJECT
+cmp-C124	people	Mark has blond hair and Lucy has brown hair. He is active and she is inactive.	REJECT
+cmp-C125	people	Mark has blond hair and Mary has brown hair	fp:9b1e0a22cb0a
+cmp-C126	people	Mark has a dog and John has a cat. The dog is black and the cat is white.	fp:8d997b6a3b99
+cmp-C127	people	Mark has a dog and John has a dog. The dog is black.	REJECT
+cmp-C128	people	Mark has blond hair, John has brown hair and Lucy has red hair. They have the same age.	REJECT
+x-b-000	billing	a customer's credit score is over 700	fp:f2d75191e15c
+x-b-001	billing	the invoice's total is more than $5,000	fp:694014a7d9e8
+x-b-002	billing	the invoice total exceeds $5,000	fp:694014a7d9e8
+x-b-003	billing	the total of the invoice is under $100	fp:5bcdb97fe497
+x-b-004	billing	the account's balance is at least $10,000	fp:02aafaef8483
+x-b-005	billing	the payment's amount is at most $50	fp:cb5529b4826d
+x-b-006	billing	the customer's status is suspended	fp:d3103ef62f03
+x-b-007	billing	the invoice is overdue	fp:c6eaa1c2bcc3
+x-b-008	billing	the invoice is not paid	fp:821c43008d31
+x-b-009	billing	the customer's status is not active	fp:fb1bd64316e0
+x-b-010	billing	the order's amount is between $100 and $500	fp:86d63f36d82c
+x-b-011	billing	the invoice becomes paid	fp:2c0a46dc032c
+x-b-012	billing	the customer's credit score drops below 500	fp:7fb16dc06b4f
+x-b-013	billing	the account balance rises above $10,000	fp:3f0e5503971b
+x-b-014	billing	a customer has an overdue invoice	fp:e765ca0eedd8
+x-b-015	billing	the customer has no payments	fp:73b83c246453
+x-b-016	billing	the customer has no overdue invoices	fp:54fa08207e3b
+x-b-017	billing	a customer has at least 3 overdue invoices	fp:7a7e325da180
+x-b-018	billing	the customer has at most 2 orders	fp:26c8d4139a2e
+x-b-019	billing	the customer has exactly 1 payment	fp:248e06e05841
+x-b-020	billing	the customer has had no payment in 90 days	fp:3e0259bdbe32
+x-b-021	billing	the customer has had a payment in the last 30 days	fp:04bf709a74b6
+x-b-022	billing	there is no suspended customer	fp:16fe534d2777
+x-b-023	billing	there is an overdue invoice	fp:d6c3a5392c5d
+x-b-024	billing	the customer's last payment date is more than 60 days ago	fp:846ad7698dc1
+x-b-025	billing	the invoice's due date is within the last 7 days	fp:c84c4cf1eb16
+x-b-026	billing	the invoice's due date is within the next 7 days	fp:5aac2fc16fb4
+x-b-027	billing	the invoice's due date is more than 2 days away	fp:6042f39aa664
+x-b-028	billing	a customer has an invoice | the customer has a payment | the payment's date is before the invoice's due date	fp:1afd46f9ee68
+x-b-029	billing	a customer has an invoice | the customer has a payment | the payment's date is after the invoice's due date	fp:02ef852d0437
+x-b-030	billing	a customer has an invoice | the customer has a payment | the payment's date is on or before the invoice's due date	fp:1906b6cf5dcb
+x-b-031	billing	a customer has an invoice | the customer has a payment | the payment's date is on the same day as the invoice's due date	fp:5395a226b91d
+x-b-032	billing	a customer has an invoice | the customer has a payment | the payment's date is within 3 days of the invoice's due date	fp:d66740d3c4b2
+x-b-033	billing	a customer has an invoice | the customer has a payment | the payment's date is more than 5 days after the invoice's due date	fp:2c28251c037b
+x-b-034	billing	a customer A and a customer B have the same credit score	fp:5fcf65483403
+x-b-035	billing	a login fails	fp:86f834209402
+x-b-036	billing	a password reset is requested	fp:2a45ba76f2a7
+x-b-037	billing	a transfer is requested	fp:15dca0b3cbed
+x-b-038	billing	a transfer is approved	fp:d305a98d132f
+x-b-039	billing	a logout occurs	fp:8d54b6cd2658
+x-b-040	billing	the number of overdue invoices of the customer is at least 3	fp:7a7e325da180
+x-b-041	billing	the sum of the invoice totals of the customer is over $10,000	fp:50b688c8c82d
+x-b-042	billing	the customer has an invoice | the customer has no other invoices	fp:6ea9bf3e4e00
+x-b-043	billing	the invoice's total is not higher than $500	REJECT
+x-b-045	billing	the invoice's total tops $500	REJECT
+x-b-046	billing	the customer will be suspended	REJECT
+x-b-047	billing	the customer was suspended	REJECT
+x-b-048	billing	the customer should be suspended	REJECT
+x-b-049	billing	every invoice of the customer is paid	REJECT
+x-b-050	billing	all invoices of the customer are paid	REJECT
+x-b-051	billing	the customer has more than 3 invoices	REJECT
+x-b-052	billing	the customer has fewer than 3 invoices	REJECT
+x-b-053	billing	the customer has 3 invoices	REJECT
+x-b-054	billing	the customer is suspended or closed	REJECT
+x-b-055	billing	the customer is suspended unless the invoice is paid	REJECT
+x-b-056	billing	the customer is suspended if the invoice is overdue	REJECT
+x-b-057	billing	the invoice's total is over $500 but under $1,000	REJECT
+x-b-058	billing	the invoice's due date is 30 days	REJECT
+x-b-059	billing	the invoice's total is roughly $500	REJECT
+x-b-060	billing	the customer is risky	REJECT
+x-b-061	billing	the customer usually pays late	REJECT
+x-b-062	billing	a customer never pays	REJECT
+x-b-063	billing	a login might fail	REJECT
+x-b-064	billing	the invoice's total is over $500 only if approved	REJECT
+x-b-065	billing	the invoice's total is over	REJECT
+x-b-066	billing	the customer has	REJECT
+x-b-067	billing	the customer's credit score is	REJECT
+x-b-068	billing	the invoice's due date is within 30 days	REJECT
+x-t-069	travel	a customer's age is over 65	fp:23893a02f1d4
+x-t-070	travel	the customer's age is under 18	fp:8c08bc520cbf
+x-t-071	travel	the customer's balance is at least $1,000	fp:30bc1bec5b14
+x-t-072	travel	the customer's credit limit is at most $500	fp:b2041ed9fe42
+x-t-073	travel	the customer is gold	fp:fd7aee8d74cd
+x-t-074	travel	the customer's category is not gold	fp:08294edc35b7
+x-t-075	travel	the customer's age is between 18 and 25	fp:9bf4b28ce3ea
+x-t-076	travel	the flight is cancelled	fp:7247cdedd8a3
+x-t-077	travel	the flight's capacity is over 200	fp:cbfb06531730
+x-t-078	travel	the flight becomes departed	fp:b49399807b2b
+x-t-079	travel	the order's status is late	fp:7a86a6c9fd85
+x-t-080	travel	the order's total exceeds $1,000	fp:03d20b8ee5ad
+x-t-081	travel	the car's odometer is more than 100000	fp:d7ecad5ae8ab
+x-t-082	travel	the account's balance drops below $100	fp:819327baa17c
+x-t-083	travel	the account's balance rises above $10,000	fp:3f0e5503971b
+x-t-084	travel	the driver is barred	fp:17aac1ab995b
+x-t-085	travel	the driver is not qualified	fp:55a1750c6d11
+x-t-086	travel	the rental is open	fp:f72873d042c3
+x-t-087	travel	a customer has a trip	fp:80f5bb4115f9
+x-t-088	travel	a customer has a gold coupon	REJECT
+x-t-089	travel	the customer has no rentals	fp:4ed7e2997aa1
+x-t-090	travel	the customer has at least 3 trips	fp:5f3ada369840
+x-t-091	travel	the rental has at most 2 drivers	fp:437f13014f87
+x-t-092	travel	the trip has exactly 2 tickets	fp:6a90ba9ff72d
+x-t-093	travel	the sensor has had no readings in 30 days	fp:77e9b97e8aec
+x-t-094	travel	the sensor has had a reading in the last 10 minutes	fp:a73ddaf30293
+x-t-095	travel	there is no cancelled flight	fp:a3989bf99f0b
+x-t-096	travel	there is a rental	fp:2a1b1e234e9c
+x-t-097	travel	the trip's start date is more than 30 days ago	fp:b2d11174429c
+x-t-098	travel	the trip's start date is within the next 7 days	fp:058e8c0c3363
+x-t-099	travel	the trip's end date is within the last 3 days	fp:2ae6f0f631d6
+x-t-100	travel	the trip's start date is more than 14 days away	fp:345cadf0e565
+x-t-101	travel	the trip's end date is after the trip's start date	fp:d4ef276f7451
+x-t-102	travel	the rental's end date is before the rental's start date	fp:ae676247cddb
+x-t-103	travel	a purchase occurs	fp:3f273c5ffb82
+x-t-104	travel	a withdrawal occurs	fp:b3e07f8e9f3a
+x-t-105	travel	a bag is loaded	fp:1e0113d1440d
+x-t-106	travel	a flight is rescheduled	fp:ab0407c13da6
+x-t-107	travel	a customer A and a customer B have the same age	fp:f8c507976ba3
+x-t-108	travel	a flight has a passenger	fp:0c4adfd01588
+x-t-109	travel	the number of trips of the customer is over 5	fp:461c6467403a
+x-t-110	travel	the customer has a trip | the customer has no other trips	fp:b3237ff7660f
+x-t-111	travel	the customer's age is not higher than 65	REJECT
+x-t-112	travel	the rental has more than 3 drivers	REJECT
+x-t-113	travel	every driver of the rental is qualified	REJECT
+x-t-114	travel	the flight will be cancelled	REJECT
+x-t-115	travel	the flight was cancelled	REJECT
+x-t-116	travel	the flight is cancelled or departed	REJECT
+x-t-117	travel	the flight's status is one of departed, arrived	REJECT
+x-t-118	travel	the rental has a branch	REJECT
+x-t-119	travel	a flight has a gold passenger A | passenger A's age is at most 15	REJECT
+x-t-120	travel	the trip's start date is within 7 days	REJECT
+x-p-121	people	a person's age is over 50	fp:c647b41f15a1
+x-p-122	people	the person's height is under 150	fp:2f9ee7c8c2f4
+x-p-123	people	the person's height is at least 180	fp:56b3855cb5de
+x-p-124	people	the pet's age is at most 2	fp:bed384f68539
+x-p-125	people	the person's hair colour is brown	fp:db81012fd09b
+x-p-126	people	the person's eye colour is not blue	fp:8800728f8d76
+x-p-127	people	the person is blond	fp:0e132d58dcb1
+x-p-128	people	the pet is white	fp:e9a6ce67620c
+x-p-129	people	the pet's kind is dog	fp:99ceb0a67699
+x-p-130	people	the company's size is over 100	fp:fd07e2b3dc5e
+x-p-131	people	the company's size is between 10 and 50	fp:596976216b72
+x-p-132	people	the person's age is between 18 and 30	fp:f9821e5faf12
+x-p-133	people	the person becomes inactive	fp:92c6f5e6db32
+x-p-134	people	the company's size drops below 10	fp:28929d95d1cc
+x-p-135	people	a person has a pet	fp:2f2b980d5f9d
+x-p-136	people	a person has a dog pet	fp:d9e6e3bef240
+x-p-137	people	the person has no pets	fp:6bc6e4a8cc00
+x-p-138	people	the person has at least 2 pets	fp:3ba7c9bc608c
+x-p-139	people	the person has at most 1 pet	fp:6f4595cb9840
+x-p-140	people	the person has exactly 2 pets	fp:675cbe26502a
+x-p-141	people	a company has an employee	fp:b5c1ba5803e8
+x-p-142	people	the company has at least 3 employees	fp:1c30abfec468
+x-p-143	people	there is a person	fp:d20ef3c27b87
+x-p-144	people	there is no inactive company	fp:75f47d51482f
+x-p-145	people	a person A and a person B have the same age	fp:de0bccefef18
+x-p-146	people	a person A and a person B have different hair colour	fp:9058b5c7dfa2
+x-p-147	people	the person has a pet | the person has no other pets	fp:de362b97cca7
+x-p-148	people	the person's employer is active	fp:3ea9497a8695
+x-p-149	people	the pet's owner is active	fp:ff6552720dac
+x-p-150	people	Mark's age is 51	REJECT
+x-p-151	people	Mark has brown hair	fp:5b9b51b0a2bc
+x-p-152	people	Mark has blue eyes	fp:269c3be23a8e
+x-p-153	people	Mark's height is 180	fp:76c5ae9bfbb3
+x-p-154	people	Rex is a dog	fp:aac273f6beed
+x-p-155	people	Mark has brown hair and he has a pet dog	fp:154b3bd2cd8b
+x-p-156	people	Mark has blue eyes. His height is 180.	fp:d24928ee64f2
+x-p-158	people	Acme's size is 50	fp:34d2eb104399
+x-p-159	people	the number of pets of the person is at least 2	fp:3ba7c9bc608c
+x-p-160	people	the person is brown	REJECT
+x-p-161	people	the person's age is not higher than 50	REJECT
+x-p-162	people	the person has more than 2 pets	REJECT
+x-p-163	people	the person has 2 pets	REJECT
+x-p-164	people	every pet of the person is black	REJECT
+x-p-165	people	the person was active	REJECT
+x-p-166	people	the person will be inactive	REJECT
+x-p-167	people	Mark is 51	REJECT
+x-p-168	people	Mark is 51 years old	REJECT
+x-p-169	people	Mark has brown or black hair	REJECT
+x-p-170	people	the person's hair colour is bule	REJECT
+x-p-171	people	the pet's age is over the person's age plus 2	REJECT

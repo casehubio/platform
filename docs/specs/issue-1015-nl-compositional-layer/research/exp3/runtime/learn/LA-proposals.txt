@@ -1,0 +1,21 @@
+# LA proposals (billing)
+LA-L132-1 [billing] HAS_GE: <owner:thing> has at least <count:number> <t:thing> with [a] status [of] <s:state> => owner = <owner> ; count = <count> ; things = <s> <t>
+    origin: The customer has at least 3 invoices with status overdue.
+    note: same meaning as the has at least N overdue invoices form; the state slot must be a state word, so orders with status overdue render an invalid line and are rejected
+LA-L169-1 [billing] HAS: there is <thing:thing> belonging to <owner:thing>
+    origin: There is an overdue invoice belonging to a customer.
+    note: ownership wording of HAS
+LA-L232-1 [billing] AGO_GT: more than <d:duration> (have|has) passed since <date:date> => date = <date> ; duration = <d>
+    origin: More than 90 days have passed since the customer's last payment date.
+    note: date is more than N ago
+LA-L230-1 [billing] BECOMES: <thing:thing> has just (become|changed to) <value:state>
+    origin: The invoice has just become paid.
+    note: also covers An invoice's status has just changed to paid (thing slot takes the invoice's status, as the seed changes-to variation does)
+LA-L321-1 [billing] RISES: <property:property> has just (gone|moved|climbed|risen) (over|above) <value>
+    origin: An account's balance has just gone over $10,000.
+LA-L209-1 [billing] RISES: the <t:thing> <p:property> has just become more than <value> => property = the <t>'s <p> ; value = <value>
+    origin: The account balance has just become greater than $10,000.
+    note: written in normalised form (greater than = more than); crossing upward = rises above
+LA-L097-1 [billing] NE: <t:thing> has no status of <v:state> => property = <t>'s status ; value = <v>
+    origin: An invoice does not have a status of overdue.
+    note: written in normalised form (does not have a = has no); status is not overdue

@@ -1,0 +1,41 @@
+# LC proposals (people rows of misses-B.tsv)
+LC-L120-1 [people] EQ: the <p:property> of <t:name> is <v> => property = <t>'s <p> ; value = <v>
+    origin: The hair colour of Sara is grey.
+    note: object-form of a proper name; ambiguity between types stays with L1 (Oscar's colour, Anna's status remain ambiguous)
+
+LC-L322-1 [people] EQ: the <p:property> of (a|an) <t:thing> is <v> => property = a <t>'s <p> ; value = <v>
+    origin: the height of a person is 180; the name of the person is "John"
+
+LC-L084-1 [people] EQ: <t:thing> is (a|an) <v:state> => property = <t> ; value = <v>
+    origin: a pet is a dog; the pet is black; a person has the pet; the person's hair colour is brown; the person's name is "Mark"
+
+LC-L096-1 [people] SAME: <a:thing> and <b:thing> work for the same company => thing = <a> ; other-thing = <b> ; property = employer
+    origin: Mark and Lucy work for the same company.
+
+LC-L048-1 [people] DIFFERENT: <a:thing> and <b:thing> work for different companies => thing = <a> ; other-thing = <b> ; property = employer
+    origin: Ben and Leo work for different companies.
+
+LC-L093-1 [people] SAME: <a:thing> and <b:thing> have eyes of the same colour => thing = <a> ; other-thing = <b> ; property = eye colour
+    origin: Mark and John have eyes of the same colour.
+
+LC-L073-1 [people] EQ: is <n:number> (years old|years of age) => property = his age ; value = <n>
+    origin: Paul has black hair, green eyes and is 40 years old.
+    note: subjectless segment; the pronoun is resolved by L1 inside the item
+
+LC-L333-1 [people] EQ: is <n:number> (cm|centimetres|centimeters) tall => property = his height ; value = <n>
+    origin: Lucy has red hair and is 165 centimetres tall.
+
+LC-L060-1 [people] EQ: <v:state> eyes => property = his eye colour ; value = <v>
+    origin: Paul has black hair and green eyes, and he is 40 years old.
+
+LC-L027-1 [people] HAS: one of his pets is (a|an) <c:state> <k:state> => owner = he ; thing = a <c> <k> pet
+    origin: Mark has brown hair. One of his pets is a black dog.
+
+LC-L055-1 [people] HAS: one of <o:name> 's pets is (a|an) <c:state> <k:state> => owner = <o> ; thing = a <c> <k> pet
+    origin: Mark's hair colour is brown. One of Mark's pets is a black cat.
+
+LC-L243-1 [people] HAS: one of <o:name> 's pets is (a|an) <k:state> that is <c:state> => owner = <o> ; thing = a <c> <k> pet
+    origin: Mark's hair colour is brown. One of Mark's pets is a dog that is black.
+
+LC-L115-1 [people] HAS: <o:thing> has (a|an) <k:state> whose colour is <c:state> => owner = <o> ; thing = a <c> <k> pet
+    origin: Mark has brown hair. He has a dog whose colour is black.

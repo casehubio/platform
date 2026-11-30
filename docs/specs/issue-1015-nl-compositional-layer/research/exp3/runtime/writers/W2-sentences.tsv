@@ -1,0 +1,186 @@
+W2-B01-a	billing	The invoice total is more than $10,000.
+W2-B01-b	billing	An invoice whose total exceeds $10,000.
+W2-B02-a	billing	The customer's credit score is below 500.
+W2-B02-b	billing	The credit score of the customer is less than 500.
+W2-B03-a	billing	The invoice status is overdue.
+W2-B03-b	billing	The invoice is overdue.
+W2-B03-n	billing	The invoice status is pending.
+W2-B04-a	billing	The invoice total is at least $1,000 and the invoice status is not paid.
+W2-B04-b	billing	The invoice is unpaid and its total is $1,000 or more.
+W2-B05-a	billing	The account balance is at most $100.
+W2-B05-b	billing	The balance of the account is $100 or less.
+W2-B06-a	billing	The order amount is greater than $1,000 and the status of the order's customer is suspended.
+W2-B06-b	billing	The order is for more than $1,000 and its customer is suspended.
+W2-B06-n	billing	The order amount is greater than $1,000 and the status of the order's customer is closed.
+W2-B07-a	billing	The invoice is one of the customer's invoices and the invoice status is overdue.
+W2-B07-b	billing	The customer has an overdue invoice.
+W2-B08-a	billing	The invoice is one of the customer's invoices, the invoice status is overdue and the invoice total is more than $10,000.
+W2-B08-b	billing	The customer has an overdue invoice with a total over $10,000.
+W2-B09-a	billing	The customer has at least 3 invoices with status overdue.
+W2-B09-b	billing	Three or more of the customer's invoices are overdue.
+W2-B09-n	billing	The customer has at least 4 invoices with status overdue.
+W2-B10-a	billing	The customer status is active and the customer has no invoice with status pending.
+W2-B10-b	billing	The customer is active and none of their invoices is pending.
+W2-B11-a	billing	More than 90 days have passed since the customer's last payment date.
+W2-B11-b	billing	The customer's last payment date is more than 90 days ago.
+W2-B12-a	billing	The invoice status is pending and the invoice due date is more than 14 days in the future.
+W2-B12-b	billing	The invoice is pending and is due in more than 14 days.
+W2-B12-n	billing	The invoice status is pending and the invoice due date is more than 30 days in the future.
+W2-B13-a	billing	A payment of the customer has a date after the due date of an invoice of the customer.
+W2-B13-b	billing	The customer made a payment later than the due date of one of their invoices.
+W2-B14-a	billing	The customer has an overdue invoice and none of the customer's payments has a date in the last 60 days.
+W2-B14-b	billing	The customer has an overdue invoice and has made no payment in the last 60 days.
+W2-B15-a	billing	The customer has at least 5 orders.
+W2-B15-b	billing	There are 5 or more orders whose customer is the customer.
+W2-B15-n	billing	The customer has at most 5 orders.
+W2-B16-a	billing	The sum of the totals of the customer's overdue invoices is greater than $20,000.
+W2-B16-b	billing	The customer's overdue invoices add up to more than $20,000.
+W2-B17-a	billing	The customer has at least 3 orders with an amount over $1,000 and a date in the last 30 days.
+W2-B17-b	billing	In the last 30 days, the customer placed three or more orders of more than $1,000 each.
+W2-B18-a	billing	Order A and order B have the same customer and the same product.
+W2-B18-b	billing	The customer has placed two orders for the same product.
+W2-B18-n	billing	Order A and order B have the same customer and different products.
+W2-B19-a	billing	Payment A and payment B of the customer have the same amount.
+W2-B19-b	billing	The customer has two payments of equal amounts.
+W2-B20-a	billing	The order amount is greater than $2,000 and the order's product category is "machinery".
+W2-B20-b	billing	The order is for a product in the "machinery" category and exceeds $2,000.
+W2-B21-a	billing	The customer name is "Acme" and the customer status is suspended.
+W2-B21-b	billing	The customer called "Acme" is suspended.
+W2-B21-n	billing	The customer name is "Acme" and the customer status is closed.
+W2-B22-a	billing	The invoice status changes to paid.
+W2-B22-b	billing	The invoice has just become paid.
+W2-B23-a	billing	The account balance rises above $10,000.
+W2-B23-b	billing	The account balance has just become greater than $10,000.
+W2-B24-a	billing	The customer's credit score falls below 500 and the customer status is active.
+W2-B24-b	billing	The customer is active and their credit score has just dropped below 500.
+W2-B24-n	billing	The customer's credit score falls below 500 and the customer status is suspended.
+W2-B25-a	billing	The customer status is active and no order of the customer has an amount over $200.
+W2-B25-b	billing	The customer is active and has no orders over $200.
+W2-B26-a	billing	The highest invoice total of the customer is greater than $50,000.
+W2-B26-b	billing	The largest of the customer's invoice totals exceeds $50,000.
+W2-B27-a	billing	The amount of the customer's latest payment is less than $100.
+W2-B27-b	billing	The customer's most recent payment was under $100.
+W2-B27-n	billing	The amount of the customer's latest payment is greater than $100.
+W2-B28-a	billing	Customer A and customer B have the same name.
+W2-B28-b	billing	Two customers share a name.
+W2-B29-a	billing	The invoice due date is more than 30 days in the past and the invoice status is not paid.
+W2-B29-b	billing	The invoice is unpaid and was due more than 30 days ago.
+W2-B30-a	billing	A payment of the customer has an amount at least equal to the total of an invoice of the customer.
+W2-B30-b	billing	The customer has a payment that is greater than or equal to the total of one of their invoices.
+W2-B30-n	billing	A payment of the customer has an amount greater than the total of an invoice of the customer.
+W2-T01-a	travel	The customer's age is under 18.
+W2-T01-b	travel	The customer is younger than 18.
+W2-T02-a	travel	The customer category is gold and the customer balance is greater than $5,000.
+W2-T02-b	travel	A gold customer has a balance over $5,000.
+W2-T03-a	travel	The flight status is cancelled.
+W2-T03-b	travel	The flight is cancelled.
+W2-T03-n	travel	The flight status is arrived.
+W2-T04-a	travel	The customer balance is greater than the customer's credit limit.
+W2-T04-b	travel	The customer has exceeded their credit limit.
+W2-T05-a	travel	The order total is greater than $200 and the order status is not delivered.
+W2-T05-b	travel	The order has not been delivered and totals more than $200.
+W2-T06-a	travel	The order has an item with a price over $10,000.
+W2-T06-b	travel	One of the order's items has a price above $10,000.
+W2-T06-n	travel	The order has an item with a cost over $10,000.
+W2-T07-a	travel	The order has at least 10 items.
+W2-T07-b	travel	The order contains ten or more items.
+W2-T08-a	travel	The flight status is scheduled and the flight capacity is at most 50.
+W2-T08-b	travel	The flight is scheduled and has a capacity of 50 or less.
+W2-T09-a	travel	The flight has a passenger whose category is gold.
+W2-T09-b	travel	A gold customer is among the flight's passengers.
+W2-T09-n	travel	The flight has a passenger whose category is silver.
+W2-T10-a	travel	The flight origin country is different from the flight destination country.
+W2-T10-b	travel	The flight leaves one country and arrives in another.
+W2-T11-a	travel	The rental status is open and the rental end date is more than 3 days in the past.
+W2-T11-b	travel	The rental is still open more than 3 days after its end date.
+W2-T12-a	travel	The rental has a driver who is barred.
+W2-T12-b	travel	One of the rental's drivers is barred.
+W2-T12-n	travel	The rental has a driver who is not barred.
+W2-T13-a	travel	The rental status is reserved and a driver of the rental is not qualified.
+W2-T13-b	travel	A reserved rental has a driver who is not qualified.
+W2-T14-a	travel	The sum of the prices of the trip's tickets is greater than $3,000.
+W2-T14-b	travel	The tickets of the trip cost more than $3,000 in total.
+W2-T15-a	travel	The rental pickup branch is different from the rental return branch.
+W2-T15-b	travel	The rental's pickup branch and return branch are not the same.
+W2-T15-n	travel	The rental pickup branch is the same as the rental return branch.
+W2-T16-a	travel	The car odometer is greater than the car service mileage.
+W2-T16-b	travel	The car has gone past its service mileage.
+W2-T17-a	travel	The customer category is bronze and the customer has at least 3 coupons.
+W2-T17-b	travel	A bronze customer holds three or more coupons.
+W2-T18-a	travel	Trip A and trip B are both trips of the customer, and trip B starts on or before the end date of trip A.
+W2-T18-b	travel	The customer has two trips, and the second starts no later than the first ends.
+W2-T18-n	travel	Trip A and trip B are both trips of the customer, and trip B starts before the end date of trip A.
+W2-T19-a	travel	Flight A and flight B are both flights of the customer, and the destination of flight A is the origin of flight B.
+W2-T19-b	travel	The customer has a flight B that departs from the place where their flight A arrives.
+W2-T20-a	travel	The withdrawal amount is more than $1,000.
+W2-T20-b	travel	A withdrawal of over $1,000 occurs.
+W2-P01-a	people	Mark has brown hair.
+W2-P01-b	people	Mark's hair colour is brown.
+W2-P02-a	people	Lucy has green eyes.
+W2-P02-b	people	Lucy's eye colour is green.
+W2-P03-a	people	John's height is 180.
+W2-P03-b	people	John is 180 cm tall.
+W2-P03-n	people	John's height is 190.
+W2-P04-a	people	Rex is a dog.
+W2-P04-b	people	Rex's kind is dog.
+W2-P05-a	people	Bella's colour is white.
+W2-P05-b	people	Bella is white.
+W2-P06-a	people	Acme's size is 250.
+W2-P06-b	people	Acme has a head count of 250.
+W2-P06-n	people	Acme's size is 150.
+W2-P07-a	people	Sara has grey hair.
+W2-P07-b	people	Sara's hair colour is grey.
+W2-P08-a	people	Tom has brown eyes.
+W2-P08-b	people	Tom's eye colour is brown.
+W2-P09-a	people	Anna's status is inactive.
+W2-P09-b	people	Anna is inactive.
+W2-P09-n	people	Anna's status is active.
+W2-P10-a	people	Coco is a bird.
+W2-P10-b	people	Coco's kind is bird.
+W2-P11-a	people	Nina has no pets.
+W2-P11-b	people	Nina's list of pets is empty.
+W2-P12-a	people	Oscar's colour is black.
+W2-P12-b	people	Oscar is black.
+W2-P12-n	people	Oscar's colour is white.
+W2-P13-a	people	Paul has black hair, green eyes and is 40 years old.
+W2-P13-b	people	Paul's hair colour is black, his eye colour is green and his age is 40.
+W2-P14-a	people	Lucy has red hair. Her height is 165.
+W2-P14-b	people	Lucy's hair colour is red and she is 165 cm tall.
+W2-P15-a	people	Mark has brown hair. He has a dog whose colour is black.
+W2-P15-b	people	Mark's hair colour is brown, and one of his pets is a black dog.
+W2-P15-n	people	Mark has brown hair. He has a cat whose colour is black.
+W2-P16-a	people	John has blue eyes. He has a cat whose colour is white.
+W2-P16-b	people	John's eye colour is blue, and one of his pets is a white cat.
+W2-P17-a	people	Sara has blond hair. She has a dog whose age is 5.
+W2-P17-b	people	Sara's hair colour is blond, and one of her pets is a 5-year-old dog.
+W2-P18-a	people	Tom has black hair. Anna has green eyes.
+W2-P18-b	people	Tom's hair colour is black and Anna's eye colour is green.
+W2-P18-n	people	Tom has black hair. Anna has blue eyes.
+W2-P19-a	people	Ben has blond hair and green eyes. Leo has red hair and green eyes.
+W2-P19-b	people	Ben's hair colour is blond and Leo's is red; both Ben and Leo have green eyes.
+W2-P20-a	people	Fido's colour is brown. Fido's age is 4. Fido's owner is active.
+W2-P20-b	people	Fido is a 4-year-old brown pet whose owner has status active.
+W2-P21-a	people	Mark has grey hair. His employer's status is active and its size is 1200.
+W2-P21-b	people	Mark's hair colour is grey, and he works for an active company with a size of 1200.
+W2-P21-n	people	Mark has grey hair. His employer's status is inactive and its size is 1200.
+W2-P22-a	people	Ella has red hair and Finn has black hair. Ella has a dog and Finn has a dog.
+W2-P22-b	people	Ella's hair colour is red and Finn's is black; each of them has a pet dog.
+W2-P23-a	people	Zoe has a dog and a cat. The cat's colour is black.
+W2-P23-b	people	One of Zoe's pets is a dog, and another is a black cat.
+W2-P24-a	people	Owen has black hair and Ruth has grey hair. Owen and Ruth are both active.
+W2-P24-b	people	Owen's hair colour is black, Ruth's is grey, and both have status active.
+W2-P24-n	people	Owen has black hair and Ruth has grey hair. Owen is active and Ruth is inactive.
+W2-P25-a	people	Mark and John have the same eye colour.
+W2-P25-b	people	Mark's eye colour is the same as John's.
+W2-P26-a	people	Lucy and Sara have different hair colours.
+W2-P26-b	people	Lucy's hair colour is not the same as Sara's.
+W2-P27-a	people	Mark's height is greater than John's height.
+W2-P27-b	people	Mark is taller than John.
+W2-P27-n	people	Mark's height is less than John's height.
+W2-P28-a	people	Mark and Lucy have the same employer.
+W2-P28-b	people	Mark's employer is Lucy's employer.
+W2-P29-a	people	Paul has grey hair. Tom has brown hair. Paul's age is greater than Tom's age.
+W2-P29-b	people	Paul, who has grey hair, is older than Tom, who has brown hair.
+W2-P30-a	people	Ben and Leo have different employers.
+W2-P30-b	people	Ben's employer is not Leo's employer.
+W2-P30-n	people	Ben and Leo have the same employer.

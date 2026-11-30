@@ -1,0 +1,67 @@
+# admitted by experiment1015g #admit from /Users/mdproctor/claude/casehub/slots/232/wksp/specs/issue-1015-nl-compositional-layer/explorations/exp3/runtime/learn/all-proposals.txt
+LA-L132-1 [billing] HAS_GE: <owner:thing> has at least <count:number> <t:thing> with [a] status [of] <s:state> => owner = <owner> ; count = <count> ; things = <s> <t>
+    origin: The customer has at least 3 invoices with status overdue.
+    note: same meaning as the has at least N overdue invoices form; the state slot must be a state word, so orders with status overdue render an invalid line and are rejected
+LA-L169-1 [billing] HAS: there is <thing:thing> belonging to <owner:thing>
+    origin: There is an overdue invoice belonging to a customer.
+    note: ownership wording of HAS
+LA-L232-1 [billing] AGO_GT: more than <d:duration> (have|has) passed since <date:date> => date = <date> ; duration = <d>
+    origin: More than 90 days have passed since the customer's last payment date.
+    note: date is more than N ago
+LA-L230-1 [billing] BECOMES: <thing:thing> has just (become|changed to) <value:state>
+    origin: The invoice has just become paid.
+    note: also covers An invoice's status has just changed to paid (thing slot takes the invoice's status, as the seed changes-to variation does)
+LA-L209-1 [billing] RISES: the <t:thing> <p:property> has just become more than <value> => property = the <t>'s <p> ; value = <value>
+    origin: The account balance has just become greater than $10,000.
+    note: written in normalised form (greater than = more than); crossing upward = rises above
+LA-L097-1 [billing] NE: <t:thing> has no status of <v:state> => property = <t>'s status ; value = <v>
+    origin: An invoice does not have a status of overdue.
+    note: written in normalised form (does not have a = has no); status is not overdue
+LB-L004-1 [travel] HAS: <owner:thing> has a passenger whose category is <s:state> => owner = <owner> ; thing = a <s> customer
+    origin: The flight has a passenger whose category is gold.
+    note: passengers are customers; a passenger of category gold is a gold customer of the flight. Also covers L021 (silver).
+LB-L083-1 [travel] HAS: <f:thing> has (a|an) <s:state> customer among its passengers => owner = <f> ; thing = a <s> customer
+    origin: A flight has a gold customer among its passengers.
+LB-L203-1 [travel] HAS: (a|an) <s:state> customer is among the flight's passengers => owner = the flight ; thing = a <s> customer
+    origin: A gold customer is among the flight's passengers.
+LB-L106-1 [travel] HAS: one of the rental's drivers is <s> => owner = the rental ; thing = a <s> driver
+    origin: One of the rental's drivers is barred.
+    note: existential reading only; the rental has a barred driver.
+LB-L233-1 [travel] NE: <t> has no status of <value:state> => property = <t> ; value = <value>
+    origin: A flight does not have a status of cancelled.
+LB-L058-1 [travel] EQ: a rental's pickup branch is the same as its return branch => property = the rental's pickup branch ; value = the rental's return branch
+    origin: A rental's pickup branch is the same as its return branch.
+LB-L152-1 [travel] EQ: the rental pickup branch is the same as the rental return branch => property = the rental's pickup branch ; value = the rental's return branch
+    origin: The rental pickup branch is the same as the rental return branch.
+LB-L087-1 [travel] GT: a car's odometer reading is more than its service mileage => property = the car's odometer ; value = the car's service mileage
+    origin: A car's odometer reading is greater than its service mileage.
+LB-L259-1 [travel] GT: a customer has a balance above their credit limit => property = the customer's balance ; value = the customer's credit limit
+    origin: A customer has a balance above their credit limit.
+LB-L213-1 [travel] GT: the sum of the prices of (a|the) trip's tickets is over <value:money> => property = the sum of the ticket prices of the trip ; value = <value>
+    origin: The sum of the prices of a trip's tickets is over $3,000.
+LB-L311-1 [travel] GT: the sum of the prices of (a|the) trip's tickets is more than <value:money> => property = the sum of the ticket prices of the trip ; value = <value>
+    origin: The sum of the prices of the trip's tickets is greater than $3,000.
+LB-L227-1 [travel] GT: the tickets of (a|the) trip cost more than <value:money> in total => property = the sum of the ticket prices of the trip ; value = <value>
+    origin: The tickets of the trip cost more than $3,000 in total.
+LC-L120-1 [people] EQ: the <p:property> of <t:name> is <v> => property = <t>'s <p> ; value = <v>
+    origin: The hair colour of Sara is grey.
+    note: object-form of a proper name; ambiguity between types stays with L1 (Oscar's colour, Anna's status remain ambiguous)
+LC-L096-1 [people] SAME: <a:thing> and <b:thing> work for the same company => thing = <a> ; other-thing = <b> ; property = employer
+    origin: Mark and Lucy work for the same company.
+LC-L048-1 [people] DIFFERENT: <a:thing> and <b:thing> work for different companies => thing = <a> ; other-thing = <b> ; property = employer
+    origin: Ben and Leo work for different companies.
+LC-L093-1 [people] SAME: <a:thing> and <b:thing> have eyes of the same colour => thing = <a> ; other-thing = <b> ; property = eye colour
+    origin: Mark and John have eyes of the same colour.
+LC-L073-1 [people] EQ: is <n:number> (years old|years of age) => property = his age ; value = <n>
+    origin: Paul has black hair, green eyes and is 40 years old.
+    note: subjectless segment; the pronoun is resolved by L1 inside the item
+LC-L333-1 [people] EQ: is <n:number> (cm|centimetres|centimeters) tall => property = his height ; value = <n>
+    origin: Lucy has red hair and is 165 centimetres tall.
+LC-L027-1 [people] HAS: one of his pets is (a|an) <c:state> <k:state> => owner = he ; thing = a <c> <k> pet
+    origin: Mark has brown hair. One of his pets is a black dog.
+LC-L055-1 [people] HAS: one of <o:name> 's pets is (a|an) <c:state> <k:state> => owner = <o> ; thing = a <c> <k> pet
+    origin: Mark's hair colour is brown. One of Mark's pets is a black cat.
+LC-L243-1 [people] HAS: one of <o:name> 's pets is (a|an) <k:state> that is <c:state> => owner = <o> ; thing = a <c> <k> pet
+    origin: Mark's hair colour is brown. One of Mark's pets is a dog that is black.
+LC-L115-1 [people] HAS: <o:thing> has (a|an) <k:state> whose colour is <c:state> => owner = <o> ; thing = a <c> <k> pet
+    origin: Mark has brown hair. He has a dog whose colour is black.

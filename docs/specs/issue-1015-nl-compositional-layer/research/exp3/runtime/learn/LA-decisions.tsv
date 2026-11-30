@@ -1,0 +1,155 @@
+L002	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L007	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L008	DECLINE-FORMAT	transition from at-most to more-than = RISES; contains or (CONNECTIVE) and from/to boundary words
+L010	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L012	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L017	DECLINE-FORMAT	N or more / or less: or is CONNECTIVE, refused by check b; needs built-in equivalence (or more = at least, or less = at most)
+L024	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L026	VARIATION	LA-L230-1 (subject slot takes "An invoice's status", as the seed changes-to variation does)
+L029	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L030	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L032	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L034	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L035	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L036	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L037	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L039	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L040	DECLINE-INEXPRESSIBLE	largest = aggregate over a list; no aggregate shape
+L042	DECLINE-INEXPRESSIBLE	most recent payment = selection by recency; no shape
+L043	DECLINE-FORMAT	needs clause splitting into payment A, payment B, SAME amount; number word two
+L044	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L049	DECLINE-FORMAT	SAME needs payments introduced first (payment A, payment B): clause splitting
+L053	DECLINE-FORMAT	needs two introduced orders plus SAME product: clause splitting, number word two
+L054	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L056	DECLINE-INEXPRESSIBLE	most recent payment = selection by recency; no shape
+L057	DECLINE-FORMAT	named + status = two clauses; unquoted name
+L063	DECLINE-FORMAT	N or more / or less: or is CONNECTIVE, refused by check b; needs built-in equivalence (or more = at least, or less = at most)
+L064	DECLINE-INEXPRESSIBLE	highest of totals = aggregate; no shape
+L065	DECLINE-FORMAT	two clauses; in the past has no ago (check b)
+L072	DECLINE-FORMAT	needs two introduced orders plus SAME product: clause splitting, number word two
+L074	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L078	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L079	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L081	DECLINE-INEXPRESSIBLE	sum of invoice totals = arithmetic aggregate; no shape
+L086	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L089	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L090	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L091	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L097	VARIATION	LA-L097-1
+L100	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L101	DECLINE-FORMAT	two clauses (pending; due in more than 14 days)
+L102	DECLINE-FORMAT	clause splitting; customers introduced, then SAME name
+L103	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L105	DECLINE-FORMAT	clause splitting; name equality of two introduced customers
+L110	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L111	DECLINE-FORMAT	N or more / or less: or is CONNECTIVE, refused by check b; needs built-in equivalence (or more = at least, or less = at most)
+L119	DECLINE-FORMAT	N or more / or less: or is CONNECTIVE, refused by check b; needs built-in equivalence (or more = at least, or less = at most)
+L121	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L124	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L130	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L132	VARIATION	LA-L132-1
+L133	DECLINE-INEXPRESSIBLE	sum of overdue invoice totals; no aggregate shape
+L137	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L140	DECLINE-FORMAT	two clauses plus past tense was (TENSE) and unpaid = not paid
+L142	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L144	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L147	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L150	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L154	DECLINE-FORMAT	SAME needs the type twice (a customer A and a customer B): slot used twice in template (check a), number word two
+L156	DECLINE-FORMAT	named + status = two clauses; unquoted name
+L158	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L159	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L163	DECLINE-FORMAT	needs two introduced orders plus DIFFERENT product: clause splitting, number word two
+L166	DECLINE-INEXPRESSIBLE	most recent payment = selection by recency; no shape
+L167	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L169	VARIATION	LA-L169-1
+L170	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L171	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L172	DECLINE-FORMAT	name + status = two clauses
+L175	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L176	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L179	DECLINE-FORMAT	needs clause for transition with negation (not being paid) and some; critical words
+L180	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L182	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L187	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L193	DECLINE-FORMAT	two customers plus SAME name via relative clause: clause splitting
+L194	DECLINE-FORMAT	needs lexicon alias most recent payment date = last payment date (template word last is critical, limit 10)
+L196	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L200	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L202	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L206	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L208	DECLINE-FORMAT	SAME needs the type twice (a customer A and a customer B): slot used twice in template (check a)
+L209	VARIATION	LA-L209-1
+L217	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L218	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L219	DECLINE-FORMAT	needs two introduced orders plus SAME product: clause splitting, number word two
+L221	DECLINE-INEXPRESSIBLE	highest of totals = aggregate; no shape
+L226	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L230	VARIATION	LA-L230-1
+L231	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L232	VARIATION	LA-L232-1
+L234	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L235	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L236	DECLINE-INEXPRESSIBLE	sum of overdue invoice totals; no aggregate shape
+L240	DECLINE-FORMAT	relative-style two clauses (pending invoice; due date) and in the future
+L246	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L247	DECLINE-FORMAT	N or more / or less: or is CONNECTIVE, refused by check b; needs built-in equivalence (or more = at least, or less = at most)
+L251	DECLINE-FORMAT	N or more / or less: or is CONNECTIVE, refused by check b; needs built-in equivalence (or more = at least, or less = at most)
+L253	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L254	DECLINE-INEXPRESSIBLE	sum of totals; no aggregate shape
+L256	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L262	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L265	DECLINE-FORMAT	name + status = two clauses
+L267	DECLINE-FORMAT	N or more / or less: or is CONNECTIVE, refused by check b; needs built-in equivalence (or more = at least, or less = at most)
+L269	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L270	DECLINE-FORMAT	needs two introduced payments plus SAME amount: clause splitting, number word two
+L271	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L272	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L273	VARIATION	LA-L132-1 (same wording, count 4)
+L274	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L277	DECLINE-INEXPRESSIBLE	largest of totals = aggregate; no shape
+L281	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L282	DECLINE-INEXPRESSIBLE	latest payment = selection by recency; no shape
+L283	DECLINE-FORMAT	needs built-in equivalence some X = a X; QUANTIFIER word some cannot be a literal (check b); also no more than
+L285	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L288	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L290	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L295	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L296	DECLINE-INEXPRESSIBLE	latest payment = selection by recency; no shape
+L297	DECLINE-FORMAT	needs equivalence in the past = ago; variation lacks BOUNDARY word (check b, limit 4)
+L298	DECLINE-FORMAT	N or more / or less: or is CONNECTIVE, refused by check b; needs built-in equivalence (or more = at least, or less = at most)
+L302	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L307	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L310	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L312	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L313	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L314	DECLINE-FORMAT	needs two introduced payments plus SAME amount: clause splitting, number word two
+L316	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L317	DECLINE-FORMAT	from now adds BOUNDARY, AWAY_GT has none (check b); needs equivalence from now = away / in the future
+L321	VARIATION	LA-L321-1
+L325	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L329	DECLINE-FORMAT	needs built-in equivalence some X = a X; QUANTIFIER word some cannot be a literal (check b)
+L330	DECLINE-FORMAT	was is TENSE, not in AGO_GT class set; also unpaid = not paid is two clauses
+L335	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L337	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L340	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L341	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L344	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L346	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L348	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L350	DECLINE-FORMAT	fewer than 5 = at most 4: needs arithmetic, bindings have none
+L351	DECLINE-FORMAT	N or more / or less: or is CONNECTIVE, refused by check b; needs built-in equivalence (or more = at least, or less = at most)
+L354	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L355	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L356	DECLINE-INEXPRESSIBLE	most recent payment (and past tense); no shape
+L361	DECLINE-FORMAT	N or more / or less: or is CONNECTIVE, refused by check b; needs built-in equivalence (or more = at least, or less = at most)
+L362	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L363	DECLINE-FORMAT	N or more / or less: or is CONNECTIVE, refused by check b; needs built-in equivalence (or more = at least, or less = at most)
+L364	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L365	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L366	DECLINE-FORMAT	two properties (customer, product) = two SAME clauses, plus introductions
+L368	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L370	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L375	DECLINE-FORMAT	clause splitting: outline group / semicolon joins several clauses; a variation renders one line
+L376	DECLINE-FORMAT	clause splitting: sentence states two or more clauses (or a filtered/cross-entity condition) that need separate canonical lines
+L377	DECLINE-FORMAT	two clauses; past its due date = ago needs equivalence; unpaid-style negation

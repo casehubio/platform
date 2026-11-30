@@ -1,0 +1,21 @@
+id	model	text	kind
+s01	billing	the invoice's total is over $500	cond
+s02	billing	a customer has at least 3 overdue invoices	cond
+s03	billing	the customer isn't suspended	cond
+s04	billing	a customer A has an invoice B and invoice B is overdue	cond
+s05	people	Mark has brown hair, his eyes are blue and his age is 51. He has a pet dog.	fact
+s06	people	the person is brown	cond
+s07	billing	the invoice's total tops $500	cond
+s08	travel	the flight is cancelled	cond
+s09	billing	the invoice's total is greater than $500	cond
+s10	people	Mark is 51 years old	fact
+s11	billing	the customer's balance is over $5	cond
+s12	billing	the invoice turns overdue	cond
+s13	travel	the order is late	cond
+s14	billing	a customer's credit score is no less than 600	cond
+s15	people	Mark has brown hair and he is 51 years old.	fact
+s16	billing	the invoice's total is higher than $500	cond
+s17	billing	the invoice's total is not higher than $500	cond
+s18	billing	a login attempt failed	cond
+s19	billing	a login attempt fails	cond
+s20	billing	the invoice goes not overdue	cond

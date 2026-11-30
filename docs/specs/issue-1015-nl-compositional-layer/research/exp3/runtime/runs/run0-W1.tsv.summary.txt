@@ -1,0 +1,19 @@
+
+==== experiment1015g #run: 186 sentences, 0 variations loaded, 34628 ms
+  ACCEPT L1              40
+  REJECT ambiguous       5
+  REJECT no reading      141
+    billing ACCEPT L1            6
+    billing REJECT no reading    64
+    kind=cond ACCEPT L1          10
+    kind=cond REJECT no reading  106
+    kind=fact ACCEPT L1          30
+    kind=fact REJECT ambiguous   5
+    kind=fact REJECT no reading  35
+    people ACCEPT L1             30
+    people REJECT ambiguous      5
+    people REJECT no reading     35
+    travel ACCEPT L1             4
+    travel REJECT no reading     42
+  distinct texts checked: 186 (186 lookups)
+  output: /Users/mdproctor/claude/casehub/slots/232/wksp/specs/issue-1015-nl-compositional-layer/explorations/exp3/runtime/runs/run0-W1.tsv

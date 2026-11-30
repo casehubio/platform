@@ -48,11 +48,13 @@ public final class ClauseChecker {
     private final TemplateNamespace namespace;
     private final SvoMatchingStrategy strategy;
     private final MatchingStrategy.Index index;
+    private final ClauseRenderer renderer;
 
     private ClauseChecker(ModelDescriptor descriptor) {
         this.descriptor = descriptor;
         this.lexicon = LexiconBuilder.build(descriptor);
         this.namespace = ClauseShapes.buildNamespace(descriptor, lexicon);
+        this.renderer = new ClauseRenderer(descriptor, lexicon);
         this.strategy = new SvoMatchingStrategy();
         // Build the index with a simple tokenizer that splits on spaces
         // (the pre-tokeniser already handles literal protection)
@@ -167,15 +169,14 @@ public final class ClauseChecker {
 
         if (distinct.size() == 1) {
             Clause tree = distinct.iterator().next();
-            // TODO: render canonical text properly via ClauseRenderer
-            String canonical = line.strip();
+            String canonical = renderer.render(tree, rootType);
             return new ClauseResult.Accepted(tree, canonical);
         }
 
         // Ambiguous: 2+ distinct trees
         List<Clause> readings = new ArrayList<>(distinct);
         List<String> texts = readings.stream()
-                .map(c -> c.toString()) // placeholder until ClauseRenderer is built
+                .map(c -> renderer.render(c, rootType))
                 .toList();
         return new ClauseResult.Ambiguous(readings, texts);
     }

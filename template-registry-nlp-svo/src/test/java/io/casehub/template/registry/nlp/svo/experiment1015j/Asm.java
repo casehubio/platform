@@ -190,14 +190,16 @@ final class Asm {
                 Ev e = Chk.eval(m, lines);
                 if (trace) tr.add("candidate `" + key + "` -> " + e.status() + " " + (e.fp() == null ? e.diag() : e.fp() + " " + e.norm()));
                 if (e.ambiguous()) amb.add("`" + key + "`: " + e.diag());
-                else if (e.accepted()) {
-                    String why = verify == null || fps.containsKey(e.fp()) || discarded.containsKey(e.fp()) ? null : verify.apply(e.norm());
-                    if (discarded.containsKey(e.fp())) continue;
-                    if (why != null) { discarded.put(e.fp(), why + " `" + e.canon() + "`"); if (trace) tr.add("  discarded: " + why); continue; }
-                    fps.putIfAbsent(e.fp(), new String[] {e.canon(), e.norm()});
-                }
+                else if (e.accepted()) fps.putIfAbsent(e.fp(), new String[] {e.canon(), e.norm()});
                 else whyNot.add(e.diag());
             }
+        }
+        // round 11: the verifier (CONS, FIX tree checks) judges the one reading that would be accepted. A reading it fails still
+        // counts as a reading: the verifier only ever turns an accept into a reject, never an ambiguity into an accept
+        if (fatal.isEmpty() && amb.isEmpty() && fps.size() == 1 && verify != null) {
+            var e = fps.entrySet().iterator().next();
+            String why = verify.apply(e.getValue()[1]);
+            if (why != null) { discarded.put(e.getKey(), why + " `" + e.getValue()[0] + "`"); fps.clear(); }
         }
         String dd = discarded.isEmpty() ? "" : " || discarded: " + String.join(" ;; ", discarded.values());
         if (!fatal.isEmpty()) return new Result("REJECT", 0, cands, classes, "-", "-", "-", "-", "not assembled: " + String.join("; ", fatal) + dd, tr);
@@ -211,7 +213,7 @@ final class Asm {
             var e = fps.entrySet().iterator().next();
             return new Result("ACCEPT", 1, cands, classes, "-", e.getValue()[0], e.getKey(), e.getValue()[1], "candidates " + cands + dd, tr);
         }
-        if (!discarded.isEmpty()) return new Result("REJECT", 0, cands, classes, "-", "-", "-", "-", "every reading discarded:" + dd.substring(" || discarded:".length()), tr);
+        if (!discarded.isEmpty()) return new Result("REJECT", 1, cands, classes, "-", "-", "-", "-", "the reading is discarded:" + dd.substring(" || discarded:".length()), tr);
         List<String> w = new ArrayList<>(whyNot);
         String why = w.isEmpty() ? "no reading" : String.join("; ", w.subList(0, Math.min(3, w.size())));
         return new Result("REJECT", 0, cands, classes, "-", "-", "-", "-", (cands == 0 ? "no reading assembled: " : "no candidate accepted by L0: ") + why, tr);

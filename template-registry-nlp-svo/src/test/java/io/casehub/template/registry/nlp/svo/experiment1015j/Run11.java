@@ -19,7 +19,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * THROWAWAY (#1015 round 10): runs sentences through the round 9 stages (called unchanged by reflection) and / or the
+ * THROWAWAY (#1015 round 11): round 10's runner plus two stages. CONS (Cons): the conservation check on the final tree of every
+ * accepted reading, whichever layer produced it. FIX (Guard + Asm with fix on): safety-rules.md sections 2–4. A reading CONS or a
+ * FIX tree check fails is discarded and still counts as a reading (no other layer is asked; an ambiguity stays an ambiguity).
+ * Two extra columns record what CONS and FIX did, or with the stage off what they would have said of the accepted reading.
+ * <p>
+ * Round 10: runs sentences through the round 9 stages (called unchanged by reflection) and / or the
  * assembler (ASM). Stage list: any of round 9's FP, CTX, SPLIT, EQ, REF, CLAUSE, L1FIX (or ALL), plus ASM.
  * <ul>
  * <li>{@code ASM} alone: the assembler only, its candidates checked by L0 with FP + CTX (Chk).</li>
@@ -128,8 +133,9 @@ final class Run11 {
                         String why = x.accepted() && (cons || fix) ? verify.apply(x.norm()) : null;
                         if (x.accepted() && why == null) row = new Row(x.outcome(), x.layer(), x.vids(), x.canon(), x.fp(), x.norm(), x.readings(), x.diag(), x.ms(), x.stages(), "-", "-");
                         else if (x.accepted()) {
-                            r9diag = "reading of round 9 (" + x.layer() + ") discarded, " + why + " `" + x.canon() + "`";
-                            if (!asm) row = new Row("REJECT", "-", "-", "-", "-", "-", 1, r9diag, x.ms(), "-", "-", "-");
+                            // the reading still counts: the statement is rejected, ASM is not asked for another reading
+                            r9diag = "the reading of round 9 (" + x.layer() + ") is discarded, " + why + " `" + x.canon() + "`";
+                            row = new Row("REJECT", "-", "-", "-", "-", "-", 1, r9diag, x.ms(), "-", "-", "-");
                         } else if (!asm) row = new Row(x.outcome(), x.layer(), x.vids(), x.canon(), x.fp(), x.norm(), x.readings(), x.diag(), x.ms(), x.stages(), "-", "-");
                         else r9diag = x.diag();
                     } catch (TimeoutException te) {

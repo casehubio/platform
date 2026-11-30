@@ -156,7 +156,7 @@ final class Guard {
             if (mod) return "2.2 a modifier after two coordinated noun phrases (`" + items.get(i).surface() + " and ... " + items.get(j).surface() + " " + items.get(k).surface() + "`): the last or both";
         }
         for (int i = 1; i + 1 < n; i++) {
-            if (!items.get(i).surface().equalsIgnoreCase("with") || f.get(i - 1).k() != K.NOUN) continue;
+            if (!items.get(i).surface().equalsIgnoreCase("with") || (f.get(i - 1).k() != K.NOUN && f.get(i - 1).k() != K.VALUE)) continue;
             // the noun before `with` is an object (`has a dog with ...`), not the subject
             boolean object = false;
             for (int q = i - 2; q >= 0 && q >= i - 4; q--) { String s = items.get(q).surface().toLowerCase(); if (s.equals("has") || s.equals("have")) object = true; if (f.get(q).k() == K.NOUN) break; }

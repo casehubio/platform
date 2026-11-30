@@ -22,7 +22,7 @@ public abstract class AbstractStaticCredentialStoreTest {
     protected abstract StaticCredentialStore createStore();
 
     @BeforeEach
-    void setUp() {
+    protected void setUp() {
         store = createStore();
     }
 

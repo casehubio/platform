@@ -12,7 +12,7 @@ class ClauseResultTest {
     @Test
     void acceptedCarriesTreeAndText() {
         var tree = new Clause.Compare(
-                new Value.Prop(Thing.ROOT, new MemberId(new TypeId("b", "Invoice"), "total")),
+                new Value.Prop(new Thing.Bound(new BindingId(0)), new MemberId(new TypeId("b", "Invoice"), "total")),
                 Op.GT, new Value.Literal(10_000, "$10,000", null));
         var r = new ClauseResult.Accepted(tree, "the invoice total is over $10,000");
         assertEquals(tree, r.tree());
@@ -23,7 +23,9 @@ class ClauseResultTest {
     void acceptedRejectsNulls() {
         assertThrows(NullPointerException.class,
                 () -> new ClauseResult.Accepted(null, "text"));
-        var tree = new Clause.State(Thing.ROOT, new MemberId(new TypeId("b", "T"), "s"), "x", false);
+        var memberId = new MemberId(new TypeId("b", "T"), "s");
+        var tree = new Clause.State(new Thing.Bound(new BindingId(0)), memberId,
+                new EnumValueId(memberId, "X"), false);
         assertThrows(NullPointerException.class,
                 () -> new ClauseResult.Accepted(tree, null));
     }
@@ -45,8 +47,10 @@ class ClauseResultTest {
     @Test
     void ambiguousIsImmutable() {
         var r = new ClauseResult.Ambiguous(List.of(
-                new Clause.State(Thing.ROOT, new MemberId(new TypeId("b", "T"), "a"), "x", false),
-                new Clause.State(Thing.ROOT, new MemberId(new TypeId("b", "T"), "b"), "x", false)),
+                new Clause.State(new Thing.Bound(new BindingId(0)), new MemberId(new TypeId("b", "T"), "a"),
+                        new EnumValueId(new MemberId(new TypeId("b", "T"), "a"), "X"), false),
+                new Clause.State(new Thing.Bound(new BindingId(0)), new MemberId(new TypeId("b", "T"), "b"),
+                        new EnumValueId(new MemberId(new TypeId("b", "T"), "b"), "X"), false)),
                 List.of("reading 1", "reading 2"));
         assertEquals(2, r.readings().size());
         assertThrows(UnsupportedOperationException.class, () -> r.readings().clear());

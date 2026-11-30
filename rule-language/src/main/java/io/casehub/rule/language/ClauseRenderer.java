@@ -102,7 +102,7 @@ public final class ClauseRenderer {
 
     private String renderState(Clause.State s) {
         String thing = renderThing(s.thing());
-        return thing + (s.negated() ? " is not " : " is ") + s.value();
+        return thing + (s.negated() ? " is not " : " is ") + s.value().constant().toLowerCase();
     }
 
     // ── Existence / Possession ──────────────────────────────────
@@ -110,8 +110,9 @@ public final class ClauseRenderer {
     private String renderExists(Clause.Exists e) {
         String owner = renderThing(e.owner());
         String targetWord = e.relation() != null
-                ? pluralWordFor(e.relation().targetType()) : "things";
-        String filter = e.filter() != null ? e.filter().stateWord() + " " : "";
+                ? pluralWordFor(findRelation(e.relation())) : "things";
+        String filter = e.filter() != null && !e.filter().isEmpty()
+                ? e.filter().values().get(0).constant().toLowerCase() + " " : "";
         String window = e.window() != null ? " in " + renderWindow(e.window()) : "";
 
         return switch (e.quantity()) {
@@ -185,7 +186,7 @@ public final class ClauseRenderer {
 
     private String renderThing(Thing thing) {
         return switch (thing) {
-            case Thing.Root r -> "the " + rootWord();
+            case Thing.Bound b -> "the " + rootWord();
             case Thing.Nav nav -> renderNav(nav);
             case Thing.Select sel -> renderSelect(sel);
         };
@@ -200,7 +201,8 @@ public final class ClauseRenderer {
             case DESC -> sel.order().property().name().contains("date") ? "most recent" : "highest";
             case ASC -> sel.order().property().name().contains("date") ? "earliest" : "lowest";
         };
-        String filter = sel.filter() != null ? sel.filter().stateWord() + " " : "";
+        String filter = sel.filter() != null && !sel.filter().isEmpty()
+                ? sel.filter().values().get(0).constant().toLowerCase() + " " : "";
         return "the " + filter + singularWordFor(sel.relation()) + " of " +
                 renderThing(sel.owner()) + " with the " + order + " " +
                 propertyPhrase(sel.order().property());
@@ -229,8 +231,9 @@ public final class ClauseRenderer {
             case LOWEST -> "the lowest";
             case AVERAGE -> "the average";
         };
-        String filter = agg.filter() != null ? agg.filter().stateWord() + " " : "";
-        String things = filter + pluralWordFor(agg.relation().targetType());
+        String filter = agg.filter() != null && !agg.filter().isEmpty()
+                ? agg.filter().values().get(0).constant().toLowerCase() + " " : "";
+        String things = filter + pluralWordFor(findRelation(agg.relation()));
         String prop = agg.property() != null ? " " + propertyPhrase(agg.property()) + "s" : "";
         String owner = " of " + renderThing(agg.owner());
         String window = agg.window() != null ? " in " + renderWindow(agg.window()) : "";
@@ -248,10 +251,29 @@ public final class ClauseRenderer {
         return "thing";
     }
 
-    private String singularWordFor(RelationDescriptor rel) {
+    private String singularWordFor(RelationId rel) {
         if (rel == null) return "thing";
-        TypeDescriptor target = descriptor.type(rel.targetType());
-        return target != null ? target.word() : rel.targetType().toLowerCase();
+        RelationDescriptor rd = findRelation(rel);
+        if (rd == null) return rel.name();
+        TypeDescriptor target = descriptor.type(rd.targetType());
+        return target != null ? target.word() : rd.targetType().toLowerCase();
+    }
+
+    private RelationDescriptor findRelation(RelationId relId) {
+        for (var type : descriptor.allTypes()) {
+            for (var rel : descriptor.relationsOf(type.name())) {
+                if (rel.memberId().owner().equals(relId.owner())
+                        && rel.memberId().name().equals(relId.name())) {
+                    return rel;
+                }
+            }
+        }
+        return null;
+    }
+
+    private String pluralWordFor(RelationDescriptor rd) {
+        if (rd == null) return "things";
+        return pluralWordFor(rd.targetType());
     }
 
     private String pluralWordFor(String typeName) {

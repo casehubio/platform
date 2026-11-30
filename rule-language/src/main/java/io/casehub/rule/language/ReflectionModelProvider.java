@@ -59,7 +59,8 @@ public final class ReflectionModelProvider implements ModelDescriptorProvider {
                     var typeArgs = pt.getActualTypeArguments();
                     if (typeArgs.length == 1 && typeArgs[0] instanceof Class<?> elementClass && !isJdkType(elementClass)) {
                         // This is a relation: Customer.invoices → List<Invoice>
-                        var relId = new MemberId(modelName, javaName);
+                        var typeId = new TypeId(modelName, typeName);
+                        var relId = new MemberId(typeId, javaName);
                         rels.add(new RelationDescriptor(
                                 relId, typeName, elementClass.getSimpleName(),
                                 RelationDescriptor.Direction.FORWARD, javaName));
@@ -70,7 +71,8 @@ public final class ReflectionModelProvider implements ModelDescriptorProvider {
 
                 // Check for entity-typed property (single entity, not a list)
                 if (!isJdkType(rawReturn) && !rawReturn.isEnum() && !rawReturn.isPrimitive()) {
-                    var relId = new MemberId(modelName, javaName);
+                    var typeId = new TypeId(modelName, typeName);
+                    var relId = new MemberId(typeId, javaName);
                     rels.add(new RelationDescriptor(
                             relId, typeName, rawReturn.getSimpleName(),
                             RelationDescriptor.Direction.FORWARD, javaName));
@@ -97,7 +99,7 @@ public final class ReflectionModelProvider implements ModelDescriptorProvider {
                 boolean nullable = !rawReturn.isPrimitive();
 
                 props.add(new PropertyDescriptor(
-                        new MemberId(modelName, javaName),
+                        new MemberId(new TypeId(modelName, typeName), javaName),
                         words, kind, null, currency, nullable,
                         javaName, rawReturn.getName(), enumValues));
             }

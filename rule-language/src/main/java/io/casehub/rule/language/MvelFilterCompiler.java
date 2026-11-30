@@ -118,7 +118,7 @@ public final class MvelFilterCompiler {
     private String compileState(Clause.State s, TypeDescriptor rootType) {
         String thing = compileThing(s.thing(), rootType);
         String prop = findPropertyJavaName(s.property(), rootType);
-        String enumConst = findEnumConstant(s.property(), s.value(), rootType);
+        String enumConst = findEnumConstantById(s.value(), rootType);
         String access = thing.isEmpty() ? prop : thing + "." + prop;
         String eq = s.negated() ? " != " : " == ";
         return access + eq + enumConst;
@@ -205,7 +205,7 @@ public final class MvelFilterCompiler {
 
     private String compileThing(Thing thing, TypeDescriptor rootType) {
         return switch (thing) {
-            case Thing.Root r -> ""; // root properties are top-level keys
+            case Thing.Bound b -> ""; // bound properties are top-level keys
             case Thing.Nav nav -> compileNav(nav, rootType);
             case Thing.Select sel -> throw new NotCompilable("Selection in filter not yet supported");
         };
@@ -213,11 +213,11 @@ public final class MvelFilterCompiler {
 
     private String compileNav(Thing.Nav nav, TypeDescriptor rootType) {
         String base = compileThing(nav.from(), rootType);
-        String javaName = nav.relation().javaName();
-        // Check direction: forward is fine, inverse is not compilable
-        if (nav.relation().direction() == RelationDescriptor.Direction.INVERSE) {
-            throw new NotCompilable("Reverse navigation (" + nav.relation().targetType() +
-                    " → " + nav.relation().sourceType() + "): the related things are not in the event");
+        RelationDescriptor rd = findRelation(nav.relation());
+        String javaName = rd.javaName();
+        if (rd.direction() == RelationDescriptor.Direction.INVERSE) {
+            throw new NotCompilable("Reverse navigation (" + rd.targetType() +
+                    " → " + rd.sourceType() + "): the related things are not in the event");
         }
         return base.isEmpty() ? javaName : base + "." + javaName;
     }
@@ -293,30 +293,38 @@ public final class MvelFilterCompiler {
         throw new NotCompilable("Property not found: " + memberId);
     }
 
-    private String findEnumConstant(MemberId memberId, String value, TypeDescriptor rootType) {
-        var prop = findProperty(memberId, rootType);
-        for (var ev : prop.enumValues()) {
-            if (ev.word().equals(value) || ev.aliases().contains(value)) {
-                return prop.javaType() + "." + ev.javaConstant();
-            }
-        }
-        return "\"" + value + "\"";
+    private String findEnumConstantById(EnumValueId enumValueId, TypeDescriptor rootType) {
+        var prop = findProperty(enumValueId.member(), rootType);
+        return prop.javaType() + "." + enumValueId.constant();
     }
 
-    private String collectionAccess(String owner, RelationDescriptor relation) {
+    private RelationDescriptor findRelation(RelationId relId) {
+        for (var type : descriptor.allTypes()) {
+            for (var rel : descriptor.relationsOf(type.name())) {
+                if (rel.memberId().owner().equals(relId.owner())
+                        && rel.memberId().name().equals(relId.name())) {
+                    return rel;
+                }
+            }
+        }
+        throw new NotCompilable("Relation not found: " + relId);
+    }
+
+    private String collectionAccess(String owner, RelationId relation) {
         if (relation == null) throw new NotCompilable("No relation for existence check");
-        String javaName = relation.javaName();
+        RelationDescriptor rd = findRelation(relation);
+        String javaName = rd.javaName();
         return owner.isEmpty() ? javaName : owner + "." + javaName;
     }
 
-    private String buildFilterPredicate(Filter filter, RelationDescriptor relation, TypeDescriptor rootType) {
-        if (filter.stateWord() != null) {
-            // State filter: check the enum property
-            String prop = findPropertyJavaName(filter.property(), descriptor.type(relation.targetType()) != null
-                    ? descriptor.type(relation.targetType()) : rootType);
-            String enumConst = findEnumConstant(filter.property(), filter.stateWord(),
-                    descriptor.type(relation.targetType()) != null
-                            ? descriptor.type(relation.targetType()) : rootType);
+    private String buildFilterPredicate(Filter filter, RelationId relation, TypeDescriptor rootType) {
+        if (!filter.isEmpty()) {
+            RelationDescriptor rd = findRelation(relation);
+            TypeDescriptor targetType = descriptor.type(rd.targetType());
+            if (targetType == null) targetType = rootType;
+            var enumValue = filter.values().get(0);
+            String prop = findPropertyJavaName(enumValue.member(), targetType);
+            String enumConst = findEnumConstantById(enumValue, targetType);
             return "x." + prop + " == " + enumConst;
         }
         return "true";

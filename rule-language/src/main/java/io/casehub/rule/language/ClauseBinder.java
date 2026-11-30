@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+
 /**
  * Binds resolved slot phrases to tree nodes based on the clause shape key.
  * <p>
@@ -18,19 +19,12 @@ import java.util.Map;
  */
 public final class ClauseBinder {
 
+    private static final Thing IMPLICIT_SUBJECT = new Thing.Bound(new BindingId(0));
+
     private ClauseBinder() {}
 
-    /**
-     * Bind resolved phrases into clause tree(s).
-     * <p>
-     * Returns all possible bindings. Usually one; more than one means the
-     * resolved phrases are ambiguous.
-     *
-     * @param shapeKey the clause shape key (e.g. "GT", "HAS", "BECOMES")
-     * @param slots    resolved phrases by slot name
-     * @return the clause trees this binding produces
-     */
-    public static List<Clause> bind(String shapeKey, Map<String, ResolvedPhrase> slots) {
+    public static List<Clause> bind(String shapeKey, Map<String, ResolvedPhrase> slots,
+                                     ModelDescriptor descriptor) {
         List<Clause> results = new ArrayList<>();
 
         switch (shapeKey) {
@@ -38,22 +32,22 @@ public final class ClauseBinder {
             case "LT" -> bindComparison(Op.LT, slots, results);
             case "GE" -> bindComparison(Op.GE, slots, results);
             case "LE" -> bindComparison(Op.LE, slots, results);
-            case "EQ" -> bindEq(false, slots, results);
-            case "NE" -> bindEq(true, slots, results);
+            case "EQ" -> bindEq(false, slots, results, descriptor);
+            case "NE" -> bindEq(true, slots, results, descriptor);
             case "BETWEEN" -> bindBetween(slots, results);
 
-            case "HAS" -> bindHas(slots, results);
-            case "HAS_NO" -> bindHasNo(slots, results);
-            case "HAS_NO_OTHER" -> bindHasNo(slots, results);
-            case "HAS_GE" -> bindHasN(Op.GE, slots, results);
-            case "HAS_LE" -> bindHasN(Op.LE, slots, results);
-            case "HAS_EQ" -> bindHasN(Op.EQ, slots, results);
+            case "HAS" -> bindHas(slots, results, descriptor);
+            case "HAS_NO" -> bindHasNo(slots, results, descriptor);
+            case "HAS_NO_OTHER" -> bindHasNo(slots, results, descriptor);
+            case "HAS_GE" -> bindHasN(Op.GE, slots, results, descriptor);
+            case "HAS_LE" -> bindHasN(Op.LE, slots, results, descriptor);
+            case "HAS_EQ" -> bindHasN(Op.EQ, slots, results, descriptor);
 
             case "HAD" -> bindHad(false, slots, results);
             case "HAD_NO" -> bindHad(true, slots, results);
 
-            case "EXISTS" -> bindExists(slots, results);
-            case "NOT_EXISTS" -> bindNotExists(slots, results);
+            case "EXISTS" -> bindExists(slots, results, descriptor);
+            case "NOT_EXISTS" -> bindNotExists(slots, results, descriptor);
 
             case "AGO_GT" -> bindDateNow(DateOp.MORE_THAN_AGO, slots, results);
             case "WITHIN_LAST" -> bindDateNow(DateOp.WITHIN_LAST, slots, results);
@@ -95,7 +89,8 @@ public final class ClauseBinder {
         }
     }
 
-    private static void bindEq(boolean negated, Map<String, ResolvedPhrase> slots, List<Clause> results) {
+    private static void bindEq(boolean negated, Map<String, ResolvedPhrase> slots, List<Clause> results,
+                                ModelDescriptor descriptor) {
         ResolvedPhrase propPhrase = slots.get("property");
         ResolvedPhrase valPhrase = slots.get("value");
         if (propPhrase == null || valPhrase == null) return;
@@ -109,9 +104,10 @@ public final class ClauseBinder {
                 thing = tr.thing();
             } else {
                 thing = toThing(propPhrase);
-                if (thing == null) thing = Thing.ROOT;
+                if (thing == null) thing = IMPLICIT_SUBJECT;
             }
-            results.add(new Clause.State(thing, sw.property().memberId(), sw.word(), negated));
+            results.add(new Clause.State(thing, sw.property().memberId(),
+                    toEnumValueId(sw.property(), sw.word()), negated));
             return;
         }
 
@@ -134,34 +130,36 @@ public final class ClauseBinder {
 
     // ── Possession binding ──────────────────────────────────────
 
-    private static void bindHas(Map<String, ResolvedPhrase> slots, List<Clause> results) {
+    private static void bindHas(Map<String, ResolvedPhrase> slots, List<Clause> results,
+                                 ModelDescriptor descriptor) {
         ResolvedPhrase thingPhrase = slots.get("thing");
         if (thingPhrase instanceof ResolvedPhrase.ThingIntro ti) {
             Thing owner = toThing(slots.get("owner"));
-            if (owner == null) owner = Thing.ROOT;
-            Filter filter = ti.stateWord() != null ? stateFilter(ti, owner, ti.stateWord()) : null;
+            if (owner == null) owner = IMPLICIT_SUBJECT;
+            Filter filter = ti.stateWord() != null ? stateFilter(ti, ti.stateWord(), descriptor) : null;
             results.add(new Clause.Exists(owner, ti.relation(), filter, null, Quantity.SOME));
         }
     }
 
-    private static void bindHasNo(Map<String, ResolvedPhrase> slots, List<Clause> results) {
+    private static void bindHasNo(Map<String, ResolvedPhrase> slots, List<Clause> results,
+                                   ModelDescriptor descriptor) {
         ResolvedPhrase thingsPhrase = slots.get("things");
         if (thingsPhrase instanceof ResolvedPhrase.ThingIntro ti) {
             Thing owner = toThing(slots.get("owner"));
-            if (owner == null) owner = Thing.ROOT;
-            Filter filter = ti.stateWord() != null ? stateFilter(ti, owner, ti.stateWord()) : null;
+            if (owner == null) owner = IMPLICIT_SUBJECT;
+            Filter filter = ti.stateWord() != null ? stateFilter(ti, ti.stateWord(), descriptor) : null;
             results.add(new Clause.Exists(owner, ti.relation(), filter, null, Quantity.NONE));
         }
     }
 
-    private static void bindHasN(Op quantityOp, Map<String, ResolvedPhrase> slots, List<Clause> results) {
+    private static void bindHasN(Op quantityOp, Map<String, ResolvedPhrase> slots, List<Clause> results,
+                                   ModelDescriptor descriptor) {
         ResolvedPhrase countThings = slots.get("count-things");
         if (countThings instanceof ResolvedPhrase.CountThings ct) {
             Thing owner = toThing(slots.get("owner"));
-            if (owner == null) owner = Thing.ROOT;
+            if (owner == null) owner = IMPLICIT_SUBJECT;
             Filter filter = ct.stateWord() != null ?
-                    new Filter(findStatusProperty(ct.type().name(), ct.stateWord(), ct.relation()),
-                            ct.stateWord(), null, null) : null;
+                    stateFilterForType(ct.type(), ct.stateWord(), descriptor) : null;
             Quantity q = switch (quantityOp) {
                 case GE -> Quantity.atLeast(ct.count());
                 case LE -> Quantity.atMost(ct.count());
@@ -180,7 +178,7 @@ public final class ClauseBinder {
         if (thingsPhrase instanceof ResolvedPhrase.ThingIntro ti
                 && durationPhrase instanceof ResolvedPhrase.DurationValue dv) {
             Thing owner = toThing(slots.get("owner"));
-            if (owner == null) owner = Thing.ROOT;
+            if (owner == null) owner = IMPLICIT_SUBJECT;
             Window window = new Window(dv.duration(), null, Window.WindowRelation.LAST);
             Quantity q = negated ? Quantity.NONE : Quantity.SOME;
             results.add(new Clause.Exists(owner, ti.relation(), null, window, q));
@@ -189,19 +187,21 @@ public final class ClauseBinder {
 
     // ── Existence ───────────────────────────────────────────────
 
-    private static void bindExists(Map<String, ResolvedPhrase> slots, List<Clause> results) {
+    private static void bindExists(Map<String, ResolvedPhrase> slots, List<Clause> results,
+                                     ModelDescriptor descriptor) {
         ResolvedPhrase thingPhrase = slots.get("thing");
         if (thingPhrase instanceof ResolvedPhrase.ThingIntro ti) {
-            Filter filter = ti.stateWord() != null ? stateFilter(ti, Thing.ROOT, ti.stateWord()) : null;
-            results.add(new Clause.Exists(Thing.ROOT, ti.relation(), filter, null, Quantity.SOME));
+            Filter filter = ti.stateWord() != null ? stateFilter(ti, ti.stateWord(), descriptor) : null;
+            results.add(new Clause.Exists(IMPLICIT_SUBJECT, ti.relation(), filter, null, Quantity.SOME));
         }
     }
 
-    private static void bindNotExists(Map<String, ResolvedPhrase> slots, List<Clause> results) {
+    private static void bindNotExists(Map<String, ResolvedPhrase> slots, List<Clause> results,
+                                       ModelDescriptor descriptor) {
         ResolvedPhrase thingsPhrase = slots.get("things");
         if (thingsPhrase instanceof ResolvedPhrase.ThingIntro ti) {
-            Filter filter = ti.stateWord() != null ? stateFilter(ti, Thing.ROOT, ti.stateWord()) : null;
-            results.add(new Clause.Exists(Thing.ROOT, ti.relation(), filter, null, Quantity.NONE));
+            Filter filter = ti.stateWord() != null ? stateFilter(ti, ti.stateWord(), descriptor) : null;
+            results.add(new Clause.Exists(IMPLICIT_SUBJECT, ti.relation(), filter, null, Quantity.NONE));
         }
     }
 
@@ -239,7 +239,7 @@ public final class ClauseBinder {
         ResolvedPhrase valPhrase = slots.get("value");
         if (valPhrase instanceof ResolvedPhrase.StateWord sw) {
             Thing thing = toThing(thingPhrase);
-            if (thing == null) thing = Thing.ROOT;
+            if (thing == null) thing = IMPLICIT_SUBJECT;
             results.add(new Clause.Change(thing, sw.property().memberId(), ChangeKind.BECOMES, null));
         }
     }
@@ -285,14 +285,40 @@ public final class ClauseBinder {
         };
     }
 
-    private static Filter stateFilter(ResolvedPhrase.ThingIntro ti, Thing owner, String stateWord) {
-        MemberId statusProp = findStatusProperty(ti.type().name(), stateWord, ti.relation());
-        return new Filter(statusProp, stateWord, null, null);
+    private static Filter stateFilter(ResolvedPhrase.ThingIntro ti, String stateWord,
+                                       ModelDescriptor descriptor) {
+        for (PropertyDescriptor pd : descriptor.propertiesOf(ti.type().name())) {
+            if (pd.valueKind() == ValueKind.ENUM) {
+                for (EnumValueDescriptor ev : pd.enumValues()) {
+                    if (ev.word().equals(stateWord) || ev.aliases().contains(stateWord)) {
+                        return new Filter(List.of(new EnumValueId(pd.memberId(), ev.javaConstant())));
+                    }
+                }
+            }
+        }
+        return Filter.NONE;
     }
 
-    private static MemberId findStatusProperty(String typeName, String stateWord, RelationDescriptor relation) {
-        // For now, return a member id for the state word on the type
-        // In a full implementation this would look up which enum property holds this word
-        return new MemberId(relation != null ? relation.memberId().namespace() : "default", "status");
+    private static Filter stateFilterForType(TypeDescriptor type, String stateWord,
+                                              ModelDescriptor descriptor) {
+        for (PropertyDescriptor pd : descriptor.propertiesOf(type.name())) {
+            if (pd.valueKind() == ValueKind.ENUM) {
+                for (EnumValueDescriptor ev : pd.enumValues()) {
+                    if (ev.word().equals(stateWord) || ev.aliases().contains(stateWord)) {
+                        return new Filter(List.of(new EnumValueId(pd.memberId(), ev.javaConstant())));
+                    }
+                }
+            }
+        }
+        return Filter.NONE;
+    }
+
+    private static EnumValueId toEnumValueId(PropertyDescriptor pd, String word) {
+        for (var ev : pd.enumValues()) {
+            if (ev.word().equals(word) || ev.aliases().contains(word)) {
+                return new EnumValueId(pd.memberId(), ev.javaConstant());
+            }
+        }
+        return new EnumValueId(pd.memberId(), word.toUpperCase());
     }
 }

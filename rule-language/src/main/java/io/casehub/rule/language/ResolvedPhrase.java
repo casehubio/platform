@@ -2,7 +2,7 @@ package io.casehub.rule.language;
 
 import io.casehub.rule.language.api.MemberId;
 import io.casehub.rule.language.api.PropertyDescriptor;
-import io.casehub.rule.language.api.RelationDescriptor;
+import io.casehub.rule.language.api.RelationId;
 import io.casehub.rule.language.api.TypeDescriptor;
 import io.casehub.rule.language.api.tree.AggregateKind;
 import io.casehub.rule.language.api.tree.Filter;
@@ -30,13 +30,13 @@ public sealed interface ResolvedPhrase {
     record StateWord(String word, PropertyDescriptor property) implements ResolvedPhrase {}
 
     /** A thing introduction: "a customer", "an overdue invoice". */
-    record ThingIntro(TypeDescriptor type, String stateWord, RelationDescriptor relation) implements ResolvedPhrase {}
+    record ThingIntro(TypeDescriptor type, String stateWord, RelationId relation) implements ResolvedPhrase {}
 
     /** A thing reference: "the invoice", "the customer". */
     record ThingRef(TypeDescriptor type, Thing thing) implements ResolvedPhrase {}
 
     /** A count with things: "3 overdue invoices". */
-    record CountThings(int count, TypeDescriptor type, String stateWord, RelationDescriptor relation) implements ResolvedPhrase {}
+    record CountThings(int count, TypeDescriptor type, String stateWord, RelationId relation) implements ResolvedPhrase {}
 
     /** A duration value: "90 days", "7 hours". */
     record DurationValue(java.time.Duration duration, String text) implements ResolvedPhrase {}
@@ -45,6 +45,6 @@ public sealed interface ResolvedPhrase {
     record DateAccess(Thing thing, PropertyDescriptor property) implements ResolvedPhrase {}
 
     /** An aggregate: "the number of overdue invoices of the customer". */
-    record AggregateAccess(AggregateKind kind, Thing owner, RelationDescriptor relation,
+    record AggregateAccess(AggregateKind kind, Thing owner, RelationId relation,
                            MemberId property, Filter filter, Window window) implements ResolvedPhrase {}
 }

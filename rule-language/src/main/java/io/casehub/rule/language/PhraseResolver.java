@@ -1,6 +1,7 @@
 package io.casehub.rule.language;
 
 import io.casehub.rule.language.api.*;
+import io.casehub.rule.language.api.tree.BindingId;
 import io.casehub.rule.language.api.tree.Thing;
 import io.casehub.rule.language.api.tree.Value;
 
@@ -22,6 +23,12 @@ import java.util.List;
 public final class PhraseResolver {
 
     private PhraseResolver() {}
+
+    private static final Thing IMPLICIT_SUBJECT = new Thing.Bound(new BindingId(0));
+
+    private static RelationId toRelationId(RelationDescriptor rd) {
+        return new RelationId(rd.memberId().owner(), rd.memberId().name());
+    }
 
     /**
      * Resolve a slot's token text against the model, returning every surviving parse.
@@ -68,7 +75,7 @@ public final class PhraseResolver {
         List<String> t = stripArticle(tokens);
 
         // Try direct property on root: "total", "credit score"
-        tryPropertyOnThing(t, Thing.ROOT, rootType, descriptor, lexicon, results);
+        tryPropertyOnThing(t, IMPLICIT_SUBJECT, rootType, descriptor, lexicon, results);
 
         // Try type-word + property-word pattern: "invoice total" → total on Invoice
         // Strip leading type word(s) that match the root type or a related type
@@ -76,7 +83,7 @@ public final class PhraseResolver {
             // Check if first word is the root type word
             if (t.get(0).equals(rootType.word())) {
                 List<String> propOnly = t.subList(1, t.size());
-                tryPropertyOnThing(propOnly, Thing.ROOT, rootType, descriptor, lexicon, results);
+                tryPropertyOnThing(propOnly, IMPLICIT_SUBJECT, rootType, descriptor, lexicon, results);
             }
             // Check if first word is a related type word
             if (results.isEmpty()) {
@@ -84,7 +91,7 @@ public final class PhraseResolver {
                     TypeDescriptor relType = descriptor.type(rel.targetType());
                     if (relType != null && t.get(0).equals(relType.word())) {
                         List<String> propOnly = t.subList(1, t.size());
-                        Thing nav = new Thing.Nav(Thing.ROOT, rel);
+                        Thing nav = new Thing.Nav(IMPLICIT_SUBJECT, toRelationId(rel));
                         tryPropertyOnThing(propOnly, nav, relType, descriptor, lexicon, results);
                     }
                 }
@@ -150,14 +157,14 @@ public final class PhraseResolver {
         String ownerPhrase = String.join(" ", stripArticle(ownerTokens));
         // Check if owner is the root type word
         if (ownerPhrase.equals(rootType.word()) || ownerPhrase.equals(rootType.pluralWord())) {
-            tryPropertyOnThing(propTokens, Thing.ROOT, rootType, descriptor, lexicon, results);
+            tryPropertyOnThing(propTokens, IMPLICIT_SUBJECT, rootType, descriptor, lexicon, results);
             return;
         }
         // Check if owner is a related type
         for (RelationDescriptor rel : descriptor.relationsOf(rootType.name())) {
             TypeDescriptor relType = descriptor.type(rel.targetType());
             if (relType != null && (ownerPhrase.equals(relType.word()) || ownerPhrase.equals(relType.pluralWord()))) {
-                Thing nav = new Thing.Nav(Thing.ROOT, rel);
+                Thing nav = new Thing.Nav(IMPLICIT_SUBJECT, toRelationId(rel));
                 tryPropertyOnThing(propTokens, nav, relType, descriptor, lexicon, results);
             }
         }
@@ -222,7 +229,7 @@ public final class PhraseResolver {
 
         // "the invoice" → ThingRef to root if same type
         if (phrase.equals(rootType.word())) {
-            results.add(new ResolvedPhrase.ThingRef(rootType, Thing.ROOT));
+            results.add(new ResolvedPhrase.ThingRef(rootType, IMPLICIT_SUBJECT));
             return;
         }
 
@@ -230,7 +237,7 @@ public final class PhraseResolver {
         for (RelationDescriptor rel : descriptor.relationsOf(rootType.name())) {
             TypeDescriptor relType = descriptor.type(rel.targetType());
             if (relType != null && phrase.equals(relType.word())) {
-                results.add(new ResolvedPhrase.ThingRef(relType, new Thing.Nav(Thing.ROOT, rel)));
+                results.add(new ResolvedPhrase.ThingRef(relType, new Thing.Nav(IMPLICIT_SUBJECT, toRelationId(rel))));
             }
         }
     }
@@ -277,7 +284,7 @@ public final class PhraseResolver {
         for (RelationDescriptor rel : descriptor.relationsOf(rootType.name())) {
             TypeDescriptor relType = descriptor.type(rel.targetType());
             if (relType != null && (phrase.equals(relType.word()) || phrase.equals(relType.pluralWord()))) {
-                results.add(new ResolvedPhrase.ThingIntro(relType, stateWord, rel));
+                results.add(new ResolvedPhrase.ThingIntro(relType, stateWord, toRelationId(rel)));
             }
         }
     }
@@ -313,7 +320,7 @@ public final class PhraseResolver {
         for (RelationDescriptor rel : descriptor.relationsOf(rootType.name())) {
             TypeDescriptor relType = descriptor.type(rel.targetType());
             if (relType != null && (phrase.equals(relType.word()) || phrase.equals(relType.pluralWord()))) {
-                results.add(new ResolvedPhrase.ThingIntro(relType, stateWord, rel));
+                results.add(new ResolvedPhrase.ThingIntro(relType, stateWord, toRelationId(rel)));
             }
         }
     }
@@ -360,7 +367,7 @@ public final class PhraseResolver {
         String phrase = String.join(" ", t);
         for (var type : descriptor.allTypes()) {
             if (type.isEvent() && (phrase.equals(type.word()) || phrase.equals(type.pluralWord()))) {
-                results.add(new ResolvedPhrase.ThingRef(type, Thing.ROOT));
+                results.add(new ResolvedPhrase.ThingRef(type, IMPLICIT_SUBJECT));
             }
         }
     }

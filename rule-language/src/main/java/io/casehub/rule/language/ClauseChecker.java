@@ -152,7 +152,7 @@ public final class ClauseChecker {
 
             if (!allResolved) continue;
 
-            List<Clause> bound = ClauseBinder.bind(shapeKey, resolvedSlots);
+            List<Clause> bound = ClauseBinder.bind(shapeKey, resolvedSlots, descriptor);
             allTrees.addAll(bound);
         }
 

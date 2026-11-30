@@ -1,6 +1,7 @@
 package io.casehub.rule.language.api.tree;
 
 import io.casehub.rule.language.api.MemberId;
+import io.casehub.rule.language.api.TypeId;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -9,8 +10,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TreeNormaliserTest {
 
-    static final MemberId TOTAL = new MemberId("billing", "total");
-    static final MemberId SCORE = new MemberId("billing", "creditScore");
+    static final TypeId INVOICE_TYPE = new TypeId("billing", "Invoice");
+    static final TypeId CUSTOMER_TYPE = new TypeId("billing", "Customer");
+    static final MemberId TOTAL = new MemberId(INVOICE_TYPE, "total");
+    static final MemberId SCORE = new MemberId(CUSTOMER_TYPE, "creditScore");
 
     @Test
     void converseComparisonIsFlipped() {

@@ -7,6 +7,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+
 class ModelDescriptorTest {
 
     @Test
@@ -26,19 +27,19 @@ class ModelDescriptorTest {
 
     @Test
     void memberIdEquality() {
-        var a = new MemberId("billing", "total");
-        var b = new MemberId("billing", "total");
+        var type = new TypeId("billing", "Invoice");
+        var a = new MemberId(type, "total");
+        var b = new MemberId(type, "total");
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());
-        assertNotEquals(a, new MemberId("billing", "amount"));
+        assertNotEquals(a, new MemberId(type, "amount"));
     }
 
     @Test
-    void memberIdRejectsBlank() {
-        assertThrows(IllegalArgumentException.class, () -> new MemberId("", "total"));
-        assertThrows(IllegalArgumentException.class, () -> new MemberId("billing", ""));
+    void memberIdRejectsNull() {
+        var type = new TypeId("billing", "Invoice");
         assertThrows(NullPointerException.class, () -> new MemberId(null, "total"));
-        assertThrows(NullPointerException.class, () -> new MemberId("billing", null));
+        assertThrows(NullPointerException.class, () -> new MemberId(type, null));
     }
 
     @Test
@@ -63,7 +64,7 @@ class ModelDescriptorTest {
 
     @Test
     void propertyDescriptor() {
-        var totalId = new MemberId("billing", "total");
+        var totalId = new MemberId(new TypeId("billing", "Invoice"), "total");
         var pd = new PropertyDescriptor(
                 totalId, List.of("total"), ValueKind.MONEY,
                 null, "USD", true, "total", "java.math.BigDecimal",
@@ -85,7 +86,7 @@ class ModelDescriptorTest {
 
     @Test
     void relationDescriptor() {
-        var relId = new MemberId("billing", "invoices");
+        var relId = new MemberId(new TypeId("billing", "Customer"), "invoices");
         var rd = new RelationDescriptor(
                 relId, "Customer", "Invoice",
                 RelationDescriptor.Direction.FORWARD, "invoices");
@@ -103,13 +104,13 @@ class ModelDescriptorTest {
                 "Customer", "customer", "customers", false,
                 List.of(), null, null);
 
-        var totalId = new MemberId("billing", "total");
+        var totalId = new MemberId(new TypeId("billing", "Invoice"), "total");
         var totalProp = new PropertyDescriptor(
                 totalId, List.of("total"), ValueKind.MONEY,
                 null, "USD", true, "total", "java.math.BigDecimal",
                 List.of());
 
-        var relId = new MemberId("billing", "invoices");
+        var relId = new MemberId(new TypeId("billing", "Customer"), "invoices");
         var rel = new RelationDescriptor(
                 relId, "Customer", "Invoice",
                 RelationDescriptor.Direction.FORWARD, "invoices");

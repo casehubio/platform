@@ -64,6 +64,15 @@ public class VariableResolver {
                 deferredPrefixes, deferredPrefixHandler, Map.copyOf(newContainers));
     }
 
+    public VariableResolver withDomainSources(java.util.List<io.casehub.yaml.plugin.api.DomainVariableSource> sources) {
+        VariableResolver r = this;
+        for (io.casehub.yaml.plugin.api.DomainVariableSource source : sources) {
+            r = r.withObjectScope(source.prefix(), source::resolve);
+        }
+        return r;
+    }
+
+
     public VariableResolver withExpressionContext(String prefix, Map<String, Object> map) {
         var newContainers = new LinkedHashMap<>(scopeContainers);
         newContainers.put(prefix, map);

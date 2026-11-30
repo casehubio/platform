@@ -807,4 +807,60 @@ class VariableResolverTest {
         Object result = resolver.resolve("${user.name}");
         assertThat(result).isEqualTo("Alice");
     }
+// --- withDomainSources ---
+
+    @Test
+    void withDomainSources_registersEachPrefixAsObjectScope() {
+        io.casehub.yaml.plugin.api.DomainVariableSource specSource = new io.casehub.yaml.plugin.api.DomainVariableSource() {
+            @Override
+            public String prefix() {return "spec";}
+
+            @Override
+            public Object resolve(String path) {
+                return Map.of("name", "test-service", "port", (Object) 8080).get(path);
+            }
+        };
+        io.casehub.yaml.plugin.api.DomainVariableSource authSource = new io.casehub.yaml.plugin.api.DomainVariableSource() {
+            @Override
+            public String prefix() {return "auth";}
+
+            @Override
+            public Object resolve(String path) {
+                return Map.of("token", (Object) "secret-123").get(path);
+            }
+        };
+
+        var resolver = new VariableResolver(Map.of(), Set.of())
+                               .withDomainSources(List.of(specSource, authSource));
+
+        assertThat(resolver.resolve("${spec.name}")).isEqualTo("test-service");
+        assertThat(resolver.resolve("${spec.port}")).isEqualTo(8080);
+        assertThat(resolver.resolve("${auth.token}")).isEqualTo("secret-123");
+    }
+
+    @Test
+    void withDomainSources_composesWithExistingScopes() {
+        io.casehub.yaml.plugin.api.DomainVariableSource specSource = new io.casehub.yaml.plugin.api.DomainVariableSource() {
+            @Override
+            public String prefix()             {return "spec";}
+
+            @Override
+            public Object resolve(String path) {return "spec-value";}
+        };
+
+        var resolver = new VariableResolver(Map.of(), Set.of())
+                               .withObjectScope("existing", name -> "existing-value")
+                               .withDomainSources(List.of(specSource));
+
+        assertThat(resolver.resolve("${spec.anything}")).isEqualTo("spec-value");
+        assertThat(resolver.resolveString("${existing.anything}", "test")).isEqualTo("existing-value");
+    }
+
+    @Test
+    void withDomainSources_emptyListIsNoOp() {
+        var base   = new VariableResolver(Map.of(), Set.of());
+        var result = base.withDomainSources(List.of());
+        assertThat(result).isNotNull();
+    }
+
 }

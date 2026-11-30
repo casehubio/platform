@@ -85,7 +85,7 @@ final class Lx {
         c("CMP:GT", "over", "above", "more than", "greater than", "higher than", "larger than", "exceeds", "exceed");
         c("CMP:LT", "under", "below", "less than", "fewer than", "lower than", "smaller than");
         c("CMP:GE", "at least", "no less than", "no fewer than", "not less than", "not fewer than", "greater than or equal to", "more than or equal to",
-                "equal to or greater than", "equal to or more than", "equals or exceeds");
+                "equal to or greater than", "equal to or more than", "equals or exceeds", "at least equal to");
         c("CMP:LE", "at most", "no more than", "not more than", "less than or equal to", "equal to or less than");
         c("CMPPOST:GE", "or more", "or greater", "or higher", "or above", "or over");
         c("CMPPOST:LE", "or less", "or fewer", "or below", "or under", "or lower");

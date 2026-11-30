@@ -84,10 +84,12 @@ final class Asm {
         String quantOp; int quantN; String aggOp; String aggProp; String selOp;
         List<String> mods = new ArrayList<>();
         List<String> filters = new ArrayList<>();
+        List<String> filterLines = new ArrayList<>();   // the same filters as clause lines (for a `none of` block)
         String window;
         boolean plural;
         Th copy() {
             Th t = new Th();
+            t.filterLines = new ArrayList<>(filterLines);
             t.id = id; t.type = type; t.label = label; t.name = name; t.mode = mode; t.owner = owner; t.word = word; t.occurs = occurs; t.event = event; t.block = block;
             t.quantOp = quantOp; t.quantN = quantN; t.aggOp = aggOp; t.aggProp = aggProp; t.selOp = selOp; t.mods = new ArrayList<>(mods); t.filters = new ArrayList<>(filters);
             t.window = window; t.plural = plural;
@@ -280,8 +282,13 @@ final class Asm {
         sts.add(new St());
         for (List<List<A>> sent : sentences) {
             for (St s : sts) s.sentStart = s.th.size();
+            List<List<T>> chunks = new ArrayList<>();
+            for (List<A> c : sent) chunks.add(chunk(c));
+            // `is not suspended and active`: a negation followed by a verbless coordinated part has two scopes; the wide one is not generated
+            for (int ci = 0; ci + 1 < chunks.size(); ci++) if (negates(chunks.get(ci)) && verbless(chunks.get(ci + 1)))
+                throw new Fail("!a negation followed by a coordinated part without its own verb (scope not assembled)");
             for (int ci = 0; ci < sent.size(); ci++) {
-                List<T> terms = chunk(sent.get(ci));
+                List<T> terms = chunks.get(ci);
                 if (trace) tr.add("conjunct " + ci + ": " + terms);
                 List<St> out = new ArrayList<>();
                 List<String> errs = new ArrayList<>();
@@ -295,6 +302,21 @@ final class Asm {
             }
         }
         return sts;
+    }
+
+    private boolean negates(List<T> terms) {
+        for (T t : terms) if (isOp(t, K.NEG) || (t.tk == TK.NP && t.neg)) return true;
+        return false;
+    }
+
+    /** a coordinated part that continues the previous predicate without a verb, subject or relative pronoun of its own. */
+    private static boolean verbless(List<T> terms) {
+        if (terms.isEmpty()) return false;
+        T f = terms.get(0);
+        if (hasVerb(f.firstPre) || relBefore(f.firstPre) || f.firstPre.contains("there") || f.det.equals("SUBJPRON")) return false;
+        if (f.poss != null || f.pronPoss) return false;
+        if (f.tk == TK.NP && terms.size() > 1 && hasVerb(terms.get(1).firstPre)) return false;
+        return true;
     }
 
     static String text(List<A> as) { StringBuilder sb = new StringBuilder(); for (A a : as) { if (sb.length() > 0) sb.append(' '); sb.append(a.surface()); } return sb.toString(); }
@@ -340,7 +362,17 @@ final class Asm {
             switch (x.k()) {
                 case NEG -> {
                     String op = x.op();
-                    if (op.equals("never") || op.equals("none")) throw new Fail("!construct outside the assembler: `" + x.surface() + "`");
+                    if (op.equals("none")) {
+                        // `none of X's Ys` = no Y of X
+                        T part = partitive(as, i + 1);
+                        if (part == null) throw new Fail("!construct outside the assembler: `" + x.surface() + "`");
+                        part.neg = true;
+                        part.firstPre = new ArrayList<>(x.pre());
+                        seq.add(part);
+                        i = i + 1 + partLen;
+                        continue;
+                    }
+                    if (op.equals("never")) throw new Fail("!construct outside the assembler: `" + x.surface() + "`");
                     int j = i + 1;
                     boolean any = j < n && as.get(j).k() == K.QW && as.get(j).op().equals("any");
                     if (any) j++;
@@ -368,6 +400,17 @@ final class Asm {
                     i++;
                 }
                 case CMP -> {
+                    if (!x.a().postfix() && i + 2 < n && isNum(as.get(i + 1)) && as.get(i + 2).pre().contains("of")) {
+                        // `at least 3 of the customer's invoices`
+                        T part = partitive(as, i + 2);
+                        if (part != null) {
+                            quant(part, x.op(), Integer.parseInt(as.get(i + 1).a().lv()));
+                            part.firstPre = new ArrayList<>(x.pre());
+                            seq.add(part);
+                            i = i + 2 + partLen;
+                            continue;
+                        }
+                    }
                     if (!x.a().postfix() && i + 2 < n && isNum(as.get(i + 1)) && startsNP(as, i + 2) && pluralNP(as, i + 2) && as.get(i + 2).pre().isEmpty()) {
                         T np = np(as, i + 2, x.pre());
                         quant(np, x.op(), Integer.parseInt(as.get(i + 1).a().lv()));
@@ -383,6 +426,17 @@ final class Asm {
                     String lk = x.a().lk();
                     if (i + 1 < n && as.get(i + 1).k() == K.CMP && as.get(i + 1).a().postfix()) {
                         A po = as.get(i + 1);
+                        if (lk.equals("num") && i + 2 < n && as.get(i + 2).pre().contains("of")) {
+                            // `three or more of the customer's invoices`
+                            T part = partitive(as, i + 2);
+                            if (part != null) {
+                                quant(part, po.op(), Integer.parseInt(x.a().lv()));
+                                part.firstPre = new ArrayList<>(x.pre());
+                                seq.add(part);
+                                i = i + 2 + partLen;
+                                continue;
+                            }
+                        }
                         if (lk.equals("num") && i + 2 < n && startsNP(as, i + 2) && pluralNP(as, i + 2)) {
                             T np = np(as, i + 2, x.pre());
                             quant(np, po.op(), Integer.parseInt(x.a().lv()));
@@ -513,11 +567,20 @@ final class Asm {
         }
         // `<property / thing / selection / aggregate> of <thing>` and `... belonging to <thing>`: the thing after possesses the one before
         // right to left, so that `the country of the origin of the flight` nests
-        T oneOfT = oneOf >= 0 && oneOf < seq.size() ? seq.get(oneOf) : null;
+        if (oneOf >= 0) {
+            T o = oneOf < seq.size() ? seq.get(oneOf) : null;
+            if (o == null || o.tk != TK.NP || o.head == null || o.head.k() != K.NOUN || !o.head.a().plural() || (o.poss == null && !o.pronPoss) || o.neg || o.quantOp != null)
+                throw new Fail("!`one of` not before the possessed things of something");
+            o.oneOf = true;
+            List<String> fp = new ArrayList<>(oneOfPre);
+            fp.addAll(o.firstPre);
+            o.firstPre = fp;
+        }
         for (int k = seq.size() - 2; k >= 0; k--) {
             T a = seq.get(k), b = seq.get(k + 1);
             boolean link = b.firstPre.contains("of") || b.firstPre.contains("belonging to");
-            if (!link || !(b.tk == TK.NP || b.tk == TK.SEL) || b.neg || b.quantOp != null || b.det.equals("SUBJPRON") || b.oneOf) continue;
+            if (!link || !(b.tk == TK.NP || b.tk == TK.SEL) || b.neg || b.quantOp != null || b.det.equals("SUBJPRON")) continue;
+            if (b.oneOf && a.tk != TK.PROP) continue;   // `the total of one of its invoices`
             if (b.tk == TK.SEL && a.tk != TK.PROP) continue;
             if (a.tk == TK.AGG && a.coll != null && a.coll.poss == null && !a.coll.pronPoss) { a.coll.poss = b; seq.remove(k + 1); continue; }
             if (a.tk == TK.AGG && a.coll == null) { a.coll = b; seq.remove(k + 1); continue; }
@@ -526,15 +589,6 @@ final class Asm {
                 a.poss = b;
                 seq.remove(k + 1);
             }
-        }
-        if (oneOf >= 0) {
-            T o = oneOfT != null && seq.contains(oneOfT) ? oneOfT : null;
-            if (o == null || o.tk != TK.NP || o.head == null || o.head.k() != K.NOUN || !o.head.a().plural() || (o.poss == null && !o.pronPoss) || o.neg || o.quantOp != null)
-                throw new Fail("!`one of` not before the possessed things of something");
-            o.oneOf = true;
-            List<String> fp = new ArrayList<>(oneOfPre);
-            fp.addAll(o.firstPre);
-            o.firstPre = fp;
         }
         for (int k = 0; k < seq.size(); k++) {
             T t = seq.get(k);
@@ -545,6 +599,22 @@ final class Asm {
     }
 
     private static T op(A x) { T t = new T(); t.tk = TK.OP; t.head = x; t.firstPre = x.pre(); return t; }
+
+    private int partLen;
+
+    /** `of X's Ys` / `of its Ys` at j: the possessed plural noun phrase (length in partLen), or null. */
+    private T partitive(List<A> as, int j) {
+        if (j >= as.size() || !as.get(j).pre().contains("of") || !startsNP(as, j)) return null;
+        T p = np(as, j, List.of());
+        int len = npLen(as, j);
+        if (p.head.k() == K.NOUN && p.head.a().plural() && p.pronPoss) { partLen = len; return p; }
+        int k = j + len;
+        if (p.head.a().plural() || k >= as.size() || !as.get(k).pre().contains("'s") || !startsNP(as, k) || !pluralNP(as, k)) return null;
+        T q = np(as, k, List.of());
+        q.poss = p;
+        partLen = len + npLen(as, k);
+        return q;
+    }
 
     /** the noun names a relation property of `ownerType` (`pickup branch` of Rental). */
     private static boolean viaFrom(Atom a, String ownerType) {
@@ -1215,9 +1285,18 @@ final class Asm {
                 if (x.mode == COLL || s.negThing(x)) { if (coll != null && coll != x) throw new Fail("!a window with two counted things"); coll = x; }
             }
             if (coll == null) continue;
+            // a date property right before the window: of the counted thing and its only date -> part of the window; of another thing -> a comparison, not a window
+            boolean datePart = false;
+            if (k > 0 && terms.get(k - 1).tk == TK.PROP && !used[k - 1]) {
+                int ow = s.termOwner[k - 1];
+                if (ow != coll.id) continue;
+                if (!"DATE".equals(propKind(coll.type, s.termPropT[k - 1].phrase())) || !oneDate(coll.type)) throw new Fail("a window on a date that is not the counted thing's only date");
+                datePart = true;
+            }
             if (coll.window != null && !coll.window.equals("?")) throw new Fail("!two windows");
             coll.window = d.head.a().lv();
             used[k] = used[k + 1] = true;
+            if (datePart) used[k - 1] = true;
         }
         for (Th x : s.th) if ("?".equals(x.window)) throw new Fail("`has had` without a window");
         for (int k = 0; k + 2 < n; k++) {
@@ -1231,6 +1310,7 @@ final class Asm {
             String fw = FILTERW.get(c.head.op());
             if (fw == null) throw new Fail("!a filter with `" + c.head.surface() + "`");
             x.filters.add("with " + s.termPropT[k].phrase() + " " + fw + " " + v.head.a().lv());
+            x.filterLines.add("{" + x.id + "}'s " + s.termPropT[k].phrase() + " " + OPW.get(c.head.op()) + " " + v.head.a().lv());
             used[k] = used[k + 1] = used[k + 2] = true;
         }
         // the main predicate
@@ -1685,7 +1765,9 @@ final class Asm {
             else {
                 target.add("none of:");
                 target.add(">all of:");
+                if (x.window != null) throw new Fail("!a negated thing with a window and further conditions");
                 for (String l : inner) target.add(">>" + l);
+                for (String l : x.filterLines) target.add(">>" + fill(s, l));
             }
         }
         return byBlock.get(-1);

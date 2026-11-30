@@ -267,7 +267,8 @@ final class TreeFacts {
 
         String ident() {
             int j = i;
-            while (j < s.length() && (Character.isLetterOrDigit(s.charAt(j)) || s.charAt(j) == '_')) j++;
+            // property names may contain a hyphen (`drop-off_branch`)
+            while (j < s.length() && (Character.isLetterOrDigit(s.charAt(j)) || s.charAt(j) == '_' || (s.charAt(j) == '-' && j + 1 < s.length() && Character.isLetter(s.charAt(j + 1))))) j++;
             String r = s.substring(i, j);
             i = j;
             return r;

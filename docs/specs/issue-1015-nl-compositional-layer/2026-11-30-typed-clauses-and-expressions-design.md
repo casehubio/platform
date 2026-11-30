@@ -186,6 +186,8 @@ Round 9 probe: 55 single-line clauses on a billing model, all accepted by the ch
 
 The filter compiler emits text, so `rule-language` does not depend on `subscriptions`. `platform-api` is not touched. Module names are a proposal.
 
+Both new modules are framework-neutral Java with constructor injection, in the manner of the repository's `-core` modules: no CDI and no Spring imports. Quarkus and Spring wiring modules are added when a consumer needs a bean, not in this sub-project. The existing `EventTypeDescriptor` / `EventFieldDescriptor` in `platform-api` are left as they are; a provider that builds a model descriptor from registered event types is a possible later addition.
+
 The exploratory main-source changes on the feature branch (round 4) are replaced by reviewed implementation, and every `experiment1015*` test package and the boundary-examples experiment are removed before the branch lands. `docs/guides/contributor-guide.md` gains the new modules and the complete-match query.
 
 ## 11. Testing

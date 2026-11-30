@@ -323,7 +323,8 @@ These are not decisions. Each needs design or an experiment.
 - Diagnostics design: nearest shape, the reason for rejection, and what is available.
 - Symmetry detection for the ordering chain (D9).
 - Collapsing boundary examples for large rules (D14).
-- Experiment not yet run: variation safety (D11).
+- Variation safety (D11), run in round 8 (explorations/experiments-round8.md): with the present automatic checks, 5 of 28 learned variations and 10 seed families accept a wrong meaning under attack. The automatic-by-default position in D11 does not hold until the additional checks listed there are implemented and re-attacked. Open: whether the default becomes review, or exact-wording variations only.
+- Run-time hit rate, run in round 8: about 45% of blind-written statements match mechanically to the intended meaning; most misses are multi-clause statements and matcher defects that variations cannot reach. Open: a deterministic clause-splitting pre-pass and reference rewrites, each with its own no-ambiguity test; binding of a same-line back-reference.
 - Experiment not yet run: the authoring loop with reject-and-retry against a real parser (D1).
 - Drools defect to report: an inline `over window:time(T)` above Integer.MAX_VALUE milliseconds fails to compile in the executable model; the classic compiler builds it.
 - Drools defect to report: a binding shared across `or` branches of different patterns crashes the executable-model compiler (ArrayIndexOutOfBoundsException).

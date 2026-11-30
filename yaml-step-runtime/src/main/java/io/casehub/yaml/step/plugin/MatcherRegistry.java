@@ -1,39 +1,42 @@
 package io.casehub.yaml.step.plugin;
 
+import io.casehub.platform.api.handler.NamedHandlerRegistry;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 public final class MatcherRegistry {
 
-    private static final Map<String, Matcher> MATCHERS = new ConcurrentHashMap<>();
+    private static final NamedHandlerRegistry<MatcherContext, MatchResult> REGISTRY =
+            new NamedHandlerRegistry<>();
 
     static {
-        MATCHERS.put("contains", MatcherRegistry::matchContains);
-        MATCHERS.put("equals", MatcherRegistry::matchEquals);
-        MATCHERS.put("matches", MatcherRegistry::matchRegex);
-        MATCHERS.put("hasSize", MatcherRegistry::matchHasSize);
-        MATCHERS.put("startsWith", MatcherRegistry::matchStartsWith);
-        MATCHERS.put("endsWith", MatcherRegistry::matchEndsWith);
-        MATCHERS.put("greaterThan", MatcherRegistry::matchGreaterThan);
-        MATCHERS.put("greaterThanOrEqual", MatcherRegistry::matchGreaterThanOrEqual);
-        MATCHERS.put("lessThan", MatcherRegistry::matchLessThan);
-        MATCHERS.put("not-null", (s, e) -> s != null ? MatchResult.pass() : MatchResult.fail("not-null: value is null"));
-        MATCHERS.put("not-empty", MatcherRegistry::matchNotEmpty);
-        MATCHERS.put("empty", MatcherRegistry::matchEmpty);
+        REGISTRY.register("contains", (Matcher) MatcherRegistry::matchContains);
+        REGISTRY.register("equals", (Matcher) MatcherRegistry::matchEquals);
+        REGISTRY.register("matches", (Matcher) MatcherRegistry::matchRegex);
+        REGISTRY.register("hasSize", (Matcher) MatcherRegistry::matchHasSize);
+        REGISTRY.register("startsWith", (Matcher) MatcherRegistry::matchStartsWith);
+        REGISTRY.register("endsWith", (Matcher) MatcherRegistry::matchEndsWith);
+        REGISTRY.register("greaterThan", (Matcher) MatcherRegistry::matchGreaterThan);
+        REGISTRY.register("greaterThanOrEqual", (Matcher) MatcherRegistry::matchGreaterThanOrEqual);
+        REGISTRY.register("lessThan", (Matcher) MatcherRegistry::matchLessThan);
+        REGISTRY.register("not-null", (Matcher) (s, e) -> s != null ? MatchResult.pass() : MatchResult.fail("not-null: value is null"));
+        REGISTRY.register("not-empty", (Matcher) MatcherRegistry::matchNotEmpty);
+        REGISTRY.register("empty", (Matcher) MatcherRegistry::matchEmpty);
     }
 
     private MatcherRegistry() {}
 
     public static Optional<Matcher> resolve(String name) {
-        return Optional.ofNullable(MATCHERS.get(name));
+        if (!REGISTRY.contains(name)) return Optional.empty();
+        return Optional.of((Matcher) (s, e) -> REGISTRY.dispatch(name, new MatcherContext(s, e)));
     }
 
     public static boolean isMatcher(String name) {
-        return MATCHERS.containsKey(name);
+        return REGISTRY.contains(name);
     }
 
     private static MatchResult matchContains(Object subject, Object expected) {

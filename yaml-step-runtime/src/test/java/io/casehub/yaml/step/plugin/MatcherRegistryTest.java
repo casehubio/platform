@@ -201,4 +201,40 @@ class MatcherRegistryTest {
         }
 
     }
+
+    @Nested
+    class HandlerIntegration {
+
+        @Test
+        void matcher_isHandler() {
+            Matcher m = (s, e) -> MatchResult.pass();
+            assertThat(m).isInstanceOf(io.casehub.platform.api.handler.Handler.class);
+            MatchResult result = m.handle(new MatcherContext("a", "b"));
+            assertThat(result.passed()).isTrue();
+        }
+
+        @Test
+        void equals_matcherWorksViaHandlerContract() {
+            Matcher equals = MatcherRegistry.resolve("equals").orElseThrow();
+            assertThat(equals.apply("hello", "hello").passed()).isTrue();
+            assertThat(equals.handle(new MatcherContext("hello", "hello")).passed()).isTrue();
+        }
+
+        @Test
+        void all12MatchersRegistered() {
+            String[] names = {"contains", "equals", "matches", "hasSize", "startsWith",
+                              "endsWith", "greaterThan", "greaterThanOrEqual", "lessThan",
+                              "not-null", "not-empty", "empty"};
+            for (String name : names) {
+                assertThat(MatcherRegistry.isMatcher(name))
+                        .as("Matcher '%s' should be registered", name)
+                        .isTrue();
+            }
+        }
+
+        @Test
+        void resolve_returnsEmptyForUnknown() {
+            assertThat(MatcherRegistry.resolve("nonexistent")).isEmpty();
+        }
+    }
 }

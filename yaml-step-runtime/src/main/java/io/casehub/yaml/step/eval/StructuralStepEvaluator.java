@@ -834,7 +834,7 @@ public final class StructuralStepEvaluator {
 
     private Result evaluateAwait(ResolvedStep.AwaitStep await, StepContext ctx) {
         if (waitProvider == null) {
-            return new Result.Failure("Intervention '" + await.interventionName() + "' requires a WaitProvider but none is configured");
+            return Result.failed("Intervention '" + await.interventionName() + "' requires a WaitProvider but none is configured", "no-provider");
         }
         String resolvedDescription = await.description();
         if (resolvedDescription != null && ctx.resolver() != null) {
@@ -857,8 +857,8 @@ public final class StructuralStepEvaluator {
         io.casehub.yaml.step.runner.WaitResult result = waitProvider.await(request);
         return switch (result) {
             case io.casehub.yaml.step.runner.WaitResult.Completed c -> Result.of(c.payload());
-            case io.casehub.yaml.step.runner.WaitResult.TimedOut t -> new Result.Failure("Intervention '" + t.name() + "' timed out");
-            case io.casehub.yaml.step.runner.WaitResult.Cancelled c -> new Result.Failure("Intervention '" + c.name() + "' cancelled: " + c.reason());
+            case io.casehub.yaml.step.runner.WaitResult.TimedOut t -> Result.failed("Intervention '" + t.name() + "' timed out", "timeout");
+            case io.casehub.yaml.step.runner.WaitResult.Cancelled c -> Result.failed("Intervention '" + c.name() + "' cancelled: " + c.reason(), "cancelled");
         };
     }
 

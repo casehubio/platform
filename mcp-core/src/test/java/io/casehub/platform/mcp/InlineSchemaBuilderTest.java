@@ -122,6 +122,22 @@ class InlineSchemaBuilderTest {
         assertThat(((Map<String, Object>) variants.get(1).get("properties"))).containsKey("side");
     }
 
+    record OptionalHolder(java.util.Optional<String> name, java.util.Optional<Integer> count) {}
+
+    @Test
+    void optionalStringUnwrapsToStringSchema() throws Exception {
+        var type   = OptionalHolder.class.getDeclaredField("name").getGenericType();
+        var schema = InlineSchemaBuilder.typeToSchema(type);
+        assertThat(schema.get("type")).isEqualTo("string");
+    }
+
+    @Test
+    void optionalIntegerUnwrapsToIntegerSchema() throws Exception {
+        var type   = OptionalHolder.class.getDeclaredField("count").getGenericType();
+        var schema = InlineSchemaBuilder.typeToSchema(type);
+        assertThat(schema.get("type")).isEqualTo("integer");
+    }
+
 
     public static class TestHelper {
         public static void example(String msg, int count) {}

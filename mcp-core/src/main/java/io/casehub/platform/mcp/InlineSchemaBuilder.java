@@ -70,6 +70,10 @@ public final class InlineSchemaBuilder {
             return schema;
         }
 
+        if (java.util.Optional.class.isAssignableFrom(raw)) {
+            return typeToSchema(pt.getActualTypeArguments()[0]);
+        }
+
         if (Map.class.isAssignableFrom(raw)) {
             Type valueType = pt.getActualTypeArguments().length > 1
                              ? pt.getActualTypeArguments()[1] : String.class;

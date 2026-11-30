@@ -271,6 +271,7 @@
         <module>template-registry-jpa</module>
         <module>template-registry-mf2</module>
         <module>rule-language-api</module>
+        <module>rule-language</module>
     </modules>
 
     <properties>

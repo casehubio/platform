@@ -127,6 +127,8 @@ testing/                    <- companion: @Alternative @Priority(200) test fixtu
 | `yaml-codegen/` | `casehub-platform-yaml-codegen` | (Maven plugin) | YAML codegen -- generates Java records/POJOs from JSON Schema via jsonschema2pojo-core |
 | `llm-config/` | `casehub-platform-llm-config` | `@ApplicationScoped` | LLM config wizard -- vendor discovery, credential validation, model listing |
 | `llm-config-core/` | `casehub-platform-llm-config-core` | (none) | Framework-neutral LLM config types -- `LlmConfigApi` SPI, request/result records |
+| `rule-language-api/` | `casehub-platform-rule-language-api` | (none) | Zero-dependency types for the rule language: model descriptor (types, properties, relations, enum values), tree types (sealed `Clause`/`Thing`/`Value`), `ClauseResult`, diagnostics. Pure Java |
+| `rule-language/` | `casehub-platform-rule-language` | (none) | Rule language implementation: `ReflectionModelProvider`, lexicon builder, clause shapes, word classes (20 equivalences, contractions, ignorable words), phrase resolver, `ClauseChecker` (the entry point), `ClauseRenderer` (round-trip verified), `MvelFilterCompiler`. Framework-neutral. Depends on `rule-language-api`, `template-registry-api`, `template-registry`, `template-registry-nlp-svo` |
 | `notifications-core/` | `casehub-platform-notifications-core` | (none) | Framework-neutral notification POJOs |
 | `notifications-inmem-core/` | `casehub-platform-notifications-inmem-core` | (none) | Framework-neutral in-memory notification store POJOs |
 | `notification-settings-inmem-core/` | `casehub-platform-notification-settings-inmem-core` | (none) | Framework-neutral notification settings POJOs |
@@ -152,6 +154,12 @@ testing/                    <- companion: @Alternative @Priority(200) test fixtu
 ---
 
 ## Internal Architecture
+
+### Template Registry: Complete-Match Query
+
+The structural matcher (`template-registry-nlp-svo`) supports a **complete-match** query alongside its existing best-match mode. The complete-match query (`MatchingStrategy.matchAllComplete`) returns every alignment of a pattern that consumes every input token -- no score, no threshold, no candidate filter. It is used by the rule language (`rule-language/`) for clause matching where every word must be accounted for and two readings produce an ambiguity rejection, not a winner.
+
+Key properties: `CompleteMatch` carries the `PatternRef` and a slot map (`Map<String, List<AnnotatedToken>>`); `CompleteMatches` carries all matches plus a step count and a capped flag for the step limit. Surface-form comparison (`LiteralMode.SURFACE`) is case-insensitive. The existing best-match path is unchanged.
 
 ### @DefaultBean Displacement Pattern
 

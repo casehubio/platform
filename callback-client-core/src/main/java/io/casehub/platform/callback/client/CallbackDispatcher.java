@@ -2,23 +2,30 @@ package io.casehub.platform.callback.client;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.casehub.platform.api.handler.Handler;
+import io.casehub.platform.api.handler.ScopedHandlerRegistry;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class CallbackDispatcher {
 
     private final ObjectMapper objectMapper;
-    private final Map<String, Object> spiRegistry = new ConcurrentHashMap<>();
+    private final ScopedHandlerRegistry<CallbackInvocation, DispatchResult, String> registry =
+            new ScopedHandlerRegistry<>();
 
     public CallbackDispatcher(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }
 
     public void registerSpi(String spiName, Object bean) {
-        spiRegistry.put(spiName, bean);
+        for (Method method : bean.getClass().getMethods()) {
+            if (method.isSynthetic() || method.getDeclaringClass() == Object.class) continue;
+            String methodName = method.getName();
+            Handler<CallbackInvocation, DispatchResult> handler =
+                    invocation -> invokeMethod(bean, method, invocation);
+            registry.register(spiName, methodName, handler);
+        }
     }
 
     public DispatchResult dispatch(String spiName, String methodName,
@@ -26,18 +33,18 @@ public class CallbackDispatcher {
         if (spiHeader == null || spiHeader.isBlank()) {
             return DispatchResult.forbidden("Missing X-CaseHub-SPI header");
         }
-        Object bean = spiRegistry.get(spiName);
-        if (bean == null) {
-            return DispatchResult.notFound("No SPI registered for: " + spiName);
+        if (!registry.contains(spiName, methodName)) {
+            return DispatchResult.notFound(
+                    "No method '" + methodName + "' on SPI " + spiName);
         }
+        return registry.dispatch(spiName, methodName,
+                new CallbackInvocation(spiHeader, argsNode));
+    }
+
+    private DispatchResult invokeMethod(Object bean, Method method,
+                                        CallbackInvocation invocation) {
         try {
-            int argCount = (argsNode != null && argsNode.isArray()) ? argsNode.size() : 0;
-            Method method = findMethod(bean.getClass(), methodName, argCount);
-            if (method == null) {
-                return DispatchResult.notFound(
-                        "No method '" + methodName + "' with " + argCount + " args on SPI " + spiName);
-            }
-            Object[] args = deserializeArgs(argsNode, method);
+            Object[] args = deserializeArgs(invocation.argsNode(), method);
             Object result = method.invoke(bean, args);
             return method.getReturnType() == void.class
                     ? DispatchResult.noContent() : DispatchResult.ok(result);
@@ -48,22 +55,10 @@ public class CallbackDispatcher {
         }
     }
 
-    private Method findMethod(Class<?> clazz, String name, int argCount) {
-        for (Method m : clazz.getMethods()) {
-            if (m.getName().equals(name) && !m.isSynthetic()
-                    && m.getParameterCount() == argCount) {
-                return m;
-            }
-        }
-        return null;
-    }
-
     private Object[] deserializeArgs(JsonNode argsNode, Method method) throws Exception {
         Class<?>[] paramTypes = method.getParameterTypes();
         Object[] args = new Object[paramTypes.length];
-        if (argsNode == null || argsNode.isNull() || !argsNode.isArray()) {
-            return args;
-        }
+        if (argsNode == null || argsNode.isNull() || !argsNode.isArray()) return args;
         for (int i = 0; i < paramTypes.length && i < argsNode.size(); i++) {
             args[i] = objectMapper.treeToValue(argsNode.get(i), paramTypes[i]);
         }

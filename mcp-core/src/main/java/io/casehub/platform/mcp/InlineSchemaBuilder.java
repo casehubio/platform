@@ -49,29 +49,34 @@ public final class InlineSchemaBuilder {
     }
 
     static Map<String, Object> typeToSchema(Type type) {
+        return typeToSchema(type, new java.util.HashSet<>());
+    }
+
+    private static Map<String, Object> typeToSchema(Type type, Set<Class<?>> visited) {
         if (type instanceof ParameterizedType pt) {
-            return parameterizedTypeToSchema(pt);
+            return parameterizedTypeToSchema(pt, visited);
         }
         if (type instanceof Class<?> clazz) {
-            return classToSchema(clazz);
+            return classToSchema(clazz, visited);
         }
         return Map.of("type", "string");
     }
 
-    private static Map<String, Object> parameterizedTypeToSchema(ParameterizedType pt) {
+
+    private static Map<String, Object> parameterizedTypeToSchema(ParameterizedType pt, Set<Class<?>> visited) {
         Class<?> raw = (Class<?>) pt.getRawType();
 
         if (List.class.isAssignableFrom(raw) || Set.class.isAssignableFrom(raw)
             || Collection.class.isAssignableFrom(raw)) {
-            Type itemType = pt.getActualTypeArguments()[0];
-            Map<String, Object> schema = new LinkedHashMap<>();
+            Type                itemType = pt.getActualTypeArguments()[0];
+            Map<String, Object> schema   = new LinkedHashMap<>();
             schema.put("type", "array");
-            schema.put("items", typeToSchema(itemType));
+            schema.put("items", typeToSchema(itemType, visited));
             return schema;
         }
 
         if (java.util.Optional.class.isAssignableFrom(raw)) {
-            return typeToSchema(pt.getActualTypeArguments()[0]);
+            return typeToSchema(pt.getActualTypeArguments()[0], visited);
         }
 
         if (Map.class.isAssignableFrom(raw)) {
@@ -79,14 +84,14 @@ public final class InlineSchemaBuilder {
                              ? pt.getActualTypeArguments()[1] : String.class;
             Map<String, Object> schema = new LinkedHashMap<>();
             schema.put("type", "object");
-            schema.put("additionalProperties", typeToSchema(valueType));
+            schema.put("additionalProperties", typeToSchema(valueType, visited));
             return schema;
         }
 
-        return classToSchema(raw);
+        return classToSchema(raw, visited);
     }
 
-    private static Map<String, Object> classToSchema(Class<?> clazz) {
+    private static Map<String, Object> classToSchema(Class<?> clazz, Set<Class<?>> visited) {
         if (clazz == String.class || clazz == CharSequence.class) {
             return new LinkedHashMap<>(Map.of("type", "string"));
         }
@@ -145,23 +150,26 @@ public final class InlineSchemaBuilder {
             schema.put("enum", values);
             return schema;
         }
+        if (!visited.add(clazz)) {
+            return new LinkedHashMap<>(Map.of("type", "object"));
+        }
         if (clazz.isSealed()) {
-            return sealedToSchema(clazz);
+            return sealedToSchema(clazz, visited);
         }
         if (clazz.isRecord()) {
-            return recordToSchema(clazz);
+            return recordToSchema(clazz, visited);
         }
         if (clazz == Object.class) {
             return new LinkedHashMap<>(Map.of("type", "object"));
         }
-        return pojoToSchema(clazz);
+        return pojoToSchema(clazz, visited);
     }
 
-    private static Map<String, Object> recordToSchema(Class<?> recordClass) {
+    private static Map<String, Object> recordToSchema(Class<?> recordClass, Set<Class<?>> visited) {
         Map<String, Object> properties = new LinkedHashMap<>();
         List<String>        required   = new ArrayList<>();
         for (RecordComponent rc : recordClass.getRecordComponents()) {
-            properties.put(rc.getName(), typeToSchema(rc.getGenericType()));
+            properties.put(rc.getName(), typeToSchema(rc.getGenericType(), visited));
             Type gType = rc.getGenericType();
             boolean isOptional = gType instanceof ParameterizedType pt
                                  && java.util.Optional.class.isAssignableFrom((Class<?>) pt.getRawType());
@@ -178,10 +186,10 @@ public final class InlineSchemaBuilder {
         return schema;
     }
 
-    private static Map<String, Object> sealedToSchema(Class<?> sealedClass) {
+    private static Map<String, Object> sealedToSchema(Class<?> sealedClass, Set<Class<?>> visited) {
         List<Map<String, Object>> variants = new ArrayList<>();
         for (Class<?> permit : sealedClass.getPermittedSubclasses()) {
-            variants.add(typeToSchema(permit));
+            variants.add(typeToSchema(permit, visited));
         }
         if (variants.size() == 1) {
             return variants.get(0);
@@ -192,12 +200,12 @@ public final class InlineSchemaBuilder {
     }
 
 
-    private static Map<String, Object> pojoToSchema(Class<?> clazz) {
+    private static Map<String, Object> pojoToSchema(Class<?> clazz, Set<Class<?>> visited) {
         Map<String, Object> properties = new LinkedHashMap<>();
         for (Method m : clazz.getMethods()) {
-            if (m.getDeclaringClass() == Object.class) continue;
-            if (m.getParameterCount() != 0) continue;
-            if (m.getReturnType() == void.class) continue;
+            if (m.getDeclaringClass() == Object.class) {continue;}
+            if (m.getParameterCount() != 0) {continue;}
+            if (m.getReturnType() == void.class) {continue;}
             String name = m.getName();
             if (name.startsWith("get") && name.length() > 3) {
                 name = Character.toLowerCase(name.charAt(3)) + name.substring(4);
@@ -207,7 +215,7 @@ public final class InlineSchemaBuilder {
             } else {
                 continue;
             }
-            properties.put(name, typeToSchema(m.getGenericReturnType()));
+            properties.put(name, typeToSchema(m.getGenericReturnType(), visited));
         }
         if (properties.isEmpty()) {
             return new LinkedHashMap<>(Map.of("type", "object"));

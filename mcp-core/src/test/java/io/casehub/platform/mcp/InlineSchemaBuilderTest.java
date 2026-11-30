@@ -154,6 +154,20 @@ class InlineSchemaBuilderTest {
         assertThat(schema.get("required")).isEqualTo(List.of("name"));
     }
 
+    record Node(String value, Node next) {}
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void circularRecordDoesNotStackOverflow() {
+        var schema = InlineSchemaBuilder.typeToSchema(Node.class);
+        assertThat(schema.get("type")).isEqualTo("object");
+        var props = (Map<String, Object>) schema.get("properties");
+        assertThat(props).containsKeys("value", "next");
+        var nextSchema = (Map<String, Object>) props.get("next");
+        assertThat(nextSchema.get("type")).isEqualTo("object");
+        assertThat(nextSchema).doesNotContainKey("properties");
+    }
+
 
     public static class TestHelper {
         public static void example(String msg, int count) {}

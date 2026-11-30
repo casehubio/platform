@@ -11,9 +11,12 @@ import io.casehub.yaml.plugin.api.Definition;
 import io.casehub.yaml.plugin.api.MapServiceRegistry;
 import io.casehub.yaml.plugin.api.Result;
 import io.casehub.yaml.step.catalog.CompositePluginRegistry;
+import io.casehub.yaml.step.runner.FailureRecoveryHandler;
 import io.casehub.yaml.step.runner.FileSystemModuleLoader;
 import io.casehub.yaml.step.runner.PlaybookRunConfig;
 import io.casehub.yaml.step.runner.PlaybookRunnerCore;
+import io.casehub.yaml.step.runner.RecoveryAction;
+import io.casehub.yaml.step.runner.RecoveryContext;
 import io.casehub.yaml.step.runner.StepOutcome;
 import io.casehub.yaml.step.runner.ValidationContext;
 import org.junit.jupiter.api.BeforeEach;
@@ -603,5 +606,52 @@ class PlaybookRunnerCoreTest {
             this.lastPushedConfig = config;
             return super.pushOverlay(config, corpus);
         }
+    }
+
+    @Test
+    void recoveryProducesRecoveredTraceWithSubPlaybook() {
+        pluginRegistry.register(Definition.of("missing-capability")
+                                          .execute((params, svc) -> Result.failed("capability not found", "missing-capability"))
+                                          .build());
+
+        var handler = new FailureRecoveryHandler() {
+            private boolean installed = false;
+
+            @Override
+            public boolean canRecover(Result.Failure failure) {
+                return "missing-capability".equals(failure.category()) && !installed;
+            }
+
+            @Override
+            public RecoveryAction diagnose(Result.Failure failure, RecoveryContext context) {
+                installed = true;
+                pluginRegistry.register(Definition.of("missing-capability")
+                                                  .execute((params, svc) -> Result.of(Map.of("result", "recovered")))
+                                                  .build());
+                return new RecoveryAction.RunPlaybook("recovery-fix.yaml", Map.of());
+            }
+        };
+
+        var runner = new PlaybookRunnerCore(pluginRegistry, serviceRegistry,
+                                            PLAYBOOK_ROOT, null, new FileSystemModuleLoader(),
+                                            java.util.List.of(handler));
+        var result = runner.run(PLAYBOOK_ROOT.resolve("recovery-target.yaml"),
+                                PlaybookRunConfig.defaults());
+
+        assertThat(result.success()).isTrue();
+        assertThat(result.trace()).isNotNull();
+
+        var rootChildren = result.trace().children();
+        assertThat(rootChildren).hasSize(1)
+                                .as("single step, not FAILED + EXECUTED siblings");
+
+        var stepNode = rootChildren.get(0);
+        assertThat(stepNode.name()).isEqualTo("failing-step");
+        assertThat(stepNode.outcome()).isEqualTo(StepOutcome.RECOVERED);
+
+        assertThat(stepNode.children()).hasSize(1);
+        var subPlaybookNode = stepNode.children().get(0);
+        assertThat(subPlaybookNode.name()).isEqualTo("Recovery fix");
+        assertThat(subPlaybookNode.outcome()).isEqualTo(StepOutcome.EXECUTED);
     }
 }

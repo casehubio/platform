@@ -1,0 +1,5 @@
+name: Recovery fix
+---
+- agent-invoke:
+    prompt: "installing capability"
+  name: fix-step

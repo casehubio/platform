@@ -300,23 +300,49 @@ public final class PlaybookRunnerCore {
             String              errorMsg          = null;
 
             for (int i = 0; i < resolved.size(); i++) {
-                var    step   = resolved.get(i);
+                var     step       = resolved.get(i);
+                boolean mayRecover = !failureHandlers.isEmpty();
+                if (mayRecover) {
+                    traceCollector.suppressNextAfterStep();
+                }
+
                 Result result = evaluator.evaluate(step, resolver, stepRunner);
 
-                if (!result.isSuccess() && result instanceof Result.Failure failure
-                        && !failureHandlers.isEmpty()) {
-                    RecoveryOutcome recovery = attemptRecovery(failure, step, i, recoveryState);
-                    if (recovery.recovered()) {
-                        if (!recovery.outputVars().isEmpty()) {
-                            manualAccumulator.putAll(recovery.outputVars());
-                            resolver = resolver.withObjectScope("manual", manualAccumulator);
-                            outputVars.putAll(recovery.outputVars());
-                            result = Result.of(recovery.outputVars());
+                if (mayRecover) {
+                    if (result.isSuccess()) {
+                        commitTraceForSuccess(step, result, traceCollector, simChecker, stepNotifier);
+                    } else if (result instanceof Result.Failure failure) {
+                        RecoveryOutcome recovery = attemptRecovery(failure, step, i, recoveryState);
+                        if (recovery.recovered()) {
+                            StepTraceNode subTrace = recovery.subResult() != null
+                                                     ? recovery.subResult().trace() : null;
+                            String action = step instanceof ResolvedStep.PluginStep ps
+                                            ? ps.actionName() : null;
+                            if (!recovery.outputVars().isEmpty()) {
+                                traceCollector.exitStep(action, StepOutcome.RECOVERED, Map.of(), subTrace);
+                                manualAccumulator.putAll(recovery.outputVars());
+                                resolver = resolver.withObjectScope("manual", manualAccumulator);
+                                outputVars.putAll(recovery.outputVars());
+                                result = Result.of(recovery.outputVars());
+                            } else {
+                                result = evaluator.evaluateQuietly(step, resolver, stepRunner);
+                                StepOutcome outcome = result.isSuccess()
+                                                      ? StepOutcome.RECOVERED : StepOutcome.FAILED;
+                                traceCollector.exitStep(action, outcome, Map.of(), subTrace);
+                                if (result.isSuccess() && step.name() != null && stepNotifier != null) {
+                                    stepNotifier.accept(step.name());
+                                }
+                            }
                         } else {
-                            result = evaluator.evaluate(step, resolver, stepRunner);
+                            String action = step instanceof ResolvedStep.PluginStep ps
+                                            ? ps.actionName() : null;
+                            traceCollector.exitStep(action, StepOutcome.FAILED, Map.of());
+                            if (recovery.terminalFailure() != null) {
+                                result = recovery.terminalFailure();
+                            }
                         }
-                    } else if (recovery.terminalFailure() != null) {
-                        result = recovery.terminalFailure();
+                    } else {
+                        traceCollector.exitStep(null, StepOutcome.FAILED, Map.of());
                     }
                 }
 
@@ -414,6 +440,27 @@ public final class PlaybookRunnerCore {
             };
         }
         return RecoveryOutcome.notRecovered(failure);
+    }
+
+    private static void commitTraceForSuccess(ResolvedStep step, Result result,
+                                              StepTraceCollector traceCollector,
+                                              java.util.function.Predicate<String> simChecker,
+                                              java.util.function.Consumer<String> stepNotifier) {
+        String      action  = step instanceof ResolvedStep.PluginStep ps ? ps.actionName() : null;
+        StepOutcome outcome = result.isSkipped() ? StepOutcome.SKIPPED : StepOutcome.EXECUTED;
+
+        Map<String, Object> detail = Map.of();
+        if (result.isSuccess() && step instanceof ResolvedStep.PluginStep ps
+            && simChecker != null && simChecker.test(ps.actionName())) {
+            outcome = StepOutcome.SIMULATED;
+            detail  = Map.of("simulated", true, "strategy", "simulated");
+        }
+
+        if (result.isSuccess() && step.name() != null && stepNotifier != null) {
+            stepNotifier.accept(step.name());
+        }
+
+        traceCollector.exitStep(action, outcome, detail);
     }
 
 

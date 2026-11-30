@@ -1,0 +1,5 @@
+name: Recovery target
+---
+- missing-capability:
+    input: "test"
+  name: failing-step

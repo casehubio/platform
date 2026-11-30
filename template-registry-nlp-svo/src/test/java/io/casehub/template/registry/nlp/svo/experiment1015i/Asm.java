@@ -784,23 +784,20 @@ final class Asm {
         for (St s : sts) {
             try { out.addAll(predicate(s, terms)); } catch (Fail f) { if (f.fatal()) throw f; err = f.getMessage(); }
         }
-        for (St s : out) connected(s, terms, s0.lines.size(), raw);
-        if (out.isEmpty() && err != null) throw new Fail(err);
-        return out;
+        List<St> fin = new ArrayList<>();
+        for (St s : out) fin.addAll(connected(s, terms, s0.lines.size(), raw));
+        if (fin.isEmpty() && err != null) throw new Fail(err);
+        return fin;
     }
 
-    /**
-     * every thing of a conjunct must be tied to the others by a relation or by a line of this conjunct; two things in one
-     * clause with nothing between them means a relation was said (`a person has the pet`) that no reading writes.
-     */
-    private void connected(St s, List<T> terms, int ln0, List<A> raw) {
+    /** the components (union-find roots) of the conjunct's things; empty when they are tied together. */
+    private Map<Integer, List<Integer>> components(St s, List<T> terms, int ln0) {
         Set<Integer> inv = new LinkedHashSet<>();
         if (s.elided >= 0) inv.add(s.elided);
         for (int k = 0; k < terms.size(); k++) {
             if (s.termTh[k] >= 0) inv.add(s.termTh[k]);
             if (s.termOwner[k] >= 0) inv.add(s.termOwner[k]);
         }
-        if (inv.size() < 2) return;
         int[] up = new int[s.th.size()];
         for (int i = 0; i < up.length; i++) up[i] = i;
         for (Th x : s.th) if (x.owner >= 0) union(up, x.id, x.owner);
@@ -808,13 +805,48 @@ final class Asm {
             List<Integer> ids = ids(s.lines.get(i).tpl());
             for (int j = 1; j < ids.size(); j++) union(up, ids.get(0), ids.get(j));
         }
-        Integer root = null;
-        for (int id : inv) {
-            int r = find(up, id);
-            if (root == null) root = r;
-            else if (root != r) throw new Fail("!two things of one clause with no relation written between them (`" + text(raw) + "`)");
-        }
+        Map<Integer, List<Integer>> comp = new LinkedHashMap<>();
+        for (int id : inv) comp.computeIfAbsent(find(up, id), q -> new ArrayList<>()).add(id);
+        return comp;
     }
+
+    /**
+     * every thing of a conjunct must be tied to the others by a relation or by a line of this conjunct; two things in one
+     * clause with nothing between them means a relation was said (`a rental has the driver`, the driver introduced
+     * earlier). Two such groups are joined by every relation of the model between a thing of each (each a reading): the
+     * thing with no owner yet becomes the other's (`the rental has a driver` with the earlier driver), or, for a
+     * single-valued property, `X's p is Y`. Not writable: the statement is rejected.
+     */
+    private List<St> connected(St s, List<T> terms, int ln0, List<A> raw) {
+        Map<Integer, List<Integer>> comp = components(s, terms, ln0);
+        if (comp.size() < 2) return List.of(s);
+        String msg = "!two things of one clause with no relation written between them (`" + text(raw) + "`)";
+        if (comp.size() > 2) throw new Fail(msg);
+        List<List<Integer>> cs = new ArrayList<>(comp.values());
+        List<St> out = new ArrayList<>();
+        for (int a : cs.get(0)) for (int b : cs.get(1)) {
+            Th A0 = s.t(a), B0 = s.t(b);
+            if (A0.mode == COLL || B0.mode == COLL || s.negThing(A0) || s.negThing(B0) || A0.type.equals(B0.type)) continue;
+            // one rendering per relation (an inverse pair is one relation): a list property's owner gets the other thing;
+            // else the single-valued property's owner becomes the other's (`X has a <type>`); else `X's p is Y`
+            for (List<Rel> group : relations(A0.type, B0.type)) {
+                St c = s.copy();
+                boolean done = false;
+                for (int pass = 0; pass < 3 && !done; pass++) for (Rel r : group) {
+                    Th own = c.t(r.owner().equals(A0.type) ? a : b), oth = c.t(own.id == a ? b : a);
+                    if (pass == 0 && r.kind().equals("LIST") && rootable(c, oth)) { oth.mode = HAS; oth.owner = own.id; oth.word = B.singular(r.prop()); oth.block = own.block; done = true; break; }
+                    if (pass == 1 && r.kind().equals("ENTITY") && rootable(c, own)) { own.mode = HAS; own.owner = oth.id; own.word = word(own.type); own.block = oth.block; done = true; break; }
+                    if (pass == 2 && r.kind().equals("ENTITY")) { c.lines.add(new Ln(join(own.block, oth.block), "{" + own.id + "}'s " + r.prop() + " is {" + oth.id + "}")); done = true; break; }
+                }
+                if (!done) throw new Fail("!a relation between two earlier things that cannot be written (`" + text(raw) + "`)");
+                out.add(c);
+            }
+        }
+        if (out.isEmpty()) throw new Fail(msg);
+        return out;
+    }
+
+    private static boolean rootable(St s, Th x) { return x.mode == ROOT && x.owner < 0 && x.event == null && !x.occurs && !s.negThing(x); }
 
     private static int find(int[] up, int i) { while (up[i] != i) i = up[i] = up[up[i]]; return i; }
 
@@ -1737,8 +1769,9 @@ final class Asm {
             }
             if (t.tk == TK.LIT) throw new Fail("a value with nothing it is said of (`" + t.head.surface() + "`)");
             if (t.tk == TK.AGG) {
-                // `the number of pets of Nina is 0`
+                // `the number of pets of Nina is 0` (after the count's own filter and window, if any)
                 int ri = k + 1;
+                while (ri < n && used[ri] && !isOp(terms.get(ri), K.NEG)) ri++;
                 if (ri < n && isOp(terms.get(ri), K.NEG)) ri++;
                 if (ri >= n || used[ri] || terms.get(ri).tk != TK.LIT || !terms.get(ri).afterCopula) throw new Fail("an aggregate with no comparison");
                 for (St x : sts) {

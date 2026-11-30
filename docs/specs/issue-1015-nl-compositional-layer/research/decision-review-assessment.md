@@ -1,5 +1,8 @@
 # Assessment of the automated decision review
 
+> **Later rounds.** Historical. Decision numbers are those of the reviewed log: its D4, D7, D8, D9, D10, D11, D12, D14, D15, D16, D17, D18, D19 are the current D10, D11, D19, D4, D6, D17, D7, D18, D13, D12, D8, D16, D15.
+> The lighter alternatives it proposes for variations ("variants as listed patterns") and tense ("surface form with listed variants") were overtaken by word classes (D20) and by automatic admission of exact-statement entries only (D11).
+
 The standard decision review (3 rounds; 37 issues: 27 verified, 2 accepted, 8 answered by the implementor but never checked by the reviewer) rewrote decisions.md from 11 decisions (about 150 lines) to 19 (638 lines). The log cites only round 1 experiments; round 2 results post-date it. Review workspace: /Users/mdproctor/reviews/casehub-slots/issue-1015-nl-compositional-layer-decision-20261129-181942/
 
 Status of the revised log: D12–D19 and the revisions to D1–D11 are proposals until confirmed.

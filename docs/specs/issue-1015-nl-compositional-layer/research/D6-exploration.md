@@ -1,5 +1,7 @@
 # D6 exploration — hybrid: structural outer layer, natural-language inner layer
 
+> **Later rounds.** Three summaries here are corrected in `D6-risk-mitigations.md` (Corrections): Herzig & Berant 2019 measures distribution mismatch, not readability or stiffness with depth; the Catala participants were 18 law graduate students, not practising lawyers; the Gherkin preprint does not measure identical step text bound to different definitions, or drift.
+
 Status: research notes from web search summaries. Primary documents were not read in full; figures should be checked against the papers before being quoted in a spec.
 
 ## Question

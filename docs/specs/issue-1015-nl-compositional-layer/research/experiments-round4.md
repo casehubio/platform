@@ -1,5 +1,8 @@
 # Experiments, round 4 — whole-rule checking on the real matcher
 
+> **Later rounds.** Consequence 3 (variation tolerance only through listed patterns; growth by learned variations) was overtaken: round 5 built standard paraphrase into the matcher by word classes (D20); round 8 found automatic admission of learned variations unsafe; after rounds 10–11 only exact-statement entries are admitted automatically (D11).
+> Schema v2.1 has since had changes decided that are not yet written into it (list in `README.md`).
+
 Throwaway. This round changed main sources on the feature branch to find the real size of the change; the changes are exploratory, not reviewed production code.
 
 ## Result

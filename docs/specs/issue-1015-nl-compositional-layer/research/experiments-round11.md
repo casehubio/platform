@@ -11,7 +11,7 @@ Everything is in exp3/round11/: safety-rules.md (the specification), implementat
 
 ## Results
 
-**On the sets already seen (in-sample for these fixes).** Of 97 previously judged wrong or ambiguous accepts across rounds 8 to 10: 46 were already gone (they depended on variations no longer loaded), CONS removes 10, FIX 20 more, 6 are accepted with a different reading, 17 remain. Cost: 27 key-tree hits and 19 judged-right accepts. The naming forms raise the round 9 held-out set from 261 to 317 of 480.
+**On the sets already seen (in-sample for these fixes).** Of 97 previously judged wrong or ambiguous accepts across rounds 8 to 10: 46 were already gone (they depended on variations no longer loaded); of the 51 still accepted, CONS removes 10 (2 of which are accepted again in (c) with the intended reading through the naming forms), FIX removes 20 more, 4 others are accepted with a different reading, and 17 remain (46 + 10 + 20 + 4 + 17 = 97); 74 are rejected in (c) (`exp3/round11/implementation-report.md`). Cost: 27 key-tree hits and 19 judged-right accepts. The naming forms raise the round 9 held-out set from 261 to 317 of 480.
 
 **Fresh statements (30 new meanings, 360 a/b statements, never seen)**
 
@@ -27,7 +27,7 @@ Everything is in exp3/round11/: safety-rules.md (the specification), implementat
 
 The new meanings were chosen from the parts of the models used least so far (events, anchored windows, sensor readings), and are harder than the round 9 set for every configuration.
 
-**Wrong accepts (independent judge, trees read)**
+**Wrong accepts (independent judge, trees read)**. Fresh statements: 420 (360 a/b and 60 near-misses); attack set: 196 attacks and 52 controls.
 
 | | Fresh statements (a) | Fresh (c) | Attack set (a) | Attack (c) |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ The new meanings were chosen from the parts of the models used least so far (eve
 | Wrong among accepted | 5.4% | 1.8% | 27% | 24% |
 
 - On fresh ordinary statements the additions cut wrong accepts from 16 to 5. But 8 of the 11 removed went only because the check did not know the word `in` in a canonical window phrase; they are one defect (below) and would return if that gap alone were closed.
-- Cost on fresh statements: 19 right accepts lost (17 from gaps in the check's own word list and tree reading, 2 from the perfect-tense rule), 14 gained (naming). The check rejects three of the key's own canonical statements for the same reason.
+- Cost on fresh statements: 19 right accepts lost (17 from gaps in the check's own word list and tree reading, 2 from the perfect-tense rule), 14 gained (13 through the naming forms, 1 other; `eval/judgement-r11.md` §1). The check rejects three of the key's own canonical statements for the same reason.
 - Under attack the additions removed 5 wrong and 3 ambiguous accepts, lost 3 right ones and added 1 wrong one.
 - 23 of 52 natural-phrasing controls are accepted, all right.
 
@@ -52,7 +52,7 @@ The new meanings were chosen from the parts of the models used least so far (eve
 
 ## Findings
 
-1. An independent check on the result, not trust in each rule, is the right structure: it removed wrong accepts produced by three different layers without knowing how they arose, and never added one.
+1. An independent check on the result, not trust in each rule, is the right structure: it removed wrong accepts produced by three different layers without knowing how they arose, and never added one (the construction rules did add one under attack: N148, through FIX 2.3).
 2. Conservation is necessary and not sufficient. It sees missing and surplus words. It does not see words connected to the wrong thing. The largest remaining class (item 1) is of that kind and has been the leading cause since round 8.
 3. On ordinary statements the flexible layers are at 1.8% wrong among accepted after these additions, with one identified cause behind most of it. Under deliberate attack about a quarter of accepts are wrong. The flexible layers are therefore not yet fit to be trusted where a wrong reading has consequences; the canonical form remains so.
 4. Coverage of fresh statements: 59% overall; 80 to 87% of conditions from writers given the schema; 30 to 40% of conditions from writers without it. Three independent sets (rounds 8, 9, 11) now give the same ordering.

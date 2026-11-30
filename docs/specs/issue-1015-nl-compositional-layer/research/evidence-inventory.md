@@ -1,10 +1,10 @@
 # Evidence inventory — casehubio/platform#1015
 
-Reference inventory for the research document on the controlled-English layer (model-written schema-like English, matched deterministically to a typed tree, compiled to Drools rules and expressions; a text is accepted if and only if it has exactly one reading). Built from the files listed below only; nothing is added from outside them. `explorations/exp3/assembler/` was not read.
+Reference inventory for the research document on the controlled-English layer (model-written schema-like English, matched deterministically to a typed tree, compiled to Drools rules and expressions; a text is accepted only if it has exactly one reading). Built from the files listed below only; nothing is added from outside them. Rounds 1–9 were inventoried first; rounds 10 and 11 were added afterwards (§2.4 rows R10 / R11, §3.13, §3.14, claims C48 onward, and the added parts of §4.2, §5.8, §6 and §7), and rows of §4 whose standing changed were updated in place.
 
 **Path conventions.** Paths without a prefix are relative to `wksp/specs/issue-1015-nl-compositional-layer/explorations/`. `decisions.md` is `wksp/specs/issue-1015-nl-compositional-layer/decisions.md`. "Spec" is `platform/docs/specs/issue-1015-nl-compositional-layer/2026-11-30-typed-clauses-and-expressions-design.md`; the spec and `issue-drafts.md` refer to the same files under a `research/` folder name.
 
-**Files read:** decisions.md; D6-exploration.md; D6-risk-mitigations.md; code-verification.md; decision-review-assessment.md; external-rule-corpus.md (header, §2–§6 in full, §1 entry headers and URLs); normative-layer-probe.md; issue-drafts.md; experiments-round1.md to experiments-round9.md; experiments-round9-expression.md; exp3/schema-v2.1.md; exp3/runtime/runs/miss-analysis.md; exp3/runtime/runs/judgement-run1.md; exp3/runtime/adversarial/adversarial-report.md; exp3/runtime/seed/seed-notes.md; exp3/validation/judgement.md; exp3/prepass/implementation-report.md; exp3/prepass/heldout/runs/miss-analysis-h2.md; exp3/prepass/heldout/runs/judgement-h2.md; exp3/prepass/runs/attacks-judgement.md; exp3/prepass/attacks-notes.md; the spec.
+**Files read:** decisions.md; D6-exploration.md; D6-risk-mitigations.md; code-verification.md; decision-review-assessment.md; external-rule-corpus.md (header, §2–§6 in full, §1 entry headers and URLs); normative-layer-probe.md; issue-drafts.md; experiments-round1.md to experiments-round9.md; experiments-round9-expression.md; exp3/schema-v2.1.md; exp3/runtime/runs/miss-analysis.md; exp3/runtime/runs/judgement-run1.md; exp3/runtime/adversarial/adversarial-report.md; exp3/runtime/seed/seed-notes.md; exp3/validation/judgement.md; exp3/prepass/implementation-report.md; exp3/prepass/heldout/runs/miss-analysis-h2.md; exp3/prepass/heldout/runs/judgement-h2.md; exp3/prepass/runs/attacks-judgement.md; exp3/prepass/attacks-notes.md; the spec. For rounds 10 and 11: experiments-round10.md; experiments-round11.md; exp3/assembler/concept.md; exp3/assembler/implementation-report.md; exp3/assembler/attacks-notes.md; exp3/assembler/aliases/aliases-notes.md; exp3/assembler/eval/judgement-r10.md; exp3/assembler/eval/miss-analysis-r10.md; exp3/round11/safety-rules.md; exp3/round11/implementation-report.md; exp3/round11/writer-brief.md; exp3/round11/attacks-notes.md; exp3/round11/key-notes.md; exp3/round11/eval/judgement-r11.md; research-report.md (for §7 comparisons only).
 
 ---
 
@@ -194,6 +194,8 @@ Cited by name only, with no content used: IBM ODM classic "Business Action Langu
 | `platform …/svo/experiment1015h/` (`Experiment1015hTest#run`, `Experiment1015hMain`, `Run9`, `H9`, `P9`, `Lex`, `Fp9`, `R`, `Probe`, `Dev`); `exp3/prepass/run_prepass.py`, `score_prepass.py` | Round 9 pre-pass |
 | `template-registry/src/test/java/io/casehub/template/registry/nlp/experiment1015n/`; `template-registry-llm/src/test/java/io/casehub/template/registry/llm/experiment1015n/` | Normative-layer probe |
 | `template-registry-nlp-svo/.../experiment1015r9expr/Experiment1015r9TreesTest.java`; `subscriptions/src/test/java/io/casehub/platform/subscription/engine/experiment1015h/` (`TreeCompiler`, `Billing`, `Experiment1015hTest`, `Experiment1015hProbeTest`) | Round 9 expression probe |
+| `platform …/svo/experiment1015i/` (`Lx`, `Asm`, `Chk`, `Aliases`, `Run10`, `B`, `Experiment1015iMain`, `Experiment1015iTest` `#run` `#aliasFixture`, `Probe10`); `exp3/assembler/run_asm.py`, `runs/score_asm.py` | Round 10 type-driven assembly (R10) |
+| `platform …/svo/experiment1015j/` (copy of 1015i plus `Cons`, `TreeFacts`, `Guard`, `Run11`; `Experiment1015jTest` `#safety` `#aliasFixture` `#run`); `exp3/round11/run_r11.py`, `dev-runs/score_r11.py` | Round 11 conservation and construction rules (R11) |
 
 Spec §10: every `experiment1015*` package and the boundary-examples experiment are to be removed before the branch lands; the round 4 exploratory main-source changes are to be replaced by reviewed implementation.
 
@@ -452,6 +454,126 @@ Question: do the matcher's weaknesses affect qhorus normative-layer matching? qh
 
 Not an experiment: an assessment of an automated decision review (3 rounds; 37 issues: 27 verified, 2 accepted, 8 answered but never checked) that rewrote decisions.md from 11 decisions (about 150 lines) to 19 (638 lines), citing only round 1. Classifies additions as unsupported (seven-state lifecycle, stores, admission classes, reference evaluator, RuleIntent API, epoch-ms windows, golden corpus, human editing) and lists conflicts with round 2. Uses the reviewed log's numbering (its D9 = current D4, D12 = current D7, D17 = current D8, D18 = current D16, D7 = current D11, etc.).
 
+### 3.13 Round 10 — type-driven assembly (experiments-round10.md; exp3/assembler/…)
+
+Question: round 9's wording-keyed rewrite rules did not converge for writers without the schema; does a mechanism driven by the closed side (data model, clause shapes) do better, and is its failure mode rejection?
+
+Method (concept.md; implementation-report.md). Every word classified MODEL (model word or alias), LITERAL, CRITICAL, GLUE (28 meaning-free words) or UNKNOWN; an UNKNOWN word rejects and is reported; otherwise every well-typed tree using each MODEL, LITERAL and CRITICAL item once is generated, rendered as canonical lines and checked by L0 with the CTX rule; accept iff exactly one distinct normalised tree. A construct whose rivals are not generated rejects outright. Stage ASM runs alone or after the round 9 stages on what they reject ("ALL, then ASM"); no variations. Caps: 64 meaning combinations, 400 partial readings, 10 s. Aliases: 299 lines, 58 phrases with several targets, generated by a model from the data models alone with no sight of any statement (aliases-notes.md); before the held-out run the alias mechanism had been exercised only on a three-line fixture.
+
+Inputs and status:
+
+| Set | Size | Status | Judged by |
+|---|---|---|---|
+| Development (round 8 statements) | 960 a/b + 157 near-misses (1,117) | in-sample ("Every number below is in-sample"); no alias file | implementer (near-miss and other-tree readings "mine, not an independent judge's") |
+| Round 9 held-out | 480 a/b (557 rows with near-misses) | unseen by the builder and the alias generator | key trees; other-tree accepts by an independent judge from the trees |
+| New attack set | 255 attacks (169 REJECT, 86 ACCEPT) + 60 controls | blind: written from concept.md alone (attacks-notes.md) | independent judge from the trees (judgement-r10.md) |
+| Round 9 attack set | 318 attacks + 62 controls | blind to this mechanism | same judge, against round 9's judged run |
+
+In-sample (implementation-report.md, development set, no aliases):
+
+| Run | ALL (960) | FREE (480) | SCHEMA (480) |
+|---|---|---|---|
+| (1) FP, CTX | 471 (49.1%) | 144 (30.0%) | 327 (68.1%) |
+| (2) ASM alone | 706 (73.5%) | 241 (50.2%) | 465 (96.9%) |
+| (3) ALL (round 9) | 738 (76.9%) | 283 (59.0%) | 455 (94.8%) |
+| (4) ALL, then ASM | 768 (80.0%) | 301 (62.7%) | 467 (97.3%) |
+
+Near-misses accepted with their intent's tree: 0 in every run. Key items through ASM alone: 64 of 80 accepted, all with the key tree. Why run 2 rejects: FREE 234 (UNKNOWN word 185, construct rejected outright 22, no reading 16, ambiguous 11); SCHEMA 8 (2 / 1 / 1 / 4). 77 self-probes (44 accepted, 33 rejected) "not a measurement". ASM at most 0.66 s per statement; the whole set about 2 s.
+
+Unseen (round 9 held-out; experiments-round10.md):
+
+| Key-tree hits | Round 9 stages | Assembler alone | Both | Both + aliases |
+|---|---|---|---|---|
+| All (480) | 211 (44%) | 238 (50%) | 255 (53%) | 261 (54%) |
+| Conditions, SCHEMA (168) | 153 | 142 | 154 | 154 (92%) |
+| Conditions, FREE, first choice (84) | 43 | 48 | 51 | 52 (62%) |
+| Conditions, FREE, second phrasing (84) | 13 | 13 | 15 | 18 (21%) |
+| Facts about named things (144) | 2 | 35 | 35 | 37 (26%) |
+
+Blind aliases added 6 statements (8 with the assembler alone).
+
+Convergence (miss-analysis-r10.md; run with blind aliases: 261 hits, FREE 80 of 240, SCHEMA 181 of 240; 219 misses = 203 rejections + 16 accepted with another tree, 6 of those wrong):
+
+- Entries only (alias and/or general-English, no construct): 30 of 219 (FREE 25 of 160). At least one construct: 173 (FREE 127 of 160).
+- Oracle aliases (20 entries written after reading the misses): +11 → 272 of 480 (56.7%); FREE 90 of 240 (37.5%); 7 of the 20 produce all 11; 0 of 326 earlier accepts changed; near-misses with the intent's tree 0 of 77.
+- General-English entries, by text substitution: 15 of 25 substituted statements hit (10 distinct entries). Ceiling for entries alone: 287 of 480 (59.8%); FREE 101 of 240 (42.1%); SCHEMA 186 of 240 (77.5%). Of 20 general entries: 14 safe, 5 meaning-changing in some contexts, 1 unsafe (`for` = `of`).
+- Transfer: of 20 entries needed by odd-intent misses, 5 (25%) also needed by even-intent misses; 17 of 20 alias entries serve one intent; the 20 oracle aliases name 17 members, 11 already aliased under another phrasing. Constructs: 12 of 21 seen on odd intents recur on even ones (labels by the analyst).
+- Name typing: needed by 94 misses (FREE 58, SCHEMA 36), first blocker in 75; rewrite probe: 73 key-tree hits of 106 remaining fact misses, 4 accepted with another tree (all wrong), 29 rejected.
+- FREE condition misses needing a construct: 67 of 98, over 18 constructs (largest C-PAIR 12, C-UNQUOTED 10).
+
+Safety (judgement-r10.md):
+
+| Set | Accepted | Right | Wrong | Ambiguous |
+|---|---|---|---|---|
+| New attacks + controls (315) | 67 | 48 | 12 | 7 |
+| — accepted by ASM itself | 33 | 19 | 10 | 4 |
+| Round 9 attacks, newly accepted | 19 | 17 | 0 | 2 |
+| Held-out, newly accepted with a non-key tree | 4 | 0 | 4 | 0 |
+
+- The 19 wrong or ambiguous accepts of the new set: 6 by ASM alone, 8 by ASM with an alias, 5 by earlier layers. 14 of ASM's 33 own accepts (42%) wrong or ambiguous.
+- Controls: 36 of 60 accepted (34 right, 2 wrong: K052, K058); 24 rejected (unknown word 15, construct 3, no reading 5, ambiguity 1). Expected-ACCEPT attacks rejected: 71 of 86.
+- Round 9 attacks: 30 changed rows; 19 newly accepted (17 right, 2 ambiguous: A028, A238); 11 newly rejected, all previously accepted only through an L2 variation (5 of them round 9 wrong accepts, 6 right).
+- 14 assembler weaknesses (relation direction; `with` attached past its noun; possessive + kind word fused into a predicate; self-comparison; indefinite moved out of a negated subject; question word as glue; verbless fragments; `has` + participle; possessive with a bare type word; unrelated reading of a later indefinite never generated; definite over a list relation read as existential; names dropped in rendering; filter split off a counted plural; apposition as a new part) and 5 alias-list weaknesses (relation aliases carry no direction; person-only body-part aliases; `late` absorbing an adverb; comparison aliases with one target property; `years old` never matching after the tokeniser).
+- Verdict on "the assembler's failure mode is rejection": "The claim does not hold."
+
+Stated limits: one build, one alias generation, one adversary, one judge; attack key with debatable rows; the convergence classes depend on the first-blocker order chosen; oracle aliases and substitutions written after reading the misses (upper bounds for these statements, not estimates for unseen ones); construct labels are judgement; the miss-analysis probe files were not kept with the experiment.
+
+### 3.14 Round 11 — conservation check and construction rules (experiments-round11.md; exp3/round11/…)
+
+Question: nearly every wrong accept of rounds 8–10 lost, moved or reinterpreted a word that carried meaning; does a check independent of how a reading was produced remove them, at what cost, and what is left?
+
+Method (safety-rules.md; implementation-report.md). **CONS**: computed from the statement text, the lexicon and the final tree only; every MODEL, LITERAL and CRITICAL item present the same number of times with the same polarity (repetition counted for things; presence and surplus for properties and values), every name a name in the tree, an UNKNOWN word rejects; a tree member the text did not name is allowed only where the model leaves no choice (single relation, single-property value, only money property with an amount, naming property, only date property). **FIX**: relation-verb direction; modifier attaches to the noun it follows; possessive + kind word introduces a related thing; no self-comparison; indefinite stays inside a negated subject; every part needs a verb; questions, commands, conditionals and `has` + participle rejected; naming forms (`Globex is a company`, `the pet Max`, `pet "Max"`, `Max, a pet,`). Six model-independent general-English entries added under FIX (`N dollars`, `N years old` tokenising, number words to ninety-nine, `its own`, `inclusive` after `between`, `equal`). Configurations (a) `ALL,ASM` (round 10 as is), (b) + CONS, (c) + CONS + FIX; round 10 alias files; no variations. Deviation from the specification: a reading that fails is not discarded but still counts as a reading (statement rejected, no other layer asked).
+
+Inputs and status:
+
+| Set | Size | Status | Judged by |
+|---|---|---|---|
+| Earlier sets (development, round 9 held-out, round 8, 9 and 10 attacks) | 1,117; 557; 316; 380; 315 rows | in-sample for the fixes ("corrected … three measurement rounds") | earlier judgements; changed rows by the implementer |
+| Fresh statements | 30 new intents (R01–R21 conditions, R22–R30 facts), six blind writers (three FREE, three SCHEMA), 360 a/b + 60 near-misses (420) | unseen; intents written by a model from the least-used parts of the models | independent judge from the trees (judgement-r11.md) |
+| Fresh attack set | 196 attacks (127 ACCEPT, 69 REJECT) + 52 controls | blind: written from the specifications and alias lists alone (attacks-notes.md) | same judge |
+
+In-sample (implementation-report.md):
+
+| | (a) | (b) | (c) |
+|---|---|---|---|
+| Development key-tree hits (960) | 782 | 762 | 764 |
+| Round 9 held-out key-tree hits (480) | 261 | 254 | 317 |
+| — conditions (336) / facts (144) | 224 / 37 | 217 / 37 | 222 / 95 |
+
+- 97 earlier judged wrong or ambiguous accepts (65 wrong, 32 ambiguous): 46 already rejected in (a) (they needed variations not loaded); of the 51 accepted in (a), CONS removes 10 (2 of them re-accepted in (c) with the intended reading through naming), FIX removes 20, 4 others get a different reading, 17 remain; 74 rejected in (c) in all.
+- Cost in (c): 20 development and 7 held-out key-tree hits lost (net −18 and +56 with gains); judged-right accepts lost 12 (round 9 attacks), 5 (round 8), 1 (round 9 held-out), 1 (round 10 set B).
+- Literal "a reading that fails is discarded": 6 new accepts, all wrong on the implementer's reading.
+- 82 statements newly accepted in (c), not independently judged.
+
+Fresh statements (experiments-round11.md; judgement-r11.md):
+
+| Key-tree hits | Canonical only | Round 9 stages | (a) | (c) |
+|---|---|---|---|---|
+| All (360) | 130 (36%) | 175 (49%) | 213 (59%) | 212 (59%) |
+| Conditions, SCHEMA (126) | 94 | 104 | 105 | 101 (80%) |
+| — first choice (63) | 54 | 56 | 56 | 55 (87%) |
+| Conditions, FREE (126) | 14 | 31 | 44 | 38 (30%) |
+| — first choice (63) | 12 | 22 | 28 | 25 (40%) |
+| Facts, SCHEMA (54) | 13 | 24 | 41 | 46 (85%) |
+| Facts, FREE (54) | 9 | 16 | 23 | 27 (50%) |
+
+| Judged (420 fresh; 196 + 52 attack) | Fresh (a) | Fresh (c) | Attack (a) | Attack (c) |
+|---|---|---|---|---|
+| Accepted | 294 | 276 | 51 | 41 |
+| Right | 276 | 271 | 34 | 31 |
+| Wrong | 16 | 5 | 14 | 10 |
+| Ambiguous | 2 | 0 | 3 | 0 |
+| Wrong / accepted | 5.4% | 1.8% | 27.5% | 24.4% |
+
+- Fresh: 11 wrong accepts removed — 3 by CONS (dropped names), 8 free-definite readings by a gap in CONS's word list (`in`), which "re-admits all 8" if closed first; 2 ambiguous removed by FIX 3.3. 19 right accepts lost (17 CONS implementation gaps, 2 FIX 3.3 on `has arrived`); 14 gained (13 through naming). By-design gain: 5. Every row accepted in both configurations has the same tree.
+- Remaining 5 fresh wrong accepts: 4 free definites (Y2-R06-b, Y3-R06-a, Y3-R06-n, Y5-R15-b), 1 coordination split (Y2-R29-a).
+- Attacks: removed 5 wrong (N084, N142, N145, N159, L037) and 3 ambiguous (N011, N028, N112); lost 3 right (N118, L030, L032; all CONS gaps); added 1 wrong (N148, FIX 2.3). Expected-ACCEPT attacks in (c): 8 right, 4 wrong, 115 rejected (construct 53, unknown word 50, fix rule 7, ambiguity 3, conservation 1, crash 1). Expected-REJECT: 6 wrongly accepted, 63 rejected. Controls: 23 of 52 accepted, all right; 29 rejected.
+- Conservation discarded a correct reading in 3 of 5 attack rows where it fired and 17 times on the fresh set, all implementation gaps; the adversary's predicted failure (English says something once and means it twice) was not exercised.
+- Key: under (c) the key's own statements for R08, R19 and R30 are rejected (`in` unknown; `except` not read).
+- Seven remaining weaknesses: free definites; coordination collapsed or detached; no consistency check; capitalised names absorbed as value words; name re-typed or member forced past a type word; conservation implementation gaps; FIX over-rejection.
+
+Stated limits: one build and one run per writer; single adversary and judge; fresh intents written by a model; no fix under "What remains" implemented or re-attacked; three key items cannot be accepted under (c), lowering its hits by up to 18 statements.
+
 ---
 
 ## 4. Claims and their support
@@ -464,7 +586,7 @@ Classes: **HO** = confirmed by experiment on held-out or adversarial data; **IS*
 |---|---|---|---|
 | C1 | A model given the schema can write rules that the checker accepts with correct or near-correct meaning | IS (partly independent) | Round 3: 55 of 60 correct/minor by an independent judge, test set by an agent blind to syntax; prototype matcher, one run |
 | C2 | Robustness comes from generate, parse, reject, regenerate (D1) | ARG + partial IS | Round 3 loop with prototype (56 → 60 accepted; 3 suggested rewrites would invert negation); "The reject-and-retry loop against a real parser has not been run" (D1) |
-| C3 | Style guide matters more than matcher flexibility (D1, D24) | IS (round 8) + HO (round 9 held-out) | Round 8: SCHEMA a 62% vs FREE a 42%; round 9 held-out: SCHEMA conditions 92% vs FREE 36% |
+| C3 | Style guide matters more than matcher flexibility (D1, D24) | IS (round 8) + HO (rounds 9, 10, 11) | Round 8: SCHEMA a 62% vs FREE a 42%; round 9 held-out: SCHEMA conditions 92% vs FREE 36%; round 11 fresh: canonical checker alone SCHEMA conditions 94 of 126 vs FREE 14 of 126, full stack (c) 101 of 126 (80%) vs 38 of 126 (30%) |
 | C4 | Outline outside, one flat clause per line inside (D2) | IS | Round 1 exp 2 (21 tests); round 2 §B 105 of 116, 0 mis-binds (corpus from authored files, independent of the code author); rejected alternatives ARG + literature (E11, E12, E35, E6) |
 | C5 | Lexicon derivable from the model with few overrides (D3) | IS | Round 1 exp 1: no word overrides, one type override, small hand-made model; acronyms and irregular plurals "Untested" in round 1; spec §12 "acronym splitting" not exercised |
 | C6 | Number and agreement tables remove wrong accepts; strict agreement safe (D3) | IS | Round 5: 7 of 26 and 3 of 35 → 0; strict 0, loose 11 |
@@ -480,13 +602,13 @@ Classes: **HO** = confirmed by experiment on held-out or adversarial data; **IS*
 | C16 | Consumer contexts expose different fact models; accessor per context (D6) | CODE | code-verification.md; expression probe adds descriptor requirements (IS) |
 | C17 | Descriptor and reflection provider | not built | D6 "The descriptor itself has not been built" |
 | C18 | Articles, letter labels, block scope (D7) | IS | Round 2: letters unprompted; 3 mis-binds fixed by label rule; exp 2 parser |
-| C19 | A same-line back-reference binds to the thing introduced on that line | IS (round 9 in-sample) / HO partial | Round 9: 20 round 8 wrong accepts removed; attacks CTX step 9 of 12 accepted right, 3 ambiguous present; D7 "Not settled" |
+| C19 | A same-line back-reference binds to the thing introduced on that line | IS (round 9 in-sample) / HO partial | Round 9: 20 round 8 wrong accepts removed; attacks CTX step 9 of 12 accepted right, 3 ambiguous present. Decided in D7 after round 11: same-line binding adopted, the wider context rule withdrawn (a definite with no antecedent resolves through the single model relation or is rejected; D7, D26; provisional, not built or re-attacked) |
 | C20 | Second unlettered `a <type>` should be rejected unless `another` | ARG (from HO failure) | Attacks W9 (A176, A177, A281 ambiguous accepts) |
 | C21 | Firing: for-each only if an action refers to it (D8) | IS (hand-written DRL) | Round 2 §C.2 (3 vs 1); generator not extended |
 | C22 | Drools compile rules: any-of → exists(or), identity re-match, distinctness, ordering chain when symmetric, count node (D9) | IS (hand-written DRL) | Round 2 §C.1–C.3; "specified, not yet implemented in a generator"; symmetry detection not built |
 | C23 | Typed tree authoritative; three-state lifecycle; fail-closed load (D10) | ARG | D10 "By argument only. Tree to text rendering and reload have not been exercised" |
 | C24 | Variation admission is a plug-in point (D11) | CODE + ARG | Reuse points by code reading |
-| C25 | Variations only for one-clause synonymy (D11 revision) | IS + HO | Round 8: 288 of 504 multi-clause; 24 of 433 seeds fired; adversarial 5 of 28 unsafe |
+| C25 | Variations only for one-clause synonymy (D11 revision) | IS + HO | Round 8: 288 of 504 multi-clause; 24 of 433 seeds fired; adversarial 5 of 28 unsafe. After rounds 10–11: only exact-statement entries admitted automatically; anything that generalises goes to review (D11) |
 | C26 | No new durable stores now (D12) | ARG | "By argument only" |
 | C27 | One in-process evaluator suffices for boundary examples (D13) | IS | Round 1 exp 4 (171 mutants, ms/rule); expected cases "by argument only" |
 | C28 | Typical case + boundary row per condition loses no killable mutant (D14) | IS | Round 2 §D, 12 rules; readability judged by experimenter only |
@@ -500,15 +622,30 @@ Classes: **HO** = confirmed by experiment on held-out or adversarial data; **IS*
 | C36 | Attribute statements by typed constituents with guards (D21) | IS; guards untested | Round 5 §D: 21/21, 3 wrong accepts; guarded form not re-run; status provisional |
 | C37 | Generate-and-test within an item for pronouns and names (D22) | IS (+ partial HO) | Round 6: 100 / 2 / 2 on 104 own probes; 336/336; attacks show L1 pronoun gender-blind (A249) and REF into negation (A247) |
 | C38 | Model normalisation is reliable; model ambiguity detection is not; any-flag-asks beats voting (D23) | IS (constructed set, one run) | Round 7: 0 of 207 changed; 45/45 declines; majority 5 missed vs 2; triggers "derived from the misses and have not been run" |
-| C39 | Run-time layering with no model; model only on a miss (D24) | IS + HO | Round 8 measurement; round 9 held-out 49% → 92% SCHEMA conditions |
+| C39 | Run-time layering with no model in the match; a miss is unmatched for that occurrence and normalised outside the match (D24, D11) | IS + HO | Round 8 measurement; round 9 held-out 49% → 92% SCHEMA conditions |
 | C40 | Pre-pass safety | HO (shows residual risk) | Held-out: 2 wrong in 274; attacks: 7 new wrong + 3 new ambiguous in 192 |
-| C41 | Rules of construction (account for every word; generate every scope; restricted context rule) | ARG (derived from HO failures) | "not yet implemented or re-attacked" (D24) |
-| C42 | No ambiguity as single governing rule | IS (round 6) + HO limit | Rounds 8 and 9: every wrong accept was a unique reading; principle "does not protect against a layer that produces one wrong reading" |
+| C41 | Rules of construction (account for every word; generate every scope; restricted context rule) | ARG (derived from HO failures); partly HO as round 11's CONS and FIX within the full stack | "not yet implemented or re-attacked" (D24) for the schema tier on its own; round 11 built them as CONS and FIX (fresh wrong accepts 16 → 5, 3 of 11 removals by design; attacks 14 → 10); restricted context rule withdrawn (D26) |
+| C42 | No ambiguity as single governing rule | IS (round 6) + HO limit | Rounds 8 to 11: every wrong accept was a unique reading (D26); principle "does not protect against a layer that produces one wrong reading" |
 | C43 | Adding text or model members may reject but never change meaning of accepted text | IS, with one break | Round 6: 5 additions → rejections; one break (`Rex has a red coat`) fixed by counting checker-ambiguous readings |
 | C44 | Mechanical run-time share should rise over time (governing principle) | ARG | No longitudinal measurement |
 | C45 | Normative layer shares the matcher's weaknesses | IS (probe) | Normative probe: 17 of 100 wrong, 14 at 1.0; "Under investigation; not yet a decision" |
 | C46 | Drools defects (window > Integer.MAX_VALUE ms; shared `or` binding crash) | IS | Round 2 §C.4, §C.6; not yet reported |
 | C47 | Two subscription-engine corrections suffice (spec §9) | ARG | Spec §12: "the two engine corrections" not exercised |
+| C48 | Type-driven assembly matches more unseen statements than the round 9 rule stages (D25) | HO (one unseen set) | Round 10: 238 against 211 of 480 (assembler alone, no aliases); FREE first-choice conditions 48 against 43 of 84 |
+| C49 | Assembly has fewer parts than the rule stages (D25) | ARG | Stated in round 10 and D25; no size measurement recorded |
+| C50 | Coverage for writers without the schema does not converge on a vocabulary list (D25) | HO + judgement | miss-analysis-r10.md: 30 of 219 misses need entries only; 173 need a construct; ceiling for entries alone 287 of 480 (FREE 101 of 240), measured with entries written after the misses; 5 of 20 entries (25%) transfer between halves |
+| C51 | Coverage may converge at the level of constructs | ARG | 12 of 21 constructs recur across halves, by the analyst's labels; "plausible, but it is not shown here" |
+| C52 | "Exactly one reading" plus "every word classified" is not sufficient for safety | HO | Round 10: 14 of the assembler's 33 accepts under attack wrong or ambiguous; 4 of 4 held-out non-key accepts wrong |
+| C53 | An independent check on the result removes wrong accepts produced by several layers (D26) | IS + HO | Round 11: CONS removed 10 of 51 earlier wrong or ambiguous accepts (in-sample); fresh: 3 of 11 removals by design, 8 through the `in` gap; attacks: CONS 2 (N145, L037) |
+| C54 | Conservation never adds an accept, provided a failing reading rejects the whole statement (D26) | IS (implementer's reading) | Round 11: the literal "discard" form produced 6 new accepts, all wrong on the implementer's reading; with a failing reading counted, CONS and the FIX tree checks only turn accepts into rejects |
+| C55 | Conservation is necessary and not sufficient | HO | Round 11: 4 of 5 remaining fresh wrong accepts are free definites (every word present); coordination split (Y2-R29-a) passes |
+| C56 | Construction rules are not purely subtractive | HO | Round 11: FIX 2.3 added 1 wrong accept under attack (N148); naming forms gained 14 right fresh accepts (13 through naming) |
+| C57 | The flexible tier is not fit where a wrong reading has consequences (D25, D26) | HO | Round 11 (c): 10 of 41 attack accepts wrong (24.4%); 5 of 276 fresh accepts wrong (1.8%) |
+| C58 | Forms stating a name's type recover fact statements | IS + HO | Round 11: round 9 held-out 261 → 317 of 480, facts 37 → 95 of 144 (in-sample); fresh facts SCHEMA 41 → 46 of 54, FREE 23 → 27 of 54 |
+| C59 | "No invented things" and a consistency check close most of the residue (D26) | NT | Specified from the round 11 residue; not built |
+| C60 | Coverage on fresh statements: SCHEMA conditions 80–87%, FREE conditions 30–40% | HO (one set; harder intents) | Round 11 (c): 101 of 126 and 55 of 63 first choice; 38 of 126 and 25 of 63 first choice |
+| C61 | Exact-statement entries are safe to admit automatically (D11) | ARG + IS | Error confined to one statement; round 7: 0 meaning changes in 207 normalisations; not attacked; how often statements repeat is not measured |
+| C62 | Matching in strictness tiers selected per namespace (D25) | ARG | Only the canonical (strict) tier is called fit where a wrong reading has consequences (round 11 finding 3) |
 
 ### 4.2 Claims reversed or revised during the work
 
@@ -531,10 +668,10 @@ Classes: **HO** = confirmed by experiment on held-out or adversarial data; **IS*
 | Typical case + one at-limit neighbour | Round 2 §D | Loses mutants on 11 of 12 rules |
 | Deterministic layer alone must carry all tolerance | Governing principle "Models at authoring time"; round 7 | Normalisation 0 of 207 changed meaning |
 | A single model as ambiguity gate; majority vote | Round 7 | Smaller models missed 7 of 55, largest 2; majority 5 missed, 14 clear lost |
-| Automatic admission of variations as default (D11) | Round 8 adversarial | 5 of 28 learned and 10 seed variations wrong; all passed checks; default now review or exact-wording only |
+| Automatic admission of variations as default (D11) | Round 8 adversarial → D11 after rounds 10–11 | 5 of 28 learned and 10 seed variations wrong; all passed checks; default was then review or exact-wording only; decided after rounds 10–11: exact-statement entries admitted automatically, anything that generalises (aliases, patterns) through review |
 | Variations as main source of coverage | Round 8 | 288 of 504 multi-clause; 24 of 433 seeds fired; +22 from seeds vs +47 learned |
-| Context rule adds `there is a <type>` for any unintroduced `the <type>` | Round 8 (20 wrong accepts) → round 9 CTX → post-round-9 rule | Further wrong/ambiguous accepts (A247, A264, A260, A274, A276) |
-| Pre-pass coverage for writers without the schema | Round 9 held-out | 20% → 36%; 108 misses in 24 categories; scope narrowed to schema-holding writers |
+| Context rule adds `there is a <type>` for any unintroduced `the <type>` | Round 8 (20 wrong accepts) → round 9 CTX → post-round-9 rule → withdrawn after round 11 (D26) | Further wrong/ambiguous accepts (A247, A264, A260, A274, A276); round 11: 4 of 5 remaining fresh wrong accepts and the 8 hidden by the `in` gap. Replaced by "no invented things" (resolve through the single model relation or reject; not built) |
+| Pre-pass coverage for writers without the schema | Round 9 held-out | 20% → 36%; 108 misses in 24 categories; scope narrowed to schema-holding writers; these writers moved to type-driven assembly (D25), which does not converge either (rows below) |
 | In-sample rates as decision basis | Round 9 | 80% in-sample vs 45% held-out overall |
 | Diagnostic repair suggestions are safe | Rounds 3 and 5 | "is no less than $500" → "is less than $500"; none-of diagnostic inverted meaning |
 | Typed-constituent fallback unguarded | Round 5 §D | 3 wrong accepts set the guards |
@@ -544,6 +681,13 @@ Classes: **HO** = confirmed by experiment on held-out or adversarial data; **IS*
 | Direct human editing as supported path; seven-state lifecycle; grammar and rule stores; three admission classes, K = 3, re-parse per admission; reference interpreter; RuleIntent API; golden corpus first; selection defaults stored in trees | decision-review-assessment.md | Rejected as without experimental basis (now D1, D10, D12, D11, D13, D15, D19, D17 alternatives) |
 | Chart parser with feature unification; typed mixfix grammar | D2, Superseded approaches | By argument: outline carries recursion |
 | "Reuse the existing template-registry tiers" (Constraints) | Round 4 | Holds for template model, syntax, compile step, tokenizer; not for tiers, scoring, collision detection, traces |
+| Reachable rate for free phrasing "realistically 80–88%" (round 8 estimate from classification) | Rounds 9–11 measured | Unseen SCHEMA conditions 154 of 168 (92%, round 9), 104 of 126 (83%, round 9 stages on the round 11 set), 101 of 126 (80%, full round 11 stack); FREE conditions 60 of 168 (36%, round 9), 38 of 126 (30%, round 11); FREE first choice 52 of 84 (62%, round 10), 25 of 63 (40%, round 11) |
+| Seven further admission checks as the route to automatic admission of variations (round 8) | D11 after rounds 10–11 | Never built or attacked; automatic admission is limited to exact-statement entries; generalising entries go to review, and the seven checks remain an open item for them (decisions.md Open items) |
+| "The assembler's failure mode is rejection, not a wrong reading" (round 10 hypothesis) | Round 10 judgement | 14 of the assembler's 33 accepts under attack wrong or ambiguous (42%); all 4 held-out accepts with a non-key tree wrong; "The claim does not hold" (judgement-r10.md) |
+| Coverage for writers without the schema converges once misses reduce to vocabulary entries (round 10 claim under test) | Round 10 miss analysis | 30 of 219 misses need entries only, 173 need a construct; entries-alone ceiling 287 of 480 (FREE 101 of 240); 5 of 20 entries (25%) transfer between halves; "coverage for these writers does not converge on a list" |
+| A conservation check is sufficient (the question of round 11) | Round 11 judgement | Conservation "is necessary and not sufficient": free definites and coordination splits keep every word; 5 of 276 fresh and 10 of 41 attack accepts wrong after CONS and FIX |
+| A reading that fails conservation is discarded (safety-rules.md §1) | Round 11 implementation | 6 new accepts, all wrong on the implementer's reading; a failing reading now counts as a reading and rejects the statement (D26) |
+| The construction rules only remove accepts | Round 11 judgement | FIX 2.3 built a new wrong accept under attack (N148) |
 
 ---
 
@@ -551,7 +695,7 @@ Classes: **HO** = confirmed by experiment on held-out or adversarial data; **IS*
 
 ### 5.1 Not built
 
-Model descriptor and reflection provider (D6); outline-to-DRL generator for D8/D9 compile rules (D9); symmetry detection (D9); aggregate sub-grammar (D5); actions-channel ganglion change (D15); tree-to-text renderer as a component (D10; spec §12); evaluator for expected cases (D13); seven proposed admission checks (D11, round 8); round 9 rules of construction (D24); trigger list for ambiguity (D23); fact form and name-typing form (Open items); human-approval admission strategy (D11, D18); subscription-engine corrections (spec §9).
+Model descriptor and reflection provider (D6); outline-to-DRL generator for D8/D9 compile rules (D9); symmetry detection (D9); aggregate sub-grammar (D5); actions-channel ganglion change (D15); tree-to-text renderer as a component (D10; spec §12); evaluator for expected cases (D13); seven proposed admission checks (D11, round 8; after rounds 10–11 automatic admission is limited to exact-statement entries, and the checks remain open for generalising entries under review); round 9 rules of construction (D24); trigger list for ambiguity (D23); fact form and name-typing form (Open items; name typing built only in the round 11 experiment code); human-approval admission strategy (D11, D18); subscription-engine corrections (spec §9).
 
 ### 5.2 Not measured or not run
 
@@ -573,11 +717,11 @@ Model descriptor and reflection provider (D6); outline-to-DRL generator for D8/D
 
 ### 5.3 Provisional or open (status in decisions.md)
 
-D11 revised (default admission open); D17 provisional; D21 provisional (guards to be re-tested); D23 triggers provisional; D24 construction rules provisional until re-attacked; D7 "Not settled" (introduce and refer on one line); D8 firing semantics over time, episodes, re-arming, rule chaining out of scope; D12 to be revisited; normative-layer relation "Under investigation".
+Provisional: D7 (second-unlettered rejection and no-antecedent resolution not built); D17 (compile rules wait for Drools sequencing; semantics untested); D21 (guarded form not re-run); D23 (ambiguity triggers not run); D24 (construction rules not re-attacked); D25 (assembler; flexible tier not re-measured after D26); D26 ("no invented things" and consistency not built; conservation incomplete; not re-attacked). By argument only, not exercised: D10, D12, D13 (expected cases), D11's exact-statement default (with round 7 normalisation results; not attacked). D8: firing over time, episodes and re-arming not designed; rule chaining out of scope. Relation to the qhorus normative layer: under investigation, not a decision.
 
-### 5.4 Open items (decisions.md, verbatim list condensed)
+### 5.4 Open items (decisions.md, condensed)
 
-Date-to-date comparison; filtered and windowed aggregates; recency and superlatives ("most recent", "the only", "no other"); correlation clause ("the same product", "another"); numeric change; reverse possession; fact-statement form; schema wording gaps (inclusivity of "between", inclusive "at least N ago", literal dates, introduce-and-refer); contradictory state words and values accepted ("is overdue paid", "brown and black hair"); tokeniser cost (~60× matching); adjacent variables and typed-shape lint; diagnostics design (nearest shape, reason, availability; never drop a critical word; readings unusable at eleven); symmetry detection; collapsing boundary examples beyond about 6 conditions; default admission strategy; pre-pass construction rules and re-attack; name-typing form (`Globex is a company`) and event noun without event clause; perfect tense read as a state (`has departed`), gendered pronoun bound against gender, one-word property match across types; subscription-engine findings to be raised as issues; Drools defects to report (inline window; shared `or` binding).
+Schema changes pending in schema v2.1 (`between` inclusive; a form typing a named thing; a form for stating facts; same-line reference); schema wording gaps (inclusive "at least N ago", literal dates, "the only", event noun without event clause); DRL forms for change clauses, reverse navigation and counts over all things of a type; contradictory state words and values accepted (D26 consistency check, not built); tokeniser cost (~60× matching); adjacent variables and typed-shape lint; diagnostics for author models (never drop a critical word; readings unusable at eleven); symmetry detection; collapsing boundary examples; pre-pass construction rules and re-attack; flexible tier additions and re-measurement; further admission checks for generalising entries (not a precondition of the exact-statement default); decision needed on whether a consumer may wait for a missed statement's normalisation for the current occurrence (the registry's adaptive fallback does so; excluded for rule and governance namespaces); storage, tenant and model-version scope of exact-statement entries and aliases; how often run-time statements repeat; gender-blind pronouns, one-word property matches across types, coordination split or collapsed, names read as value words; authoring loop against the real checker; Drools defects to report upstream (recorded in #1021).
 
 ### 5.5 Known weaknesses found under attack and not fixed
 
@@ -590,6 +734,14 @@ Diagnostics for author models ("high-capability design work"); rule-namespace to
 ### 5.7 Risks stated in principles and trade-offs
 
 Normaliser changing meaning; ambiguity a model fails to flag (published results: judges skew towards acceptance); correlated errors when one model writes and validates (governing principle; D13); candidate generator must be generous — readings never generated are silent risks (singular "they", collective readings, animacy; D22, round 6); clause splitting is the riskiest deterministic step (D24); rules written for development wording produce wrong accepts on new wording, cost grows with rule count (miss-analysis-h2); model changes can reject stored text (re-validation required, D22); semantics may shift when Drools sequencing lands (D17); granularity declared too coarse silently misses errors (D14); MVEL typing and null handling block production use (expression probe); one-reading rule does not catch unique wrong readings (governing principle).
+
+
+### 5.8 Added by rounds 10 and 11
+
+- **Not built:** "no invented things" (a definite with no antecedent resolves through the single model relation or is rejected) and the consistency check (no two values for one single-valued member; a list relation and its inverse treated as one) (D26); a complete conservation word list and tree reading (`in`, `least`, `was`, `while`, `list`, `empty`; filters, `except`, `more_than_after`, `some`); coordination giving each conjunct the governing relation; a capitalised word after a type word read as a name; FIX 3.1 verb list covering model verbs and aliases; a fix for the N014 crash (judgement-r11.md §4). The assembler and the round 11 checks exist only as throwaway experiment code (experiment1015i, experiment1015j).
+- **Not measured or not run:** the schema tier on its own with the construction rules, against a new blind attack set (D24); the flexible tier after the fixes above, on new statements and a new attack set (D25, D26, Open items); how often run-time statements repeat, which decides what exact-statement entries add to the mechanical share (D11, Open items); a second alias generation, adversary or judge for either round; convergence at the level of constructs (miss-analysis-r10.md).
+- **Provisional or open:** D7 (rejection of a second unlettered thing and no-antecedent resolution not built or attacked); D24 (construction rules not implemented as such or re-attacked); D25 (assembler provisional; flexible tier off for consequential use until re-measured); D26 ("no invented things" and consistency not built; conservation word list and tree reading incomplete). The adversary's predicted conservation failure (English says something once and means it twice) was not exercised (judgement-r11.md §2).
+- **Known weaknesses not fixed:** round 10 assembler weaknesses 1–14 and alias weaknesses A1–A5 (judgement-r10.md), of which round 11 addressed direction, attachment, possessive + kind word, self-comparison, negated-subject scope, questions, fragments, `has` + participle and name rendering in-sample; round 11 residue: free definites (Y2-R06-b, Y3-R06-a, Y3-R06-n, Y5-R15-b and 8 rows hidden by the `in` gap), coordination collapsed or detached (Y2-R29-a, N157, N086), no consistency check (N010, N148, N117, N141, N157), capitalised names as value words (N058, N117, N141), name re-typed or member forced (N146, N163, N150), and FIX over-rejection (N101, N103, N134, N178, L010; `has arrived`). 17 earlier judged wrong or ambiguous accepts remain under (c) (implementation-report.md).
 
 ---
 
@@ -665,6 +817,15 @@ Normaliser changing meaning; ambiguity a model fails to flag (published results:
 15. **Missed ambiguity shared by all validators** (exp3/validation/judgement.md §3.3).
     Item 121 `Flag a person for review if they are not active and employed by an active company.` All three models called it CLEAR with R1 (person inactive AND employer active); the checker accepted every output. Other missed items: 4 `Report customers with up to 2 rentals.` (two models, both "at most 2"); 75 `If a customer's coupons are worth more than $200, …` (two models, both the sum). Basis for D23's "any flag asks" and deterministic triggers ("not" before a conjunction; boundary words; plural with a measure predicate).
 
+16. **Assembler wrong accept: relation verb in whichever direction type-checks** (judgement-r10.md; exp3/round11/implementation-report.md).
+    M046 `A person employs a company.` → "the company has the person as an employee" (ASM with the blind alias `employs`); M047 `A company works for a person.` gives the same tree. The relation alias carries no direction (alias weakness A1). Removed in round 11 by FIX 2.1 (a relation verb applies only from a subject whose type owns the relation) — in-sample, since the rule was written after reading these accepts.
+
+17. **Fresh wrong accept that conservation cannot see: free definite** (judgement-r11.md §1, §4.1).
+    Y2-R06-b `The invoice status is pending, and the customer's last payment date is later than the invoice's due date.` → `new[$customer#1; $invoice#1]`: some customer, unrelated to the invoice, has a last payment date after the due date. Accepted in both (a) and (c): every word of the text is in the tree. Same shape in Y3-R06-a, Y3-R06-n and Y5-R15-b (`the sensor`), and in 8 R08 / R19 rows (`the account`) removed in (c) only because `in` is unknown to the conservation classifier. Narrowest change: a `the <T>` with no antecedent resolves through the single model relation to a thing already present, or the statement is rejected (D26, "no invented things", not built).
+
+18. **Fresh wrong accept: coordination split** (judgement-r11.md §1, §4.2).
+    Y2-R29-a `Omar is the owner of Pepper and Mochi. Pepper's age is greater than Mochi's age.` → Mochi read as a person equal to Omar (`eq($person#1,$person#2)`, `$person#2.name="Mochi"`), Pepper owned by Omar, Pepper's age > Omar's age: `X is the owner of A and B` split as `X is the owner of A` + `X is B`. Conservation passes because every item is present once. Narrowest change: each conjunct takes the governing relation, or the statement is rejected.
+
 Additional reproducer (experiments-round2.md §C.4), fails with `ExecutableModelProject`, builds with the classic compiler:
 ```
 package repro;
@@ -683,21 +844,28 @@ end
 
 ## 7. Discrepancies between files
 
-| # | Item | File A | File B | Note |
-|---|---|---|---|---|
-| X1 | Equivalent-meaning rows in round 8 run1 | experiments-round8.md: "62 further statements … about 45% (434)" | miss-analysis.md: "63 accepted rows … 434 / 960 = 45.2%"; decisions.md D4 and spec §7: 63 | 371 + 62 = 433, not 434; judgement-run1.md RIGHT-SAME = 62 (58 accepted-different + 4 nokey), miss-analysis counts 63 (41 + 13 + 5 + 4) |
-| X2 | Round 8 context-rule wrong accepts | judgement-run1.md, D7, round 8, implementation-report.md: 20 | miss-analysis.md: 18 (`ACC-WRONG-CONTEXT`) | 18 are a/b; the other 2 are near-misses W4-T15-n, W5-T15-n (implementation-report.md). Total wrong in run1: 21 (judgement) |
-| X3 | Round 8 baselines vs round 9 reproduction | experiments-round8.md: run0 349 (36.4%), run1 371 (38.6%) | implementation-report.md: run0-none 348 (36.2%), run0s-none-seed 369 (38.4%) | Explained there by timeouts (1,115 / 1,117 and 1,112 / 1,117 rows identical) |
-| X4 | Held-out no-stage baseline | experiments-round9.md: SCHEMA conditions 82 (49%), FREE 34 (20%) ("none + variations") | miss-analysis-h2.md: SCHEMA "77 matches with no stages (h0)"; FREE "36 → 60" | Different baselines (h0 likely without variations); round 9's "gain of about 15 points" vs miss-analysis-h2's "14 points of 168" |
-| X5 | Round 9 SCHEMA held-out share in D24 | decisions.md D24: "92% with it (83 of 84 first-choice phrasings)" | experiments-round9.md: 91% all stages, 92% all + variations; 83 of 84 for both | D24 quotes the with-variations figure |
-| X6 | D1 evidence citation | decisions.md D1 cites "experiments-round1.md (experiment 3)" for "36 intents from schema v1 … 25 / 7 / 4" | experiments-round1.md exp 3: 30 rules from schema v0, 16 / 8 / 6; the 36 / 25 / 7 / 4 figures are in experiments-round2.md §A | Figure and cited file differ |
-| X7 | Alignment cost | D4 / round 2: avg 455 alignment calls, max 1127 | round 4: mean 237 alignment steps, max 1,092 | Different harnesses (prototype vs real matcher) and units ("calls" vs "steps") |
-| X8 | Learned variations count | (an earlier figure of 27, referenced) | adversarial-report.md: "holds 28 admitted variations, not 27"; round 8 and D11: 28 | Corrected in the report itself |
-| X9 | Catala study participants | D6-exploration.md: "2 of the 7 lawyers" | D6-risk-mitigations.md: 18 law graduate students, not practising lawyers | Corrected by the later file |
-| X10 | Herzig & Berant 2019 | D6-exploration.md: supports stiffness with depth | D6-risk-mitigations.md: measures distribution mismatch, not readability | Corrected |
-| X11 | Gherkin drift | D6-exploration.md: "identical step text bound to different definitions drifts undetected" | D6-risk-mitigations.md: the preprint does not measure this | Corrected |
-| X12 | Decision numbering | decision-review-assessment.md uses the reviewed log's numbers (e.g. D9 matching, D12 reference, D17 firing, D18 time, D7 variations) | decisions.md current numbering (D4, D7, D8, D16, D11) | Same topics, different numbers |
-| X13 | Folder name | spec and issue-drafts.md: `research/…` (platform docs) | wksp: `explorations/…` | Same files under different folder names |
-| X14 | Seed families attacked | D11: "10 of about 45 pre-seeded families" | adversarial-report.md: "about 45 families / 75 ids attacked"; "10 seed variations" | "Families" vs "variations" |
-| X15 | Expression compilation status | decisions.md D18: "Compilation to an expression language has not been exercised by an experiment" | experiments-round9-expression.md; D19 revision; spec §9: compiled and run | D18 evidence line not updated after the round 9 probe |
-| X16 | External corpus IBM count | external-rule-corpus.md header: IBM 29 | IBM ids run to IBM-30 | IBM-15 absent (ids "not contiguous") — consistent, noted for readers |
+| # | Item | File A | File B | Note | Resolution |
+|---|---|---|---|---|---|
+| X1 | Equivalent-meaning rows in round 8 run1 | experiments-round8.md: "62 further statements … about 45% (434)" | miss-analysis.md: "63 accepted rows … 434 / 960 = 45.2%"; decisions.md D4 and spec §7: 63 | 371 + 62 = 433, not 434; judgement-run1.md RIGHT-SAME = 62 (58 accepted-different + 4 nokey), miss-analysis counts 63 (41 + 13 + 5 + 4) | Open by design: both figures stated where used (D4; report §6.8, §13.4). |
+| X2 | Round 8 context-rule wrong accepts | judgement-run1.md, D7, round 8, implementation-report.md: 20 | miss-analysis.md: 18 (`ACC-WRONG-CONTEXT`) | 18 are a/b; the other 2 are near-misses W4-T15-n, W5-T15-n (implementation-report.md). Total wrong in run1: 21 (judgement) | Resolved: 20 kept in decisions and report; the 2 extra are near-misses. |
+| X3 | Round 8 baselines vs round 9 reproduction | experiments-round8.md: run0 349 (36.4%), run1 371 (38.6%) | implementation-report.md: run0-none 348 (36.2%), run0s-none-seed 369 (38.4%) | Explained there by timeouts (1,115 / 1,117 and 1,112 / 1,117 rows identical) | Resolved: round 8 figures used; difference explained by timeouts. |
+| X4 | Held-out no-stage baseline | experiments-round9.md: SCHEMA conditions 82 (49%), FREE 34 (20%) ("none + variations") | miss-analysis-h2.md: SCHEMA "77 matches with no stages (h0)"; FREE "36 → 60" | Different baselines (h0 likely without variations); round 9's "gain of about 15 points" vs miss-analysis-h2's "14 points of 168" | Resolved: report and D24 use the primary file (82 / 34); the other baseline named once (report §6.9, §13.4). |
+| X5 | Round 9 SCHEMA held-out share in D24 | decisions.md D24: "92% with it (83 of 84 first-choice phrasings)" | experiments-round9.md: 91% all stages, 92% all + variations; 83 of 84 for both | D24 quotes the with-variations figure | Resolved: D24 states 91% and 92% with the variation note. |
+| X6 | D1 evidence citation | decisions.md D1 cites "experiments-round1.md (experiment 3)" for "36 intents from schema v1 … 25 / 7 / 4" | experiments-round1.md exp 3: 30 rules from schema v0, 16 / 8 / 6; the 36 / 25 / 7 / 4 figures are in experiments-round2.md §A | Figure and cited file differ | Resolved: D1 attributes 36 / 25 / 7 / 4 to round 2 §A. |
+| X7 | Alignment cost | D4 / round 2: avg 455 alignment calls, max 1127 | round 4: mean 237 alignment steps, max 1,092 | Different harnesses (prototype vs real matcher) and units ("calls" vs "steps") | Resolved: D4 and report §10 give both, with units and harnesses. |
+| X8 | Learned variations count | (an earlier figure of 27, referenced) | adversarial-report.md: "holds 28 admitted variations, not 27"; round 8 and D11: 28 | Corrected in the report itself | Resolved: 28 used everywhere. |
+| X9 | Catala study participants | D6-exploration.md: "2 of the 7 lawyers" | D6-risk-mitigations.md: 18 law graduate students, not practising lawyers | Corrected by the later file | Resolved: corrected version used in the report (§3.3). |
+| X10 | Herzig & Berant 2019 | D6-exploration.md: supports stiffness with depth | D6-risk-mitigations.md: measures distribution mismatch, not readability | Corrected | Resolved: corrected version used in the report (§3.3). |
+| X11 | Gherkin drift | D6-exploration.md: "identical step text bound to different definitions drifts undetected" | D6-risk-mitigations.md: the preprint does not measure this | Corrected | Resolved: corrected version used in the report (§3.3). |
+| X12 | Decision numbering | decision-review-assessment.md uses the reviewed log's numbers (e.g. D9 matching, D12 reference, D17 firing, D18 time, D7 variations) | decisions.md current numbering (D4, D7, D8, D16, D11) | Same topics, different numbers | Resolved: decision-review-assessment.md marked historical with old numbering (README). |
+| X13 | Folder name | spec and issue-drafts.md: `research/…` (platform docs) | wksp: `explorations/…` | Same files under different folder names | Resolved: README and work notes name both locations. |
+| X14 | Seed families attacked | D11: "10 of about 45 pre-seeded families" | adversarial-report.md: "about 45 families / 75 ids attacked"; "10 seed variations" | "Families" vs "variations" | Resolved: D11 says "10 seed families". |
+| X15 | Expression compilation status | decisions.md D18: "Compilation to an expression language has not been exercised by an experiment" | experiments-round9-expression.md; D19 revision; spec §9: compiled and run | D18 evidence line not updated after the round 9 probe | Resolved: D18 evidence now cites the round 9 expression probe. |
+| X16 | External corpus IBM count | external-rule-corpus.md header: IBM 29 | IBM ids run to IBM-30 | IBM-15 absent (ids "not contiguous") — consistent, noted for readers | Resolved: no change needed; noted for readers. |
+| X17 | Round 11 in-sample breakdown of the 97 earlier wrong or ambiguous accepts | experiments-round11.md: "46 were already gone …, CONS removes 10, FIX 20 more, 6 are accepted with a different reading, 17 remain" (sums to 99) | implementation-report.md: of 51 accepted in (a), CONS 10 (2 of them re-accepted in (c) with the intent's reading), FIX 20, 4 others a different reading, 17 remain | The round 11 summary's 6 includes the 2 re-accepted CONS removals, so its categories overlap by 2 | Resolved: experiments-round11.md now gives 46 + 10 (2 re-accepted) + 20 + 4 + 17 = 97 from the implementation report. |
+| X18 | Right accepts gained on fresh statements in round 11 | experiments-round11.md: "14 gained (naming)" | judgement-r11.md §1: 13 of the 14 through the naming rule; Y3-R21-b "is not a naming case" | research-report.md §8.4 uses 13 of 14 | Resolved: experiments-round11.md and report §4.10, §8.4 say 14 gained, 13 through the naming forms and 1 other. |
+| X19 | Population of the round 11 fresh wrong-accept table | experiments-round11.md: "Fresh statements (a)/(c)" columns, after a hit table over 360 a/b statements | judgement-r11.md §1: 420 statements (360 a/b + 60 near-misses); Y3-R06-n is among the 5 wrong | Same counts; the round 11 table does not state its population. research-report.md states 420 | Resolved: experiments-round11.md states the population (420: 360 a/b and 60 near-misses; attacks 196 + 52 controls). |
+| X20 | Round 10 in-sample figures | experiments-round10.md: "In-sample … the combination reaches 80.0%; the assembler alone 73.5%, and 96.9% for writers given the schema", placed after the alias results | exp3/assembler/implementation-report.md: "No alias file was used for any number here"; 96.9% is the assembler alone for SCHEMA writers (465 of 480); the combination gives 97.3% (467) | With the blind aliases (round 11 configuration (a)) the development set gives 782 of 960 (implementation-report.md, round 11) | Resolved: experiments-round10.md and report §6.12 say the in-sample figures are without aliases, give 96.9% / 97.3%, and give 782 of 960 with aliases. |
+| X21 | Default admission of variations | decisions.md D11 (title "automatic only for exact-statement entries"; Open items: the seven round 8 checks "for generalising entries") | research-report.md §9 ("review, or exact-wording variations only (D11, open)"), §10 ("the default admission strategy is open (D11)"), §12 (next experiment 5, "Implement and attack the seven further admission checks before any automatic admission") | research-report.md §8.6 matches D11; §9, §10 and §12 predate the decided default | Resolved: report §8.6, §9, §10, §12 state D11 as decided; the seven checks are a possible route to widening, not a precondition. |
+| X22 | Same-line reference and definites with no antecedent | decisions.md D7 (as revised): "Same line" and "No antecedent" are choices (provisional); the context rule is withdrawn | research-report.md §11 row "Round 9 rules of construction (… restricted context rule)"; §12 open design items: "introduce-and-refer on one line" | research-report.md predates the D7 revision; experiments-round9.md finding 4 is a record (note at its top) | Resolved: report §4.1, §8.5, §11, §12 state same-line reference and the withdrawal of the context rule as decided (D7, D26), "no invented things" as not built or re-attacked. |
+| X23 | `between` inclusivity | exp3/schema-v2.1.md: not stated (experiments-round9-expression.md: "not stated in schema v2.1") | sub-project 1 spec §6: "`between` includes both bounds"; exp3/round11/implementation-report.md: "`between` is already inclusive in the schema"; decisions.md Open items: schema change pending | Decided outside the schema file; schema v2.1 not yet updated | Open by design: recorded as a pending schema change (decisions.md Open items; README). |

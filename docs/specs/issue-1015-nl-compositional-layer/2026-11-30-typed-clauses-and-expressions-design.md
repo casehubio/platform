@@ -1,6 +1,6 @@
 # Typed clauses and expressions — design (sub-project 1 of casehubio/platform#1015)
 
-Status: approved 2026-11-30. Decisions referred to as D1 to D24 are in `research/decisions.md`; experiment write-ups are in `research/`.
+Status: approved 2026-11-30. Decisions referred to as D1 to D26 are in `research/decisions.md`; experiment write-ups are in `research/`.
 
 ## 1. Purpose
 
@@ -139,7 +139,7 @@ Value       = Literal(type, value, unit) | Prop(Thing t, Member p)
 - a count of zero and `none` are one form;
 - for whole-number values only, `over n` and `at least n+1` are one form (never for money or measures).
 
-Each rule is a true equivalence. Round 8 found 63 statements with one meaning and two tree forms; without this step they would be rejected as ambiguous.
+Each rule is a true equivalence. Round 8 found 62 statements (63 by a second count) with one meaning and two tree forms; without this step they would be rejected as ambiguous.
 
 ## 8. Diagnostics
 

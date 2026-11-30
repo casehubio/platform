@@ -1,5 +1,10 @@
 # Experiments, round 1 — results
 
+> **Later rounds.** Decision numbers here are from an earlier log: D9 is the current D4 (clause matching), D10 the current D6 (model descriptor).
+> Lemma matching was ruled out (round 5 §C, D20). Per-pair against per-subject firing was settled in round 2 §C.2 (D8).
+> The proposed "baseline plus neighbours" presentation was tested in round 2 §D: one at-limit neighbour per condition lost killable mutants on 11 of 12 rules; replaced by a typical case plus a boundary row per condition (D14).
+> "Not yet run": the authoring loop ran on a prototype in round 3 (not yet on the real parser, D1); variation safety ran in round 8.
+
 Throwaway code; each ran once, on a small hand-made model, with corpus and expectations written by the same agent that wrote the code. Evidence for these cases, not guarantees.
 
 ## Experiment 1 — clause matching with the existing matcher (D9)

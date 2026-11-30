@@ -23,7 +23,7 @@ The design has four parts (D2–D5, D10, governing principle "No ambiguity"):
 1. An **outline** of closed keywords and indentation (`Rule:`, `When all of the following hold:`, `any of:`, `none of:`, `then:` …) carries composition, nesting and scope.
 2. **Each outline line is one flat clause**, matched against registered clause shapes by a complete-match query.
 3. **Noun phrases resolve against a lexicon derived from the data model**, with type-checking.
-4. **One acceptance rule everywhere**: a text is accepted if and only if it has exactly one reading. The typed tree is the stored and executed form; text shown to readers is regenerated from it.
+4. **One acceptance rule everywhere**: a text is accepted only if it has exactly one reading (necessary, not sufficient: readings above the canonical checker are also verified independently, D26). The typed tree is the stored and executed form; text shown to readers is regenerated from it.
 
 For statements arriving at run time, further deterministic layers sit above the canonical checker (built-in flexibility, a structural pre-pass, type-driven assembly), each subject to the same acceptance rule and, since round 11, to an independent check on the result (D24–D26).
 
@@ -59,7 +59,7 @@ Where the argument stops: flexibility beyond the schema. There the evidence is t
 
 Rules and agent statements are to be authored and read as English while running with the determinism of compiled code. Issue #1015 names cross-clause reference as the crux (D7). The constraints recorded in `decisions.md` (Constraints) are:
 
-- **No model at run time.** Execution is structural mapping only; consumers run only compiled output. A model's extracted values are never used as meaning.
+- **No model at run time.** No model takes part in executing a compiled rule or expression, and no model's output decides the meaning of a statement at the moment it is matched; consumers run only compiled output. A statement that no tier matches is unmatched for that occurrence. Normalising it with a model is a separate step outside the match, whose result (an exact-statement entry) applies to later occurrences; whether a consumer may wait for that result for the current occurrence is not decided (`decisions.md`, Open items). A model's extracted values are never used as meaning.
 - **Surface style.** Schema-like English; naturalness of flow is not a goal; arbitrary prose is not accepted.
 - **Ambition bounded by practicality.** The working test: a new clause shape or keyword is added as registered data (pattern, typed node, compile rule) with no change to the matching engine.
 - **Reuse** of the existing template-registry machinery in preference to parallel machinery. Round 4 narrowed this: reuse holds for the template model, pattern syntax, compile step and tokeniser, and not for the tiers, scoring, collision detection or traces (§10).
@@ -69,7 +69,7 @@ Rules and agent statements are to be authored and read as English while running 
 Two governing principles follow (`decisions.md`, Governing principle):
 
 - **Mechanical application at run time.** Model effort is spent ahead of time (writing and normalising rules, generating shapes and equivalences) so that run-time matching is structural. The measure of success is the share of run-time matching done with no model call. That this share rises over time is stated as an aim; it has no longitudinal measurement.
-- **No ambiguity.** A text is accepted if and only if it has exactly one reading; nothing is resolved by guessing or by preference order. The principle states its own limit: "It does not protect against a layer that produces one wrong reading."
+- **No ambiguity.** A text is accepted only if it has exactly one reading; nothing is resolved by guessing or by preference order. The principle states its own limit: the rule is necessary and not sufficient, because every wrong accept in rounds 8 to 11 was a unique reading, so every layer above the canonical checker is also verified independently (D26).
 
 A third principle allows models at authoring time to write, validate and normalise prose, because the canonical form is still checked deterministically and the tree is what runs.
 
@@ -152,9 +152,9 @@ flowchart TD
 
 **Result.** Outline to tree to DRL ran end to end through the real `DroolsGanglion` in 21 tests on a small hand-made model (`experiments-round1.md`, experiment 2; in-sample).
 
-The outline is parsed line by line. Its keywords are `Rule:`, `When all of the following hold:`, `then:`, the groups `all of:`, `any of:`, `none of:`, `exactly one of:`, `at least N of:`, `not all of:`, the single-clause `not:`, `Definition: … if …`, and the sequence keywords of D17. A clause contains no "and", "or", "if", "unless" or relative clause; groups and extra lines are used instead.
+The outline is parsed line by line. Its keywords, as in schema v2.1, are `Rule:`; `When all of the following hold:` or `When any of the following hold:`; `then:`; the nesting groups `all of:`, `any of:`, `none of:`, `exactly one of:`, `at least N of:`; `not: <clause>`, one clause on the same line; `Definition: <term> if all of the following hold:` (or `if any of the following hold:`); and the sequence keywords of D17, which include the sequence-only `not all of:` (provisional, not in schema v2.1). A clause contains no "and", "or", "if", "unless" or relative clause; groups and extra lines are used instead.
 
-Reference: "a"/"an" introduces a thing; "the" refers to the single thing of that type in scope; a definite with no candidate, or with two unlabelled candidates, is rejected — there is no nearest-wins rule. Several things of one type take a capital letter after the noun ("an order A"), never read as the article; different letters are different things. A thing is visible to later lines of its block and to nested blocks; things introduced inside `any of:`, `none of:` or `exactly one of:` are invisible outside (D7).
+Reference: "a"/"an" introduces a thing; "the" refers to the single thing of that type in scope; a definite with two unlabelled candidates is rejected — there is no nearest-wins rule. A reference binds to the thing introduced on its own line; a definite with no antecedent resolves through the single model relation to a thing already present, or the text is rejected; a second unlettered `a <type>` of a type already introduced is rejected (D7; decided, the last two not built). Several things of one type take a capital letter after the noun ("an order A"), never read as the article; different letters are different things. A thing is visible to later lines of its block and to nested blocks; something introduced inside `any of:`, `none of:`, `exactly one of:`, `at least N of:` or `not:` cannot be referred to outside that item, and each item of such a group is separate (D7).
 
 Firing: a thing is for-each only if an action mentions it; otherwise it is existential (D8).
 
@@ -177,7 +177,7 @@ The action mentions only the customer, so the customer is acted on and the invoi
 
 **Result.** Complete match over all slot alignments, with uniqueness after typing: 100 of 100 on the first corpus against 90 for the existing matcher (§6.1); 259 of 263 correct with 0 wrong accepts on a harsh model (§6.2); on the real matcher, 482 of 506 clauses with one tree, 24 with none, none with more than one (§6.4). All in-sample; corpora and expectations written by the experimenting agent.
 
-A match is accepted only if every required element of the shape is matched and every input token is consumed; the score is not used. Every slot alignment is enumerated and the phrase resolver prunes. All complete matches are resolved, type-checked and compared as trees: exactly one distinct tree is acceptance, none is rejection, two or more is an ambiguity rejection. Shape literals are compared on surface form with the word classes of §4.4. Quoted text, money, numbers, percentages, ISO dates and hyphenated terms become single tokens first.
+A match is accepted only if every required element of the shape is matched and every input token is consumed; the score is not used. Every slot alignment is enumerated and the phrase resolver prunes. All complete matches are resolved, type-checked and compared as trees: exactly one distinct tree is acceptance, none is rejection, two or more is an ambiguity rejection. Shape literals are compared on surface form with the word classes of §4.4. Quoted text, money, numbers, percentages, ISO dates, durations and hyphenated terms become single tokens first.
 
 Uniqueness is the mechanism, not a safety net: in 83 of 100 clauses more than one shape matched structurally (`experiments-round1.md`); on the real matcher the mean was 1.4 structural matches per clause, maximum 3 (`experiments-round4.md`).
 
@@ -276,9 +276,9 @@ Every reading produced above the canonical checker is verified from the statemen
 
 - **Conservation (CONS):** every MODEL, LITERAL and CRITICAL item of the text is in the tree the same number of times with the same polarity; every name is a name in the tree; an UNKNOWN word rejects. A tree may contain a member the text did not name only where the model leaves no choice.
 - **Construction rules (FIX):** a relation verb has a direction; a modifier attaches to the noun it follows, or both attachments are generated; after a possessive a kind word introduces a related thing; no self-comparison; an indefinite stays inside a negated subject; every part needs a verb; questions and `has` + participle are rejected; forms for stating a name's type (`Globex is a company`, `the pet Max`).
-- Specified from the round 11 residue and **not built**: "no invented things" (a definite with no antecedent resolves through the single model relation to a thing already present, or is rejected) and "consistency" (no two values for one single-valued member).
+- Decided (D7, D26), specified from the round 11 residue, and **not built** or re-attacked: "no invented things" (a definite with no antecedent resolves through the single model relation to a thing already present, or is rejected) and "consistency" (no two values for one single-valued member).
 
-Implementation finding (`exp3/round11/implementation-report.md`): applying the specification literally ("a reading that fails is discarded") turned ambiguities into accepts: 6 new accepts, all wrong on the implementer's reading (not independently judged) (`Oscar is brown`, `Rex is brown`, `Mark has a dog with Anna`, `Iris, a person, has age 27` twice, A247). The implementation therefore counts a failing reading as a reading: the statement is rejected and no other layer is asked. With this, the conservation check and the FIX tree checks only turn accepts into rejects. The FIX rules built into the assembler and the naming forms can produce new readings: on fresh statements they gained 14 right accepts, and under attack FIX 2.3 added one wrong accept (N148, §8.4).
+Implementation finding (`exp3/round11/implementation-report.md`): applying the specification literally ("a reading that fails is discarded") turned ambiguities into accepts: 6 new accepts, all wrong on the implementer's reading (not independently judged) (`Oscar is brown`, `Rex is brown`, `Mark has a dog with Anna`, `Iris, a person, has age 27` twice, A247). The implementation therefore counts a failing reading as a reading: the statement is rejected and no other layer is asked. With this, the conservation check and the FIX tree checks only turn accepts into rejects. The FIX rules built into the assembler and the naming forms can produce new readings: on fresh statements (c) gained 14 right accepts, 13 of them through the naming forms, and under attack FIX 2.3 added one wrong accept (N148, §8.4).
 
 ---
 
@@ -512,7 +512,7 @@ Aliases were generated by a model from the data models alone (299 lines, 58 phra
 | Conditions, FREE, second phrasing (84) | 13 | 13 | 15 | 18 (21%) |
 | Facts about named things (144) | 2 | 35 | 35 | 37 (26%) |
 
-In-sample (the 960 development statements) the combination reached 80.0%, the assembler alone 73.5% (96.9% for SCHEMA writers). Convergence and safety: §7 and §8.
+In-sample (the 960 development statements, no alias file) the combination reached 80.0% and the assembler alone 73.5%; for SCHEMA writers the assembler alone reached 96.9% (465 of 480) and the combination 97.3% (`exp3/assembler/implementation-report.md`). With the blind aliases (round 11 configuration (a)) the development set gives 782 of 960. Convergence and safety: §7 and §8.
 
 ### 6.13 Round 11 — conservation and construction rules (`experiments-round11.md`; `exp3/round11/`)
 
@@ -570,7 +570,7 @@ It does not converge on a vocabulary list (`exp3/assembler/eval/miss-analysis-r1
 - The general-English entries fall into closed categories, but two of them (number words, pronouns) are small and closed and the synonym categories are not: of 20 entries, 14 are safe, 5 change meaning in some contexts (`was`, `has been`, `newly`) and 1 is unsafe (`for` = `of`).
 - Constructs transfer better (12 of 21 seen on one half recur on the other), by the analyst's own labels; convergence at the construct level "is plausible, but it is not shown here". Name typing alone was the first blocker in 75 misses; the round 11 naming forms addressed it (in-sample on this set: 261 → 317 of 480).
 
-**Result across the two unseen sets:** assembly reaches about 60% (52 of 84) and 40% (25 of 63) of first-choice FREE conditions, and about 20% (18 of 84) of deliberately varied phrasing. Full coverage for writers without the schema is therefore not reachable by deterministic layers on this evidence. What the flexible tier delivers is a mechanical match for roughly half of their first-choice phrasing; the remainder takes the miss path, where a model normalises the statement once and the result can be stored as an exact-statement entry so that the same statement matches mechanically afterwards (D11, D25). How often statements repeat in practice, which decides how far that path raises the mechanical share, has not been measured.
+**Result across the two unseen sets:** assembly reaches about 60% (52 of 84) and 40% (25 of 63) of first-choice FREE conditions, and about 20% (18 of 84) of deliberately varied phrasing. Full coverage for writers without the schema is therefore not reachable by deterministic layers on this evidence. What the flexible tier delivers is a mechanical match for roughly half of their first-choice phrasing. The remainder is unmatched for that occurrence; normalising it with a model is a separate step outside the match, and the result can be stored as an exact-statement entry so that later occurrences of the same statement match mechanically (D11, D25). Whether a consumer may wait for that normalisation and use it for the current occurrence is not decided. How often statements repeat in practice, which decides how far that path raises the mechanical share, has not been measured.
 
 ---
 
@@ -625,7 +625,7 @@ On the blind attack set (196 attacks, 52 controls): 51 → 41 accepted; wrong 14
 
 ### 8.5 The residual
 
-1. **Free definites.** The context rule — adding a new, unrelated thing for an unintroduced `the <type>` — accounts for 4 of the 5 fresh wrong accepts, the 8 hidden behind the `in` gap, and most of the residue in rounds 8 and 9 (`experiments-round11.md`). It has been the leading cause since round 8. Conservation cannot see it, because every word is present. The specified fix, "no invented things", is not built.
+1. **Free definites.** The context rule — adding a new, unrelated thing for an unintroduced `the <type>` — accounts for 4 of the 5 fresh wrong accepts, the 8 hidden behind the `in` gap, and most of the residue in rounds 8 and 9 (`experiments-round11.md`). It has been the leading cause since round 8. Conservation cannot see it, because every word is present. The fix, "no invented things", is decided (D7, D26: the context rule is withdrawn) and specified, but not implemented or re-attacked.
 2. **Coordination split or collapsed** (`owner of Pepper and Mochi`, `a black dog and cat`).
 3. **No consistency check**: two values for one single-valued member, or a list relation and its inverse disagreeing (N010, N148, N117, N141, N157).
 4. **Names**: a capitalised word read as a value word; a name re-typed; a property forced in.
@@ -643,7 +643,7 @@ Matching is offered in tiers a consumer selects per namespace (D25):
 
 Only the canonical form is called fit to be trusted where a wrong reading has consequences (`experiments-round11.md`, finding 3): once the label rule was in place, the canonical layer had no silent mis-bind on the corpora tried (the 3 mis-binds of the round 2 baseline and one found while building the round 3 prototype were fixed during development; in-sample evidence). The schema tier is not established as fit for such use. It reached 83–92% of unseen SCHEMA conditions with the round 9 stages, but its pre-pass produced 7 new wrong accepts and 3 new ambiguous accepts among 192 accepted attack statements in round 9 (and 2 wrong in 274 accepted held-out statements); the round 9 rules of construction for it are not yet implemented as such or re-attacked, and D24's status is "construction rules provisional until re-attacked". The flexible tier is not yet fit where a wrong reading has consequences: about a quarter of its accepts under deliberate attack are wrong (`experiments-round11.md`, finding 3; D25 status provisional). The conditions for using it are building "no invented things" and the consistency check, completing the conservation word list and tree reading, then re-measuring on new statements and a new blind attack set (Open items).
 
-Variation admission (D11): automatic admission with the present checks is not safe (5 of 28 learned variations accepted wrong meanings under attack). The decision recorded in D11 is automatic admission only for exact-statement entries, with anything that generalises (aliases, patterns) going through review.
+Variation admission (D11): automatic admission with the present checks is not safe (5 of 28 learned variations accepted wrong meanings under attack). The decision recorded in D11 is automatic admission only for exact-statement entries, with anything that generalises (aliases, patterns) going through review. The seven further checks proposed in round 8 are not a precondition of that default; they remain a possible route to widening it. Learned material applies to run-time statement namespaces only; rule text is authored, and a rejected rule is rewritten by its author model with nothing learned from it.
 
 ---
 
@@ -664,7 +664,7 @@ Variation admission (D11): automatic admission with the present checks is not sa
 | A single model, or a majority of three, as the ambiguity gate | round 7 | smaller models missed 7 of 55, the largest 2; majority missed 5 and lost 14 clear items | any flag asks; deterministic triggers (D23) |
 | Diagnostic repair suggestions are safe | rounds 3, 5 | `is no less than $500` → suggests `is less than $500` | diagnostics never drop a critical word |
 | Variations as the main source of run-time coverage | round 8 | 288 of 504 misses span several clauses; 24 of 433 seeds fired; seeds +22, learned +47 | structural pre-pass (D24); variations for one-clause synonymy only |
-| Automatic admission of learned variations as the default | round 8 adversarial | 5 of 28 learned variations and 10 seed families accepted wrong meanings, all having passed every check | review, or exact-wording variations only (D11, open) |
+| Automatic admission of learned variations as the default | round 8 adversarial | 5 of 28 learned variations and 10 seed families accepted wrong meanings, all having passed every check | automatic admission only for exact-statement entries; aliases and patterns through review (D11) |
 | Wording rules can extend coverage to writers without the schema | round 9 unseen | 20% → 36%; 108 misses in 24 categories | type-driven assembly (D25); scope narrowed to schema-holding writers |
 | In-sample rates are a basis for decisions | round 9 | 80.1% in-sample against 45.4% unseen | only unseen and blind attack sets, judged from trees (D26) |
 | "The assembler's failure mode is rejection" | round 10 | 14 of its 33 accepts under attack wrong or ambiguous; all 4 non-key held-out accepts wrong | construction rules and an independent check (D26) |
@@ -706,7 +706,7 @@ The prototype and real-matcher alignment figures use different harnesses and uni
 4. **Boundary examples** and the evaluator (D13, D14).
 5. **Backward chaining and sequencing**.
 
-Further design is needed before parts of this can be built. The spec flags diagnostics for author models (nearest shape, wording) as "high-capability design work", needed before sub-project 2 relies on reject-and-retry (spec §13). Other parts are open by status rather than flagged: sequencing compile rules wait for the Drools feature (D17, provisional); the default admission strategy is open (D11); the flexible tier's safety rules are provisional (D25, D26); stage 2 inference (derived facts, truth maintenance, recursion, explanation) is "Not designed or tested in stage 1" (`decisions.md`, Later stages).
+Further design is needed before parts of this can be built. The spec flags diagnostics for author models (nearest shape, wording) as "high-capability design work", needed before sub-project 2 relies on reject-and-retry (spec §13). Other parts are open by status rather than flagged: sequencing compile rules wait for the Drools feature (D17, provisional); where exact-statement entries and aliases are stored, at what scope, and whether a consumer may wait for a miss to be normalised are open (D11, D12); the flexible tier's safety rules are provisional (D25, D26); stage 2 inference (derived facts, truth maintenance, recursion, explanation) is "Not designed or tested in stage 1" (`decisions.md`, Later stages).
 
 ---
 
@@ -753,8 +753,10 @@ Classes: **U/A** unseen or adversarial; **IS** in-sample; **CODE** code reading;
 | Automatic admission of variations is unsafe with present checks | U/A | round 8 adversarial |
 | Exactly one reading is not sufficient for safety | U/A | rounds 8–11 |
 | An independent check on the result removes wrong accepts; conservation adds none provided a failing reading rejects the whole statement (discarding only the failing reading produced 6 new accepts, all wrong) | IS (removal across layers) + U/A (fresh: 3 of 11 wrong-accept removals by design, 8 through the `in` gap); the construction rules are not purely subtractive: FIX 2.3 added 1 wrong accept under attack | round 11; D26 |
-| "No invented things" and consistency close the residue | NT | D26 |
-| Round 9 rules of construction (account for every word; every scope; restricted context rule) | ARG from U/A failures; partly built in round 11 as FIX | D24; round 11 |
+| "No invented things" and consistency close the residue | NT (decided and specified, not built) | D26 |
+| Round 9 rules of construction (account for every word; every scope) | ARG from U/A failures; partly built in round 11 as FIX; not re-attacked on the schema tier | D24; round 11 |
+| A same-line reference binds to the thing on its line; a definite with no antecedent resolves through the single model relation or is rejected; the context rule is withdrawn | decided (D7, D26); same-line binding IS (round 9); "no invented things" NT | D7; D26; round 11 |
+| Exact-statement entries are safe to admit automatically | ARG + IS (round 7: 0 meaning changes in 207 normalisations); not attacked | D11 |
 | Flexible tier unsafe where a wrong reading has consequences | U/A | round 11 |
 | Normative layer shares the matcher's weaknesses | IS (probe) | normative-layer-probe.md |
 | Mechanical share rises over time | ARG | governing principle |
@@ -766,9 +768,9 @@ Classes: **U/A** unseen or adversarial; **IS** in-sample; **CODE** code reading;
 
 **Not built** (`evidence-inventory.md` §5.1; `decisions.md`): model descriptor and reflection provider; outline-to-DRL generator for the D8/D9 rules; symmetry detection; aggregate sub-grammar; actions-channel ganglion change; tree-to-text renderer as a component; evaluator for expected cases; ambiguity triggers; the seven proposed admission checks; "no invented things" and consistency checks; human-approval admission strategy; the subscription-engine corrections.
 
-**Not measured or not run:** the reject-and-retry authoring loop against a real parser; unpartitioned shapes; generated verb forms; the guarded attribute form; tree rendering and reload; author-supplied expected cases and a cross-check between evaluator and compiled back end; reader tests of boundary examples; ambiguity triggers; expression compilation to RAS rules, Drools and JEXL, multi-clause and event clauses; the reflection provider on real platform classes and acronym splitting; run-to-run variance of any model; real author prose; longitudinal rise of the mechanical share; whether a throwing filter stops other subscriptions.
+**Not measured or not run:** the reject-and-retry authoring loop against a real parser; unpartitioned shapes; generated verb forms; the guarded attribute form; tree rendering and reload; author-supplied expected cases and a cross-check between evaluator and compiled back end; reader tests of boundary examples; ambiguity triggers; expression compilation to RAS rules, Drools and JEXL, multi-clause and event clauses; the reflection provider on real platform classes and acronym splitting; run-to-run variance of any model; real author prose; longitudinal rise of the mechanical share; how often run-time statements repeat; the schema tier with the construction rules against a new blind attack set; whether a throwing filter stops other subscriptions.
 
-**Open design items** (`decisions.md`, Open items): date-to-date comparison; filtered and windowed aggregates; recency and superlatives ("most recent", "the only", "no other"); a correlation clause ("the same product", "another"); numeric change; reverse possession; a form for stating facts; schema wording gaps (inclusivity of "between", inclusive "at least N ago", literal dates, introduce-and-refer on one line); contradictory state words and values (`the invoice is overdue paid`, `brown and black hair`) are accepted; a tokeniser for rule namespaces; adjacent variables and a typed-shape registration lint; diagnostics design (listing readings is clear at two and unusable at eleven); collapsing boundary examples beyond about 6 conditions; default admission strategy; a form for a name's type and whether an event noun denotes the event; perfect tense, gendered pronouns and one-word property matches across types; subscription-engine issues to raise; two Drools defects to report.
+**Open design items** (`decisions.md`, Open items): schema changes pending in schema v2.1 (`between` inclusive, a form typing a named thing, a form for stating facts, same-line reference); schema wording gaps (inclusive "at least N ago", literal dates, "the only", whether an event noun denotes the event); DRL forms for change clauses, reverse navigation and counts over all things of a type; contradictory state words and values (`the invoice is overdue paid`, `brown and black hair`) are accepted; a tokeniser for rule namespaces; adjacent variables and a typed-shape registration lint; diagnostics for author models (listing readings is clear at two and unusable at eleven); symmetry detection; collapsing boundary examples beyond about 6 conditions; the pre-pass construction rules and their re-attack; the flexible tier's additions and re-measurement; further admission checks for generalising entries; whether a consumer may wait for a missed statement to be normalised and use the result for the current occurrence (a decision needed); where exact-statement entries and aliases are stored, at what tenant and model-version scope, and what happens to them on a model change; how often run-time statements repeat; gendered pronouns, one-word property matches across types, coordination split or collapsed, names read as value words; the authoring loop against the real checker; two Drools defects to report upstream (recorded in #1021).
 
 **Next experiments** stated in the files:
 
@@ -776,7 +778,7 @@ Classes: **U/A** unseen or adversarial; **IS** in-sample; **CODE** code reading;
 2. Build "no invented things" and the consistency check, complete conservation's word list and tree reading, close the free-definite weakness before closing the `in` gap, then re-measure the flexible tier on new statements and a new blind attack set (D25, D26, `judgement-r11.md` §4).
 3. Run the authoring loop with reject-and-retry against the real parser (D1).
 4. Re-run the guarded attribute form on its own (D21) and run the ambiguity triggers (D23).
-5. Implement and attack the seven further admission checks before any automatic admission (D11).
+5. Implement and attack the seven further admission checks, as a possible route to admitting some generalising entries automatically; the exact-statement default does not depend on them (D11).
 6. Exercise the subscription-engine corrections and the reflection provider on real event classes (spec §12).
 
 ---

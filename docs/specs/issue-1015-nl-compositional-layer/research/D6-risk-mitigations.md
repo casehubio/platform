@@ -1,5 +1,8 @@
 # D6 risk mitigations — can the three warnings be addressed?
 
+> **Later rounds.** "D4" here (typed tree as stored form) is the current D10.
+> Distinguishing examples were produced without a constraint solver, by bounded enumeration of mutants (round 1 experiment 4, round 2 §D, D14).
+
 Status: subagent research (web and academic sources). Evidence grades: (a) measured in a controlled study, (b) reported in practice, (c) plausible by argument only. Read depth per source is listed at the end; several are snippets only.
 
 ## Corrections to D6-exploration.md

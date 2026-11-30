@@ -1,5 +1,8 @@
 # Experiments, round 2 — working through what failed in round 1
 
+> **Later rounds.** "Literals match on surface form; variants are listed as patterns" was replaced by three word classes: critical words exact with closed equivalence sets, generated content-verb forms, an ignorable list (round 5 §C, D20).
+> "All-matches from the registry": round 4 kept the template model, pattern syntax and compile step but bypassed the registry's tiers, scores, collision detection and traces (`experiments-round4.md`).
+
 Throwaway code. Each experiment compared alternative fixes. Limits are stated per section; gold labels and harsh-model corpora were written by the experimenting agent.
 
 ## A. Authoring against schema v1 (exp3/schema-v1.md, authored-round2.md)

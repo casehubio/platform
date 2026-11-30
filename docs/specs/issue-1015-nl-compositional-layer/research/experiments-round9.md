@@ -1,5 +1,9 @@
 # Experiments, round 9 — the deterministic structural pre-pass, on held-out statements and under attack
 
+> **Later rounds.** The rules of construction (finding 3) became the conservation check and construction rules of round 11 (D26), measured only as part of the full stack with assembly and aliases; the schema tier on its own has not been re-attacked (D24). The restricted context rule (finding 4) is withdrawn in favour of "no invented things" (D7, D26; not built).
+> Writers without the schema moved to type-driven assembly (round 10, D25).
+> In-sample results are not evidence for admitting a layer (D26). The held-out set here was the unseen set for round 10 (54% with assembly) and is in-sample for the round 11 fixes (261 → 317 of 480).
+
 Throwaway. Question: do deterministic steps before matching (splitting an item into clauses, reference rewrites, closed equivalent wordings) raise the share of blind-written statements matched with no model, do they still do so on statements the rules were not developed against, and do they stay safe under attack?
 
 Everything is in exp3/prepass/: implementation-report.md (stages, choices, in-sample runs), heldout/ (40 new intents, key, six blind writers, runs, judgement, miss analysis), attacks.tsv and attacks-notes.md (318 attacks, 62 controls, written without sight of the implementation), runs/ (attack runs and judgement). Code: platform …/svo/experiment1015h/. A separate probe on compiling a clause to a subscription filter is in experiments-round9-expression.md.

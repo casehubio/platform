@@ -1,5 +1,9 @@
 # Experiments, round 8 — mechanical hit rate at run time, and safety of learned variations
 
+> **Later rounds.** The reachable-rate estimate ("realistic 80–88%") was measured on unseen sets in rounds 9–11: 83–92% of conditions only for writers given the schema; 30–60% for writers without it (`research-report.md` §7).
+> The seven proposed admission checks were never built. Automatic admission is now limited to exact-statement entries; anything that generalises goes to review, and the seven checks remain an open item for those entries only (D11, `decisions.md` Open items).
+> The context rule of consequence 5 was narrowed in round 9 (CTX) and then withdrawn: a definite with no antecedent resolves through the single model relation to a thing already present, or is rejected (D7, D26; not built).
+
 Throwaway. Question: with no language model at run time, how much blind-written schema-like English is matched to the right typed tree, how much do pre-seeded variations add, and are variations learned from misses safe to admit automatically?
 
 Everything is in exp3/runtime/: intents and key (80 meanings over billing, travel, people), writers/ (six blind writers), seed/ (433 seed variations, regression corpus), runs/ (run0 baseline, run1 seeded, run2 seeded + learned, judgement, miss analysis), learn/ (learner proposals, admission results), adversarial/ (attack set and report). Harness: platform …/svo/experiment1015g/ (`#run`, `#admit`); layers L0 canonical checker, L1 built-in flexibility (rounds 5 and 6), L2 variations; accept only on exactly one distinct tree.

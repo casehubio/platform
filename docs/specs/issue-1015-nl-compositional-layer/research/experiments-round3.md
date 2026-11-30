@@ -1,5 +1,9 @@
 # Experiments, round 3 — joined prototype and the first authoring loop
 
+> **Later rounds.** Changes 2, 5, 8 and part of 4 (DECLINED outcome, the none-of diagnostic, event-anchored windows, "on or before / after", inclusive "within … of") went into schema v2.1 (`experiments-round4.md`).
+> Change 1 (an explicit `once per` control, firing defined over time for event rules) was not adopted: D8 leaves firing over time undesigned.
+> The prototype's outcomes were reproduced on the real matcher in round 4.
+
 Throwaway code. Inputs and outputs under explorations/exp3/ (schema-v2.md, model-billing.md, model-travel.md, intents-corpus.md with key, loop/).
 
 ## Prototype (platform …/svo/experiment1015c/)

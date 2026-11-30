@@ -22,7 +22,7 @@ Every word is classified as MODEL (a model word or an alias), LITERAL, CRITICAL 
 
 - The assembler alone, with no wording rules, matches more unseen statements than the seven rule stages of round 9.
 - Blind aliases added 6 statements (8 with the assembler alone).
-- In-sample (the 960 development statements) the combination reaches 80.0%; the assembler alone 73.5%, and 96.9% for writers given the schema.
+- In-sample (the 960 development statements), measured without any alias file: the combination reaches 80.0%, the assembler alone 73.5%; for writers given the schema the assembler alone reaches 96.9% (465 of 480) and the combination 97.3% (`exp3/assembler/implementation-report.md`). With the blind aliases (round 11 configuration (a)) the development set gives 782 of 960. On the held-out set, only the "Both + aliases" column and the alias gains (6 and 8) use aliases.
 
 **Does it converge? (219 remaining misses, classified; oracle runs)**
 
@@ -47,7 +47,7 @@ Controls: 36 of 60 natural phrasings accepted; 15 of the 24 rejections are an un
 
 ## Findings
 
-1. A meaning-driven mechanism is better than accumulated wording rules: fewer parts, more unseen statements matched, and each miss names the word or construct that stopped it.
+1. A meaning-driven mechanism is better than accumulated wording rules: more unseen statements matched, fewer parts (argument; not measured), and each miss names the word or construct that stopped it.
 2. It does not make coverage converge for writers without the schema. First-choice phrasing reaches about 60% on unseen conditions; deliberately varied phrasing about 20%.
 3. "Exactly one reading" plus "every word classified" is not sufficient for safety. Wherever the assembler commits to one connection between pieces without generating the rival, it produces a wrong unique reading.
 

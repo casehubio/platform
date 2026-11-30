@@ -1,5 +1,7 @@
 # Experiments, round 9: one-clause trees compiled to subscription filters
 
+> **Later rounds.** Two assumptions here were fixed by the sub-project 1 spec (§6): `between` includes both bounds; the sum of no things is zero. Neither is yet written into schema v2.1 (schema-changes list in `README.md`).
+
 Throwaway. A typed tree of one clause about one root thing is compiled mechanically to a filter expression and evaluated by the real `SubscriptionEngine`. The setup is a real `InMemoryDataSourceRegistry`, the real MVEL and JQ engines, and `publish()` of hand-built event objects. Each clause is checked against fixtures on both sides of every limit.
 
 ## Result

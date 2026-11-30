@@ -1,5 +1,9 @@
 # Experiments, round 6 — compound sentences, names, pronouns; "no ambiguity" as the rule
 
+> **Later rounds.** Both remaining wrong accepts are still open; contradictory values would be caught by the consistency check specified after round 11 (D26, not built).
+> From the "Not done" list: facts about named things failed in round 9 for want of a form stating a name's type, added experimentally in round 11; names in object position produced wrong accepts in rounds 10 and 11 (`exp3/assembler/eval/judgement-r10.md`, `exp3/round11/eval/judgement-r11.md`).
+> The generator gaps listed as silent risks became the central safety finding of rounds 8–11: every wrong accept found was a unique reading (`research-report.md` §8.1).
+
 Throwaway. 104 probes with expectations written first, as a rewrite layer over the round 5 layer (expand an item to canonical flat lines, re-ask the checker). Code: platform …/svo/experiment1015f/ (1,426 lines). Probes: exp3/probes-compound.md.
 
 Three resolvers compared:

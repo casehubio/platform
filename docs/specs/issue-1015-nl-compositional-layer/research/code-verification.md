@@ -1,5 +1,8 @@
 # Code verification — assumptions checked against platform and ras
 
+> **Later rounds.** Round 4 measured the reuse assumptions: the regex tier, scores and threshold, `CollisionDetector`, traces (`traceAll` agreed with the nearest-form diagnostic in 8–9 of 12) and `VariableConstraint` are bypassed on the rule path; what is reused is the template model, pattern syntax, compile step, index and tokeniser (`experiments-round4.md`).
+> Automatic admission of learned variations was found unsafe in round 8; only exact-statement entries are admitted automatically (D11).
+
 Status: subagent read of source files (IntelliJ index unavailable for slot clones; no exhaustive search). "Not found" results come from directory listings.
 
 ## Confirmed reusable

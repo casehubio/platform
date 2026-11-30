@@ -1,5 +1,8 @@
 # Issue drafts — filed 2026-11-29
 
+> **Later rounds.** Historical: the text of two issues as filed (casehubio/platform#1018, casehubio/qhorus#549).
+> Later rounds found complete matching and critical-word guards necessary and not sufficient: every wrong accept in rounds 8–11 was a unique reading, which needs independent checks on the result (D26; `research-report.md` §8).
+
 - Draft 1 filed as casehubio/platform#1018
 - Draft 2 filed as casehubio/qhorus#549
 

@@ -1,5 +1,9 @@
 # Experiments, round 5 — morphology, pronouns and built-in flexibility
 
+> **Later rounds.** The recommendation that pronouns stay rejected was reversed in round 6: pronouns and names are resolved by generate-and-test within an item (D22).
+> The guards on the typed-constituent fallback (§D) have not been re-run on their own (D21, provisional). Since round 11, readings from any layer above the canonical checker are subject to independent checks on the result (conservation and construction rules, D26); the fallback has not been measured under them.
+> Stacked contradictory state words (`overdue paid`) are still accepted; the consistency check meant to catch them is specified, not built (D26).
+
 Throwaway. 242 probes over five models plus regression inputs, on the round 4 checker (real matcher). The flexibility layer rewrites a rejected line to a canonical line and re-asks the checker; it never matches a clause itself. Paraphrase acceptance numbers come from probes written by the experimenting agent. Code: platform …/svo/experiment1015e/. Probes: exp3/probes-morphology.md.
 
 ## A/B. Current behaviour and minimal fixes

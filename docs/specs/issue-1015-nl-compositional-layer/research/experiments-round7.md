@@ -1,5 +1,7 @@
 # Experiments, round 7 — language models as validators and normalisers
 
+> **Later rounds.** Three of the schema gaps in consequence 4 have since been settled: `between` includes both bounds (sub-project 1 spec §6); a reference on the same line binds to the thing introduced on that line (round 9 CTX, D7); a form for stating facts is listed as a pending schema change (`decisions.md` Open items). None is yet written into schema v2.1; see the schema-changes list in `README.md`.
+
 150 items of free-English rule prose (exp3/validation/set.md) with an answer key written beforehand (key.md): 55 ambiguous, 80 clear (49 needing normalising, 16 clear only because the data model settles them, 15 controls), 15 clear but not expressible. Three models of different sizes each acted alone: verdict AMBIGUOUS with readings, CLEAR with a canonical rewrite, or NOT-EXPRESSIBLE. An independent judge scored them (judgement.md) and ran all 223 CLEAR outputs through the deterministic checker. One run per model; constructed probes, not real author prose.
 
 ## Results (key as written)

@@ -678,6 +678,8 @@ class PlaybookRunnerCoreTest {
         assertThat(stepNode.name()).isEqualTo("approval-step");
         assertThat(stepNode.type()).isEqualTo("await");
         assertThat(stepNode.outcome()).isEqualTo(StepOutcome.EXECUTED);
+        assertThat(result.captures()).containsKey("approval");
+        assertThat(result.captures().get("approval")).containsEntry("approved", "true").containsEntry("approver", "agent-1");
     }
 
     @Test
@@ -704,5 +706,37 @@ class PlaybookRunnerCoreTest {
 
         assertThat(result.success()).isFalse();
         assertThat(result.error()).contains("WaitProvider");
+    }
+
+    @Test
+    void awaitInterventionTimedOutFails() {
+        io.casehub.yaml.step.runner.WaitProvider provider = request ->
+                                                                    new io.casehub.yaml.step.runner.WaitResult.TimedOut(request.name());
+
+        var runner = new PlaybookRunnerCore(pluginRegistry, serviceRegistry,
+                                            PLAYBOOK_ROOT, null, null,
+                                            java.util.List.of(), null, null, provider);
+        var result = runner.run(PLAYBOOK_ROOT.resolve("await-intervention.yaml"),
+                                PlaybookRunConfig.defaults());
+
+        assertThat(result.success()).isFalse();
+        assertThat(result.error()).contains("timed out");
+    }
+
+    @Test
+    void awaitInterventionProviderExceptionFails() {
+        io.casehub.yaml.step.runner.WaitProvider provider = request -> {
+            throw new RuntimeException("connection refused");
+        };
+
+        var runner = new PlaybookRunnerCore(pluginRegistry, serviceRegistry,
+                                            PLAYBOOK_ROOT, null, null,
+                                            java.util.List.of(), null, null, provider);
+        var result = runner.run(PLAYBOOK_ROOT.resolve("await-intervention.yaml"),
+                                PlaybookRunConfig.defaults());
+
+        assertThat(result.success()).isFalse();
+        assertThat(result.error()).contains("provider failed");
+        assertThat(result.error()).contains("connection refused");
     }
 }

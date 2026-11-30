@@ -854,7 +854,12 @@ public final class StructuralStepEvaluator {
             timeout = io.casehub.yaml.core.orchestration.DurationParser.parse(String.valueOf(timeoutVal));
         }
         var request = new io.casehub.yaml.step.runner.WaitRequest(await.interventionName(), resolvedDescription, resolvedContext, timeout);
-        io.casehub.yaml.step.runner.WaitResult result = waitProvider.await(request);
+        io.casehub.yaml.step.runner.WaitResult result;
+        try {
+            result = waitProvider.await(request);
+        } catch (RuntimeException e) {
+            return Result.failed("Intervention '" + await.interventionName() + "' provider failed: " + e.getMessage(), "provider-error");
+        }
         return switch (result) {
             case io.casehub.yaml.step.runner.WaitResult.Completed c -> Result.of(c.payload());
             case io.casehub.yaml.step.runner.WaitResult.TimedOut t -> Result.failed("Intervention '" + t.name() + "' timed out", "timeout");

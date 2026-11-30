@@ -21,7 +21,7 @@ class AwaitCompiler implements StepCompiler {
             taskName = "barrier_" + barrierName + "_" + ctx.stepIndex();
         } else if (config.containsKey("intervention")) {
             String interventionName = String.valueOf(config.get("intervention"));
-            taskName = "await_intervention_" + interventionName;
+            taskName = "await_intervention_" + interventionName + "_" + ctx.stepIndex();
         } else {
             ctx.addDiagnostic(CompilationDiagnostic.Severity.ERROR,
                     "await requires 'signal', 'barrier', or 'intervention' key");

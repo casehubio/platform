@@ -8,7 +8,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -69,6 +68,15 @@ public abstract class AbstractStaticCredentialStoreTest {
     }
 
     @Test
+    void findAllIsolatesByTenant() {
+        store.store(record("actor1", "tenant1", "google-maps", "key1"));
+        store.store(record("actor1", "tenant2", "google-maps", "key2"));
+
+        var results = store.findAll("actor1", "tenant1");
+        assertEquals(1, results.size());
+    }
+
+    @Test
     void deleteRemovesRecord() {
         store.store(record("actor1", "tenant1", "slack", "token"));
 
@@ -126,7 +134,7 @@ public abstract class AbstractStaticCredentialStoreTest {
     }
 
     @Test
-    void rotateMovesOldToGracePeriod() {
+    void findAfterRotateReturnsNewActive() {
         store.store(record("actor1", "tenant1", "google-maps", "old-key"));
         store.rotate("actor1", "google-maps", "tenant1", "new-key");
 

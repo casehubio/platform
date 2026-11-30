@@ -50,6 +50,8 @@ final class TreeFacts {
     final Map<String, String> varName = new LinkedHashMap<>();
     final Map<String, Set<String>> varValues = new LinkedHashMap<>();
     final List<String> problems = new ArrayList<>();
+    /** clauses `count(...) >= 1` (existence of a counted thing). */
+    int exists1;
 
     private TreeFacts(M m, String norm) { this.m = m; this.norm = norm; }
 
@@ -195,8 +197,9 @@ final class TreeFacts {
         List<Node> a = x.args;
         if (CMPF.contains(f) && a.size() == 2) {
             cmps.add(new Cmp(f, List.of(a.get(0).raw, a.get(1).raw)));
-            if (a.get(0).count) {
-                if (f.equals("ge") && "1".equals(a.get(1).lit)) { lits.remove("1"); soft.add("EXISTS"); }
+            if (a.get(0).count && a.get(1).lit != null) {
+                // `count >= 1` is existence (`has had an X in the last 30 days`, `has at least one X`, `the number of X is not 0`): optional on the text side
+                if (f.equals("ge") && "1".equals(a.get(1).lit)) { lits.remove("1"); soft.add("EXISTS"); exists1++; }
                 else {
                     toks.add(f.equals("gt") || f.equals("ge") ? "CUP" : "CDOWN");
                     if (a.get(1).lit != null) countLits.add(a.get(1).lit);
@@ -214,6 +217,7 @@ final class TreeFacts {
                 if (ne) toks.add("NE");
                 Node l = a.get(0), r = a.get(1);
                 if (r.enumv != null) {
+                    soft.add("EQ");
                     values.add(new String[] {l.owner, l.prop, r.enumv});
                     if (l.var != null && l.depth == 1 && !ne) varValues.computeIfAbsent(l.var, k -> new LinkedHashSet<>()).add(r.enumv);
                 } else if (r.quoted != null && l.prop != null && l.owner != null && l.prop.equals(m.naming.get(l.owner))) {
@@ -231,7 +235,7 @@ final class TreeFacts {
             case "more_than_away" -> { toks.add("GT"); toks.add("AWAY"); }
             case "within_after" -> { toks.add("WITHIN"); toks.add("AFTER"); }
             case "within_before" -> { toks.add("WITHIN"); toks.add("BEFORE"); }
-            case "none" -> { toks.add("NEG"); soft.add("COUNT"); }
+            case "none" -> { toks.add("NEG"); soft.add("COUNT"); soft.add("EQ"); }
             case "becomes" -> toks.add("BECOMES");
             case "rises_above" -> toks.add("RISE");
             case "drops_below" -> toks.add("DROP");
@@ -284,7 +288,7 @@ final class TreeFacts {
             char c = s.charAt(i);
             if (c == '$' && i + 1 < s.length() && Character.isDigit(s.charAt(i + 1))) {
                 int j = i + 1;
-                while (j < s.length() && (Character.isDigit(s.charAt(j)) || s.charAt(j) == '.' || s.charAt(j) == ',')) j++;
+                while (j < s.length() && (Character.isDigit(s.charAt(j)) || (s.charAt(j) == '.' && j + 1 < s.length() && Character.isDigit(s.charAt(j + 1))))) j++;
                 n.lit = Cons.normMoney(s.substring(i, j));
                 lits.add(n.lit);
                 i = j;
@@ -305,8 +309,8 @@ final class TreeFacts {
             if (c == '"') { int j = s.indexOf('"', i + 1); n.quoted = s.substring(i + 1, j); lits.add("\"" + n.quoted + "\""); i = j + 1; return n; }
             if (Character.isDigit(c) || (c == '-' && i + 1 < s.length() && Character.isDigit(s.charAt(i + 1)))) {
                 int j = i + 1;
-                while (j < s.length() && (Character.isDigit(s.charAt(j)) || s.charAt(j) == '.' || s.charAt(j) == ',')) j++;
-                String num = s.substring(i, j).replace(",", "");
+                while (j < s.length() && (Character.isDigit(s.charAt(j)) || (s.charAt(j) == '.' && j + 1 < s.length() && Character.isDigit(s.charAt(j + 1))) || s.charAt(j) == '%')) j++;
+                String num = s.substring(i, j);
                 i = j;
                 if (i < s.length() && s.charAt(i) == ' ') {
                     int k = i + 1, e = k;

@@ -98,13 +98,90 @@ final class Guard {
                     if (a.k() == K.GLUE && VERB_GLUE.contains(low)) verb = true;
                     if (a.k() == K.CHG || a.k() == K.HASHAD || a.k() == K.OCCURS || a.k() == K.EVENT) verb = true;
                     if (a.k() == K.CMP && List.of("exceeds", "exceed", "equals", "differs from", "equals or exceeds").contains(low)) verb = true;
-                    if (a.k() == K.NOUN && Asm.relOnly(a) && verbForm(low)) verb = true;
                     if (a.k() == K.NEG && low.equals("n't")) verb = true;
+                    // an alias phrase that is a verb (`works for`, `costs`, `is worth`, `starts`), not a noun of the model
+                    if ((a.k() == K.NOUN || a.k() == K.PROP || a.k() == K.CMPPROP || a.k() == K.VALUE) && !modelNoun(m, lx, low) && verbForm(low)) verb = true;
+                    if ((a.k() == K.PROP || a.k() == K.CMPPROP || a.k() == K.NOUN || a.k() == K.VALUE) && List.of(low.split(" ")).stream().anyMatch(VERB_GLUE::contains)) verb = true;
                 }
             }
             if (!verb) return "3.1 a part without a verb";
         }
+        // 2.2 a modifier after two coordinated noun phrases (`an invoice and a payment over $1,000`, `... of $500`, `... with ...`) may
+        // attach to the last one or to both; the earlier layers generate one of them, so the statement is rejected
+        String coord = coordinatedModifier(items);
+        if (coord != null) return coord;
+        // 3.1 a coordinated part without a verb of its own after a negated part (`is not overdue and paid`): its verb is not stated
+        // (`is paid` or `is not paid`)
+        List<Atom> first = new ArrayList<>();
+        for (Item it : items) first.add(it.alts().get(0));
+        boolean negPart = false;
+        for (int i = 0; i < items.size(); i++) {
+            String s = items.get(i).surface().toLowerCase();
+            Atom a = first.get(i);
+            if (List.of(".", ";", "!", "|").contains(s)) { negPart = false; continue; }
+            if (a.k() == K.NEG) negPart = true;
+            if (negPart && (s.equals("and") || s.equals(",")) && i + 1 < items.size()) {
+                int j = i + 1;
+                Atom b = first.get(j);
+                boolean verbless = b.k() == K.VALUE || (b.k() == K.NEG && j + 1 < items.size() && first.get(j + 1).k() == K.VALUE);
+                if (verbless && !(j + 1 < items.size() && (first.get(j + 1).k() == K.NOUN))) return "3.1 a part without its own verb after a negated part (`" + items.get(j).surface() + "`)";
+                negPart = false;
+            }
+        }
         return null;
+    }
+
+    private static boolean art(String s) { return List.of("a", "an", "the", "some").contains(s); }
+
+    /**
+     * Section 2.2 for the layers that generate one attachment only: (i) `<noun> and [a] [state words] <noun>` followed by a
+     * comparison, `of <amount>` or a modifier marker: the modifier may attach to the last noun or to both; (ii) `<object noun>
+     * with <property ...> and [a] <property>`: the coordinated property may continue the with-phrase or be a second object.
+     */
+    private static String coordinatedModifier(List<Item> items) {
+        int n = items.size();
+        List<Atom> f = new ArrayList<>();
+        for (Item it : items) f.add(it.alts().get(0));
+        for (int i = 0; i + 2 < n; i++) {
+            if (f.get(i).k() != K.NOUN || !items.get(i + 1).surface().equalsIgnoreCase("and")) continue;
+            int j = i + 2;
+            while (j < n && art(items.get(j).surface().toLowerCase())) j++;
+            while (j < n && f.get(j).k() == K.VALUE) j++;
+            if (j >= n || f.get(j).k() != K.NOUN) continue;
+            int k = j + 1;
+            if (k >= n) continue;
+            String s = items.get(k).surface().toLowerCase();
+            Atom b = f.get(k);
+            boolean mod = (b.k() == K.CMP && !b.postfix()) || MODMARKS.contains(s) || (s.equals("of") && k + 1 < n && f.get(k + 1).k() == K.LIT);
+            if (mod) return "2.2 a modifier after two coordinated noun phrases (`" + items.get(i).surface() + " and ... " + items.get(j).surface() + " " + items.get(k).surface() + "`): the last or both";
+        }
+        for (int i = 1; i + 1 < n; i++) {
+            if (!items.get(i).surface().equalsIgnoreCase("with") || f.get(i - 1).k() != K.NOUN) continue;
+            // the noun before `with` is an object (`has a dog with ...`), not the subject
+            boolean object = false;
+            for (int q = i - 2; q >= 0 && q >= i - 4; q--) { String s = items.get(q).surface().toLowerCase(); if (s.equals("has") || s.equals("have")) object = true; if (f.get(q).k() == K.NOUN) break; }
+            if (!object) continue;
+            for (int k = i + 1; k + 1 < n; k++) {
+                String s = items.get(k).surface().toLowerCase();
+                if (List.of(".", ";", "!", "|").contains(s)) break;
+                if (!s.equals("and")) continue;
+                int j = k + 1;
+                while (j < n && art(items.get(j).surface().toLowerCase())) j++;
+                if (j < n && f.get(j).k() == K.PROP) return "2.2 `with ... and " + items.get(j).surface() + "`: a property of the with-noun or of the subject";
+                break;
+            }
+        }
+        return null;
+    }
+
+    static final Set<String> MODMARKS = Set.of("with", "whose", "that", "which", "who");
+
+    /** a phrase that is a type word, a property phrase or a plural of one in the model (not an alias). */
+    private static boolean modelNoun(M m, Lx lx, String phrase) {
+        if (m.typeWords.containsKey(phrase) || m.typePlurals.containsKey(phrase)) return true;
+        for (var ps : m.props.values()) for (String p : ps.keySet()) if (p.equals(phrase)) return true;
+        for (List<String> vs : m.enums.values()) if (vs.contains(phrase)) return true;
+        return false;
     }
 
     private static boolean isName(Item it) {
@@ -150,7 +227,13 @@ final class Guard {
                 if (j < items.size() && List.of("a", "an", "the", "one").contains(items.get(j).surface().toLowerCase())) j++;
             }
             if (!poss) continue;
+            // `has a kind dog`: a property word directly before the kind word
+            if (j + 1 < items.size() && first.get(j).k() == K.PROP && first.get(j + 1).k() == K.VALUE) j++;
             for (int q = j; q < items.size() && q <= j + 3; q++) {
+                // only the state words directly after the possessive (`Mark's black dog`); a property word (`Lucy's eye colour`,
+                // `has red hair`) or anything else (`Leo's is red`) ends the search
+                if (first.get(q).k() != K.VALUE) break;
+                if (q + 1 < items.size() && first.get(q + 1).k() == K.PROP) break;
                 for (Atom v : items.get(q).alts()) {
                     if (v.k() != K.VALUE) continue;
                     String vn = valueNoun(v);

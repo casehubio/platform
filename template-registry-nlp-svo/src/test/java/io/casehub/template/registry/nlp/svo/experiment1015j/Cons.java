@@ -116,13 +116,12 @@ final class Cons {
         // ---- literals and names
         List<String> tl = new ArrayList<>();
         Set<String> tnames = new LinkedHashSet<>(), tquoted = new LinkedHashSet<>();
-        int zeros = 0;
         for (W w : ws) {
             if (w.a().k() != K.LIT) continue;
             String lk = w.a().lk(), lv = w.a().lv();
             switch (lk) {
                 case "money" -> tl.add(normMoney(lv));
-                case "num" -> { String v = normNum(lv); if (v.equals("0")) zeros++; else tl.add(v); }
+                case "num" -> tl.add(normNum(lv));
                 case "pct" -> tl.add(lv);
                 case "dur" -> { String[] p = lv.split(" "); tl.add(normDur(p[0], p[1])); }
                 case "text" -> { tl.add(lv); tquoted.add(lv.replace("\"", "")); }
@@ -141,8 +140,6 @@ final class Cons {
         // a quoted text may be the name it states (`company "Globex"`)
         Set<String> treeNames = new LinkedHashSet<>(tf.names);
         for (String q : tquoted) if (treeNames.contains(q)) { treeNames.remove(q); tl.remove("\"" + q + "\""); }
-        for (String v : tl) missing.add("literal " + v);
-        for (String v : rl) surplus.add("literal " + v);
         for (String n : tnames) if (!treeNames.remove(n)) missing.add("name " + n);
         for (String n : treeNames) surplus.add("name " + n);
         // ---- logical items
@@ -150,8 +147,20 @@ final class Cons {
         List<String> left = new ArrayList<>(hard);
         for (String h : new ArrayList<>(left)) if (tt.remove(h)) left.remove(h);
         for (String h : new ArrayList<>(left)) for (String t : new ArrayList<>(tt)) if (compat(h, t)) { tt.remove(t); left.remove(h); break; }
-        // `the number of X is 0` = `none`: a text zero accounts for a tree negation of a count
-        for (int z = 0; z < zeros; z++) if (!tt.remove("NEG")) missing.add("literal 0");
+        // counts are integers: `the number of X is 0` = `none` (a text 0 accounts for a tree negation of a count);
+        // `count < 1` = `none`; `count >= 1` = `is not 0` = `is more than 0` = `at least 1` = existence, which needs no literal
+        // in the text (`has had an X in the last 30 days`)
+        int exists = tf.exists1;
+        while (tl.contains("0")) {
+            tl.remove("0");
+            if (tt.remove("NEG")) continue;
+            if (exists > 0) { exists--; if (!left.remove("NE")) left.remove("GT"); continue; }
+            missing.add("literal 0");
+        }
+        if (left.contains("LT") && tl.contains("1") && tt.contains("NEG")) { left.remove("LT"); tl.remove("1"); tt.remove("NEG"); }
+        while (exists > 0 && left.contains("GE") && tl.contains("1")) { left.remove("GE"); tl.remove("1"); exists--; }
+        for (String v : tl) missing.add("literal " + v);
+        for (String v : rl) surplus.add("literal " + v);
         for (String h : left) missing.add(name(h));
         for (String t : tt) surplus.add(name(t));
         if (soft.contains("COUNT") && !tf.soft.contains("COUNT")) missing.add("`number of` (no count in the tree)");
@@ -159,6 +168,7 @@ final class Cons {
         if (soft.contains("JUST") && !(tf.toks.contains("BECOMES") || tf.toks.contains("RISE") || tf.toks.contains("DROP"))) missing.add("`just` (no change in the tree)");
         if (soft.contains("EQ") && !(tf.soft.contains("EQ") || tf.soft.contains("EQPATH"))) missing.add("equality (no eq in the tree)");
         if (soft.contains("EQPATH") && !tf.soft.contains("EQPATH")) missing.add("`same` (no equality of two values in the tree)");
+        if (soft.contains("DISTINCT") && new LinkedHashSet<>(tf.varType.values()).size() == tf.varType.size()) missing.add("`another` / `other` (no second thing of a type in the tree)");
         // ---- model items present
         for (W w : ws) {
             Atom a = w.a();
@@ -232,10 +242,13 @@ final class Cons {
                     }
                     if (op.equals("never")) { hard.add("NEVER"); continue; }
                     int q = j + 1;
-                    if (q < ws.size() && ws.get(q).a().k() == K.QW && "any".equals(ws.get(q).a().op())) { used.add(q); q++; }
+                    boolean poss = w.pre().contains("has") || w.pre().contains("have");
+                    // `does not own any pets`: a relation word in verb position after the negation is possession
+                    if (q < ws.size() && ws.get(q).a().k() == K.NOUN && Asm.relOnly(ws.get(q).a()) && !ws.get(q).pre().contains("a") && !ws.get(q).pre().contains("the")) { poss = true; q++; }
+                    if (q < ws.size() && ws.get(q).a().k() == K.QW && "any".equals(ws.get(q).a().op())) { poss |= ws.get(q).pre().contains("has") || ws.get(q).pre().contains("have"); used.add(q); q++; }
                     if (q >= ws.size()) { hard.add("NOT?"); continue; }
                     W nx = ws.get(q);
-                    boolean poss = w.pre().contains("has") || w.pre().contains("have") || nx.pre().contains("has") || nx.pre().contains("have");
+                    poss |= nx.pre().contains("has") || nx.pre().contains("have");
                     switch (nx.a().k()) {
                         case CMP -> { String c = COMPLEMENT.get(nx.a().op()); used.add(q); if (c == null) hard.add("NOT?"); else if (!c.equals("EQ")) hard.add(c); else soft.add("EQ"); }
                         case BETWEEN -> hard.add("NOTBETWEEN");
@@ -262,7 +275,12 @@ final class Cons {
                     }
                 }
                 case QW -> {
+                    // `one of X's Ys`; `any` after a negation (`doesn't own any pets`); `both` beside a coordination (`X and Y are both
+                    // active` = `X and Y are active`); `another` / `other` need two things of one type in the tree
                     if ("oneof".equals(op)) soft.add("ONEOF");
+                    else if ("any".equals(op) && negBefore(ws, j)) { }
+                    else if ("both".equals(op)) soft.add("BOTH");
+                    else if ("another".equals(op) || "other".equals(op)) soft.add("DISTINCT");
                     else hard.add("QW:" + op);
                 }
                 case CONN -> {
@@ -292,6 +310,11 @@ final class Cons {
                 default -> { }
             }
         }
+    }
+
+    private static boolean negBefore(List<W> ws, int j) {
+        for (int q = 0; q < j; q++) if (ws.get(q).a().k() == K.NEG) return true;
+        return false;
     }
 
     private static boolean negValue(Atom a) { for (Tgt t : a.t()) if (t.neg()) return true; return false; }
@@ -372,6 +395,14 @@ final class Cons {
         if (owner == null) return false;
         if (phrase.equals(m.naming.get(owner)) && !tf.names.isEmpty()) return true;
         if (pk == null) return false;
+        // the single property a value belongs to: an amount of money said of a thing with exactly one money property (`an invoice over $500`)
+        if (pk[0].equals("MONEY")) {
+            boolean money = false;
+            for (W w : ws) if (w.a().k() == K.LIT && "money".equals(w.a().lk())) money = true;
+            int n = 0;
+            for (String[] p : m.props.get(owner).values()) if (p[0].equals("MONEY")) n++;
+            if (money && n == 1) return true;
+        }
         // the only date of a thing, in a time comparison / window / selection (schema: a thing with one date stands for it)
         if (pk[0].equals("DATE") && dateCmp) {
             int dates = 0;
@@ -416,22 +447,45 @@ final class Cons {
 
     /** every declared thing of the tree is a distinct mention of the text (a name counts once however often it is repeated). */
     private void thingCount(List<W> ws, Set<String> tnames) {
-        List<List<String>> mentions = new ArrayList<>();
+        List<List<String>> mentions = new ArrayList<>(), negMentions = new ArrayList<>();
         Set<String> namesSeen = new LinkedHashSet<>();
-        for (W w : ws) {
+        boolean negated = false;
+        for (int wi = 0; wi < ws.size(); wi++) {
+            W w = ws.get(wi);
+            // a thing named inside a negation (`no overdue invoice`, `without payments`, `does not have any pets`) is not a thing of
+            // the reading: it cannot account for a thing the tree introduces outside the negation
+            Atom a = w.a();
+            if (a.k() == K.NEG && List.of("no", "without", "none").contains(a.op())) { negated = true; continue; }
+            if (a.k() == K.NEG && (w.pre().contains("does") || w.pre().contains("do") || w.pre().contains("has") || w.pre().contains("have"))) { negated = true; continue; }
+            if (negated) {
+                boolean nounNext = wi + 1 < ws.size() && (ws.get(wi + 1).a().k() == K.NOUN || ws.get(wi + 1).a().k() == K.VALUE);
+                boolean thing = (a.k() == K.NOUN && !(Asm.relOnly(a) && !typeWord(w.surface()) && w.pre().isEmpty())) || (a.k() == K.VALUE && valueNounType(a) != null && !nounNext);
+                // `none of the customer's invoices`: the possessor is not negated, the possessed things are
+                if (thing && wi + 1 < ws.size() && ws.get(wi + 1).pre().contains("'s")) { List<String> t = mentionTypes(w, tnames); if (!t.isEmpty()) mentions.add(t); continue; }
+                if (thing) { negated = false; negMentions.add(mentionTypes(w, tnames)); continue; }   // the negated thing itself
+                if (a.k() == K.VALUE || a.k() == K.QW || a.k() == K.NOUN) continue;                  // `overdue`, `any`, `own` before it
+                negated = false;
+            }
             if (w.a().k() == K.LIT && ("name".equals(w.a().lk()) || "text".equals(w.a().lk())) && !namesSeen.add(w.surface())) continue;
             List<String> t = mentionTypes(w, tnames);
             if (!t.isEmpty()) mentions.add(t);
         }
-        List<String> things = new ArrayList<>(tf.varType.values());
-        int[] match = new int[mentions.size()];
-        java.util.Arrays.fill(match, -1);
-        int matched = 0;
-        for (int i = 0; i < things.size(); i++) if (augment(i, things, mentions, match, new boolean[mentions.size()])) matched++;
-        if (matched < things.size()) {
-            Map<String, Integer> c = new LinkedHashMap<>();
-            for (String t : things) c.merge(t, 1, Integer::sum);
-            surplus.add("things " + c + " for " + mentions.size() + " mentions");
+        // things declared outside a negation: each a distinct positive mention; inside a negation: each a distinct mention of any kind
+        List<String> top = new ArrayList<>(), inner = new ArrayList<>();
+        for (var e : tf.varType.entrySet()) (tf.topVars.contains(e.getKey()) ? top : inner).add(e.getValue());
+        List<List<String>> all = new ArrayList<>(mentions);
+        all.addAll(negMentions);
+        for (List<String> things : List.of(top, inner)) {
+            List<List<String>> ms = things == top ? mentions : all;
+            int[] match = new int[ms.size()];
+            java.util.Arrays.fill(match, -1);
+            int matched = 0;
+            for (int i = 0; i < things.size(); i++) if (augment(i, things, ms, match, new boolean[ms.size()])) matched++;
+            if (matched < things.size()) {
+                Map<String, Integer> c = new LinkedHashMap<>();
+                for (String t : things) c.merge(t, 1, Integer::sum);
+                surplus.add((things == top ? "things " : "things inside a negation ") + c + " for " + ms.size() + " mentions");
+            }
         }
     }
 

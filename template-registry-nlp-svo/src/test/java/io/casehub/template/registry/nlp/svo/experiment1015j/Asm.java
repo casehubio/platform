@@ -573,7 +573,8 @@ final class Asm {
                     if (fix && x.k() == K.VALUE && x.pre().contains("'s")) {
                         int j = i;
                         while (j + 1 < n && as.get(j + 1).k() == K.VALUE && as.get(j + 1).pre().isEmpty()) j++;
-                        if (valueNounType(as.get(j).a()) != null) {
+                        boolean nounNext = j + 1 < n && as.get(j + 1).k() == K.NOUN && as.get(j + 1).pre().isEmpty();   // `the customer's overdue invoices`
+                        if (!nounNext && valueNounType(as.get(j).a()) != null) {
                             T np = new T(); np.tk = TK.NP; np.firstPre = new ArrayList<>(x.pre());
                             det(np, x.pre());
                             for (int q = i; q < j; q++) np.mods.add(as.get(q));
@@ -1036,9 +1037,10 @@ final class Asm {
     }
 
     /** what a pronoun can stand for: every thing mentioned before it in the statement (not a counted collection). */
-    private static List<Integer> pronounCands(St s) {
+    private List<Integer> pronounCands(St s) {
         List<Integer> out = new ArrayList<>();
-        for (Th t : s.th) if (t.mode != COLL) out.add(t.id);
+        // FIX 2.5: a thing inside a negation (`has no overdue invoice and its total ...`) is not there to be referred back to
+        for (Th t : s.th) if (t.mode != COLL && !(fix && (s.negThing(t) || t.block >= 0))) out.add(t.id);
         return out;
     }
 

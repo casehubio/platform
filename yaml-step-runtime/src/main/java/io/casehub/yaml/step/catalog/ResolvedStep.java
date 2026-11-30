@@ -20,6 +20,7 @@ public sealed interface ResolvedStep permits
                                      ResolvedStep.ControlStep,
                                      ResolvedStep.RaceStep,
                                      ResolvedStep.FusedPipelineStep,
+                                     ResolvedStep.AwaitStep,
                                      ResolvedStep.ErrorStep {
 
     Map<String, Object> decorators();
@@ -357,6 +358,23 @@ public sealed interface ResolvedStep permits
         public FusedPipelineStep {
             stages     = List.copyOf(stages);
             decorators = Map.copyOf(decorators);
+        }
+    }
+
+
+    record AwaitStep(String name, String interventionName, String description,
+                     Map<String, Object> context,
+                     Map<String, Object> decorators,
+                     List<Annotation> annotations) implements ResolvedStep {
+        public AwaitStep {
+            context     = context != null ? Map.copyOf(context) : Map.of();
+            decorators  = Map.copyOf(decorators);
+            annotations = annotations != null ? List.copyOf(annotations) : List.of();
+        }
+
+        public AwaitStep(String name, String interventionName, String description,
+                         Map<String, Object> context, Map<String, Object> decorators) {
+            this(name, interventionName, description, context, decorators, List.of());
         }
     }
 

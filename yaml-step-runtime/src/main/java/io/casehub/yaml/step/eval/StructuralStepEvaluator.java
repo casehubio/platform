@@ -214,6 +214,7 @@ public final class StructuralStepEvaluator {
             case ResolvedStep.RaceStep r -> evaluateRace(r, ctx, runner);
             case ResolvedStep.PluginStep ps -> runner.run(ps, ctx.resolver());
             case ResolvedStep.InvokeStep is -> runner.run(is, ctx.resolver());
+            case ResolvedStep.AwaitStep a -> evaluateAwait(a, ctx);
             case ResolvedStep.FusedPipelineStep fps -> evaluateFusedPipeline(fps, ctx, runner);
             case ResolvedStep.ErrorStep es -> new Result.Failure("Unresolvable step: " + es.error().summary());
         };
@@ -824,6 +825,11 @@ public final class StructuralStepEvaluator {
         }
         return Result.of(Map.of());
     }
+
+    private Result evaluateAwait(ResolvedStep.AwaitStep await, StepContext ctx) {
+        return new Result.Failure("Intervention '" + await.interventionName() + "' requires a WaitProvider but none is configured");
+    }
+
 
     @SuppressWarnings("unchecked")
     private Result evaluateRace(ResolvedStep.RaceStep race, StepContext ctx, StepRunner runner) {

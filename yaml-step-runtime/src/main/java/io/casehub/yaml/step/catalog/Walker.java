@@ -151,6 +151,7 @@ public final class Walker {
             case ResolvedStep.QuorumStep s -> new ResolvedStep.QuorumStep(s.name(), s.required(), s.ofSteps(), s.timeout(), s.decorators(), anns);
             case ResolvedStep.ControlStep s -> new ResolvedStep.ControlStep(s.name(), s.target(), s.activate(), s.decorators(), anns);
             case ResolvedStep.RaceStep s -> new ResolvedStep.RaceStep(s.name(), s.branches(), s.decorators(), anns);
+            case ResolvedStep.AwaitStep s -> new ResolvedStep.AwaitStep(s.name(), s.interventionName(), s.description(), s.context(), s.decorators(), anns);
             case ResolvedStep.FusedPipelineStep s -> s;
             case ResolvedStep.ErrorStep s -> s;
         };
@@ -205,6 +206,7 @@ public final class Walker {
             case ResolvedStep.QuorumStep s -> new ResolvedStep.QuorumStep(s.name(), s.required(), s.ofSteps(), s.timeout(), decorators);
             case ResolvedStep.ControlStep s -> new ResolvedStep.ControlStep(s.name(), s.target(), s.activate(), decorators);
             case ResolvedStep.RaceStep s -> new ResolvedStep.RaceStep(s.name(), s.branches(), decorators);
+            case ResolvedStep.AwaitStep s -> new ResolvedStep.AwaitStep(s.name(), s.interventionName(), s.description(), s.context(), decorators);
             case ResolvedStep.FusedPipelineStep s -> s;
             case ResolvedStep.ErrorStep s -> s;
         };

@@ -138,6 +138,22 @@ class InlineSchemaBuilderTest {
         assertThat(schema.get("type")).isEqualTo("integer");
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void recordSchemaIncludesRequiredArray() {
+        var schema = InlineSchemaBuilder.typeToSchema(Tag.class);
+        assertThat(schema.get("required")).isEqualTo(List.of("label", "value"));
+    }
+
+    record MixedRecord(String name, java.util.Optional<String> nickname) {}
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void recordSchemaExcludesOptionalFromRequired() {
+        var schema = InlineSchemaBuilder.typeToSchema(MixedRecord.class);
+        assertThat(schema.get("required")).isEqualTo(List.of("name"));
+    }
+
 
     public static class TestHelper {
         public static void example(String msg, int count) {}

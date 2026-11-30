@@ -159,12 +159,22 @@ public final class InlineSchemaBuilder {
 
     private static Map<String, Object> recordToSchema(Class<?> recordClass) {
         Map<String, Object> properties = new LinkedHashMap<>();
+        List<String>        required   = new ArrayList<>();
         for (RecordComponent rc : recordClass.getRecordComponents()) {
             properties.put(rc.getName(), typeToSchema(rc.getGenericType()));
+            Type gType = rc.getGenericType();
+            boolean isOptional = gType instanceof ParameterizedType pt
+                                 && java.util.Optional.class.isAssignableFrom((Class<?>) pt.getRawType());
+            if (!isOptional) {
+                required.add(rc.getName());
+            }
         }
         Map<String, Object> schema = new LinkedHashMap<>();
         schema.put("type", "object");
         schema.put("properties", properties);
+        if (!required.isEmpty()) {
+            schema.put("required", required);
+        }
         return schema;
     }
 

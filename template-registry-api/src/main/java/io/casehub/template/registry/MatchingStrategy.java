@@ -37,17 +37,31 @@ public interface MatchingStrategy {
         return List.of();
     }
 
-    // ---- EXPERIMENT #1015 round 4 (additive): every complete match in a namespace, not the best score ----
+    // ── Complete-match query (used by the rule language, spec §5 step 3) ──
 
-    /** One (template, pattern, alignment): the pattern consumed all tokens; slot name -> captured tokens. */
+    /**
+     * One complete match: a (template, pattern, slot-alignment) triple where every
+     * input token is consumed. The slots map each variable name to its captured tokens.
+     */
     record CompleteMatch(PatternRef ref, Map<String, List<AnnotatedToken>> slots) {}
 
+    /**
+     * The result of a complete-match query: all matches found, the total alignment
+     * steps taken, and whether the step cap was reached.
+     */
     record CompleteMatches(List<CompleteMatch> matches, long steps, boolean capped) {}
 
     /**
-     * All (template, pattern, alignment) triples whose pattern consumes every input token. No candidate filter,
-     * no score, no threshold. surfaceLiterals = literals compare on surface form instead of lemma.
-     * Order: template name, pattern index, then alignment order of the matcher.
+     * Returns every (template, pattern, alignment) triple whose pattern consumes every
+     * input token. Unlike {@link #match}, there is no candidate filter, no score and
+     * no threshold — all complete alignments are returned.
+     *
+     * @param index              the pre-built index for this namespace
+     * @param inputTokens        the pre-tokenised input
+     * @param surfaceLiterals    true to compare literals on surface form (case-insensitive),
+     *                           false to compare on lemma
+     * @param maxStepsPerPattern the maximum number of alignment steps per pattern before giving up
+     * @return all complete matches, with step count and capped flag
      */
     default CompleteMatches matchAllComplete(Index index, List<AnnotatedToken> inputTokens,
                                              boolean surfaceLiterals, long maxStepsPerPattern) {

@@ -10,7 +10,9 @@ import io.casehub.yaml.plugin.api.Action;
 import io.casehub.yaml.plugin.api.Definition;
 import io.casehub.yaml.plugin.api.PluginRegistry;
 import io.casehub.yaml.plugin.api.Portability;
+import io.casehub.platform.api.handler.MatchingHandlerRegistry;
 import io.casehub.yaml.step.ActionExecutionEvent;
+import io.casehub.yaml.step.InvokeContext;
 import io.casehub.yaml.step.InvokeHandler;
 import io.casehub.yaml.step.ValidatingAction;
 
@@ -26,15 +28,23 @@ import java.util.function.Consumer;
 public class FilesystemYamlDefinitionSource {
 
     private final List<Path> definitionFiles;
-    private final List<InvokeHandler> handlers;
+    private final MatchingHandlerRegistry<InvokeContext, Action> handlerRegistry;
     private final Consumer<ActionExecutionEvent> eventSink;
 
     public FilesystemYamlDefinitionSource(List<Path> definitionFiles,
                                            List<InvokeHandler> handlers,
                                            Consumer<ActionExecutionEvent> eventSink) {
         this.definitionFiles = List.copyOf(definitionFiles);
-        this.handlers = List.copyOf(handlers);
+        this.handlerRegistry = buildRegistry(handlers);
         this.eventSink = eventSink;
+    }
+
+    private static MatchingHandlerRegistry<InvokeContext, Action> buildRegistry(List<InvokeHandler> handlers) {
+        MatchingHandlerRegistry<InvokeContext, Action> registry = new MatchingHandlerRegistry<>();
+        for (InvokeHandler h : handlers) {
+            registry.register(h, ctx -> h.supports(ctx.binding()));
+        }
+        return registry;
     }
 
     public void populate(PluginRegistry registry) {
@@ -76,7 +86,7 @@ public class FilesystemYamlDefinitionSource {
             Declaration decl = entry.getValue();
             InvokeBinding binding = decl.invoke();
 
-            Action action = resolveHandler(binding).create(decl, binding);
+            Action action = handlerRegistry.dispatch(new InvokeContext(decl, binding));
             Action validated = new ValidatingAction(decl, action, eventSink);
 
             Portability portability = decl.portability() != null
@@ -92,14 +102,5 @@ public class FilesystemYamlDefinitionSource {
         }
     }
 
-    private InvokeHandler resolveHandler(InvokeBinding binding) {
-        for (InvokeHandler handler : handlers) {
-            if (handler.supports(binding)) {
-                return handler;
-            }
-        }
-        throw new IllegalStateException(
-                "No InvokeHandler supports binding type: "
-                        + binding.getClass().getSimpleName());
-    }
+
 }

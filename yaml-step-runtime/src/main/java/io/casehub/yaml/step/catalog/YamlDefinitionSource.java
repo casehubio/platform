@@ -11,7 +11,9 @@ import io.casehub.yaml.plugin.api.Definition;
 import io.casehub.yaml.plugin.api.PluginRegistry;
 import io.casehub.yaml.plugin.api.Portability;
 import io.casehub.platform.simulation.SimulationRuntime;
+import io.casehub.platform.api.handler.MatchingHandlerRegistry;
 import io.casehub.yaml.step.ActionExecutionEvent;
+import io.casehub.yaml.step.InvokeContext;
 import io.casehub.yaml.step.InvokeHandler;
 import io.casehub.yaml.step.SimulatingAction;
 import io.casehub.yaml.step.ValidatingAction;
@@ -25,7 +27,7 @@ import java.util.function.Consumer;
 public class YamlDefinitionSource {
 
     private final List<String> definitionFiles;
-    private final List<InvokeHandler> handlers;
+    private final MatchingHandlerRegistry<InvokeContext, Action> handlerRegistry;
     private final Consumer<ActionExecutionEvent> eventSink;
     private final SimulationRuntime              simulationRuntime;
 
@@ -39,9 +41,17 @@ public class YamlDefinitionSource {
                                 Consumer<ActionExecutionEvent> eventSink,
                                 SimulationRuntime simulationRuntime) {
         this.definitionFiles   = definitionFiles;
-        this.handlers          = handlers;
+        this.handlerRegistry   = buildRegistry(handlers);
         this.eventSink         = eventSink;
         this.simulationRuntime = simulationRuntime;
+    }
+
+    private static MatchingHandlerRegistry<InvokeContext, Action> buildRegistry(List<InvokeHandler> handlers) {
+        MatchingHandlerRegistry<InvokeContext, Action> registry = new MatchingHandlerRegistry<>();
+        for (InvokeHandler h : handlers) {
+            registry.register(h, ctx -> h.supports(ctx.binding()));
+        }
+        return registry;
     }
 
 
@@ -90,7 +100,7 @@ public class YamlDefinitionSource {
             Declaration decl    = entry.getValue();
             InvokeBinding binding = decl.invoke();
 
-            Action action    = resolveHandler(binding).create(decl, binding);
+            Action action    = handlerRegistry.dispatch(new InvokeContext(decl, binding));
             if (simulationRuntime != null) {
                 action = new SimulatingAction(action, binding, simulationRuntime);
             }
@@ -109,13 +119,5 @@ public class YamlDefinitionSource {
         }
     }
 
-    private InvokeHandler resolveHandler(InvokeBinding binding) {
-        for (InvokeHandler handler : handlers) {
-            if (handler.supports(binding)) {
-                return handler;
-            }
-        }
-        throw new IllegalStateException(
-                "No InvokeHandler supports binding type: " + binding.getClass().getSimpleName());
-    }
+
 }

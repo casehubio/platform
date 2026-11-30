@@ -109,7 +109,7 @@ class ClauseCheckerTest {
 
             assertInstanceOf(ClauseResult.Accepted.class, result);
             var state = (Clause.State) ((ClauseResult.Accepted) result).tree();
-            assertEquals("overdue", state.value());
+            assertEquals("OVERDUE", state.value().constant());
             assertFalse(state.negated());
         }
 
@@ -121,7 +121,7 @@ class ClauseCheckerTest {
 
             assertInstanceOf(ClauseResult.Accepted.class, result);
             var state = (Clause.State) ((ClauseResult.Accepted) result).tree();
-            assertEquals("paid", state.value());
+            assertEquals("PAID", state.value().constant());
             assertTrue(state.negated());
         }
     }

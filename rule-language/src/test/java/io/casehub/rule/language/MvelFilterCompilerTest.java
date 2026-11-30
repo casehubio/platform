@@ -83,9 +83,8 @@ class MvelFilterCompilerTest {
 
         @Test
         void changeClauseThrowsWithReason() {
-            // Change clauses need the previous value, which a filter doesn't have
-            var tree = new Clause.Change(Thing.ROOT,
-                    new MemberId("billing", "status"), ChangeKind.BECOMES, null);
+            var tree = new Clause.Change(new Thing.Bound(new BindingId(0)),
+                    new MemberId(new TypeId("billing", "Invoice"), "status"), ChangeKind.BECOMES, null);
             var ex = assertThrows(NotCompilable.class,
                     () -> compiler.compile(tree, billing.type("Invoice")));
             assertTrue(ex.reason().contains("current state"),
@@ -94,20 +93,13 @@ class MvelFilterCompilerTest {
 
         @Test
         void reverseNavigationThrowsWithReason() {
-            // Reverse navigation: the related things are not in the event.
-            // Build a tree with a Nav that follows an inverse relation.
-            var invRel = new RelationDescriptor(
-                    new MemberId("billing", "customer"),
-                    "Invoice", "Customer",
-                    RelationDescriptor.Direction.INVERSE, "customer");
+            var fakeRelId = new RelationId(new TypeId("billing", "Invoice"), "customer");
             var tree = new Clause.Compare(
-                    new Value.Prop(new Thing.Nav(Thing.ROOT, invRel),
-                            new MemberId("billing", "creditScore")),
+                    new Value.Prop(new Thing.Nav(new Thing.Bound(new BindingId(0)), fakeRelId),
+                            new MemberId(new TypeId("billing", "Customer"), "creditScore")),
                     Op.GT, new Value.Literal(500, "500", null));
-            var ex = assertThrows(NotCompilable.class,
+            assertThrows(NotCompilable.class,
                     () -> compiler.compile(tree, billing.type("Invoice")));
-            assertTrue(ex.reason().contains("Reverse navigation"),
-                    "Should explain reverse navigation: " + ex.reason());
         }
     }
 

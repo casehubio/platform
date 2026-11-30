@@ -106,23 +106,26 @@ class ClauseRendererTest {
 
         @Test
         void stateClauseRendersWithIsAndValue() {
-            var tree = new Clause.State(Thing.ROOT,
-                    new MemberId("billing", "status"), "overdue", false);
+            var statusMember = new MemberId(new TypeId("billing", "Invoice"), "status");
+            var tree = new Clause.State(new Thing.Bound(new BindingId(0)),
+                    statusMember, new EnumValueId(statusMember, "OVERDUE"), false);
             String text = renderer.render(tree);
             assertTrue(text.contains("is overdue"), "Should contain 'is overdue': " + text);
         }
 
         @Test
         void negatedStateRendersWithIsNot() {
-            var tree = new Clause.State(Thing.ROOT,
-                    new MemberId("billing", "status"), "paid", true);
+            var statusMember = new MemberId(new TypeId("billing", "Invoice"), "status");
+            var tree = new Clause.State(new Thing.Bound(new BindingId(0)),
+                    statusMember, new EnumValueId(statusMember, "PAID"), true);
             String text = renderer.render(tree);
             assertTrue(text.contains("is not paid"), "Should contain 'is not paid': " + text);
         }
 
         @Test
         void comparisonRendersOperatorAsWords() {
-            var prop = new Value.Prop(Thing.ROOT, new MemberId("billing", "total"));
+            var prop = new Value.Prop(new Thing.Bound(new BindingId(0)),
+                    new MemberId(new TypeId("billing", "Invoice"), "total"));
             var lit = new Value.Literal(new java.math.BigDecimal("10000"), "$10,000", "USD");
 
             assertEquals(renderer.render(new Clause.Compare(prop, Op.GT, lit)).contains("is over"), true);
@@ -133,7 +136,8 @@ class ClauseRendererTest {
 
         @Test
         void betweenRendersWithAnd() {
-            var prop = new Value.Prop(Thing.ROOT, new MemberId("billing", "total"));
+            var prop = new Value.Prop(new Thing.Bound(new BindingId(0)),
+                    new MemberId(new TypeId("billing", "Invoice"), "total"));
             var tree = new Clause.Between(prop,
                     new Value.Literal(1000, "$1,000", null),
                     new Value.Literal(5000, "$5,000", null));
@@ -144,15 +148,17 @@ class ClauseRendererTest {
 
         @Test
         void notClauseRendersWithPrefix() {
-            var inner = new Clause.State(Thing.ROOT,
-                    new MemberId("billing", "status"), "overdue", false);
+            var statusMember = new MemberId(new TypeId("billing", "Invoice"), "status");
+            var inner = new Clause.State(new Thing.Bound(new BindingId(0)),
+                    statusMember, new EnumValueId(statusMember, "OVERDUE"), false);
             String text = renderer.render(new Clause.Not(inner));
             assertTrue(text.startsWith("not: "), "Should start with 'not: ': " + text);
         }
 
         @Test
         void dateAgainstNowRendersReadably() {
-            var date = new Value.Prop(Thing.ROOT, new MemberId("billing", "dueDate"));
+            var date = new Value.Prop(new Thing.Bound(new BindingId(0)),
+                    new MemberId(new TypeId("billing", "Invoice"), "dueDate"));
             var tree = new Clause.DateRelation(date, DateOp.MORE_THAN_AGO,
                     java.time.Duration.ofDays(30), null);
             String text = renderer.render(tree);

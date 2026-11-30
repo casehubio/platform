@@ -1,0 +1,48 @@
+id	model	rootType	text	expected
+# ── Comparison (spec §6: "the invoice total is over $10,000") ──
+CMP-01	billing	Invoice	the invoice total is over $10,000	ACCEPT
+CMP-02	billing	Customer	the credit score is under 500	ACCEPT
+CMP-03	billing	Invoice	the invoice total is at least $1,000	ACCEPT
+CMP-04	billing	Invoice	the invoice total is at most $5,000	ACCEPT
+CMP-05	billing	Invoice	the total is between $1,000 and $5,000	ACCEPT
+CMP-06	billing	Payment	the amount is $200	ACCEPT
+CMP-07	billing	Invoice	the total is not $0	ACCEPT
+# ── Word-class equivalences (D20: "more than" = "over") ──
+WC-01	billing	Invoice	the total is more than $10,000	ACCEPT
+WC-02	billing	Invoice	the total exceeds $10,000	ACCEPT
+WC-03	billing	Invoice	the total is less than $1,000	ACCEPT
+WC-04	billing	Invoice	the total is greater than $5,000	ACCEPT
+WC-05	billing	Invoice	the invoice isn't paid	ACCEPT
+WC-06	billing	Invoice	the invoice doesn't have a total	REJECT
+# ── State and yes/no (spec §6: "the invoice is overdue") ──
+ST-01	billing	Invoice	the invoice is overdue	ACCEPT
+ST-02	billing	Invoice	the invoice is not paid	ACCEPT
+ST-03	billing	Invoice	the invoice is pending	ACCEPT
+ST-04	billing	Customer	the customer is active	ACCEPT
+ST-05	billing	Customer	the customer is suspended	ACCEPT
+ST-06	billing	Invoice	the invoice is blurple	REJECT
+# ── Possession and counts (spec §6: "has an overdue invoice") ──
+POS-01	billing	Customer	the customer has an overdue invoice	ACCEPT
+POS-02	billing	Customer	the customer has no pending invoices	ACCEPT
+POS-03	billing	Customer	the customer has at least 3 overdue invoices	ACCEPT
+POS-04	billing	Customer	the customer has at most 5 invoices	ACCEPT
+POS-05	billing	Customer	the customer has exactly 2 payments	ACCEPT
+# ── Windowed possession (spec §6: "has had no payment in 90 days") ──
+WIN-01	billing	Customer	the customer has had no payment in 90 days	ACCEPT
+WIN-02	billing	Customer	the customer has had a payment in the last 30 days	ACCEPT
+WIN-03	billing	Customer	the customer has had no payment in 7 days	ACCEPT
+# ── Date comparisons (spec §6: "is more than 30 days ago") ──
+DT-01	billing	Invoice	the due date is more than 30 days ago	ACCEPT
+DT-02	billing	Invoice	the due date is within the last 7 days	ACCEPT
+DT-03	billing	Invoice	the due date is within the next 14 days	ACCEPT
+# ── Change clauses (spec §6: tree only, no filter) ──
+# Note: change clauses are not yet handled by the phrase resolver/binder.
+# They are registered as shapes but the binder does not support them yet.
+# When implemented, flip these to ACCEPT.
+CHG-01	billing	Invoice	the invoice becomes paid	REJECT
+CHG-02	billing	Customer	the credit score drops below 500	ACCEPT
+# ── Rejections: unknown words, bad values, tense ──
+REJ-01	billing	Invoice	the invoice frobnicates	REJECT
+REJ-02	billing	Invoice	the total is over foobar	REJECT
+REJ-03	billing	Invoice		REJECT
+REJ-04	billing	Invoice	the invoice was overdue	REJECT

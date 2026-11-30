@@ -136,6 +136,13 @@ final class Run10 {
                     boolean acc = a.outcome().equals("ACCEPT");
                     row = new Row(a.outcome(), acc ? "ASM" : "-", "-", acc ? a.canon() : "-", acc ? a.fp() : "-", acc ? a.norm() : "-", a.readings(), diag, ms, acc ? "ASM" : "-", a.classes(), a.unknown());
                 }
+                if (row.classes().equals("-")) {
+                    // the classification is recorded for every statement, also where round 9 decided
+                    List<Lx.Item> items = classifySafe(m, al, text);
+                    String unk = items == null ? "-" : String.join(",", Lx.unknown(items));
+                    row = new Row(row.outcome(), row.layer(), row.vids(), row.canon(), row.fp(), row.norm(), row.readings(), row.diag(), row.ms(), row.stages(),
+                            items == null ? "-" : Lx.classes(items), unk.isEmpty() ? "-" : unk);
+                }
                 w.write(String.join("\t", cell(id), row.outcome(), row.layer(), cell(row.vids()), cell(row.canon()), cell(row.fp()), String.valueOf(row.readings()), cell(row.diag()), String.valueOf(row.ms()), cell(kind),
                         cell(row.norm()), cell(row.stages()), cell(row.classes()), cell(row.unknown())));
                 w.write('\n');
@@ -154,6 +161,10 @@ final class Run10 {
         System.out.println(sum);
         if (!append) Files.writeString(Path.of(out + ".summary.txt"), sum.toString());
         return n;
+    }
+
+    private static List<Lx.Item> classifySafe(B.M m, Aliases al, String text) {
+        try { return Lx.of(m, al).classify(text); } catch (RuntimeException e) { return null; }
     }
 
     private static String safeClasses(B.M m, Aliases al, String text) {

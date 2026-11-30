@@ -66,6 +66,7 @@ final class Asm {
         boolean afterCopula;
         A aggOp; T coll; A aggProp;
         boolean oneOf;          // NP: `one of X's Ys`
+        boolean relVerb;        // OP: a relation word between two noun phrases (`Mark works for Acme`)
         A pairVal;              // PROP: a state word written before it (`brown hair`)
         List<String> firstPre = List.of();
         public String toString() {
@@ -107,7 +108,7 @@ final class Asm {
         List<Ln> lines = new ArrayList<>();
         List<Blk> blocks = new ArrayList<>();
         Map<String, Integer> names = new LinkedHashMap<>();
-        int sentStart, elided = -1;
+        int sentStart, elided = -1, conjStart;
         int[] termTh, termOwner;
         Tgt[] termPropT;
         Set<Integer> negUsed = new LinkedHashSet<>();
@@ -118,7 +119,7 @@ final class Asm {
             s.lines = new ArrayList<>(lines);
             s.blocks = new ArrayList<>(blocks);
             s.names = new LinkedHashMap<>(names);
-            s.sentStart = sentStart; s.elided = elided;
+            s.sentStart = sentStart; s.elided = elided; s.conjStart = conjStart;
             s.termTh = termTh == null ? null : termTh.clone();
             s.termOwner = termOwner == null ? null : termOwner.clone();
             s.termPropT = termPropT == null ? null : termPropT.clone();
@@ -477,6 +478,15 @@ final class Asm {
                             continue;
                         }
                     }
+                    // a relation word used as a verb between two noun phrases (`Mark works for Acme`, from an alias file)
+                    if (x.k() == K.NOUN && relOnly(x.a()) && !x.preHas("a", "an", "the", "some", "its", "his", "her", "their", "'s", "of", "no") && !seq.isEmpty()
+                            && seq.get(seq.size() - 1).tk == TK.NP && !seq.get(seq.size() - 1).neg && seq.get(seq.size() - 1).quantOp == null && i + 1 < n && startsNP(as, i + 1)) {
+                        T t = op(x);
+                        t.relVerb = true;
+                        seq.add(t);
+                        i++;
+                        continue;
+                    }
                     // `brown hair`: a state word directly before its property
                     if (x.k() == K.VALUE && i + 1 < n && as.get(i + 1).k() == K.PROP && as.get(i + 1).pre().isEmpty()) {
                         T t = new T(); t.tk = TK.PROP; t.head = as.get(i + 1); t.pairVal = x; t.firstPre = x.pre();
@@ -745,6 +755,7 @@ final class Asm {
             if (sts.isEmpty()) throw new Fail("!no subject for `" + text(raw) + "`");
         } else { St s = s0.copy(); s.elided = -1; sts.add(s); }
         for (St s : sts) {
+            s.conjStart = s0.th.size();
             s.termTh = new int[terms.size()]; Arrays.fill(s.termTh, -1);
             s.termOwner = new int[terms.size()]; Arrays.fill(s.termOwner, -1);
             s.termPropT = new Tgt[terms.size()];
@@ -988,7 +999,8 @@ final class Asm {
             return out;
         }
         // indefinite: a new thing, connected to a thing of its conjunct unless it opens the conjunct
-        List<Integer> others = conjThings(s0, k);
+        // the object of a relation word in verb position is related by that word (relVerb), not by any relation
+        List<Integer> others = k > 0 && terms.get(k - 1).relVerb ? List.of() : conjThings(s0, k);
         if (others.isEmpty()) {
             if (relOnly) throw new Fail("!`" + h.surface() + "` with no owner");
             St s = s0.copy();
@@ -1324,17 +1336,27 @@ final class Asm {
                 main = k;
             }
         }
+        // relation words in verb position first (`Mark works for a company whose size is over 100`)
+        List<St> base = new ArrayList<>();
+        base.add(s);
+        for (int k = 0; k < n; k++) {
+            if (!terms.get(k).relVerb) continue;
+            List<St> nb = new ArrayList<>();
+            for (St b : base) relVerb(b, terms, negated, k, nb);
+            base = nb;
+            used[k] = true;
+        }
         List<St> out = new ArrayList<>();
         if (main >= 0) {
             used[main] = true;
-            switch (terms.get(main).head.k()) {
-                case CMP, BETWEEN, TIME -> comparison(s, terms, used, negated, main, out);
-                case CMPPROP -> cmpProp(s, terms, used, negated, main, out);
-                case CHG -> change(s, terms, used, negated, main, out);
-                case SAMEP -> sameDiff(s, terms, used, negated, main, out);
+            for (St b : base) switch (terms.get(main).head.k()) {
+                case CMP, BETWEEN, TIME -> comparison(b, terms, used, negated, main, out);
+                case CMPPROP -> cmpProp(b, terms, used, negated, main, out);
+                case CHG -> change(b, terms, used, negated, main, out);
+                case SAMEP -> sameDiff(b, terms, used, negated, main, out);
                 default -> throw new Fail("!predicate " + terms.get(main).head.k());
             }
-        } else out.add(s);
+        } else out.addAll(base);
         // what is left: state words, properties with a value, things after the copula, events
         List<St> res = new ArrayList<>();
         for (St x : out) res.addAll(rest(x, terms, used.clone(), negated));
@@ -1535,6 +1557,55 @@ final class Asm {
         if (l == null || l.kind().equals("THING")) throw new Fail("a rise / drop of a thing");
         s.lines.add(new Ln(l.block(), l.text() + (dir.equals("UP") ? " rises above " : " drops below ") + r.head.a().lv()));
         out.add(s);
+    }
+
+    /**
+     * `<subject> <relation word> <object>` (`Mark works for Acme`): the object is the subject's related thing by that property
+     * (one reading per property the word names whose owner is the subject's type and target the object's type). Already
+     * related that way: nothing to add; a new object: written as the subject's related thing; otherwise `X's p is Y` (single-valued)
+     * or, for a list property, the object becomes the subject's (`X has a <p>`) when it has no owner yet.
+     */
+    private void relVerb(St s, List<T> terms, boolean[] negated, int main, List<St> out) {
+        int si = -1, oi = main + 1 < terms.size() && terms.get(main + 1).tk == TK.NP ? main + 1 : -1;
+        for (int k = main - 1; k >= 0; k--) if (terms.get(k).tk == TK.NP) { si = k; break; }
+        if (si < 0 || oi < 0 || s.termTh[si] < 0 || s.termTh[oi] < 0) throw new Fail("a relation word without two things");
+        boolean ng = neg(s, negated, main);
+        int a = s.termTh[si], b = s.termTh[oi];
+        for (Tgt tg : terms.get(main).head.a().t()) {
+            String[] r = lx.rel.get(tg.phrase());
+            St c = s.copy();
+            Th x = c.t(a), y = c.t(b);
+            if (!r[0].equals(x.type) || !r[1].equals(y.type) || x.id == y.id) continue;
+            String prop = tg.phrase().substring(tg.phrase().indexOf('.') + 1);
+            boolean linked = (y.owner == x.id && (prop.equals(y.word) || B.singular(prop).equals(y.word))) || (x.owner == y.id && inversePair(x.type, y.type, tg.phrase(), x.word));
+            if (ng) {
+                if (!r[2].equals("ENTITY") || linked) throw new Fail("!a negated relation word that cannot be written");
+                c.lines.add(new Ln(join(x.block, y.block), "{" + x.id + "}'s " + prop + " is not {" + y.id + "}"));
+                out.add(c);
+                continue;
+            }
+            if (linked) { out.add(c); continue; }
+            boolean fresh = y.mode == ROOT && y.owner < 0 && y.name == null && y.label == null && y.event == null && !y.occurs && !c.negThing(y) && y.id >= c.conjStart;
+            if (r[2].equals("ENTITY")) {
+                if (fresh) { y.mode = PATH; y.owner = x.id; y.word = prop; y.block = x.block; }
+                else c.lines.add(new Ln(join(x.block, y.block), "{" + x.id + "}'s " + prop + " is {" + y.id + "}"));
+            } else {
+                if (y.mode != ROOT || y.owner >= 0 || y.event != null || y.occurs || c.negThing(y) || x.owner == y.id) throw new Fail("!a list relation to a thing that already has an owner");
+                y.mode = HAS; y.owner = x.id; y.word = B.singular(prop); y.block = x.block;
+            }
+            out.add(c);
+        }
+    }
+
+    /** `x.word` is the word of the property that, with `via`, makes one inverse pair between the two types. */
+    private boolean inversePair(String xt, String yt, String via, String word) {
+        for (List<Rel> g : relations(xt, yt)) {
+            boolean has = false;
+            for (Rel r : g) if (r.key().equals(via)) has = true;
+            if (!has || g.size() < 2) continue;
+            for (Rel r : g) if (r.prop().equals(word) || B.singular(r.prop()).equals(word)) return true;
+        }
+        return false;
     }
 
     private void sameDiff(St s, List<T> terms, boolean[] used, boolean[] negated, int main, List<St> out) {

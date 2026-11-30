@@ -1,13 +1,13 @@
 package io.casehub.yaml.step.eval;
 
+import io.casehub.template.registry.TemplateMatch;
+import io.casehub.template.registry.UnifiedTemplateRegistry;
 import io.casehub.yaml.core.condition.ConditionEvaluator;
 import io.casehub.yaml.core.orchestration.ExecutionScope;
 import io.casehub.yaml.core.orchestration.OrcChannel;
 import io.casehub.yaml.core.orchestration.OrcSignal;
 import io.casehub.yaml.core.resolver.VariableResolver;
 import io.casehub.yaml.plugin.api.Result;
-import io.casehub.template.registry.TemplateMatch;
-import io.casehub.template.registry.UnifiedTemplateRegistry;
 import io.casehub.yaml.step.catalog.ResolvedMatchCase;
 import io.casehub.yaml.step.catalog.ResolvedStep;
 import io.casehub.yaml.step.catalog.TemplateMatchSpec;
@@ -108,8 +108,27 @@ public final class StructuralStepEvaluator {
         return evaluateInternal(step, ctx, runner);
     }
 
+    @SuppressWarnings("unchecked")
+    public Result evaluateQuietly(ResolvedStep step, VariableResolver resolver, StepRunner runner) {
+        VariableResolver enriched = withResultScope(resolver);
+        for (var entry : injectedBindings.entrySet()) {
+            final Object val = entry.getValue();
+            enriched = enriched.withObjectScope(entry.getKey(), name -> {
+                if (val instanceof Map<?, ?> m) {return ((Map<String, Object>) m).get(name);}
+                return null;
+            });
+        }
+        StepContext ctx = new StepContext(enriched);
+        return evaluateInternal(step, ctx, runner, false);
+    }
+
+
     private Result evaluateInternal(ResolvedStep step, StepContext ctx, StepRunner runner) {
-        if (listener != null) {
+        return evaluateInternal(step, ctx, runner, true);
+    }
+
+    private Result evaluateInternal(ResolvedStep step, StepContext ctx, StepRunner runner, boolean trace) {
+        if (trace && listener != null) {
             listener.beforeStep(step);
         }
         StepContext         namedCtx   = ctx.withStepName(step.name());
@@ -121,7 +140,7 @@ public final class StructuralStepEvaluator {
             result = decoratorChain.apply(decorators, c -> dispatchStep(step, c, runner))
                                    .execute(namedCtx);
         }
-        if (listener != null) {
+        if (trace && listener != null) {
             listener.afterStep(step, result, Map.of());
         }
         if (result.isSuccess() && result.output() != null && captureCollector != null) {

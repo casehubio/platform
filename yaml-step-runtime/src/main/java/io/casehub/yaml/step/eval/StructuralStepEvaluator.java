@@ -96,20 +96,15 @@ public final class StructuralStepEvaluator {
 
 
     public Result evaluate(ResolvedStep step, VariableResolver resolver, StepRunner runner) {
-        VariableResolver enriched = withResultScope(resolver);
-        for (var entry : injectedBindings.entrySet()) {
-            final Object val = entry.getValue();
-            enriched = enriched.withObjectScope(entry.getKey(), name -> {
-                if (val instanceof Map<?, ?> m) {return ((Map<String, Object>) m).get(name);}
-                return null;
-            });
-        }
-        StepContext ctx = new StepContext(enriched);
-        return evaluateInternal(step, ctx, runner);
+        return evaluateInternal(step, prepareContext(resolver), runner);
+    }
+
+    public Result evaluateQuietly(ResolvedStep step, VariableResolver resolver, StepRunner runner) {
+        return evaluateInternal(step, prepareContext(resolver), runner, false);
     }
 
     @SuppressWarnings("unchecked")
-    public Result evaluateQuietly(ResolvedStep step, VariableResolver resolver, StepRunner runner) {
+    private StepContext prepareContext(VariableResolver resolver) {
         VariableResolver enriched = withResultScope(resolver);
         for (var entry : injectedBindings.entrySet()) {
             final Object val = entry.getValue();
@@ -118,8 +113,7 @@ public final class StructuralStepEvaluator {
                 return null;
             });
         }
-        StepContext ctx = new StepContext(enriched);
-        return evaluateInternal(step, ctx, runner, false);
+        return new StepContext(enriched);
     }
 
 

@@ -48,7 +48,7 @@ public final class StepTraceCollector implements StepExecutionListener {
     }
 
     @Override
-    public void afterStep(ResolvedStep step, Result result, Map<String, Object> detail) {
+    public synchronized void afterStep(ResolvedStep step, Result result, Map<String, Object> detail) {
         if (suppressAfterStep) {
             suppressAfterStep = false;
             return;

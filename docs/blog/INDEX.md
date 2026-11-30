@@ -6,3 +6,4 @@
 | [2026-11-27-mdp02-language-families-and-the-matching-strategy-spi.md](2026-11-27-mdp02-language-families-and-the-matching-strategy-spi.md) | 2026-11-27 | Designing the MatchingStrategy SPI by working backwards from language families that break English assumptions |
 | [2026-11-27-mdp03-slot-filling-meets-cldr.md](2026-11-27-mdp03-slot-filling-meets-cldr.md) | 2026-11-27 | Per-template MF2 dispatch — why locale-aware generation is a template property, not a pipeline stage |
 | [2026-11-29-mdp01-making-learned-variations-durable.md](2026-11-29-mdp01-making-learned-variations-durable.md) | 2026-11-29 | Persistence SPIs for AdaptiveTemplateRegistry learned variations and ClassificationCache — async writes, synchronous loads, framework-neutral JPA module |
+| [2026-11-30-mdp01-suppress-and-commit.md](2026-11-30-mdp01-suppress-and-commit.md) | 2026-11-30 | The suppress-and-commit pattern for intercepting listener callbacks during playbook recovery |

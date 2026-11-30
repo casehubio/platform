@@ -17,6 +17,8 @@ public final class StepTraceCollector implements StepExecutionListener {
     private final List<StepTraceNode> rootChildren = new ArrayList<>();
     private final java.util.function.Predicate<String> simulationChecker;
     private final java.util.function.Consumer<String> stepCompletionNotifier;
+    private       boolean                             suppressAfterStep = false;
+
 
     public StepTraceCollector() {
         this(null, null);
@@ -35,6 +37,11 @@ public final class StepTraceCollector implements StepExecutionListener {
     private record Frame(int index, String name, String type, long startNanos,
                          List<StepTraceNode> children) {}
 
+
+    public synchronized void suppressNextAfterStep() {
+        this.suppressAfterStep = true;
+    }
+
     @Override
     public void beforeStep(ResolvedStep step) {
         enterStep(0, step.name(), PlaybookRunnerCore.resolveStepType(step));
@@ -42,6 +49,10 @@ public final class StepTraceCollector implements StepExecutionListener {
 
     @Override
     public void afterStep(ResolvedStep step, Result result, Map<String, Object> detail) {
+        if (suppressAfterStep) {
+            suppressAfterStep = false;
+            return;
+        }
         String              action         = step instanceof ResolvedStep.PluginStep ps ? ps.actionName() : null;
         StepOutcome         outcome        = result.isSkipped() ? StepOutcome.SKIPPED
                                              : result.isSuccess() ? StepOutcome.EXECUTED : StepOutcome.FAILED;

@@ -2,6 +2,7 @@ package io.casehub.yaml.test;
 
 import io.casehub.yaml.step.runner.StepOutcome;
 import io.casehub.yaml.step.runner.StepTraceCollector;
+import io.casehub.yaml.step.runner.StepTraceNode;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -170,5 +171,93 @@ class StepTraceCollectorTest {
         assertThat(runtime.stateMachineSelector("spi.method").get().activePhase())
                 .isEqualTo("a");
     }
+
+    @Test
+    void suppressAndCommitRecovered() {
+        var collector = new StepTraceCollector();
+        var subTrace = StepTraceNode.leaf(0, "fix-step", "plugin",
+                                          "fix-action", StepOutcome.EXECUTED, 10, Map.of());
+
+        collector.suppressNextAfterStep();
+        collector.enterStep(0, "step-b", "plugin");
+        collector.afterStep(
+                new io.casehub.yaml.step.catalog.ResolvedStep.PluginStep(
+                        "step-b", "some-action", Map.of(), Map.of()),
+                io.casehub.yaml.plugin.api.Result.failed("missing capability"),
+                Map.of());
+        collector.exitStep("some-action", StepOutcome.RECOVERED, Map.of(), subTrace);
+
+        assertThat(collector.rootChildren()).hasSize(1);
+        var node = collector.rootChildren().get(0);
+        assertThat(node.name()).isEqualTo("step-b");
+        assertThat(node.outcome()).isEqualTo(StepOutcome.RECOVERED);
+        assertThat(node.children()).hasSize(1);
+        assertThat(node.children().get(0).name()).isEqualTo("fix-step");
+        assertThat(collector.depth()).isEqualTo(0);
+    }
+
+    @Test
+    void suppressThenFailed() {
+        var collector = new StepTraceCollector();
+
+        collector.suppressNextAfterStep();
+        collector.enterStep(0, "step-b", "plugin");
+        collector.afterStep(
+                new io.casehub.yaml.step.catalog.ResolvedStep.PluginStep(
+                        "step-b", "some-action", Map.of(), Map.of()),
+                io.casehub.yaml.plugin.api.Result.failed("missing capability"),
+                Map.of());
+        collector.exitStep("some-action", StepOutcome.FAILED, Map.of());
+
+        assertThat(collector.rootChildren()).hasSize(1);
+        assertThat(collector.rootChildren().get(0).outcome()).isEqualTo(StepOutcome.FAILED);
+        assertThat(collector.depth()).isEqualTo(0);
+    }
+
+    @Test
+    void suppressWithSuccessfulStep() {
+        var collector = new StepTraceCollector();
+
+        collector.suppressNextAfterStep();
+        collector.enterStep(0, "step-a", "plugin");
+        collector.afterStep(
+                new io.casehub.yaml.step.catalog.ResolvedStep.PluginStep(
+                        "step-a", "some-action", Map.of(), Map.of()),
+                io.casehub.yaml.plugin.api.Result.of(Map.of()),
+                Map.of());
+        collector.exitStep("some-action", StepOutcome.EXECUTED, Map.of());
+
+        assertThat(collector.rootChildren()).hasSize(1);
+        assertThat(collector.rootChildren().get(0).outcome()).isEqualTo(StepOutcome.EXECUTED);
+        assertThat(collector.depth()).isEqualTo(0);
+    }
+
+    @Test
+    void suppressIsOneShot() {
+        var collector = new StepTraceCollector();
+
+        collector.suppressNextAfterStep();
+
+        collector.enterStep(0, "step-a", "plugin");
+        collector.afterStep(
+                new io.casehub.yaml.step.catalog.ResolvedStep.PluginStep(
+                        "step-a", "act", Map.of(), Map.of()),
+                io.casehub.yaml.plugin.api.Result.failed("err"),
+                Map.of());
+        collector.exitStep("act", StepOutcome.FAILED, Map.of());
+
+        collector.enterStep(1, "step-b", "plugin");
+        collector.afterStep(
+                new io.casehub.yaml.step.catalog.ResolvedStep.PluginStep(
+                        "step-b", "act2", Map.of(), Map.of()),
+                io.casehub.yaml.plugin.api.Result.of(Map.of()),
+                Map.of());
+
+        assertThat(collector.rootChildren()).hasSize(2);
+        assertThat(collector.rootChildren().get(0).outcome()).isEqualTo(StepOutcome.FAILED);
+        assertThat(collector.rootChildren().get(1).outcome()).isEqualTo(StepOutcome.EXECUTED);
+        assertThat(collector.depth()).isEqualTo(0);
+    }
+
 
 }

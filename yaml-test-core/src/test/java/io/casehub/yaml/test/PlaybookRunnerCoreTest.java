@@ -654,4 +654,55 @@ class PlaybookRunnerCoreTest {
         assertThat(subPlaybookNode.name()).isEqualTo("Recovery fix");
         assertThat(subPlaybookNode.outcome()).isEqualTo(StepOutcome.EXECUTED);
     }
+
+    @Test
+    void awaitInterventionCompletedProducesOutput() {
+        io.casehub.yaml.step.runner.WaitProvider provider = request -> {
+            assertThat(request.name()).isEqualTo("test-gate");
+            assertThat(request.description()).isEqualTo("Test approval");
+            assertThat(request.context()).containsEntry("key", "value");
+            return new io.casehub.yaml.step.runner.WaitResult.Completed(Map.of("approved", "true", "approver", "agent-1"));
+        };
+
+        var runner = new PlaybookRunnerCore(pluginRegistry, serviceRegistry,
+                                            PLAYBOOK_ROOT, null, null,
+                                            java.util.List.of(), null, null, provider);
+        var result = runner.run(PLAYBOOK_ROOT.resolve("await-intervention.yaml"),
+                                PlaybookRunConfig.defaults());
+
+        assertThat(result.error()).as("run error").isNull();
+        assertThat(result.success()).isTrue();
+        assertThat(result.trace()).isNotNull();
+        assertThat(result.trace().children()).hasSize(1);
+        var stepNode = result.trace().children().get(0);
+        assertThat(stepNode.name()).isEqualTo("approval-step");
+        assertThat(stepNode.type()).isEqualTo("await");
+        assertThat(stepNode.outcome()).isEqualTo(StepOutcome.EXECUTED);
+    }
+
+    @Test
+    void awaitInterventionCancelledFails() {
+        io.casehub.yaml.step.runner.WaitProvider provider = request ->
+                                                                    new io.casehub.yaml.step.runner.WaitResult.Cancelled(request.name(), "denied by policy");
+
+        var runner = new PlaybookRunnerCore(pluginRegistry, serviceRegistry,
+                                            PLAYBOOK_ROOT, null, null,
+                                            java.util.List.of(), null, null, provider);
+        var result = runner.run(PLAYBOOK_ROOT.resolve("await-intervention.yaml"),
+                                PlaybookRunConfig.defaults());
+
+        assertThat(result.success()).isFalse();
+        assertThat(result.error()).contains("cancelled");
+    }
+
+    @Test
+    void awaitInterventionNoProviderFails() {
+        var runner = new PlaybookRunnerCore(pluginRegistry, serviceRegistry,
+                                            PLAYBOOK_ROOT, null);
+        var result = runner.run(PLAYBOOK_ROOT.resolve("await-intervention.yaml"),
+                                PlaybookRunConfig.defaults());
+
+        assertThat(result.success()).isFalse();
+        assertThat(result.error()).contains("WaitProvider");
+    }
 }

@@ -37,6 +37,7 @@ public final class StructuralStepEvaluator {
     private final StepExecutionListener                                        listener;
     private final CaptureCollector                                             captureCollector;
     private final UnifiedTemplateRegistry                                      templateRegistry;
+    private final io.casehub.yaml.step.runner.WaitProvider                     waitProvider;
 
 
     public StructuralStepEvaluator(ConditionEvaluator conditionEvaluator) {
@@ -44,14 +45,14 @@ public final class StructuralStepEvaluator {
     }
 
     public StructuralStepEvaluator(ConditionEvaluator conditionEvaluator, ExecutionScope scope) {
-        this(conditionEvaluator, scope, Map.of(), null, null, null);
+        this(conditionEvaluator, scope, Map.of(), null, null, null, null);
     }
 
     public StructuralStepEvaluator(ConditionEvaluator conditionEvaluator, ExecutionScope scope, UnifiedTemplateRegistry templateRegistry) {
-        this(conditionEvaluator, scope, Map.of(), null, null, templateRegistry);
+        this(conditionEvaluator, scope, Map.of(), null, null, templateRegistry, null);
     }
 
-    private StructuralStepEvaluator(ConditionEvaluator conditionEvaluator, ExecutionScope scope, Map<String, Object> injectedBindings, StepExecutionListener listener, CaptureCollector captureCollector, UnifiedTemplateRegistry templateRegistry) {
+    private StructuralStepEvaluator(ConditionEvaluator conditionEvaluator, ExecutionScope scope, Map<String, Object> injectedBindings, StepExecutionListener listener, CaptureCollector captureCollector, UnifiedTemplateRegistry templateRegistry, io.casehub.yaml.step.runner.WaitProvider waitProvider) {
         this.conditionEvaluator = conditionEvaluator;
         this.scope              = scope;
         this.speedMultiplier    = io.casehub.yaml.core.runtime.SpeedMultiplier.identity();
@@ -68,12 +69,17 @@ public final class StructuralStepEvaluator {
         this.listener           = listener;
         this.captureCollector   = captureCollector;
         this.templateRegistry   = templateRegistry;
+        this.waitProvider       = waitProvider;
     }
 
-    public StructuralStepEvaluator withListener(StepExecutionListener listener) {return new StructuralStepEvaluator(this.conditionEvaluator, this.scope, this.injectedBindings, listener, this.captureCollector, this.templateRegistry);}
+    public StructuralStepEvaluator withListener(StepExecutionListener listener) {return new StructuralStepEvaluator(this.conditionEvaluator, this.scope, this.injectedBindings, listener, this.captureCollector, this.templateRegistry, this.waitProvider);}
 
     public StructuralStepEvaluator withCaptureCollector(CaptureCollector captureCollector) {
-        return new StructuralStepEvaluator(this.conditionEvaluator, this.scope, this.injectedBindings, this.listener, captureCollector, this.templateRegistry);
+        return new StructuralStepEvaluator(this.conditionEvaluator, this.scope, this.injectedBindings, this.listener, captureCollector, this.templateRegistry, this.waitProvider);
+    }
+
+    public StructuralStepEvaluator withWaitProvider(io.casehub.yaml.step.runner.WaitProvider waitProvider) {
+        return new StructuralStepEvaluator(this.conditionEvaluator, this.scope, this.injectedBindings, this.listener, this.captureCollector, this.templateRegistry, waitProvider);
     }
 
 
@@ -91,7 +97,7 @@ public final class StructuralStepEvaluator {
             }
             injected.put(binding.variableName(), resolved);
         }
-        return new StructuralStepEvaluator(this.conditionEvaluator, this.scope, injected, this.listener, this.captureCollector, this.templateRegistry);
+        return new StructuralStepEvaluator(this.conditionEvaluator, this.scope, injected, this.listener, this.captureCollector, this.templateRegistry, this.waitProvider);
     }
 
 
@@ -827,7 +833,33 @@ public final class StructuralStepEvaluator {
     }
 
     private Result evaluateAwait(ResolvedStep.AwaitStep await, StepContext ctx) {
-        return new Result.Failure("Intervention '" + await.interventionName() + "' requires a WaitProvider but none is configured");
+        if (waitProvider == null) {
+            return new Result.Failure("Intervention '" + await.interventionName() + "' requires a WaitProvider but none is configured");
+        }
+        String resolvedDescription = await.description();
+        if (resolvedDescription != null && ctx.resolver() != null) {
+            resolvedDescription = ctx.resolver().resolveString(resolvedDescription, await.name() + ".description");
+        }
+        java.util.LinkedHashMap<String, Object> resolvedContext = new java.util.LinkedHashMap<>();
+        for (var entry : await.context().entrySet()) {
+            if (entry.getValue() instanceof String s && ctx.resolver() != null) {
+                resolvedContext.put(entry.getKey(), ctx.resolver().resolveString(s, await.name() + ".context." + entry.getKey()));
+            } else {
+                resolvedContext.put(entry.getKey(), entry.getValue());
+            }
+        }
+        java.time.Duration timeout = null;
+        Object timeoutVal = await.decorators().get("timeout");
+        if (timeoutVal != null) {
+            timeout = io.casehub.yaml.core.orchestration.DurationParser.parse(String.valueOf(timeoutVal));
+        }
+        var request = new io.casehub.yaml.step.runner.WaitRequest(await.interventionName(), resolvedDescription, resolvedContext, timeout);
+        io.casehub.yaml.step.runner.WaitResult result = waitProvider.await(request);
+        return switch (result) {
+            case io.casehub.yaml.step.runner.WaitResult.Completed c -> Result.of(c.payload());
+            case io.casehub.yaml.step.runner.WaitResult.TimedOut t -> new Result.Failure("Intervention '" + t.name() + "' timed out");
+            case io.casehub.yaml.step.runner.WaitResult.Cancelled c -> new Result.Failure("Intervention '" + c.name() + "' cancelled: " + c.reason());
+        };
     }
 
 

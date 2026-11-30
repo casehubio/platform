@@ -260,7 +260,7 @@ public final class Walker {
                 if ("step".equals(key)) {stepFromKey = true;}
             } else if ("invoke".equals(key)) {
                 invokeSpec = (Map<String, Object>) e.getValue();
-            } else if ("block".equals(key) || "parallel".equals(key) || "try".equals(key) || "select".equals(key) || "barrier".equals(key) || "quorum".equals(key) || "race".equals(key) || "pause".equals(key) || "resume".equals(key)) {
+            } else if ("block".equals(key) || "parallel".equals(key) || "try".equals(key) || "select".equals(key) || "barrier".equals(key) || "quorum".equals(key) || "race".equals(key) || "pause".equals(key) || "resume".equals(key) || "await".equals(key)) {
                 structuralType  = key;
                 structuralValue = e.getValue();
             } else if ("if".equals(key)) {
@@ -681,6 +681,19 @@ public final class Walker {
         }
         if ("resume".equals(structuralType)) {
             return new ResolvedStep.ControlStep(stepName, String.valueOf(structuralValue), true, decorators);
+        }
+        if ("await".equals(structuralType)) {
+            @SuppressWarnings("unchecked")
+            var awaitMap = (Map<String, Object>) structuralValue;
+            String intervention = (String) awaitMap.get("intervention");
+            if (intervention == null || intervention.isBlank()) {
+                throw new IllegalArgumentException(
+                        stepPath + ": await requires 'intervention' key");
+            }
+            String description = (String) awaitMap.get("description");
+            @SuppressWarnings("unchecked")
+            Map<String, Object> context = (Map<String, Object>) awaitMap.getOrDefault("context", Map.of());
+            return new ResolvedStep.AwaitStep(stepName, intervention, description, context, decorators);
         }
         if (structuralType != null && PROMOTABLE_DECORATORS.contains(structuralType)) {
             if (structuralValue instanceof List) {

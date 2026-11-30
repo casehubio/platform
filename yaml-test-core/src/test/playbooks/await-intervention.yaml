@@ -1,0 +1,9 @@
+name: Await intervention test
+---
+- await:
+    intervention: test-gate
+    description: "Test approval"
+    context:
+      key: value
+  name: approval-step
+  capture: approval

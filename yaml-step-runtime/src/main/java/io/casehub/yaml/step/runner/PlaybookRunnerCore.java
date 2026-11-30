@@ -45,6 +45,7 @@ public final class PlaybookRunnerCore {
     private final List<FailureRecoveryHandler> failureHandlers;
     private final UserInputProvider userInputProvider;
     private final io.casehub.template.registry.UnifiedTemplateRegistry templateRegistry;
+    private final WaitProvider waitProvider;
     static final  int DEFAULT_MAX_RECOVERY_DEPTH = 3;
 
 
@@ -92,6 +93,19 @@ public final class PlaybookRunnerCore {
                               List<FailureRecoveryHandler> failureHandlers,
                               UserInputProvider userInputProvider,
                               io.casehub.template.registry.UnifiedTemplateRegistry templateRegistry) {
+        this(pluginRegistry, serviceRegistry, resourceRoot, simulationActivator,
+             moduleLoader, failureHandlers, userInputProvider, templateRegistry, null);
+    }
+
+    public PlaybookRunnerCore(PluginRegistry pluginRegistry,
+                              ServiceRegistry serviceRegistry,
+                              Path resourceRoot,
+                              SimulationActivator simulationActivator,
+                              ModuleLoader moduleLoader,
+                              List<FailureRecoveryHandler> failureHandlers,
+                              UserInputProvider userInputProvider,
+                              io.casehub.template.registry.UnifiedTemplateRegistry templateRegistry,
+                              WaitProvider waitProvider) {
         this.pluginRegistry      = pluginRegistry;
         this.serviceRegistry     = serviceRegistry;
         this.resourceRoot        = resourceRoot;
@@ -100,6 +114,7 @@ public final class PlaybookRunnerCore {
         this.failureHandlers     = failureHandlers != null ? List.copyOf(failureHandlers) : List.of();
         this.userInputProvider   = userInputProvider;
         this.templateRegistry    = templateRegistry;
+        this.waitProvider        = waitProvider;
     }
 
 
@@ -290,7 +305,8 @@ public final class PlaybookRunnerCore {
 
             var evaluator = new StructuralStepEvaluator(conditionEvaluator, scope, templateRegistry)
                                     .withListener(traceCollector)
-                                    .withCaptureCollector(captureCollector);
+                                    .withCaptureCollector(captureCollector)
+                                    .withWaitProvider(waitProvider);
 
             evaluator.preRegisterLatches(resolved);
 

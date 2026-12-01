@@ -272,6 +272,7 @@
         <module>template-registry-mf2</module>
         <module>rule-language-api</module>
         <module>rule-language</module>
+        <module>rule-language-drl</module>
     </modules>
 
     <properties>

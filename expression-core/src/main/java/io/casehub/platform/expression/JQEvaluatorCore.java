@@ -2,6 +2,7 @@ package io.casehub.platform.expression;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.casehub.platform.api.expression.ConfigManager;
 import io.casehub.platform.api.expression.SecretManager;
 import net.thisptr.jackson.jq.BuiltinFunctionLoader;
@@ -14,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class JQEvaluatorCore {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new JavaTimeModule());
 
     private final SecretManager secretManager;
     private final ConfigManager configManager;

@@ -2,6 +2,7 @@ package io.casehub.platform.expression;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import io.casehub.platform.api.expression.CompiledExpression;
 import io.casehub.platform.api.expression.ExpressionCompilationException;
 import io.casehub.platform.api.expression.ExpressionEngine;
@@ -20,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class JQExpressionEngine implements ExpressionEngine {
 
     private final Scope rootScope;
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new JavaTimeModule());
     private final ConcurrentHashMap<String, JsonQuery> queryCache = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<CacheKey, CompiledExpression<?, ?>> expressionCache = new ConcurrentHashMap<>();
 

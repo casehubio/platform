@@ -7,6 +7,8 @@ import io.casehub.platform.api.expression.CompiledExpression;
 import io.casehub.platform.api.expression.ExpressionCompilationException;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -194,5 +196,29 @@ class JQExpressionEngineTest {
         CompiledExpression<?, ?> stringExpr = engine.compile(".value", JsonNode.class, String.class);
         CompiledExpression<?, ?> intExpr    = engine.compile(".value", JsonNode.class, Integer.class);
         assertThat(stringExpr).isNotSameAs(intExpr);
+    }
+
+    @Test
+    void compile_mapContext_localDateField_evaluates() {
+        var expr    = engine.compile(".createdDate != null", Map.class, Boolean.class);
+        var context = new java.util.HashMap<String, Object>();
+        context.put("createdDate", LocalDate.of(2026, 6, 15));
+        assertThat(expr.eval(context)).isTrue();
+    }
+
+    @Test
+    void compile_mapContext_instantField_evaluates() {
+        var expr    = engine.compile(".timestamp != null", Map.class, Boolean.class);
+        var context = new java.util.HashMap<String, Object>();
+        context.put("timestamp", Instant.parse("2026-06-15T10:30:00Z"));
+        assertThat(expr.eval(context)).isTrue();
+    }
+
+    @Test
+    void compile_mapContext_instantField_numericComparison() {
+        var expr    = engine.compile(".timestamp > 0", Map.class, Boolean.class);
+        var context = new java.util.HashMap<String, Object>();
+        context.put("timestamp", Instant.parse("2026-06-15T10:30:00Z"));
+        assertThat(expr.eval(context)).isTrue();
     }
 }

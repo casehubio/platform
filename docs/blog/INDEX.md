@@ -9,3 +9,4 @@
 | [2026-11-30-mdp01-suppress-and-commit.md](2026-11-30-mdp01-suppress-and-commit.md) | 2026-11-30 | The suppress-and-commit pattern for intercepting listener callbacks during playbook recovery |
 | [2026-11-30-mdp02-await-intervention-step.md](2026-11-30-mdp02-await-intervention-step.md) | 2026-11-30 | Await intervention step type — WaitProvider SPI for pluggable wait states in playbooks |
 | [2026-12-01-mdp02-annotations-two-lives.md](2026-12-01-mdp02-annotations-two-lives.md) | 2026-12-01 | Bridging @GeneratePlugin from compile-time APT to runtime step registration via reflection |
+| [2026-12-01-mdp03-walking-the-sealed-tree.md](2026-12-01-mdp03-walking-the-sealed-tree.md) | 2026-12-01 | DomainAnnotationHandler SPI and recursive callHandlers for sealed ResolvedStep tree |

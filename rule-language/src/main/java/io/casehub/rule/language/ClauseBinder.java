@@ -1,7 +1,24 @@
 package io.casehub.rule.language;
 
-import io.casehub.rule.language.api.*;
-import io.casehub.rule.language.api.tree.*;
+import io.casehub.rule.language.api.EnumValueDescriptor;
+import io.casehub.rule.language.api.EnumValueId;
+import io.casehub.rule.language.api.MemberId;
+import io.casehub.rule.language.api.ModelDescriptor;
+import io.casehub.rule.language.api.PropertyDescriptor;
+import io.casehub.rule.language.api.RelationId;
+import io.casehub.rule.language.api.TypeDescriptor;
+import io.casehub.rule.language.api.ValueKind;
+import io.casehub.rule.language.api.tree.AggregateKind;
+import io.casehub.rule.language.api.tree.BindingId;
+import io.casehub.rule.language.api.tree.ChangeKind;
+import io.casehub.rule.language.api.tree.Clause;
+import io.casehub.rule.language.api.tree.DateOp;
+import io.casehub.rule.language.api.tree.Filter;
+import io.casehub.rule.language.api.tree.Op;
+import io.casehub.rule.language.api.tree.Quantity;
+import io.casehub.rule.language.api.tree.Thing;
+import io.casehub.rule.language.api.tree.Value;
+import io.casehub.rule.language.api.tree.Window;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -72,6 +89,13 @@ public final class ClauseBinder {
 
             case "SAME" -> bindSame(false, slots, results);
             case "DIFFERENT" -> bindSame(true, slots, results);
+
+            case "COUNT_GT", "COUNT_LT", "COUNT_GE", "COUNT_LE",
+                 "SUM_GT", "SUM_LT", "SUM_GE", "SUM_LE",
+                 "HIGHEST_GT", "HIGHEST_LT", "HIGHEST_GE", "HIGHEST_LE",
+                 "LOWEST_GT", "LOWEST_LT", "LOWEST_GE", "LOWEST_LE",
+                 "AVERAGE_GT", "AVERAGE_LT", "AVERAGE_GE", "AVERAGE_LE" ->
+                bindAggregate(shapeKey, slots, results, descriptor);
 
             default -> {} // Unknown shape key — no binding
         }
@@ -261,6 +285,51 @@ public final class ClauseBinder {
             results.add(new Clause.SameThing(a, b, different));
         }
     }
+
+    private static void bindAggregate(String shapeKey, Map<String, ResolvedPhrase> slots,
+                                      List<Clause> results, ModelDescriptor descriptor) {
+        int           underscore = shapeKey.lastIndexOf('_');
+        String        kindStr    = shapeKey.substring(0, underscore);
+        String        opStr      = shapeKey.substring(underscore + 1);
+        AggregateKind kind       = AggregateKind.valueOf(kindStr);
+        Op            op         = Op.valueOf(opStr);
+
+        Thing owner = toThing(slots.get("owner"));
+        if (owner == null) {owner = IMPLICIT_SUBJECT;}
+        Value right = toValue(slots.get("value"));
+        if (right == null) {return;}
+
+        RelationId relation;
+        MemberId   property = null;
+        Filter     filter   = null;
+
+        if (kind == AggregateKind.COUNT) {
+            // COUNT uses count-things slot → ThingIntro
+            ResolvedPhrase countPhrase = slots.get("count-things");
+            if (countPhrase instanceof ResolvedPhrase.ThingIntro ti) {
+                relation = ti.relation();
+                if (ti.stateWord() != null) {
+                    filter = stateFilterForType(ti.type(), ti.stateWord(), descriptor);
+                }
+            } else {
+                return;
+            }
+        } else {
+            // SUM/HIGHEST/LOWEST/AVERAGE use property slot → PropAccess with Nav
+            ResolvedPhrase propPhrase = slots.get("property");
+            if (propPhrase instanceof ResolvedPhrase.PropAccess pa
+                && pa.thing() instanceof Thing.Nav nav) {
+                relation = nav.relation();
+                property = pa.property().memberId();
+            } else {
+                return;
+            }
+        }
+
+        var aggregate = new Value.Aggregate(kind, owner, relation, property, filter, null);
+        results.add(new Clause.Compare(aggregate, op, right));
+    }
+
 
     // ── Helpers ──────────────────────────────────────────────────
 

@@ -86,4 +86,20 @@ class RegexTemplateCompilerTest {
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("Duplicate");
     }
+
+    @Test
+    void underscoreVariableName() {
+        var compiled = RegexTemplateCompiler.compile("Value is ${alternative_suggested}");
+        var result   = compiled.extract("Value is option B");
+        assertThat(result).isPresent();
+        assertThat(result.get()).containsEntry("alternative_suggested", "option B");
+    }
+
+    @Test
+    void mixedSeparatorVariableNames() {
+        var compiled = RegexTemplateCompiler.compile("${context_window.pct} and ${some-hyphen_mix}");
+        assertThat(compiled.variableNames())
+                .containsExactly("context_window.pct", "some-hyphen_mix");
+    }
+
 }

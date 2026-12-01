@@ -16,7 +16,7 @@ public final class RegexTemplateCompiler {
 
     private static final Pattern VAR_PATTERN = Pattern.compile("\\$\\{([^}]+)}");
     private static final Pattern VALID_VAR_NAME = Pattern.compile(
-        "[a-zA-Z]([a-zA-Z0-9]*[.\\-][a-zA-Z0-9]+)*[a-zA-Z0-9]*");
+        "[a-zA-Z]([a-zA-Z0-9_]*[._\\-][a-zA-Z0-9_]+)*[a-zA-Z0-9_]*");
 
     private RegexTemplateCompiler() {}
 
@@ -101,10 +101,10 @@ public final class RegexTemplateCompiler {
     }
 
     static String sanitizeGroupName(String name) {
-        if (name.indexOf('.') < 0 && name.indexOf('-') < 0) {
+        if (name.indexOf('.') < 0 && name.indexOf('-') < 0 && name.indexOf('_') < 0) {
             return name;
         }
-        return name.replace(".", "0DOT0").replace("-", "0HYPHEN0");
+        return name.replace(".", "0DOT0").replace("-", "0HYPHEN0").replace("_", "0US0");
     }
 
     static List<Segment> parseSegments(String template) {

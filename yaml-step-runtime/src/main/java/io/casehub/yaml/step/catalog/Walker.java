@@ -94,30 +94,34 @@ public final class Walker {
     }
 
     public static void callHandlers(List<ResolvedStep> steps, List<DomainAnnotationHandler> handlers) {
+        callHandlers(steps, handlers, AnnotationContext.UNKNOWN);
+    }
+
+    public static void callHandlers(List<ResolvedStep> steps, List<DomainAnnotationHandler> handlers, AnnotationContext context) {
         for (ResolvedStep step : steps) {
             if (!step.annotations().isEmpty()) {
                 for (DomainAnnotationHandler handler : handlers) {
-                    handler.handle(step);
+                    handler.handle(step, context);
                 }
             }
             switch (step) {
-                case ResolvedStep.BlockStep s -> callHandlers(s.steps(), handlers);
-                case ResolvedStep.ParallelStep s -> callHandlers(s.steps(), handlers);
-                case ResolvedStep.RaceStep s -> callHandlers(s.branches(), handlers);
+                case ResolvedStep.BlockStep s -> callHandlers(s.steps(), handlers, context);
+                case ResolvedStep.ParallelStep s -> callHandlers(s.steps(), handlers, context);
+                case ResolvedStep.RaceStep s -> callHandlers(s.branches(), handlers, context);
                 case ResolvedStep.IfElseStep s -> {
-                    callHandlers(s.thenSteps(), handlers);
-                    if (s.elseSteps() != null) {callHandlers(s.elseSteps(), handlers);}
+                    callHandlers(s.thenSteps(), handlers, context);
+                    if (s.elseSteps() != null) {callHandlers(s.elseSteps(), handlers, context);}
                 }
                 case ResolvedStep.TryCatchFinallyStep s -> {
-                    callHandlers(s.trySteps(), handlers);
-                    if (s.catchSteps() != null) {callHandlers(s.catchSteps(), handlers);}
-                    if (s.finallySteps() != null) {callHandlers(s.finallySteps(), handlers);}
+                    callHandlers(s.trySteps(), handlers, context);
+                    if (s.catchSteps() != null) {callHandlers(s.catchSteps(), handlers, context);}
+                    if (s.finallySteps() != null) {callHandlers(s.finallySteps(), handlers, context);}
                 }
                 case ResolvedStep.MatchStep s -> {
-                    for (var c : s.cases()) {callHandlers(c.steps(), handlers);}
+                    for (var c : s.cases()) {callHandlers(c.steps(), handlers, context);}
                 }
                 case ResolvedStep.SelectStep s -> {
-                    for (var b : s.branches()) {callHandlers(b.steps(), handlers);}
+                    for (var b : s.branches()) {callHandlers(b.steps(), handlers, context);}
                 }
                 case ResolvedStep.PluginStep s -> {}
                 case ResolvedStep.InvokeStep s -> {}

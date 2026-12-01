@@ -227,7 +227,7 @@ class WalkerAnnotationTest {
         var resolved = Walker.resolve(steps, registry, annotations);
 
         List<ResolvedStep> visited = new ArrayList<>();
-        Walker.callHandlers(resolved, List.of(visited::add));
+        Walker.callHandlers(resolved, List.of((step, ctx) -> visited.add(step)));
 
         assertEquals(1, visited.size());
         assertEquals("audit", visited.get(0).annotations().get(0).name());
@@ -252,11 +252,46 @@ class WalkerAnnotationTest {
         var resolved = Walker.resolve(steps, registry, annotations);
 
         List<ResolvedStep> visited = new ArrayList<>();
-        Walker.callHandlers(resolved, List.of(visited::add));
+        Walker.callHandlers(resolved, List.of((step, ctx) -> visited.add(step)));
 
         assertEquals(2, visited.size());
         assertEquals("try-pii", visited.get(0).annotations().get(0).stringArg(0));
         assertEquals("catch-pii", visited.get(1).annotations().get(0).stringArg(0));
+    }
+
+    @Test
+    void callHandlersPassesAnnotationContextToHandler() {
+        var steps = List.of(
+                Map.<String, Object>of("rest-request", Map.of("url", "/api"))
+                           );
+        var audit       = new Annotation("audit", List.of(new AnnotationArg.Positional("PII")));
+        var annotations = new AnnotationMap(List.of(), Map.of("0", List.of(audit)));
+        var resolved    = Walker.resolve(steps, registry, annotations);
+
+        var                     context          = new AnnotationContext("playbook", Map.of("name", "onboarding"));
+        List<AnnotationContext> receivedContexts = new ArrayList<>();
+        Walker.callHandlers(resolved, List.of((step, ctx) -> receivedContexts.add(ctx)), context);
+
+        assertEquals(1, receivedContexts.size());
+        assertEquals("playbook", receivedContexts.get(0).documentType());
+        assertEquals("onboarding", receivedContexts.get(0).metadata().get("name"));
+    }
+
+    @Test
+    void callHandlersWithoutContextPassesUnknown() {
+        var steps = List.of(
+                Map.<String, Object>of("rest-request", Map.of("url", "/api"))
+                           );
+        var audit       = new Annotation("audit", List.of(new AnnotationArg.Positional("PII")));
+        var annotations = new AnnotationMap(List.of(), Map.of("0", List.of(audit)));
+        var resolved    = Walker.resolve(steps, registry, annotations);
+
+        List<AnnotationContext> receivedContexts = new ArrayList<>();
+        Walker.callHandlers(resolved, List.of((step, ctx) -> receivedContexts.add(ctx)));
+
+        assertEquals(1, receivedContexts.size());
+        assertEquals("unknown", receivedContexts.get(0).documentType());
+        assertTrue(receivedContexts.get(0).metadata().isEmpty());
     }
 
 

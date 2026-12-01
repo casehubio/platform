@@ -1,6 +1,12 @@
 package io.casehub.rule.language;
 
-import io.casehub.rule.language.api.*;
+import io.casehub.rule.language.api.EnumValueDescriptor;
+import io.casehub.rule.language.api.ModelDescriptor;
+import io.casehub.rule.language.api.PropertyDescriptor;
+import io.casehub.rule.language.api.RelationDescriptor;
+import io.casehub.rule.language.api.RelationId;
+import io.casehub.rule.language.api.TypeDescriptor;
+import io.casehub.rule.language.api.ValueKind;
 import io.casehub.rule.language.api.tree.BindingId;
 import io.casehub.rule.language.api.tree.Thing;
 import io.casehub.rule.language.api.tree.Value;
@@ -326,25 +332,30 @@ public final class PhraseResolver {
     }
 
     private static void resolveCountThings(List<String> tokens, TypeDescriptor rootType,
-                                            ModelDescriptor descriptor, Lexicon lexicon,
-                                            List<ResolvedPhrase> results) {
+                                           ModelDescriptor descriptor, Lexicon lexicon,
+                                           List<ResolvedPhrase> results) {
         // "count-things" slot: "3 overdue invoices" → count=3, stateWord=overdue, type=Invoice
-        if (tokens.isEmpty()) return;
+        // Also handles no-number case for aggregates: "overdue invoices" → ThingIntro
+        if (tokens.isEmpty()) {return;}
 
-        // First token should be a number
+        // First token should be a number for possession counts (HAS_GE etc.)
         Value.Literal countLit = ValueParser.parse(tokens.get(0));
-        if (countLit == null || !(countLit.value() instanceof Number)) return;
-        int count = ((Number) countLit.value()).intValue();
+        if (countLit != null && countLit.value() instanceof Number) {
+            int count = ((Number) countLit.value()).intValue();
 
-        // Remaining tokens are the things with optional state modifier
-        List<String> rest = tokens.subList(1, tokens.size());
-        List<ResolvedPhrase> thingResults = new ArrayList<>();
-        resolveThings(rest, rootType, descriptor, lexicon, thingResults);
+            // Remaining tokens are the things with optional state modifier
+            List<String>         rest         = tokens.subList(1, tokens.size());
+            List<ResolvedPhrase> thingResults = new ArrayList<>();
+            resolveThings(rest, rootType, descriptor, lexicon, thingResults);
 
-        for (ResolvedPhrase rp : thingResults) {
-            if (rp instanceof ResolvedPhrase.ThingIntro ti) {
-                results.add(new ResolvedPhrase.CountThings(count, ti.type(), ti.stateWord(), ti.relation()));
+            for (ResolvedPhrase rp : thingResults) {
+                if (rp instanceof ResolvedPhrase.ThingIntro ti) {
+                    results.add(new ResolvedPhrase.CountThings(count, ti.type(), ti.stateWord(), ti.relation()));
+                }
             }
+        } else {
+            // No leading number — resolve as things for aggregate shapes (COUNT_GT etc.)
+            resolveThings(tokens, rootType, descriptor, lexicon, results);
         }
     }
 

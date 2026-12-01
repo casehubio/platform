@@ -1,8 +1,20 @@
 package io.casehub.rule.language.drl;
 
 import io.casehub.rule.language.FiringAnalysis;
-import io.casehub.rule.language.api.*;
-import io.casehub.rule.language.api.tree.*;
+import io.casehub.rule.language.api.MemberId;
+import io.casehub.rule.language.api.ModelDescriptor;
+import io.casehub.rule.language.api.PropertyDescriptor;
+import io.casehub.rule.language.api.TypeId;
+import io.casehub.rule.language.api.tree.ConditionGroup;
+import io.casehub.rule.language.api.tree.ConditionItem;
+import io.casehub.rule.language.api.tree.Filter;
+import io.casehub.rule.language.api.tree.Introduction;
+import io.casehub.rule.language.api.tree.AggregateKind;
+import io.casehub.rule.language.api.tree.Clause;
+import io.casehub.rule.language.api.tree.Op;
+import io.casehub.rule.language.api.tree.RuleTree;
+import io.casehub.rule.language.api.tree.Thing;
+import io.casehub.rule.language.api.tree.Value;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,34 +24,36 @@ public final class DrlPlanner {
     private DrlPlanner() {}
 
     public static DrlPlan plan(RuleTree rule, FiringAnalysis.FiringResult firingResult,
-                                DroolsTarget target, ModelDescriptor descriptor) {
-        var patterns = new ArrayList<DrlPattern>();
+                               DroolsTarget target, ModelDescriptor descriptor) {
+        var patterns    = new ArrayList<DrlPattern>();
+        var accumulates = new ArrayList<DrlAccumulate>();
 
-        collectPatterns(rule.conditions(), firingResult, descriptor, patterns);
+        collectPatterns(rule.conditions(), firingResult, descriptor, patterns, accumulates);
 
         var consequences = new ArrayList<String>();
         for (var action : rule.actions()) {
             consequences.add("channels[\"actions\"].send(\"" + action.id().id() + "\");");
         }
 
-        return new DrlPlan(rule.name(), target.packageName(), patterns, consequences);
+        return new DrlPlan(rule.name(), target.packageName(), patterns, accumulates, consequences);
     }
 
     private static void collectPatterns(ConditionGroup group, FiringAnalysis.FiringResult firingResult,
-                                         ModelDescriptor descriptor, List<DrlPattern> patterns) {
+                                        ModelDescriptor descriptor, List<DrlPattern> patterns,
+                                        List<DrlAccumulate> accumulates) {
         for (var item : group.items()) {
             switch (item) {
                 case ConditionItem.Intro intro -> {
-                    var id = intro.introduction().id();
-                    var typeId = intro.introduction().type();
+                    var id       = intro.introduction().id();
+                    var typeId   = intro.introduction().type();
                     var typeDesc = descriptor.type(typeId.name());
                     String javaType = typeDesc != null && typeDesc.javaClass() != null
-                            ? typeDesc.javaClass() : typeId.name();
-                    String bindVar = "$b" + id.ordinal();
+                                      ? typeDesc.javaClass() : typeId.name();
+                    String  bindVar     = "$b" + id.ordinal();
                     boolean existential = firingResult.isExistential(id);
 
                     var constraints = new ArrayList<String>();
-                    var origin = intro.introduction().origin();
+                    var origin      = intro.introduction().origin();
                     if (origin instanceof Introduction.Origin.Related rel) {
                         constraints.add(findJoinConstraint(rel, descriptor));
                         if (!rel.filter().isEmpty()) {
@@ -48,13 +62,114 @@ public final class DrlPlanner {
                     }
 
                     patterns.add(new DrlPattern(id, typeId, javaType, bindVar,
-                            existential, constraints));
+                                                existential, constraints));
                 }
-                case ConditionItem.Nested nested -> collectPatterns(nested.group(), firingResult, descriptor, patterns);
-                case ConditionItem.Line ignored -> {}
+                case ConditionItem.Nested nested -> collectPatterns(nested.group(), firingResult, descriptor, patterns, accumulates);
+                case ConditionItem.Line line -> {
+                    if (line.clause() instanceof Clause.Compare compare
+                        && compare.left() instanceof Value.Aggregate agg) {
+                        accumulates.add(planAccumulate(agg, compare.op(), compare.right(), descriptor));
+                    }
+                }
             }
         }
     }
+
+    private static DrlAccumulate planAccumulate(Value.Aggregate agg, Op op, Value right,
+                                                ModelDescriptor descriptor) {
+        // Find the target type from the relation
+        String targetTypeName = null;
+        for (var type : descriptor.allTypes()) {
+            for (var rel : descriptor.relationsOf(type.name())) {
+                if (rel.memberId().owner().equals(agg.relation().owner())
+                    && rel.memberId().name().equals(agg.relation().name())) {
+                    targetTypeName = rel.targetType();
+                    break;
+                }
+            }
+            if (targetTypeName != null) {break;}
+        }
+        var targetType = descriptor.type(targetTypeName);
+        String sourceType = targetType != null && targetType.javaClass() != null
+                            ? targetType.javaClass() : (targetTypeName != null ? targetTypeName : "Object");
+        String simpleType = sourceType.contains(".") ? sourceType.substring(sourceType.lastIndexOf('.') + 1) : sourceType;
+        String sourceVar  = "$" + simpleType.substring(0, 1).toLowerCase() + simpleType.substring(1);
+
+        // Build source constraints (filter)
+        var constraints = new ArrayList<String>();
+        if (agg.filter() != null && !agg.filter().isEmpty()) {
+            var typeId = new TypeId(agg.relation().owner().namespace(), targetTypeName);
+            constraints.add(buildFilterConstraint(agg.filter(), typeId, descriptor));
+        }
+
+        // Property binding for SUM/MAX/MIN/AVG
+        String propertyBinding = null;
+        if (agg.property() != null && agg.kind() != AggregateKind.COUNT) {
+            String propName = agg.property().name();
+            String propVar  = "$" + propName;
+            propertyBinding = propVar + " : " + propName;
+        }
+
+        // Owner variable
+        String ownerVar = "$b0";
+        if (agg.owner() instanceof Thing.Bound b) {
+            ownerVar = "$b" + b.binding().ordinal();
+        }
+        // Find the java getter name for the relation
+        String relationJavaName = agg.relation().name();
+        for (var type : descriptor.allTypes()) {
+            for (var rel : descriptor.relationsOf(type.name())) {
+                if (rel.memberId().owner().equals(agg.relation().owner())
+                    && rel.memberId().name().equals(agg.relation().name())) {
+                    relationJavaName = rel.javaName();
+                    break;
+                }
+            }
+        }
+        String fromExpr = ownerVar + "." + relationJavaName;
+
+        String function = switch (agg.kind()) {
+            case COUNT -> "count";
+            case SUM -> "sum";
+            case HIGHEST -> "max";
+            case LOWEST -> "min";
+            case AVERAGE -> "average";
+        };
+
+        String functionArg;
+        if (agg.kind() == AggregateKind.COUNT) {
+            functionArg = "1";
+        } else {
+            functionArg = "$" + agg.property().name();
+        }
+
+        String resultVar = "$" + function + "Result";
+        String constraintOp = switch (op) {
+            case GT -> ">";
+            case LT -> "<";
+            case GE -> ">=";
+            case LE -> "<=";
+            case EQ -> "==";
+            case NE -> "!=";
+        };
+
+        String constraintValue = renderLiteralValue(right);
+
+        return new DrlAccumulate(sourceType, sourceVar, constraints, fromExpr,
+                                 propertyBinding, resultVar, function, functionArg,
+                                 constraintOp, constraintValue);
+    }
+
+    private static String renderLiteralValue(Value value) {
+        if (value instanceof Value.Literal lit) {
+            if (lit.value() instanceof Number n) {
+                return n.toString();
+            }
+            return lit.text() != null ? lit.text() : String.valueOf(lit.value());
+        }
+        return "0";
+    }
+
 
     private static String findJoinConstraint(Introduction.Origin.Related rel,
                                               ModelDescriptor descriptor) {

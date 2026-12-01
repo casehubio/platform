@@ -28,6 +28,26 @@ public final class DrlEmitter {
             }
         }
 
+        for (var acc : plan.accumulates()) {
+            sb.append("    accumulate(\n");
+            sb.append("        ").append(acc.sourceType()).append("( ");
+            if (acc.propertyBinding() != null) {
+                sb.append(acc.propertyBinding());
+                if (!acc.sourceConstraints().isEmpty()) {
+                    sb.append(", ");
+                }
+            }
+            if (!acc.sourceConstraints().isEmpty()) {
+                sb.append(String.join(", ", acc.sourceConstraints()));
+            }
+            sb.append(" ) from ").append(acc.fromExpression()).append(",\n");
+            sb.append("        ").append(acc.resultVar()).append(" : ");
+            sb.append(acc.function()).append("( ").append(acc.functionArg()).append(" );\n");
+            sb.append("        ").append(acc.resultVar()).append(" ");
+            sb.append(acc.constraintOp()).append(" ").append(acc.constraintValue()).append("\n");
+            sb.append("    )\n");
+        }
+
         sb.append("then\n");
         for (var consequence : plan.consequences()) {
             sb.append("    ").append(consequence).append("\n");

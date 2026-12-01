@@ -2,8 +2,28 @@ package io.casehub.rule.language.drl;
 
 import io.casehub.rule.language.FiringAnalysis;
 import io.casehub.rule.language.ReflectionModelProvider;
-import io.casehub.rule.language.api.*;
-import io.casehub.rule.language.api.tree.*;
+import io.casehub.rule.language.api.ActionId;
+import io.casehub.rule.language.api.EnumValueId;
+import io.casehub.rule.language.api.MemberId;
+import io.casehub.rule.language.api.ModelDescriptor;
+import io.casehub.rule.language.api.RelationId;
+import io.casehub.rule.language.api.TypeId;
+import io.casehub.rule.language.api.tree.Action;
+import io.casehub.rule.language.api.tree.ActionArg;
+import io.casehub.rule.language.api.tree.AggregateKind;
+import io.casehub.rule.language.api.tree.BindingId;
+import io.casehub.rule.language.api.tree.Clause;
+import io.casehub.rule.language.api.tree.ConditionGroup;
+import io.casehub.rule.language.api.tree.ConditionItem;
+import io.casehub.rule.language.api.tree.Filter;
+import io.casehub.rule.language.api.tree.GroupKind;
+import io.casehub.rule.language.api.tree.Introduction;
+import io.casehub.rule.language.api.tree.Op;
+import io.casehub.rule.language.api.tree.Quantity;
+import io.casehub.rule.language.api.tree.RuleTree;
+import io.casehub.rule.language.api.tree.Thing;
+import io.casehub.rule.language.api.tree.Value;
+import io.casehub.rule.language.api.tree.Window;
 import io.casehub.rule.language.testmodel.Customer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -13,7 +33,10 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DrlPlannerTest {
 
@@ -83,6 +106,66 @@ class DrlPlannerTest {
         assertTrue(drl.contains("rule \"escalate large or stale debts\""));
         assertTrue(drl.contains("channels[\"actions\"]"));
     }
+
+    @Test
+    void count_aggregate_produces_accumulate() {
+        var overdueValue = new EnumValueId(STATUS, "OVERDUE");
+        var intro0 = new Introduction(B0, CUSTOMER, null,
+                                      new Introduction.Origin.Free(Filter.NONE));
+
+        var countClause = new Clause.Compare(
+                new Value.Aggregate(AggregateKind.COUNT, new Thing.Bound(B0), INVOICES,
+                                    null, new Filter(List.of(overdueValue)), null),
+                Op.GT,
+                new Value.Literal(new java.math.BigDecimal("5"), "5", null));
+
+        var rule = new RuleTree("count test",
+                                new ConditionGroup(GroupKind.All.INSTANCE, List.of(
+                                        new ConditionItem.Intro(intro0),
+                                        new ConditionItem.Line(countClause)
+                                                                                  )),
+                                List.of(new Action(new ActionId("escalate"),
+                                                   Map.of("target", new ActionArg.ThingRef(new Thing.Bound(B0))))),
+                                "Rule: count test\n...");
+
+        var fr   = FiringAnalysis.of(rule);
+        var plan = DrlPlanner.plan(rule, fr, ephemeralTarget, descriptor);
+        assertFalse(plan.accumulates().isEmpty(), "Should produce an accumulate block");
+        var acc = plan.accumulates().get(0);
+        assertEquals("count", acc.function());
+        assertEquals(">", acc.constraintOp());
+        assertEquals("5", acc.constraintValue());
+    }
+
+    @Test
+    void sum_aggregate_produces_accumulate_with_property() {
+        var intro0 = new Introduction(B0, CUSTOMER, null,
+                                      new Introduction.Origin.Free(Filter.NONE));
+
+        var sumClause = new Clause.Compare(
+                new Value.Aggregate(AggregateKind.SUM, new Thing.Bound(B0), INVOICES,
+                                    TOTAL, null, null),
+                Op.GT,
+                new Value.Literal(new java.math.BigDecimal("10000"), "$10,000", null));
+
+        var rule = new RuleTree("sum test",
+                                new ConditionGroup(GroupKind.All.INSTANCE, List.of(
+                                        new ConditionItem.Intro(intro0),
+                                        new ConditionItem.Line(sumClause)
+                                                                                  )),
+                                List.of(new Action(new ActionId("escalate"),
+                                                   Map.of("target", new ActionArg.ThingRef(new Thing.Bound(B0))))),
+                                "Rule: sum test\n...");
+
+        var fr   = FiringAnalysis.of(rule);
+        var plan = DrlPlanner.plan(rule, fr, ephemeralTarget, descriptor);
+        assertFalse(plan.accumulates().isEmpty());
+        var acc = plan.accumulates().get(0);
+        assertEquals("sum", acc.function());
+        assertNotNull(acc.propertyBinding());
+        assertTrue(acc.propertyBinding().contains("total"));
+    }
+
 
     static RuleTree buildEscalateRule() {
         var overdueValue = new EnumValueId(STATUS, "OVERDUE");

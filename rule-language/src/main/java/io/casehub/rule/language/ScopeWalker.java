@@ -1,8 +1,18 @@
 package io.casehub.rule.language;
 
-import io.casehub.rule.language.api.*;
-import io.casehub.rule.language.api.tree.*;
-import io.casehub.rule.language.StructuralTree.*;
+import io.casehub.rule.language.StructuralTree.StructuralGroup;
+import io.casehub.rule.language.StructuralTree.StructuralItem;
+import io.casehub.rule.language.api.ClauseResult;
+import io.casehub.rule.language.api.Diagnostic;
+import io.casehub.rule.language.api.ModelDescriptor;
+import io.casehub.rule.language.api.RelationId;
+import io.casehub.rule.language.api.TypeDescriptor;
+import io.casehub.rule.language.api.TypeId;
+import io.casehub.rule.language.api.tree.BindingId;
+import io.casehub.rule.language.api.tree.Clause;
+import io.casehub.rule.language.api.tree.ConditionGroup;
+import io.casehub.rule.language.api.tree.ConditionItem;
+import io.casehub.rule.language.api.tree.GroupKind;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -46,24 +56,37 @@ final class ScopeWalker {
 
     private ConditionItem checkLine(String text, int lineNumber) {
         var typesToTry = new ArrayList<TypeDescriptor>();
-        var implicit = findImplicitSubject();
+        var implicit   = findImplicitSubject();
         if (implicit != null) {
             typesToTry.add(implicit);
         }
         for (var td : descriptor.allTypes()) {
-            if (!typesToTry.contains(td)) typesToTry.add(td);
+            if (!typesToTry.contains(td)) {typesToTry.add(td);}
         }
 
+        Diagnostic bestDiagnostic = null;
         for (var rootType : typesToTry) {
             var result = checker.check(text, rootType);
             if (result instanceof ClauseResult.Accepted a) {
                 registerIntroductions(a.tree());
                 return new ConditionItem.Line(a.tree());
             }
+            if (result instanceof ClauseResult.Rejected r) {
+                if (bestDiagnostic == null || !r.diagnostic().exampleLines().isEmpty()) {
+                    bestDiagnostic = r.diagnostic();
+                }
+            }
         }
 
+        var message = new StringBuilder("Rejected: ").append(text);
+        if (bestDiagnostic != null && !bestDiagnostic.exampleLines().isEmpty()) {
+            message.append(". Try instead:");
+            for (var ex : bestDiagnostic.exampleLines()) {
+                message.append("\n  - ").append(ex);
+            }
+        }
         diagnostics.add(new RuleDiagnostic(RuleDiagnosticReason.CLAUSE_REJECTED,
-                lineNumber, "Rejected: " + text));
+                                           lineNumber, message.toString()));
         return null;
     }
 

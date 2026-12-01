@@ -42,4 +42,18 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <environmentVariables>
+                        <ANTHROPIC_VERTEX_PROJECT_ID>${env.ANTHROPIC_VERTEX_PROJECT_ID}</ANTHROPIC_VERTEX_PROJECT_ID>
+                        <CLOUD_ML_REGION>${env.CLOUD_ML_REGION}</CLOUD_ML_REGION>
+                    </environmentVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

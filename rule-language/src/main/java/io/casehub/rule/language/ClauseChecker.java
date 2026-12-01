@@ -1,13 +1,22 @@
 package io.casehub.rule.language;
 
-import io.casehub.rule.language.api.*;
-import io.casehub.rule.language.api.tree.*;
+import io.casehub.rule.language.api.ClauseResult;
+import io.casehub.rule.language.api.Diagnostic;
+import io.casehub.rule.language.api.ModelDescriptor;
+import io.casehub.rule.language.api.TypeDescriptor;
+import io.casehub.rule.language.api.tree.Clause;
+import io.casehub.rule.language.api.tree.TreeNormaliser;
 import io.casehub.template.registry.MatchingStrategy;
 import io.casehub.template.registry.TemplateNamespace;
 import io.casehub.template.registry.nlp.svo.SvoMatchingStrategy;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * The entry point for checking one line of schema-like English.
@@ -49,6 +58,8 @@ public final class ClauseChecker {
     private final SvoMatchingStrategy strategy;
     private final MatchingStrategy.Index index;
     private final ClauseRenderer renderer;
+    private       boolean        generatingExamples;
+
 
     private ClauseChecker(ModelDescriptor descriptor) {
         this.descriptor = descriptor;
@@ -203,20 +214,44 @@ public final class ClauseChecker {
         };
     }
 
-    /**
-     * Build a diagnostic for why no shape matched.
-     */
     private Diagnostic buildDiagnostic(List<String> tokens, TypeDescriptor rootType) {
-        // Find the first token that isn't a critical word, article, or model word
-        for (String tok : tokens) {
-            if (isKnownWord(tok, rootType)) continue;
-            // Check if it's close to a known word
-            String nearest = lexicon.closest(tok);
-            return new Diagnostic(Diagnostic.Reason.UNKNOWN_WORD, tok, nearest, null, null);
+        String       text         = String.join(" ", tokens);
+        List<String> exampleLines = List.of();
+        if (!generatingExamples) {
+            exampleLines = generateExamples(text, rootType);
         }
-        return new Diagnostic(Diagnostic.Reason.NO_SHAPE_MATCHED,
-                String.join(" ", tokens), null, null, null);
+
+        for (String tok : tokens) {
+            if (isKnownWord(tok, rootType)) {continue;}
+            String nearest = lexicon.closest(tok);
+            return new Diagnostic(Diagnostic.Reason.UNKNOWN_WORD, tok, nearest, null, null, exampleLines);
+        }
+        return new Diagnostic(Diagnostic.Reason.NO_SHAPE_MATCHED, text, null, null, null, exampleLines);
     }
+
+    private List<String> generateExamples(String text, TypeDescriptor rootType) {
+        generatingExamples = true;
+        try {
+            var shapes   = NearestShapeFinder.find(text, lexicon);
+            var examples = new ArrayList<String>();
+
+            int shapesToTry = Math.min(3, shapes.size());
+            for (int i = 0; i < shapesToTry && examples.size() < 3; i++) {
+                var shape = shapes.get(i);
+                for (var typed : NearestShapeFinder.examplesWithTypes(shape.shapeKey(), descriptor, lexicon)) {
+                    var result = check(typed.line(), typed.rootType());
+                    if (result instanceof ClauseResult.Accepted) {
+                        examples.add(typed.line());
+                        if (examples.size() >= 3) {break;}
+                    }
+                }
+            }
+            return examples;
+        } finally {
+            generatingExamples = false;
+        }
+    }
+
 
     private boolean isKnownWord(String token, TypeDescriptor rootType) {
         // Articles, critical words

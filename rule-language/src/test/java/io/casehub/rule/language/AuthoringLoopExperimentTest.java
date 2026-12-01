@@ -1,6 +1,6 @@
 package io.casehub.rule.language;
 
-import io.casehub.rule.language.api.*;
+import io.casehub.rule.language.api.ModelDescriptor;
 import io.casehub.rule.language.testmodel.Customer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -17,7 +17,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @EnabledIfEnvironmentVariable(named = "ANTHROPIC_VERTEX_PROJECT_ID", matches = ".+")
 class AuthoringLoopExperimentTest {

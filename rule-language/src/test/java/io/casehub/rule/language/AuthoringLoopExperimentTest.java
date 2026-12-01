@@ -29,7 +29,7 @@ class AuthoringLoopExperimentTest {
     static String vertexEndpoint;
     static String bearerToken;
 
-    static final String MODEL = "claude-3-5-sonnet-v2@20241022";
+    static final String MODEL = "claude-sonnet-4-6";
     static final int MAX_ROUNDS = 5;
 
     static final List<String> REQUESTS = List.of(
@@ -181,7 +181,7 @@ class AuthoringLoopExperimentTest {
 
     private static String callVertexRaw(String body) throws IOException, InterruptedException {
         var request = HttpRequest.newBuilder()
-                .uri(URI.create(vertexEndpoint.replace("@", "%40")))
+                .uri(URI.create(vertexEndpoint))
                 .header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + bearerToken)
                 .POST(HttpRequest.BodyPublishers.ofString(body))

@@ -63,11 +63,11 @@ public final class DrlPlanner {
             for (var rd : descriptor.relationsOf(type.name())) {
                 if (rd.memberId().owner().equals(rel.relation().owner())
                         && rd.memberId().name().equals(rel.relation().name())) {
-                    return rd.javaName() + " == " + ownerVar;
+                    return "this memberOf " + ownerVar + "." + rd.javaName();
                 }
             }
         }
-        return rel.relation().name() + " == " + ownerVar;
+        return "this memberOf " + ownerVar + "." + rel.relation().name();
     }
 
     private static String buildFilterConstraint(Filter filter, TypeId typeId,

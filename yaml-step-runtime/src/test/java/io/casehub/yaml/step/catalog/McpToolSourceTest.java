@@ -9,6 +9,7 @@ import io.casehub.yaml.plugin.api.Portability;
 import io.casehub.yaml.plugin.api.Result;
 import org.junit.jupiter.api.Test;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
@@ -92,5 +93,136 @@ class McpToolSourceTest {
         source.populate(registry);
 
         assertThat(registry.resolve("tool").get().description()).isNull();
+    }
+
+    @Test
+    void populateWithPluginMeta_usesOverriddenName() {
+        Map<String, Parameter> inputs = Map.of(
+                "actorId", new Parameter(ParameterType.STRING, true, null, null, null, "Actor ID"));
+        Declaration decl = new Declaration("acl_canAccess", "Check access",
+                                           inputs, Map.of(), new InvokeBinding.Mcp("acl_canAccess"));
+
+        Map<String, Parameter> outputs = Map.of(
+                "result", new Parameter(ParameterType.BOOLEAN, false, null, null, null, null));
+        PluginMeta meta = new PluginMeta("acl-can-access", "", false, "",
+                                         "", false, new String[0], outputs);
+
+        Map<String, Declaration> declarations  = Map.of("acl_canAccess", decl);
+        Map<String, String>      actionDomains = Map.of("acl_canAccess", "acl");
+        Map<String, PluginMeta>  pluginMetas   = Map.of("acl_canAccess", meta);
+
+        CompositePluginRegistry registry = new CompositePluginRegistry();
+        McpToolSource source = new McpToolSource(declarations, actionDomains,
+                                                 pluginMetas, (tool, params) -> Map.of());
+        source.populate(registry);
+
+        assertThat(registry.resolve("acl-can-access")).isPresent();
+        assertThat(registry.resolve("acl_canAccess")).isEmpty();
+
+        Definition def = registry.resolve("acl-can-access").get();
+        assertThat(def.outputs()).containsKey("result");
+        assertThat(def.outputs().get("result").type()).isEqualTo(ParameterType.BOOLEAN);
+    }
+
+    @Test
+    void populateWithPluginMeta_setsCapabilityAndAbsorb() {
+        Declaration decl = new Declaration("test_op", "Test op",
+                                           Map.of(), Map.of(), new InvokeBinding.Mcp("test_op"));
+
+        PluginMeta meta = new PluginMeta("test-op", "", true, "",
+                                         "my-capability", false, new String[0], Map.of());
+
+        CompositePluginRegistry registry = new CompositePluginRegistry();
+        McpToolSource source = new McpToolSource(
+                Map.of("test_op", decl), Map.of("test_op", "test"),
+                Map.of("test_op", meta), (tool, params) -> Map.of());
+        source.populate(registry);
+
+        Definition def = registry.resolve("test-op").get();
+        assertThat(def.capability()).isEqualTo("my-capability");
+        assertThat(def.absorbSiblings()).isTrue();
+    }
+
+    @Test
+    void populateWithoutPluginMeta_usesExistingBehavior() {
+        Declaration decl = new Declaration("acl_canAccess", "Check access",
+                                           Map.of(), Map.of(), new InvokeBinding.Mcp("acl_canAccess"));
+
+        CompositePluginRegistry registry = new CompositePluginRegistry();
+        McpToolSource source = new McpToolSource(
+                Map.of("acl_canAccess", decl), Map.of("acl_canAccess", "acl"),
+                Map.of(), (tool, params) -> Map.of());
+        source.populate(registry);
+
+        assertThat(registry.resolve("acl_canAccess")).isPresent();
+        Definition def = registry.resolve("acl_canAccess").get();
+        assertThat(def.capability()).isEqualTo("mcp-invoke");
+        assertThat(def.absorbSiblings()).isFalse();
+    }
+
+    @Test
+    void populateWithPluginMeta_appliesSubjectReordering() {
+        Map<String, Parameter> inputs = new LinkedHashMap<>();
+        inputs.put("actorId", new Parameter(ParameterType.STRING, true, null, null, null, null));
+        inputs.put("channelId", new Parameter(ParameterType.STRING, false, null, null, null, null));
+        inputs.put("message", new Parameter(ParameterType.STRING, true, null, null, null, null));
+
+        Declaration decl = new Declaration("test_send", "Send",
+                                           inputs, Map.of(), new InvokeBinding.Mcp("test_send"));
+
+        PluginMeta meta = new PluginMeta("test-send", "", false, "channelId",
+                                         "", false, new String[0], Map.of());
+
+        CompositePluginRegistry registry = new CompositePluginRegistry();
+        McpToolSource source = new McpToolSource(
+                Map.of("test_send", decl), Map.of("test_send", "test"),
+                Map.of("test_send", meta), (tool, params) -> Map.of());
+        source.populate(registry);
+
+        Definition def  = registry.resolve("test-send").get();
+        var        keys = def.inputs().keySet().stream().toList();
+        assertThat(keys.get(0)).isEqualTo("channelId");
+        assertThat(def.inputs().get("channelId").required()).isTrue();
+    }
+
+    @Test
+    void populateWithPluginMeta_appliesOptionalParams() {
+        Map<String, Parameter> inputs = new LinkedHashMap<>();
+        inputs.put("actorId", new Parameter(ParameterType.STRING, true, null, null, null, null));
+        inputs.put("limit", new Parameter(ParameterType.INTEGER, true, null, null, null, null));
+
+        Declaration decl = new Declaration("test_list", "List",
+                                           inputs, Map.of(), new InvokeBinding.Mcp("test_list"));
+
+        PluginMeta meta = new PluginMeta("test-list", "", false, "",
+                                         "", false, new String[]{"limit"}, Map.of());
+
+        CompositePluginRegistry registry = new CompositePluginRegistry();
+        McpToolSource source = new McpToolSource(
+                Map.of("test_list", decl), Map.of("test_list", "test"),
+                Map.of("test_list", meta), (tool, params) -> Map.of());
+        source.populate(registry);
+
+        Definition def = registry.resolve("test-list").get();
+        assertThat(def.inputs().get("actorId").required()).isTrue();
+        assertThat(def.inputs().get("limit").required()).isFalse();
+    }
+
+    @Test
+    void populateWithPluginMeta_usesDescriptionOverride() {
+        Declaration decl = new Declaration("test_op", "Original description",
+                                           Map.of(), Map.of(), new InvokeBinding.Mcp("test_op"));
+
+        PluginMeta meta = new PluginMeta("test-op", "Better description", false, "",
+                                         "", false, new String[0], Map.of());
+
+        CompositePluginRegistry registry = new CompositePluginRegistry();
+        McpToolSource source = new McpToolSource(
+                Map.of("test_op", decl), Map.of("test_op", "test"),
+                Map.of("test_op", meta), (tool, params) -> Map.of());
+        source.populate(registry);
+
+        Definition def = registry.resolve("test-op").get();
+        assertThat(def.description()).isEqualTo("Better description");
     }
 }

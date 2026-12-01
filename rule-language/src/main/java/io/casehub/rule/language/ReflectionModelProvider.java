@@ -108,7 +108,30 @@ public final class ReflectionModelProvider implements ModelDescriptorProvider {
             relations.put(typeName, List.copyOf(rels));
         }
 
+        registerInverseRelations(modelName, relations);
+
         return new SimpleModelDescriptor(modelName, typesByName, properties, relations);
+    }
+
+    private static void registerInverseRelations(String modelName,
+                                                     Map<String, List<RelationDescriptor>> relations) {
+        var inverses = new LinkedHashMap<String, List<RelationDescriptor>>();
+        for (var entry : relations.entrySet()) {
+            for (var rd : entry.getValue()) {
+                if (rd.direction() == RelationDescriptor.Direction.FORWARD) {
+                    var inverseId = new MemberId(new TypeId(modelName, rd.targetType()), rd.javaName());
+                    var inverse = new RelationDescriptor(inverseId, rd.targetType(), rd.sourceType(),
+                            RelationDescriptor.Direction.INVERSE, rd.javaName());
+                    inverses.computeIfAbsent(rd.targetType(), k -> new ArrayList<>()).add(inverse);
+                }
+            }
+        }
+        for (var entry : inverses.entrySet()) {
+            var existing = relations.getOrDefault(entry.getKey(), List.of());
+            var combined = new ArrayList<>(existing);
+            combined.addAll(entry.getValue());
+            relations.put(entry.getKey(), List.copyOf(combined));
+        }
     }
 
     private static boolean isGetter(Method m) {

@@ -1,0 +1,15 @@
+package io.casehub.rule.language;
+
+public enum RuleDiagnosticReason {
+    TAB_CHARACTER,
+    BAD_INDENTATION,
+    EMPTY_GROUP,
+    UNKNOWN_KEYWORD,
+    MISSING_WHEN,
+    MISSING_THEN,
+    DUPLICATE_RULE_NAME,
+    CLAUSE_REJECTED,
+    SCOPE_VIOLATION,
+    DEPENDS_ON_FAILED_LINE,
+    CYCLE_DETECTED
+}

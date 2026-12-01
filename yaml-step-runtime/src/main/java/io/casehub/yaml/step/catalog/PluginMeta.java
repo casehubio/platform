@@ -19,7 +19,7 @@ record PluginMeta(
         if (description == null) description = "";
         if (subject == null) subject = "";
         if (capabilityName == null) capabilityName = "";
-        if (optionalParams == null) optionalParams = new String[0];
+        optionalParams = optionalParams == null ? new String[0] : optionalParams.clone();
         if (outputs == null) outputs = Map.of();
     }
 }

@@ -17,11 +17,15 @@ import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @ApplicationScoped
 public class McpStepCatalogWiring {
@@ -44,16 +48,18 @@ public class McpStepCatalogWiring {
 
         DomainModelRegistry registry = registryInstance.get();
 
-        Map<String, Declaration> declarations = new LinkedHashMap<>();
-        Map<String, String> actionDomains = new LinkedHashMap<>();
-        Map<String, PluginMeta> pluginMetas = new LinkedHashMap<>();
+        Set<String> pluginNameCollisions = detectPluginNameCollisions(registry);
+
+        Map<String, Declaration> declarations  = new LinkedHashMap<>();
+        Map<String, String>      actionDomains = new LinkedHashMap<>();
+        Map<String, PluginMeta>  pluginMetas   = new LinkedHashMap<>();
 
         for (DomainModel domain : registry.getDomains()) {
             for (OperationDescriptor op : domain.operations()) {
-                if (op.type() == OperationDescriptor.OperationType.STREAM) continue;
+                if (op.type() == OperationDescriptor.OperationType.STREAM) {continue;}
 
-                PluginMeta meta = buildPluginMeta(domain.name(), op);
-                if (meta != null && meta.exclude()) continue;
+                PluginMeta meta = buildPluginMeta(domain.name(), op, pluginNameCollisions);
+                if (meta != null && meta.exclude()) {continue;}
 
                 String toolName = domain.name() + "_" + op.name();
                 declarations.put(toolName, buildDeclaration(toolName, op));
@@ -74,8 +80,8 @@ public class McpStepCatalogWiring {
                 return Map.of("error", "ToolDispatcher not available");
             }
             try {
-                String[] parts = toolName.split("_", 2);
-                Object result = dispatcher.dispatch(parts[0], parts[1], params);
+                String[] parts  = toolName.split("_", 2);
+                Object   result = dispatcher.dispatch(parts[0], parts[1], params);
                 if (result instanceof Map) {
                     @SuppressWarnings("unchecked")
                     Map<String, Object> map = (Map<String, Object>) result;
@@ -97,16 +103,39 @@ public class McpStepCatalogWiring {
         return dispatcherInstance.isResolvable() ? dispatcherInstance.get() : null;
     }
 
-    private static PluginMeta buildPluginMeta(String domain, OperationDescriptor op) {
+
+    private static Set<String> detectPluginNameCollisions(DomainModelRegistry registry) {
+        Map<String, List<String>> nameToDomains = new LinkedHashMap<>();
+        for (DomainModel domain : registry.getDomains()) {
+            for (OperationDescriptor op : domain.operations()) {
+                if (op.type() == OperationDescriptor.OperationType.STREAM) {continue;}
+                Method method = op.method();
+                if (method == null) {continue;}
+                GeneratePlugin ann = method.getAnnotation(GeneratePlugin.class);
+                if (ann == null || ann.exclude() || !ann.name().isEmpty()) {continue;}
+                String shortName = derivePluginName(domain.name(), op.name());
+                nameToDomains.computeIfAbsent(shortName, k -> new ArrayList<>()).add(domain.name());
+            }
+        }
+        Set<String> collisions = new HashSet<>();
+        for (var entry : nameToDomains.entrySet()) {
+            if (entry.getValue().size() > 1) {
+                collisions.add(entry.getKey());
+            }
+        }
+        return collisions;
+    }
+
+    private static PluginMeta buildPluginMeta(String domain, OperationDescriptor op, Set<String> collisions) {
         Method method = op.method();
-        if (method == null) return null;
+        if (method == null) {return null;}
 
         GeneratePlugin ann = method.getAnnotation(GeneratePlugin.class);
-        if (ann == null) return null;
+        if (ann == null) {return null;}
 
         String name = ann.name().isEmpty()
-                ? derivePluginName(domain, op.name())
-                : ann.name();
+                      ? derivePluginName(domain, op.name(), collisions)
+                      : ann.name();
 
         return new PluginMeta(
                 name,
@@ -133,7 +162,7 @@ public class McpStepCatalogWiring {
                             new Parameter(mapType(component.getType().getSimpleName()),
                                     false, null, null, null, null));
                 }
-                return Map.copyOf(outputs);
+                return Collections.unmodifiableMap(outputs);
             }
             if (List.class.isAssignableFrom(returnType)
                     || Collection.class.isAssignableFrom(returnType)) {
@@ -157,6 +186,15 @@ public class McpStepCatalogWiring {
                 : domain;
         return domainSuffix + "-" + toKebabCase(methodName);
     }
+
+    static String derivePluginName(String domain, String methodName, Set<String> collisions) {
+        String shortName = derivePluginName(domain, methodName);
+        if (collisions.contains(shortName)) {
+            return domain.replace('/', '-') + "-" + toKebabCase(methodName);
+        }
+        return shortName;
+    }
+
 
     static String toKebabCase(String camelCase) {
         if (camelCase == null || camelCase.isEmpty()) return camelCase;

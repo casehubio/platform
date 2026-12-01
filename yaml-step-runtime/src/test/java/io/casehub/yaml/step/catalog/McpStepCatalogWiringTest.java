@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -166,6 +167,22 @@ class McpStepCatalogWiringTest {
         void deleteChannel(String channelId);
     }
 
+    interface VoiceConnectorDomain {
+        @GeneratePlugin
+        void speak(String text);
+    }
+
+    interface VoiceIntegrationDomain {
+        @GeneratePlugin
+        void speak(String text);
+    }
+
+    interface OptionalReturnDomain {
+        @GeneratePlugin
+        java.util.Optional<String> findName(String id);
+    }
+
+
     @Test
     void derivePluginName_simpleDomain() {
         assertThat(McpStepCatalogWiring.derivePluginName("acl", "canAccess"))
@@ -183,6 +200,28 @@ class McpStepCatalogWiringTest {
         assertThat(McpStepCatalogWiring.derivePluginName("agent-http", "listHTTPMethods"))
                 .isEqualTo("agent-http-list-http-methods");
     }
+
+    @Test
+    void derivePluginName_noCollision_usesShortName() {
+        Set<String> collisions = Set.of();
+        assertThat(McpStepCatalogWiring.derivePluginName("connectors/voice", "speak", collisions))
+                .isEqualTo("voice-speak");
+    }
+
+    @Test
+    void derivePluginName_collision_usesFullDomainPath() {
+        Set<String> collisions = Set.of("voice-speak");
+        assertThat(McpStepCatalogWiring.derivePluginName("connectors/voice", "speak", collisions))
+                .isEqualTo("connectors-voice-speak");
+    }
+
+    @Test
+    void derivePluginName_simpleDomain_unaffectedByCollision() {
+        Set<String> collisions = Set.of("voice-speak");
+        assertThat(McpStepCatalogWiring.derivePluginName("labels", "children", collisions))
+                .isEqualTo("labels-children");
+    }
+
 
     @Test
     void annotatedOperation_registersUnderDerivedName() throws Exception {
@@ -317,5 +356,49 @@ class McpStepCatalogWiringTest {
         assertThat(pluginRegistry.resolve("channels-delete-channel")).isPresent();
         var def = pluginRegistry.resolve("channels-delete-channel").get();
         assertThat(def.outputs()).isEmpty();
+    }
+
+    @Test
+    void collisionDetection_usesFullDomainPath() throws Exception {
+        Method voiceConnectorSpeak   = VoiceConnectorDomain.class.getMethod("speak", String.class);
+        Method voiceIntegrationSpeak = VoiceIntegrationDomain.class.getMethod("speak", String.class);
+
+        domainRegistry.register(new DomainModel("connectors/voice", null, "Voice connector", List.of(
+                new OperationDescriptor("speak", OperationDescriptor.OperationType.MUTATION,
+                                        "Speak via connector",
+                                        List.of(new ParameterDescriptor("text", "String", true, null, Map.of())),
+                                        "void", voiceConnectorSpeak, null)
+                                                                                                    ), List.of(), Map.of()));
+
+        domainRegistry.register(new DomainModel("integrations/voice", null, "Voice integration", List.of(
+                new OperationDescriptor("speak", OperationDescriptor.OperationType.MUTATION,
+                                        "Speak via integration",
+                                        List.of(new ParameterDescriptor("text", "String", true, null, Map.of())),
+                                        "void", voiceIntegrationSpeak, null)
+                                                                                                        ), List.of(), Map.of()));
+
+        wiring.onScanComplete(new ModelScanComplete());
+
+        assertThat(pluginRegistry.resolve("connectors-voice-speak")).isPresent();
+        assertThat(pluginRegistry.resolve("integrations-voice-speak")).isPresent();
+        assertThat(pluginRegistry.resolve("voice-speak")).isEmpty();
+    }
+
+    @Test
+    void optionalReturnType_producesObjectOutput() throws Exception {
+        Method method = OptionalReturnDomain.class.getMethod("findName", String.class);
+        domainRegistry.register(new DomainModel("test", null, "Test", List.of(
+                new OperationDescriptor("findName", OperationDescriptor.OperationType.QUERY,
+                                        "Find name",
+                                        List.of(new ParameterDescriptor("id", "String", true, null, Map.of())),
+                                        "Optional", method, null)
+                                                                             ), List.of(), Map.of()));
+
+        wiring.onScanComplete(new ModelScanComplete());
+
+        assertThat(pluginRegistry.resolve("test-find-name")).isPresent();
+        var def = pluginRegistry.resolve("test-find-name").get();
+        assertThat(def.outputs()).containsKey("result");
+        assertThat(def.outputs().get("result").type()).isEqualTo(ParameterType.OBJECT);
     }
 }

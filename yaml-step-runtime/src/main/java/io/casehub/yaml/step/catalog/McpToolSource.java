@@ -7,6 +7,7 @@ import io.casehub.yaml.plugin.api.PluginRegistry;
 import io.casehub.yaml.plugin.api.Portability;
 import io.casehub.yaml.plugin.api.Result;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -108,9 +109,9 @@ public class McpToolSource {
             Map<String, Parameter> reordered = new LinkedHashMap<>();
             reordered.put(meta.subject(), required);
             reordered.putAll(modified);
-            return Map.copyOf(reordered);
+            return Collections.unmodifiableMap(reordered);
         }
 
-        return Map.copyOf(modified);
+        return Collections.unmodifiableMap(modified);
     }
 }

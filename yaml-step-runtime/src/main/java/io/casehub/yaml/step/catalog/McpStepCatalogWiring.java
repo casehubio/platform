@@ -1,5 +1,6 @@
 package io.casehub.yaml.step.catalog;
 
+import io.casehub.platform.api.mcp.GeneratePlugin;
 import io.casehub.platform.mcp.DomainModel;
 import io.casehub.platform.mcp.DomainModelRegistry;
 import io.casehub.platform.mcp.ModelScanComplete;
@@ -15,9 +16,12 @@ import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 
+import java.lang.reflect.Method;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @ApplicationScoped
 public class McpStepCatalogWiring {
@@ -42,12 +46,21 @@ public class McpStepCatalogWiring {
 
         Map<String, Declaration> declarations = new LinkedHashMap<>();
         Map<String, String> actionDomains = new LinkedHashMap<>();
+        Map<String, PluginMeta> pluginMetas = new LinkedHashMap<>();
+
         for (DomainModel domain : registry.getDomains()) {
             for (OperationDescriptor op : domain.operations()) {
                 if (op.type() == OperationDescriptor.OperationType.STREAM) continue;
+
+                PluginMeta meta = buildPluginMeta(domain.name(), op);
+                if (meta != null && meta.exclude()) continue;
+
                 String toolName = domain.name() + "_" + op.name();
                 declarations.put(toolName, buildDeclaration(toolName, op));
                 actionDomains.put(toolName, domain.name());
+                if (meta != null) {
+                    pluginMetas.put(toolName, meta);
+                }
             }
         }
 
@@ -56,7 +69,7 @@ public class McpStepCatalogWiring {
         }
 
         io.casehub.platform.api.mcp.ToolDispatcher dispatcher = resolveDispatcher();
-        delegate = new McpToolSource(declarations, actionDomains, (toolName, params) -> {
+        delegate = new McpToolSource(declarations, actionDomains, pluginMetas, (toolName, params) -> {
             if (dispatcher == null) {
                 return Map.of("error", "ToolDispatcher not available");
             }
@@ -82,6 +95,90 @@ public class McpStepCatalogWiring {
 
     private io.casehub.platform.api.mcp.ToolDispatcher resolveDispatcher() {
         return dispatcherInstance.isResolvable() ? dispatcherInstance.get() : null;
+    }
+
+    private static PluginMeta buildPluginMeta(String domain, OperationDescriptor op) {
+        Method method = op.method();
+        if (method == null) return null;
+
+        GeneratePlugin ann = method.getAnnotation(GeneratePlugin.class);
+        if (ann == null) return null;
+
+        String name = ann.name().isEmpty()
+                ? derivePluginName(domain, op.name())
+                : ann.name();
+
+        return new PluginMeta(
+                name,
+                ann.description(),
+                ann.absorb(),
+                ann.subject(),
+                ann.capability() != void.class ? ann.capability().getSimpleName() : "",
+                ann.exclude(),
+                ann.optionalParams(),
+                extractOutputs(method));
+    }
+
+    static Map<String, Parameter> extractOutputs(Method method) {
+        if (method == null) return Map.of();
+        try {
+            Class<?> returnType = method.getReturnType();
+            if (returnType == void.class || returnType == Void.class) {
+                return Map.of();
+            }
+            if (returnType.isRecord()) {
+                Map<String, Parameter> outputs = new LinkedHashMap<>();
+                for (var component : returnType.getRecordComponents()) {
+                    outputs.put(component.getName(),
+                            new Parameter(mapType(component.getType().getSimpleName()),
+                                    false, null, null, null, null));
+                }
+                return Map.copyOf(outputs);
+            }
+            if (List.class.isAssignableFrom(returnType)
+                    || Collection.class.isAssignableFrom(returnType)) {
+                return Map.of("items", new Parameter(ParameterType.ARRAY, false, null, null, null, null));
+            }
+            if (Optional.class.isAssignableFrom(returnType)) {
+                return Map.of("result", new Parameter(ParameterType.OBJECT, false, null, null, null, null));
+            }
+            if (returnType == String.class) {
+                return Map.of("result", new Parameter(ParameterType.STRING, false, null, null, null, null));
+            }
+            return Map.of("result", new Parameter(mapType(returnType.getSimpleName()), false, null, null, null, null));
+        } catch (Exception e) {
+            return Map.of();
+        }
+    }
+
+    static String derivePluginName(String domain, String methodName) {
+        String domainSuffix = domain.contains("/")
+                ? domain.substring(domain.lastIndexOf('/') + 1)
+                : domain;
+        return domainSuffix + "-" + toKebabCase(methodName);
+    }
+
+    static String toKebabCase(String camelCase) {
+        if (camelCase == null || camelCase.isEmpty()) return camelCase;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < camelCase.length(); i++) {
+            char c = camelCase.charAt(i);
+            if (Character.isUpperCase(c)) {
+                if (i > 0) {
+                    char prev = camelCase.charAt(i - 1);
+                    if (Character.isLowerCase(prev) || Character.isDigit(prev)) {
+                        sb.append('-');
+                    } else if (Character.isUpperCase(prev) && i + 1 < camelCase.length()
+                               && Character.isLowerCase(camelCase.charAt(i + 1))) {
+                        sb.append('-');
+                    }
+                }
+                sb.append(Character.toLowerCase(c));
+            } else {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
     }
 
     private Declaration buildDeclaration(String toolName, OperationDescriptor op) {

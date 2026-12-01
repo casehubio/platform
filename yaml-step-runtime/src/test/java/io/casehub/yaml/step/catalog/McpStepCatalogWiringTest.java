@@ -1,5 +1,6 @@
 package io.casehub.yaml.step.catalog;
 
+import io.casehub.platform.api.mcp.GeneratePlugin;
 import io.casehub.platform.mcp.DomainModel;
 import io.casehub.platform.mcp.DomainModelRegistry;
 import io.casehub.platform.mcp.ModelScanComplete;
@@ -11,6 +12,7 @@ import jakarta.enterprise.inject.Instance;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 
@@ -133,5 +135,187 @@ class McpStepCatalogWiringTest {
         assertThat(McpStepCatalogWiring.mapType("double")).isEqualTo(ParameterType.NUMBER);
         assertThat(McpStepCatalogWiring.mapType("float")).isEqualTo(ParameterType.NUMBER);
         assertThat(McpStepCatalogWiring.mapType("boolean")).isEqualTo(ParameterType.BOOLEAN);
+    }
+
+    interface SampleDomain {
+        @GeneratePlugin(subject = "channelId")
+        String sendMessage(String channelId, String message);
+
+        String listMessages();
+
+        @GeneratePlugin(exclude = true)
+        void internalOp();
+
+        @GeneratePlugin(name = "custom-name", description = "Custom desc", absorb = true)
+        void namedOp();
+
+        @GeneratePlugin(optionalParams = {"limit"})
+        void search(String query, int limit);
+    }
+
+    interface RecordReturnDomain {
+        record ChannelInfo(String id, String name, int memberCount) {}
+
+        @GeneratePlugin
+        ChannelInfo getChannel(String channelId);
+
+        @GeneratePlugin
+        List<String> listNames();
+
+        @GeneratePlugin
+        void deleteChannel(String channelId);
+    }
+
+    @Test
+    void derivePluginName_simpleDomain() {
+        assertThat(McpStepCatalogWiring.derivePluginName("acl", "canAccess"))
+                .isEqualTo("acl-can-access");
+    }
+
+    @Test
+    void derivePluginName_slashDomain() {
+        assertThat(McpStepCatalogWiring.derivePluginName("connectors/voice", "speak"))
+                .isEqualTo("voice-speak");
+    }
+
+    @Test
+    void derivePluginName_consecutiveUppercase() {
+        assertThat(McpStepCatalogWiring.derivePluginName("agent-http", "listHTTPMethods"))
+                .isEqualTo("agent-http-list-http-methods");
+    }
+
+    @Test
+    void annotatedOperation_registersUnderDerivedName() throws Exception {
+        Method method = SampleDomain.class.getMethod("sendMessage", String.class, String.class);
+        domainRegistry.register(new DomainModel("test", null, "Test", List.of(
+                new OperationDescriptor("sendMessage", OperationDescriptor.OperationType.MUTATION,
+                                        "Send a message",
+                                        List.of(new ParameterDescriptor("channelId", "String", true, null, Map.of()),
+                                                new ParameterDescriptor("message", "String", true, null, Map.of())),
+                                        "String", method, null)
+                                                                             ), List.of(), Map.of()));
+
+        wiring.onScanComplete(new ModelScanComplete());
+
+        assertThat(pluginRegistry.resolve("test-send-message")).isPresent();
+        var def  = pluginRegistry.resolve("test-send-message").get();
+        var keys = def.inputs().keySet().stream().toList();
+        assertThat(keys.get(0)).isEqualTo("channelId");
+        assertThat(def.inputs().get("channelId").required()).isTrue();
+    }
+
+    @Test
+    void excludedOperation_notRegistered() throws Exception {
+        Method method = SampleDomain.class.getMethod("internalOp");
+        domainRegistry.register(new DomainModel("test", null, "Test", List.of(
+                new OperationDescriptor("internalOp", OperationDescriptor.OperationType.MUTATION,
+                                        "Internal", List.of(), "void", method, null)
+                                                                             ), List.of(), Map.of()));
+
+        wiring.onScanComplete(new ModelScanComplete());
+
+        assertThat(pluginRegistry.resolve("test-internal-op")).isEmpty();
+        assertThat(pluginRegistry.resolve("test_internalOp")).isEmpty();
+    }
+
+    @Test
+    void namedOperation_registersUnderExplicitName() throws Exception {
+        Method method = SampleDomain.class.getMethod("namedOp");
+        domainRegistry.register(new DomainModel("test", null, "Test", List.of(
+                new OperationDescriptor("namedOp", OperationDescriptor.OperationType.MUTATION,
+                                        "Named op", List.of(), "void", method, null)
+                                                                             ), List.of(), Map.of()));
+
+        wiring.onScanComplete(new ModelScanComplete());
+
+        assertThat(pluginRegistry.resolve("custom-name")).isPresent();
+        var def = pluginRegistry.resolve("custom-name").get();
+        assertThat(def.description()).isEqualTo("Custom desc");
+        assertThat(def.absorbSiblings()).isTrue();
+    }
+
+    @Test
+    void optionalParamsOverride() throws Exception {
+        Method method = SampleDomain.class.getMethod("search", String.class, int.class);
+        domainRegistry.register(new DomainModel("test", null, "Test", List.of(
+                new OperationDescriptor("search", OperationDescriptor.OperationType.QUERY,
+                                        "Search",
+                                        List.of(new ParameterDescriptor("query", "String", true, null, Map.of()),
+                                                new ParameterDescriptor("limit", "int", true, null, Map.of())),
+                                        "void", method, null)
+                                                                             ), List.of(), Map.of()));
+
+        wiring.onScanComplete(new ModelScanComplete());
+
+        assertThat(pluginRegistry.resolve("test-search")).isPresent();
+        var def = pluginRegistry.resolve("test-search").get();
+        assertThat(def.inputs().get("query").required()).isTrue();
+        assertThat(def.inputs().get("limit").required()).isFalse();
+    }
+
+    @Test
+    void nonAnnotatedOperation_registersWithFlatName() {
+        domainRegistry.register(new DomainModel("acl", null, "ACL", List.of(
+                new OperationDescriptor("canAccess", OperationDescriptor.OperationType.QUERY,
+                                        "Check", List.of(), "Boolean", null, null)
+                                                                           ), List.of(), Map.of()));
+
+        wiring.onScanComplete(new ModelScanComplete());
+
+        assertThat(pluginRegistry.resolve("acl_canAccess")).isPresent();
+        assertThat(pluginRegistry.resolve("acl-can-access")).isEmpty();
+    }
+
+    @Test
+    void recordReturnType_producesComponentOutputs() throws Exception {
+        Method method = RecordReturnDomain.class.getMethod("getChannel", String.class);
+        domainRegistry.register(new DomainModel("channels", null, "Channels", List.of(
+                new OperationDescriptor("getChannel", OperationDescriptor.OperationType.QUERY,
+                                        "Get channel",
+                                        List.of(new ParameterDescriptor("channelId", "String", true, null, Map.of())),
+                                        "ChannelInfo", method, null)
+                                                                                     ), List.of(), Map.of()));
+
+        wiring.onScanComplete(new ModelScanComplete());
+
+        assertThat(pluginRegistry.resolve("channels-get-channel")).isPresent();
+        var def = pluginRegistry.resolve("channels-get-channel").get();
+        assertThat(def.outputs()).containsKey("id");
+        assertThat(def.outputs()).containsKey("name");
+        assertThat(def.outputs()).containsKey("memberCount");
+        assertThat(def.outputs().get("id").type()).isEqualTo(ParameterType.STRING);
+        assertThat(def.outputs().get("memberCount").type()).isEqualTo(ParameterType.INTEGER);
+    }
+
+    @Test
+    void listReturnType_producesItemsOutput() throws Exception {
+        Method method = RecordReturnDomain.class.getMethod("listNames");
+        domainRegistry.register(new DomainModel("channels", null, "Channels", List.of(
+                new OperationDescriptor("listNames", OperationDescriptor.OperationType.QUERY,
+                                        "List names", List.of(), "List", method, null)
+                                                                                     ), List.of(), Map.of()));
+
+        wiring.onScanComplete(new ModelScanComplete());
+
+        assertThat(pluginRegistry.resolve("channels-list-names")).isPresent();
+        var def = pluginRegistry.resolve("channels-list-names").get();
+        assertThat(def.outputs()).containsKey("items");
+        assertThat(def.outputs().get("items").type()).isEqualTo(ParameterType.ARRAY);
+    }
+
+    @Test
+    void voidReturnType_producesEmptyOutputs() throws Exception {
+        Method method = RecordReturnDomain.class.getMethod("deleteChannel", String.class);
+        domainRegistry.register(new DomainModel("channels", null, "Channels", List.of(
+                new OperationDescriptor("deleteChannel", OperationDescriptor.OperationType.MUTATION,
+                                        "Delete", List.of(new ParameterDescriptor("channelId", "String", true, null, Map.of())),
+                                        "void", method, null)
+                                                                                     ), List.of(), Map.of()));
+
+        wiring.onScanComplete(new ModelScanComplete());
+
+        assertThat(pluginRegistry.resolve("channels-delete-channel")).isPresent();
+        var def = pluginRegistry.resolve("channels-delete-channel").get();
+        assertThat(def.outputs()).isEmpty();
     }
 }

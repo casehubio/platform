@@ -1,0 +1,121 @@
+package io.casehub.rule.language;
+
+import io.casehub.rule.language.api.*;
+import io.casehub.rule.language.api.tree.*;
+import io.casehub.rule.language.StructuralTree.*;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+final class ScopeWalker {
+
+    private final ClauseChecker checker;
+    private final ModelDescriptor descriptor;
+    private final Map<BindingId, TypeId> bindings = new LinkedHashMap<>();
+    private final List<RuleDiagnostic> diagnostics = new ArrayList<>();
+    private int nextOrdinal = 0;
+
+    ScopeWalker(ClauseChecker checker, ModelDescriptor descriptor) {
+        this.checker = checker;
+        this.descriptor = descriptor;
+    }
+
+    ConditionGroup walk(StructuralGroup group) {
+        GroupKind kind = parseGroupKind(group.keyword());
+        var items = new ArrayList<ConditionItem>();
+
+        for (var item : group.items()) {
+            switch (item) {
+                case StructuralItem.Line line -> {
+                    var clauseItem = checkLine(line.text(), line.lineNumber());
+                    if (clauseItem != null) items.add(clauseItem);
+                }
+                case StructuralItem.Group sub -> {
+                    var nested = walk(sub.group());
+                    items.add(new ConditionItem.Nested(nested));
+                }
+            }
+        }
+
+        return new ConditionGroup(kind, items);
+    }
+
+    List<RuleDiagnostic> diagnostics() { return List.copyOf(diagnostics); }
+
+    private ConditionItem checkLine(String text, int lineNumber) {
+        var typesToTry = new ArrayList<TypeDescriptor>();
+        var implicit = findImplicitSubject();
+        if (implicit != null) {
+            typesToTry.add(implicit);
+        }
+        for (var td : descriptor.allTypes()) {
+            if (!typesToTry.contains(td)) typesToTry.add(td);
+        }
+
+        for (var rootType : typesToTry) {
+            var result = checker.check(text, rootType);
+            if (result instanceof ClauseResult.Accepted a) {
+                registerIntroductions(a.tree());
+                return new ConditionItem.Line(a.tree());
+            }
+        }
+
+        diagnostics.add(new RuleDiagnostic(RuleDiagnosticReason.CLAUSE_REJECTED,
+                lineNumber, "Rejected: " + text));
+        return null;
+    }
+
+    private void registerIntroductions(Clause clause) {
+        if (clause instanceof Clause.Exists e && e.relation() != null) {
+            var targetTypeName = findTargetType(e.relation());
+            if (targetTypeName != null) {
+                var td = descriptor.type(targetTypeName);
+                if (td != null) {
+                    var bid = new BindingId(nextOrdinal++);
+                    bindings.put(bid, new TypeId(descriptor.name(), td.name()));
+                }
+            }
+        }
+    }
+
+    private String findTargetType(RelationId relId) {
+        for (var type : descriptor.allTypes()) {
+            for (var rel : descriptor.relationsOf(type.name())) {
+                if (rel.memberId().owner().equals(relId.owner())
+                        && rel.memberId().name().equals(relId.name())) {
+                    return rel.targetType();
+                }
+            }
+        }
+        return null;
+    }
+
+    private TypeDescriptor findImplicitSubject() {
+        if (bindings.isEmpty()) return null;
+        var firstType = bindings.values().iterator().next();
+        return descriptor.type(firstType.name());
+    }
+
+    private TypeDescriptor firstType() {
+        var types = descriptor.allTypes();
+        return types.isEmpty() ? null : types.iterator().next();
+    }
+
+    private static GroupKind parseGroupKind(String keyword) {
+        return switch (keyword) {
+            case "all of" -> GroupKind.All.INSTANCE;
+            case "any of" -> GroupKind.Any.INSTANCE;
+            case "none of" -> GroupKind.None.INSTANCE;
+            case "exactly one of" -> GroupKind.ExactlyOne.INSTANCE;
+            default -> {
+                if (keyword.startsWith("at least ")) {
+                    String num = keyword.substring(9, keyword.indexOf(" of"));
+                    yield new GroupKind.AtLeast(Integer.parseInt(num.trim()));
+                }
+                yield GroupKind.All.INSTANCE;
+            }
+        };
+    }
+}

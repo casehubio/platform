@@ -9,6 +9,7 @@
 | [2026-11-30-mdp01-suppress-and-commit.md](2026-11-30-mdp01-suppress-and-commit.md) | 2026-11-30 | The suppress-and-commit pattern for intercepting listener callbacks during playbook recovery |
 | [2026-11-30-mdp02-await-intervention-step.md](2026-11-30-mdp02-await-intervention-step.md) | 2026-11-30 | Await intervention step type — WaitProvider SPI for pluggable wait states in playbooks |
 | [2026-12-01-mdp01-natural-language-rules.md](2026-12-01-mdp01-natural-language-rules.md) | 2026-12-01 | NLP rule layer: 10 clause structures, adaptive vocabulary, 80% first-attempt LLM authoring, DRL compilation |
+| [2026-12-01-mdp02-aggregate-clause-shapes.md](2026-12-01-mdp02-aggregate-clause-shapes.md) | 2026-12-01 | Wiring aggregate expressions (count, sum, highest, lowest, average) through the full rule-language pipeline to DRL accumulate blocks |
 | [2026-12-01-mdp02-annotations-two-lives.md](2026-12-01-mdp02-annotations-two-lives.md) | 2026-12-01 | Bridging @GeneratePlugin from compile-time APT to runtime step registration via reflection |
 | [2026-12-01-mdp03-walking-the-sealed-tree.md](2026-12-01-mdp03-walking-the-sealed-tree.md) | 2026-12-01 | DomainAnnotationHandler SPI and recursive callHandlers for sealed ResolvedStep tree |
 | [2026-12-01-mdp04-audit-trail-stopped-at-the-door.md](2026-12-01-mdp04-audit-trail-stopped-at-the-door.md) | 2026-12-01 | CatalogStepRunner now surfaces #@audit annotations in Result.executionMetadata — closing the gap between annotation parsing and step execution |

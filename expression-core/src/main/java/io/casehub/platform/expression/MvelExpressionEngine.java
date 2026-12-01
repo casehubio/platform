@@ -17,6 +17,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class MvelExpressionEngine implements ExpressionEngine {
 
+    static {
+        System.setProperty("mvel3.compiler.lambda.persistence", "false");
+    }
+
     private final ConcurrentHashMap<CacheKey, CompiledExpression<?, ?>> cache = new ConcurrentHashMap<>();
 
     @SuppressWarnings("unchecked")

@@ -484,6 +484,33 @@ class SubscriptionEngineTest {
     }
 
     @Test
+    void event_throwingFilter_doesNotBlockOtherSubscriptions() {
+        // Subscription 1: filter that always throws
+        var throwingInput = new SubscriptionInput("user-1", "tenant-1", "Throwing sub",
+                                                  "work-item.completed",
+                                                  List.of((ExpressionEvaluator) new MvelExpressionEvaluator("1 / 0 == 0")),
+                                                  List.of(new NotificationTarget(TargetType.USER, "user-1")),
+                                                  false, defaultTemplate(), true, null);
+        subStore.store(throwingInput);
+
+        // Subscription 2: filter that matches normally
+        var normalInput = new SubscriptionInput("user-2", "tenant-1", "Normal sub",
+                                                "work-item.completed",
+                                                List.of((ExpressionEvaluator) new MvelExpressionEvaluator("status == \"completed\"")),
+                                                List.of(new NotificationTarget(TargetType.USER, "user-2")),
+                                                false, defaultTemplate(), true, null);
+        subStore.store(normalInput);
+
+        engine.onStartup(null);
+
+        pushEvent("work-item.completed", "tenant-1", UUID.randomUUID(), "actor-1");
+
+        assertThat(firedEvents).hasSize(1);
+        assertThat(firedEvents.get(0).subscription().ownerId()).isEqualTo("user-2");
+    }
+
+
+    @Test
     void event_multipleFilters_allMustMatch() {
         var input = new SubscriptionInput("user-1", "tenant-1", "Test sub",
                 "work-item.completed",

@@ -157,4 +157,20 @@ class MvelExpressionEngineTest {
                 engine.compile("x + y", MAP_TYPE, Integer.class);
         assertThat(expr.eval(Map.of("x", 3, "y", 5))).isEqualTo(8);
     }
+
+    @Test
+    void failedCompile_doesNotCorruptSubsequentCompiles() {
+        var freshEngine = new MvelExpressionEngine();
+
+        // First: an expression that fails to compile lazily
+        CompiledExpression<Map<String, Object>, Boolean> bad =
+                freshEngine.compile("!!invalid!!", MAP_TYPE, Boolean.class);
+        assertThatThrownBy(() -> bad.eval(Map.of("x", 1)))
+                .isInstanceOf(ExpressionCompilationException.class);
+
+        // Second: a valid expression that must still compile and evaluate
+        CompiledExpression<Map<String, Object>, Boolean> good =
+                freshEngine.compile("x > 0", MAP_TYPE, Boolean.class);
+        assertThat(good.eval(Map.of("x", 5))).isTrue();
+    }
 }

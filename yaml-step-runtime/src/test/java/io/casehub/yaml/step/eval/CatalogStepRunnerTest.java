@@ -148,17 +148,24 @@ class CatalogStepRunnerTest {
         var result = runner.run(step, resolver);
 
         assertThat(result.isSuccess()).isTrue();
-        assertThat(result.executionMetadata()).containsKey(CatalogStepRunner.AUDIT_METADATA_KEY);
+        assertThat(result.executionMetadata())
+                .containsEntry(CatalogStepRunner.AUDIT_METADATA_KEY, "");
     }
 
     @Test
     void failedStep_withAuditAnnotation_doesNotEnrich() {
-        var step = new ResolvedStep.PluginStep(null, "missing", Map.of(), Map.of(),
+        registry.register(Definition.of("failing-action")
+                                    .execute((params, svc) -> Result.failed("intentional failure"))
+                                    .build());
+
+        var step = new ResolvedStep.PluginStep(null, "failing-action", Map.of(), Map.of(),
                                                List.of(new Annotation("audit", List.of(new AnnotationArg.Positional("PII")))));
         var runner = new CatalogStepRunner(registry, services);
 
-        assertThatThrownBy(() -> runner.run(step, resolver))
-                .isInstanceOf(IllegalArgumentException.class);
+        var result = runner.run(step, resolver);
+
+        assertThat(result.isSuccess()).isFalse();
+        assertThat(result.executionMetadata()).isEmpty();
     }
 
 

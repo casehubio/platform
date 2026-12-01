@@ -1,8 +1,7 @@
 package io.casehub.rule.language;
 
-import io.casehub.rule.language.api.ModelDescriptor;
-import io.casehub.rule.language.api.tree.Action;
-import io.casehub.rule.language.api.tree.RuleTree;
+import io.casehub.rule.language.api.*;
+import io.casehub.rule.language.api.tree.*;
 
 import java.util.List;
 
@@ -10,11 +9,14 @@ public final class RuleParser {
 
     private final ModelDescriptor descriptor;
     private final ClauseChecker checker;
+    private final DefinitionRegistry definitionRegistry = new DefinitionRegistry();
 
     public RuleParser(ModelDescriptor descriptor) {
         this.descriptor = descriptor;
         this.checker = ClauseChecker.forModel(descriptor);
     }
+
+    public DefinitionRegistry definitionRegistry() { return definitionRegistry; }
 
     public RuleParseResult parseRule(String ruleText) {
         var structural = OutlineParser.parseStructure(ruleText);
@@ -46,5 +48,56 @@ public final class RuleParser {
 
         var tree = new RuleTree(rule.name(), conditions, actions, ruleText);
         return new RuleParseResult.Accepted(tree);
+    }
+
+    public DefinitionParseResult parseDefinition(String definitionText) {
+        var structural = OutlineParser.parseStructure(definitionText);
+
+        if (!structural.diagnostics().isEmpty()) {
+            return new DefinitionParseResult.Rejected(structural.diagnostics());
+        }
+
+        if (!(structural.tree() instanceof StructuralTree.Definition def)) {
+            return new DefinitionParseResult.Rejected(List.of(
+                    new RuleDiagnostic(RuleDiagnosticReason.UNKNOWN_KEYWORD, 0,
+                            "Expected a Definition")));
+        }
+
+        var typeName = def.typeName();
+        var typeDesc = descriptor.type(capitalize(typeName));
+        if (typeDesc == null) {
+            typeDesc = descriptor.typeByWord(typeName);
+        }
+
+        TypeId subjectType;
+        if (typeDesc != null) {
+            subjectType = new TypeId(descriptor.name(), typeDesc.name());
+        } else {
+            subjectType = new TypeId(descriptor.name(), capitalize(typeName));
+        }
+
+        ConditionGroup conditions;
+        if (def.conditions() != null) {
+            var walker = new ScopeWalker(checker, descriptor);
+            conditions = walker.walk(def.conditions());
+            var diags = walker.diagnostics();
+            if (!diags.isEmpty()) {
+                return new DefinitionParseResult.Rejected(diags);
+            }
+        } else {
+            conditions = new ConditionGroup(GroupKind.All.INSTANCE, List.of());
+        }
+
+        var defId = new DefinitionId(def.adjective() + "-" + typeName);
+        var tree = new DefinitionTree(defId, def.adjective(), subjectType,
+                conditions, definitionText);
+
+        definitionRegistry.register(tree);
+        return new DefinitionParseResult.Accepted(tree);
+    }
+
+    private static String capitalize(String s) {
+        if (s == null || s.isEmpty()) return s;
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 }

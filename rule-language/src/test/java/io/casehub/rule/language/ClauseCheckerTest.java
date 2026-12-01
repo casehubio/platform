@@ -1,13 +1,23 @@
 package io.casehub.rule.language;
 
-import io.casehub.rule.language.api.*;
-import io.casehub.rule.language.api.tree.*;
+import io.casehub.rule.language.api.ClauseResult;
+import io.casehub.rule.language.api.ModelDescriptor;
+import io.casehub.rule.language.api.tree.AggregateKind;
+import io.casehub.rule.language.api.tree.Clause;
+import io.casehub.rule.language.api.tree.Op;
+import io.casehub.rule.language.api.tree.Quantity;
+import io.casehub.rule.language.api.tree.TreeNormaliser;
+import io.casehub.rule.language.api.tree.Value;
 import io.casehub.rule.language.testmodel.Customer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Demonstrates how to use the {@link ClauseChecker} to check schema-like English
@@ -261,6 +271,79 @@ class ClauseCheckerTest {
             assertInstanceOf(ClauseResult.Accepted.class, result,
                     "Should accept date comparison: " + result);
             assertInstanceOf(Clause.DateRelation.class, ((ClauseResult.Accepted) result).tree());
+        }
+    }
+
+    @Nested
+    class Aggregates {
+
+        @Test
+        void countOverdueInvoicesIsOverFive() {
+            var result = checker.check(
+                    "the number of overdue invoices of the customer is over 5",
+                    billing.type("Customer"));
+
+            assertInstanceOf(ClauseResult.Accepted.class, result,
+                             "COUNT aggregate should be accepted: " + result);
+            var accepted = (ClauseResult.Accepted) result;
+            assertInstanceOf(Clause.Compare.class, accepted.tree());
+            var compare = (Clause.Compare) accepted.tree();
+            assertInstanceOf(Value.Aggregate.class, compare.left());
+            var agg = (Value.Aggregate) compare.left();
+            assertEquals(AggregateKind.COUNT, agg.kind());
+            assertEquals(Op.GE, compare.op());
+        }
+
+        @Test
+        void sumInvoiceTotalIsOverTenThousand() {
+            var result = checker.check(
+                    "the sum of the invoice total of the customer is over $10,000",
+                    billing.type("Customer"));
+
+            assertInstanceOf(ClauseResult.Accepted.class, result,
+                             "SUM aggregate should be accepted: " + result);
+            var compare = (Clause.Compare) ((ClauseResult.Accepted) result).tree();
+            assertInstanceOf(Value.Aggregate.class, compare.left());
+            assertEquals(AggregateKind.SUM, ((Value.Aggregate) compare.left()).kind());
+        }
+
+        @Test
+        void highestInvoiceTotalIsOverTenThousand() {
+            var result = checker.check(
+                    "the highest invoice total of the customer is over $10,000",
+                    billing.type("Customer"));
+
+            assertInstanceOf(ClauseResult.Accepted.class, result,
+                             "HIGHEST aggregate should be accepted: " + result);
+            var compare = (Clause.Compare) ((ClauseResult.Accepted) result).tree();
+            assertInstanceOf(Value.Aggregate.class, compare.left());
+            assertEquals(AggregateKind.HIGHEST, ((Value.Aggregate) compare.left()).kind());
+        }
+
+        @Test
+        void lowestPaymentAmountIsUnderOneHundred() {
+            var result = checker.check(
+                    "the lowest payment amount of the customer is under $100",
+                    billing.type("Customer"));
+
+            assertInstanceOf(ClauseResult.Accepted.class, result,
+                             "LOWEST aggregate should be accepted: " + result);
+            var compare = (Clause.Compare) ((ClauseResult.Accepted) result).tree();
+            assertInstanceOf(Value.Aggregate.class, compare.left());
+            assertEquals(AggregateKind.LOWEST, ((Value.Aggregate) compare.left()).kind());
+        }
+
+        @Test
+        void averageInvoiceTotalIsOverFiveThousand() {
+            var result = checker.check(
+                    "the average invoice total of the customer is over $5,000",
+                    billing.type("Customer"));
+
+            assertInstanceOf(ClauseResult.Accepted.class, result,
+                             "AVERAGE aggregate should be accepted: " + result);
+            var compare = (Clause.Compare) ((ClauseResult.Accepted) result).tree();
+            assertInstanceOf(Value.Aggregate.class, compare.left());
+            assertEquals(AggregateKind.AVERAGE, ((Value.Aggregate) compare.left()).kind());
         }
     }
 }

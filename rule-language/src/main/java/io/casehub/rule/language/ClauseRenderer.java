@@ -1,9 +1,18 @@
 package io.casehub.rule.language;
 
-import io.casehub.rule.language.api.*;
-import io.casehub.rule.language.api.tree.*;
+import io.casehub.rule.language.api.MemberId;
+import io.casehub.rule.language.api.ModelDescriptor;
+import io.casehub.rule.language.api.RelationDescriptor;
+import io.casehub.rule.language.api.RelationId;
+import io.casehub.rule.language.api.TypeDescriptor;
+import io.casehub.rule.language.api.tree.AggregateKind;
+import io.casehub.rule.language.api.tree.Clause;
+import io.casehub.rule.language.api.tree.DateOp;
+import io.casehub.rule.language.api.tree.Quantity;
+import io.casehub.rule.language.api.tree.Thing;
+import io.casehub.rule.language.api.tree.Value;
+import io.casehub.rule.language.api.tree.Window;
 
-import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.Objects;
 
@@ -232,15 +241,16 @@ public final class ClauseRenderer {
             case AVERAGE -> "the average";
         };
         String filter = agg.filter() != null && !agg.filter().isEmpty()
-                ? agg.filter().values().get(0).constant().toLowerCase() + " " : "";
-        String things = filter + pluralWordFor(findRelation(agg.relation()));
-        String prop = agg.property() != null ? " " + propertyPhrase(agg.property()) + "s" : "";
-        String owner = " of " + renderThing(agg.owner());
+                        ? agg.filter().values().get(0).constant().toLowerCase() + " " : "";
+        String owner  = " of " + renderThing(agg.owner());
         String window = agg.window() != null ? " in " + renderWindow(agg.window()) : "";
 
         if (agg.kind() == AggregateKind.COUNT) {
+            String things = filter + pluralWordFor(findRelation(agg.relation()));
             return fn + " " + things + owner + window;
         }
+        String things = filter + singularWordFor(agg.relation());
+        String prop   = agg.property() != null ? " " + propertyPhrase(agg.property()) : "";
         return fn + " " + things + prop + owner + window;
     }
 

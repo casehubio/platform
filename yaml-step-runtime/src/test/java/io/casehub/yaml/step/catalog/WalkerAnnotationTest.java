@@ -9,6 +9,7 @@ import io.casehub.yaml.plugin.api.Portability;
 import io.casehub.yaml.plugin.api.Result;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -210,6 +211,52 @@ class WalkerAnnotationTest {
         assertEquals(2, defaultSteps.size());
         assertEquals("timeout", defaultSteps.get(0).annotations().get(0).name());
         assertEquals("retry", defaultSteps.get(1).annotations().get(0).name());
+    }
+
+    @Test
+    void callHandlersReachesAnnotatedStepInsideBlock() {
+        var blockChildren = List.of(
+                Map.<String, Object>of("rest-request", Map.of("url", "/api"))
+                                   );
+        var steps = List.of(
+                Map.<String, Object>of("block", blockChildren)
+                           );
+        var audit       = new Annotation("audit", List.of(new AnnotationArg.Positional("PII access")));
+        var annotations = new AnnotationMap(List.of(), Map.of("0.0", List.of(audit)));
+
+        var resolved = Walker.resolve(steps, registry, annotations);
+
+        List<ResolvedStep> visited = new ArrayList<>();
+        Walker.callHandlers(resolved, List.of(visited::add));
+
+        assertEquals(1, visited.size());
+        assertEquals("audit", visited.get(0).annotations().get(0).name());
+    }
+
+    @Test
+    void callHandlersReachesAnnotatedStepsInsideTryCatch() {
+        var tryChildren = List.of(
+                Map.<String, Object>of("rest-request", Map.of("url", "/api"))
+                                 );
+        var catchChildren = List.of(
+                Map.<String, Object>of("agent-invoke", Map.of("prompt", "handle"))
+                                   );
+        var steps = List.of(
+                Map.<String, Object>of("try", tryChildren, "catch", catchChildren)
+                           );
+        var auditTry   = new Annotation("audit", List.of(new AnnotationArg.Positional("try-pii")));
+        var auditCatch = new Annotation("audit", List.of(new AnnotationArg.Positional("catch-pii")));
+        var annotations = new AnnotationMap(List.of(),
+                                            Map.of("0.0", List.of(auditTry), "0.1", List.of(auditCatch)));
+
+        var resolved = Walker.resolve(steps, registry, annotations);
+
+        List<ResolvedStep> visited = new ArrayList<>();
+        Walker.callHandlers(resolved, List.of(visited::add));
+
+        assertEquals(2, visited.size());
+        assertEquals("try-pii", visited.get(0).annotations().get(0).stringArg(0));
+        assertEquals("catch-pii", visited.get(1).annotations().get(0).stringArg(0));
     }
 
 

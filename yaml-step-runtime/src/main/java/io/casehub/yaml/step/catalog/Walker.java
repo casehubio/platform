@@ -93,6 +93,44 @@ public final class Walker {
         return result;
     }
 
+    public static void callHandlers(List<ResolvedStep> steps, List<DomainAnnotationHandler> handlers) {
+        for (ResolvedStep step : steps) {
+            if (!step.annotations().isEmpty()) {
+                for (DomainAnnotationHandler handler : handlers) {
+                    handler.handle(step);
+                }
+            }
+            switch (step) {
+                case ResolvedStep.BlockStep s -> callHandlers(s.steps(), handlers);
+                case ResolvedStep.ParallelStep s -> callHandlers(s.steps(), handlers);
+                case ResolvedStep.RaceStep s -> callHandlers(s.branches(), handlers);
+                case ResolvedStep.IfElseStep s -> {
+                    callHandlers(s.thenSteps(), handlers);
+                    if (s.elseSteps() != null) {callHandlers(s.elseSteps(), handlers);}
+                }
+                case ResolvedStep.TryCatchFinallyStep s -> {
+                    callHandlers(s.trySteps(), handlers);
+                    if (s.catchSteps() != null) {callHandlers(s.catchSteps(), handlers);}
+                    if (s.finallySteps() != null) {callHandlers(s.finallySteps(), handlers);}
+                }
+                case ResolvedStep.MatchStep s -> {
+                    for (var c : s.cases()) {callHandlers(c.steps(), handlers);}
+                }
+                case ResolvedStep.SelectStep s -> {
+                    for (var b : s.branches()) {callHandlers(b.steps(), handlers);}
+                }
+                case ResolvedStep.PluginStep s -> {}
+                case ResolvedStep.InvokeStep s -> {}
+                case ResolvedStep.BarrierStep s -> {}
+                case ResolvedStep.QuorumStep s -> {}
+                case ResolvedStep.ControlStep s -> {}
+                case ResolvedStep.AwaitStep s -> {}
+                case ResolvedStep.FusedPipelineStep s -> {}
+                case ResolvedStep.ErrorStep s -> {}
+            }
+        }
+    }
+
 
     private static List<ResolvedStep> resolve(
             List<Map<String, Object>> steps, PluginRegistry registry, int depth, String path, Set<String> seenNames) {

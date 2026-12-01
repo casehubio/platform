@@ -143,6 +143,10 @@ public final class StructuralStepEvaluator {
         if (trace && listener != null) {
             listener.afterStep(step, result, Map.of());
         }
+        Object auditLabel = result.executionMetadata().get(CatalogStepRunner.AUDIT_METADATA_KEY);
+        if (auditLabel != null) {
+            LOG.info(() -> "Step '" + step.name() + "' audit: " + auditLabel);
+        }
         if (result.isSuccess() && result.output() != null && captureCollector != null) {
             Object captureVal = step.decorators().get("capture");
             if (captureVal != null) {

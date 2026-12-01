@@ -1,5 +1,7 @@
 package io.casehub.yaml.step.eval;
 
+import io.casehub.yaml.core.annotation.Annotation;
+import io.casehub.yaml.core.annotation.AnnotationArg;
 import io.casehub.yaml.core.resolver.VariableResolver;
 import io.casehub.yaml.plugin.api.Definition;
 import io.casehub.yaml.plugin.api.MapServiceRegistry;
@@ -10,6 +12,7 @@ import io.casehub.yaml.step.catalog.ResolvedStep;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -99,6 +102,65 @@ class CatalogStepRunnerTest {
         assertThat(result.isSuccess()).isTrue();
         assertThat(result.output()).containsEntry("svc", "injected-service");
     }
+
+    @Test
+    void pluginStep_withAuditAnnotation_surfacesLabelInExecutionMetadata() {
+        registry.register(Definition.of("greet")
+                                    .execute((params, svc) -> Result.of(Map.of("greeting", "hello")))
+                                    .build());
+
+        var step = new ResolvedStep.PluginStep(null, "greet", Map.of(), Map.of(),
+                                               List.of(new Annotation("audit", List.of(new AnnotationArg.Positional("PII access")))));
+        var runner = new CatalogStepRunner(registry, services);
+
+        var result = runner.run(step, resolver);
+
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.executionMetadata())
+                .containsEntry(CatalogStepRunner.AUDIT_METADATA_KEY, "PII access");
+    }
+
+    @Test
+    void pluginStep_withoutAuditAnnotation_hasEmptyExecutionMetadata() {
+        registry.register(Definition.of("echo")
+                                    .execute((params, svc) -> Result.of(Map.of("v", "ok")))
+                                    .build());
+
+        var step   = new ResolvedStep.PluginStep(null, "echo", Map.of(), Map.of());
+        var runner = new CatalogStepRunner(registry, services);
+
+        var result = runner.run(step, resolver);
+
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.executionMetadata()).isEmpty();
+    }
+
+    @Test
+    void pluginStep_withAuditAnnotationNoArgs_surfacesNullLabel() {
+        registry.register(Definition.of("greet")
+                                    .execute((params, svc) -> Result.of(Map.of("greeting", "hello")))
+                                    .build());
+
+        var step = new ResolvedStep.PluginStep(null, "greet", Map.of(), Map.of(),
+                                               List.of(new Annotation("audit", List.of())));
+        var runner = new CatalogStepRunner(registry, services);
+
+        var result = runner.run(step, resolver);
+
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.executionMetadata()).containsKey(CatalogStepRunner.AUDIT_METADATA_KEY);
+    }
+
+    @Test
+    void failedStep_withAuditAnnotation_doesNotEnrich() {
+        var step = new ResolvedStep.PluginStep(null, "missing", Map.of(), Map.of(),
+                                               List.of(new Annotation("audit", List.of(new AnnotationArg.Positional("PII")))));
+        var runner = new CatalogStepRunner(registry, services);
+
+        assertThatThrownBy(() -> runner.run(step, resolver))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
 
     private static class SimplePluginRegistry implements PluginRegistry {
         private final Map<String, Definition> defs = new java.util.concurrent.ConcurrentHashMap<>();

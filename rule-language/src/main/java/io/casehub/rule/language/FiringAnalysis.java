@@ -1,0 +1,53 @@
+package io.casehub.rule.language;
+
+import io.casehub.rule.language.api.tree.*;
+
+import java.util.*;
+
+public final class FiringAnalysis {
+
+    private FiringAnalysis() {}
+
+    public static FiringResult of(RuleTree rule) {
+        var allBindings = new LinkedHashSet<BindingId>();
+        collectBindings(rule.conditions(), allBindings);
+
+        var forEachSet = new LinkedHashSet<BindingId>();
+
+        for (var action : rule.actions()) {
+            for (var arg : action.args().values()) {
+                if (arg instanceof ActionArg.ThingRef ref && ref.thing() instanceof Thing.Bound b) {
+                    forEachSet.add(b.binding());
+                }
+            }
+        }
+
+        if (forEachSet.isEmpty() && !allBindings.isEmpty()) {
+            forEachSet.add(allBindings.iterator().next());
+        }
+
+        var existentials = new LinkedHashSet<>(allBindings);
+        existentials.removeAll(forEachSet);
+
+        return new FiringResult(allBindings, forEachSet, existentials);
+    }
+
+    private static void collectBindings(ConditionGroup group, Set<BindingId> bindings) {
+        for (var item : group.items()) {
+            switch (item) {
+                case ConditionItem.Intro intro -> bindings.add(intro.introduction().id());
+                case ConditionItem.Nested nested -> collectBindings(nested.group(), bindings);
+                case ConditionItem.Line ignored -> {}
+            }
+        }
+    }
+
+    public record FiringResult(
+            Set<BindingId> allBindings,
+            Set<BindingId> forEachBindings,
+            Set<BindingId> existentialBindings
+    ) {
+        public boolean isForEach(BindingId id) { return forEachBindings.contains(id); }
+        public boolean isExistential(BindingId id) { return existentialBindings.contains(id); }
+    }
+}

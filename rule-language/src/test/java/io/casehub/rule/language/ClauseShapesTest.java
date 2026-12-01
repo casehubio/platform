@@ -6,7 +6,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Demonstrates how clause shapes are registered as template patterns
@@ -73,6 +75,19 @@ class ClauseShapesTest {
             assertNotNull(ns.templates().get("DROPS_BELOW"), "DROPS_BELOW should exist");
             assertNotNull(ns.templates().get("RISES_ABOVE"), "RISES_ABOVE should exist");
         }
+
+        @Test
+        void aggregateShapesAreRegistered() {
+            var ns = ClauseShapes.buildNamespace(billing, lexicon);
+            for (var kind : java.util.List.of("COUNT", "SUM", "HIGHEST", "LOWEST", "AVERAGE")) {
+                for (var op : java.util.List.of("GT", "LT", "GE", "LE")) {
+                    String key = kind + "_" + op;
+                    assertNotNull(ns.templates().get(key), key + " shape should exist");
+                    assertTrue(ClauseShapes.SHAPE_KEYS.contains(key), key + " should be in SHAPE_KEYS");
+                }
+            }
+        }
+
     }
 
     @Nested

@@ -111,6 +111,32 @@ public final class ClauseShapes {
         register(defs, "DROPS_BELOW", "${property} falls below ${value}");
         register(defs, "RISES_ABOVE", "${property} rises above ${value}");
 
+        // ── Aggregates ──────────────────────────────────────────
+        register(defs, "COUNT_GT", "the number of ${count-things} of ${owner} is over ${value}");
+        register(defs, "COUNT_LT", "the number of ${count-things} of ${owner} is under ${value}");
+        register(defs, "COUNT_GE", "the number of ${count-things} of ${owner} is at least ${value}");
+        register(defs, "COUNT_LE", "the number of ${count-things} of ${owner} is at most ${value}");
+
+        register(defs, "SUM_GT", "the sum of the ${property} of ${owner} is over ${value}");
+        register(defs, "SUM_LT", "the sum of the ${property} of ${owner} is under ${value}");
+        register(defs, "SUM_GE", "the sum of the ${property} of ${owner} is at least ${value}");
+        register(defs, "SUM_LE", "the sum of the ${property} of ${owner} is at most ${value}");
+
+        register(defs, "HIGHEST_GT", "the highest ${property} of ${owner} is over ${value}");
+        register(defs, "HIGHEST_LT", "the highest ${property} of ${owner} is under ${value}");
+        register(defs, "HIGHEST_GE", "the highest ${property} of ${owner} is at least ${value}");
+        register(defs, "HIGHEST_LE", "the highest ${property} of ${owner} is at most ${value}");
+
+        register(defs, "LOWEST_GT", "the lowest ${property} of ${owner} is over ${value}");
+        register(defs, "LOWEST_LT", "the lowest ${property} of ${owner} is under ${value}");
+        register(defs, "LOWEST_GE", "the lowest ${property} of ${owner} is at least ${value}");
+        register(defs, "LOWEST_LE", "the lowest ${property} of ${owner} is at most ${value}");
+
+        register(defs, "AVERAGE_GT", "the average ${property} of ${owner} is over ${value}");
+        register(defs, "AVERAGE_LT", "the average ${property} of ${owner} is under ${value}");
+        register(defs, "AVERAGE_GE", "the average ${property} of ${owner} is at least ${value}");
+        register(defs, "AVERAGE_LE", "the average ${property} of ${owner} is at most ${value}");
+
         // ── Event clauses ───────────────────────────────────────
         // Model-specific event clauses are registered from the descriptor
         for (var type : descriptor.allTypes()) {
@@ -140,7 +166,12 @@ public final class ClauseShapes {
             "WITHIN_OF", "WITHIN_AFTER", "WITHIN_BEFORE", "GT_AFTER", "GT_BEFORE",
             "SAME", "DIFFERENT",
             "BECOMES", "DROPS_BELOW", "RISES_ABOVE",
-            "EVENT_OCCURS"
+            "EVENT_OCCURS",
+            "COUNT_GT", "COUNT_LT", "COUNT_GE", "COUNT_LE",
+            "SUM_GT", "SUM_LT", "SUM_GE", "SUM_LE",
+            "HIGHEST_GT", "HIGHEST_LT", "HIGHEST_GE", "HIGHEST_LE",
+            "LOWEST_GT", "LOWEST_LT", "LOWEST_GE", "LOWEST_LE",
+            "AVERAGE_GT", "AVERAGE_LT", "AVERAGE_GE", "AVERAGE_LE"
     );
 
     private static void register(Map<String, TemplateDefinition> defs, String name, String pattern) {

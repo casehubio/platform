@@ -117,12 +117,13 @@ public final class DrlPlanner {
         }
         // Find the java getter name for the relation
         String relationJavaName = agg.relation().name();
+        outer:
         for (var type : descriptor.allTypes()) {
             for (var rel : descriptor.relationsOf(type.name())) {
                 if (rel.memberId().owner().equals(agg.relation().owner())
                     && rel.memberId().name().equals(agg.relation().name())) {
                     relationJavaName = rel.javaName();
-                    break;
+                    break outer;
                 }
             }
         }

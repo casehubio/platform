@@ -229,7 +229,7 @@ public final class MvelFilterCompiler {
             case Value.Literal lit -> compileLiteral(lit);
             case Value.Prop prop -> compileProp(prop, rootType);
             case Value.Aggregate agg -> throw new NotCompilable(
-                    "Aggregate in filter: not yet supported in this sub-project");
+                    "Aggregate expressions execute in the rule engine (DRL), not in MVEL event filters");
             case Value.Times times -> compileValue(times.operand(), rootType) +
                     " * " + times.n();
         };

@@ -155,7 +155,9 @@ We ran all of these through the checker — 24 distinct clauses across the ten s
 
 ## Multi-Line Rules: Composing Clauses
 
-Single clauses are the building blocks. The outline parser combines them into multi-line rules with group logic:
+Single clauses are the building blocks. The outline parser combines them into multi-line rules with group logic. Here's what real rules look like across different domains.
+
+### Debt escalation — `any of` for alternative triggers
 
 ```
 Rule: escalate large or stale debts
@@ -168,7 +170,91 @@ then:
 - escalate the customer to collections
 ```
 
-The rule reads like English. No boolean operators, no parentheses, no code. The group keywords (`all of`, `any of`, `none of`, `exactly one of`, `at least N of`) handle every logical combination. Nesting is by indentation.
+Two conditions must hold: the customer has an overdue invoice, AND either the amount is large or no payment has come in recently. The `any of` block is a disjunction nested inside a conjunction — the kind of logic that in code would be `if (A && (B || C))` but here reads as plain English.
+
+### Credit risk — multiple thresholds with `all of`
+
+```
+Rule: flag high risk customer
+When all of the following hold:
+- the customer credit score is under 500
+- the customer has at least 3 overdue invoices
+- the customer has had no payment in 60 days
+then:
+- flag the customer for review
+```
+
+Three conditions, all required. A compliance officer can read this and verify it matches their policy — no code to decipher, no boolean expressions to parse. Change "500" to "550" or "60 days" to "90 days" and the rule updates immediately.
+
+### Fraud detection — `none of` for absence checks
+
+```
+Rule: suspicious dormant reactivation
+When all of the following hold:
+- the customer is active
+- the customer has had no payment in 180 days
+- none of:
+  - the customer credit score is over 700
+  - the customer has a pending invoice
+then:
+- flag the customer for investigation
+```
+
+The `none of` block says: neither of these mitigating factors is present. The customer reactivated after 6 months of silence, doesn't have a good credit score, and has no pending invoices that would explain the activity. In financial services this pattern — activity after dormancy with no legitimate explanation — is a standard suspicious-activity indicator.
+
+### Claims triage — `exactly one of` for mutual exclusion
+
+```
+Rule: route claim by complexity
+When all of the following hold:
+- the invoice is pending
+- exactly one of:
+  - the invoice total is under $500
+  - the invoice total is between $500 and $5,000
+  - the invoice total is over $5,000
+then:
+- route the invoice to the appropriate queue
+```
+
+The `exactly one of` block enforces that the conditions are mutually exclusive — the invoice falls into exactly one tier. This isn't just logical OR; it's a constraint that rejects ambiguity. If the data model somehow allowed an invoice to satisfy two of these (it can't, but the rule doesn't assume that), the checker would catch it.
+
+### Graduated response — nested groups for complex logic
+
+```
+Rule: graduated collection response
+When all of the following hold:
+- the customer has an overdue invoice
+- the invoice due date is more than 30 days ago
+- any of:
+  - all of:
+    - the invoice total is over $5,000
+    - the customer has had no payment in 90 days
+  - all of:
+    - the customer has at least 3 overdue invoices
+    - the customer credit score is under 600
+then:
+- escalate the customer to collections
+```
+
+Two levels of nesting. The outer `any of` offers two escalation paths: either (high value AND no recent payment) or (multiple overdue AND poor credit). Each path is its own `all of` group. In code this would be a deeply nested boolean expression. In structured English, the indentation makes the logic visible.
+
+### Windowed pattern — temporal recency
+
+```
+Rule: payment gap alert
+When all of the following hold:
+- the customer is active
+- the customer has had no payment in 90 days
+- the customer credit score is under 700
+then:
+- alert the account manager
+```
+
+The windowed possession clause ("has had no payment in 90 days") checks recency, not just existence. Combined with a credit threshold, this identifies customers who might be heading toward default — the kind of early warning that case management systems exist to surface.
+
+---
+
+The rule reads like English. No boolean operators, no parentheses, no code. The group keywords (`all of`, `any of`, `none of`, `exactly one of`, `at least N of`) handle every logical combination. Nesting is by indentation — as deep as the logic requires.
 
 The parser checks each condition line against the clause checker, tracks which entities have been introduced (the customer, the invoice), and builds a fully typed `RuleTree`. The tree feeds into a firing analysis that determines for-each vs existential bindings, then a DRL generator compiles the whole thing to Drools rule text that actually runs in a KieBase.
 

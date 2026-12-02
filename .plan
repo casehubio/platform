@@ -1,15 +1,15 @@
 # Work Plan — issue-782-hibernate-session-vt-corruption
 
 ## State
-status: pending
+status: complete
 branch: 
 project-sha: eaecf32a37138e850429e5cc5fcc99d1e32298a3
 date: 2026-11-25
 issue-repo: casehubio/platform
-covers: 934
+covers: 
 flyway-next-v: none
 design-repo: workspace
 design-section-hashes: 
 
 ## Queue
-(empty — issues created during design)
+- [x] casehubio/platform#1026 — issue 1026 (S/Med)

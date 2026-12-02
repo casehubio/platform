@@ -151,3 +151,7 @@ template-registry-llm
 template-registry-mf2
 # OpenNLP SVO matching strategy — CDI beans but Spring deferred (#961, same as template-registry)
 template-registry-nlp-svo
+# Rule language implementation (lexicon, binder, renderer, checker) — plain Java, no CDI beans
+rule-language
+# Rule language DRL compilation on Drools — plain Java, no CDI beans
+rule-language-drl

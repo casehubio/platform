@@ -2,25 +2,44 @@ package io.casehub.rule.language.tutorial;
 
 import io.casehub.rule.language.ClauseChecker;
 import io.casehub.rule.language.ReflectionModelProvider;
-import io.casehub.rule.language.RuleParseResult;
 import io.casehub.rule.language.RuleParser;
 import io.casehub.rule.language.api.ActionId;
 import io.casehub.rule.language.api.ClauseResult;
 import io.casehub.rule.language.api.ModelDescriptor;
+import io.casehub.rule.language.api.TypeId;
 import io.casehub.rule.language.api.tree.Action;
+import io.casehub.rule.language.api.tree.BindingId;
+import io.casehub.rule.language.api.tree.ConditionGroup;
+import io.casehub.rule.language.api.tree.ConditionItem;
+import io.casehub.rule.language.api.tree.Filter;
+import io.casehub.rule.language.api.tree.GroupKind;
+import io.casehub.rule.language.api.tree.Introduction;
 import io.casehub.rule.language.api.tree.RuleTree;
 import io.casehub.rule.language.drl.DrlCompiler;
 import io.casehub.rule.language.drl.DroolsTarget;
+import io.casehub.rule.language.tutorial.model.Claim;
+import io.casehub.rule.language.tutorial.model.ClaimStatus;
+import io.casehub.rule.language.tutorial.model.Coverage;
+import io.casehub.rule.language.tutorial.model.CoverageType;
+import io.casehub.rule.language.tutorial.model.Policy;
+import io.casehub.rule.language.tutorial.model.PolicyStatus;
 import io.casehub.rule.language.tutorial.model.Policyholder;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.kie.api.KieServices;
+import org.kie.api.builder.Message;
+import org.kie.api.runtime.Channel;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -123,53 +142,185 @@ class InsuranceRulesTutorialTest {
     @Test
     @Order(3)
     void compileRulesToDrl() {
-        // Each rule is written in structured English. The parser checks the
-        // conditions against the model, the compiler translates to Drools
-        // Rule Language. The generated DRL is what runs in production.
+        // Each condition is checked against the model, then compiled to
+        // Drools Rule Language. The generated DRL is what runs in production.
 
-        String suspiciousDrl = compileRule(
-                "Rule: flag suspicious claimant\n"
-                + "When all of the following hold:\n"
-                + "- the number of denied claims of the policyholder is over 3\n"
-                + "then:\n"
-                + "- flag-suspicious",
-                "flag-suspicious");
+        String suspiciousDrl = compileRule("flag suspicious claimant",
+                                           "the number of denied claims of the policyholder is over 3",
+                                           "flag-suspicious");
         assertTrue(suspiciousDrl.contains("accumulate"),
                    "COUNT rule should produce an accumulate block:\n" + suspiciousDrl);
 
-        String highValueDrl = compileRule(
-                "Rule: high value claim review\n"
-                + "When all of the following hold:\n"
-                + "- the highest claim amount of the policyholder is over $50,000\n"
-                + "then:\n"
-                + "- require-manual-review",
-                "require-manual-review");
+        String highValueDrl = compileRule("high value claim review",
+                                          "the highest claim amount of the policyholder is over $50,000",
+                                          "require-manual-review");
         assertTrue(highValueDrl.contains("max"),
                    "HIGHEST rule should use max() accumulate function:\n" + highValueDrl);
 
-        String underInsuredDrl = compileRule(
-                "Rule: under insured warning\n"
-                + "When all of the following hold:\n"
-                + "- the sum of the coverage limit of the policyholder is under $100,000\n"
-                + "then:\n"
-                + "- coverage-gap-warning",
-                "coverage-gap-warning");
+        String underInsuredDrl = compileRule("under insured warning",
+                                             "the sum of the coverage limit of the policyholder is under $100,000",
+                                             "coverage-gap-warning");
         assertTrue(underInsuredDrl.contains("sum"),
                    "SUM rule should use sum() accumulate function:\n" + underInsuredDrl);
     }
 
-    // Helper: parse a rule, add the action, compile to DRL.
-    // The parser handles structural parsing and clause checking.
-    // Actions are added manually — the parser doesn't handle them yet.
-    private String compileRule(String ruleText, String actionId) {
-        var result = parser.parseRule(ruleText);
-        assertInstanceOf(RuleParseResult.Accepted.class, result,
-                         "Rule should parse successfully: " + result);
-        var parsed = ((RuleParseResult.Accepted) result).tree();
-        var withAction = new RuleTree(parsed.name(), parsed.conditions(),
-                                      List.of(new Action(new ActionId(actionId), Map.of())),
-                                      parsed.sourceText());
-        return DrlCompiler.compile(withAction, target, descriptor);
+    private String compileRule(String ruleName, String condition, String actionId) {
+        var checkResult = checker.check(condition, descriptor.type("Policyholder"));
+        assertInstanceOf(ClauseResult.Accepted.class, checkResult,
+                         "Condition should be accepted: " + checkResult);
+        var clause = ((ClauseResult.Accepted) checkResult).tree();
+
+        var rootType = new TypeId("insurance", "Policyholder");
+        var b0       = new BindingId(0);
+        var intro = new Introduction(b0, rootType, null,
+                                     new Introduction.Origin.Free(Filter.NONE));
+
+        var rule = new RuleTree(ruleName,
+                                new ConditionGroup(GroupKind.All.INSTANCE, List.of(
+                                        new ConditionItem.Intro(intro),
+                                        new ConditionItem.Line(clause))),
+                                List.of(new Action(new ActionId(actionId), Map.of())),
+                                "");
+        return DrlCompiler.compile(rule, target, descriptor);
     }
+// ── Chapter 4: Suspicious claimant is flagged ─────────────
+
+    @Test
+    @Order(4)
+    void suspiciousClaimantIsFlagged() {
+        // Alice has 5 denied claims — she should be flagged for investigation.
+        var alice = new Policyholder("Alice", 500,
+                                     List.of(activePolicy()),
+                                     List.of(denied(1000), denied(2000), denied(500),
+                                             denied(3000), denied(1500)),
+                                     standardCoverages());
+        var actions = fireRules(alice);
+        assertTrue(actions.contains("flag-suspicious"),
+                   "Policyholder with 5 denied claims should be flagged for investigation");
+
+        // Bob has 2 denied claims — below the threshold, not flagged.
+        var bob = new Policyholder("Bob", 500,
+                                   List.of(activePolicy()),
+                                   List.of(denied(1000), denied(2000)),
+                                   standardCoverages());
+        var bobActions = fireRules(bob);
+        assertFalse(bobActions.contains("flag-suspicious"),
+                    "Policyholder with only 2 denied claims should not be flagged");
+    }
+
+    // ── Chapter 5: High-value claims require review ───────────
+
+    @Test
+    @Order(5)
+    void highValueClaimRequiresReview() {
+        // Carol filed a $75,000 claim — requires senior adjuster review.
+        var carol = new Policyholder("Carol", 600,
+                                     List.of(activePolicy()),
+                                     List.of(openClaim(75_000)),
+                                     standardCoverages());
+        var actions = fireRules(carol);
+        assertTrue(actions.contains("require-manual-review"),
+                   "$75k claim should require manual review");
+
+        // Dan's largest claim is $30,000 — auto-adjudication is fine.
+        var dan = new Policyholder("Dan", 600,
+                                   List.of(activePolicy()),
+                                   List.of(openClaim(30_000)),
+                                   standardCoverages());
+        var danActions = fireRules(dan);
+        assertFalse(danActions.contains("require-manual-review"),
+                    "$30k claim should not require manual review");
+    }
+
+    // ── Chapter 6: Under-insured policyholders get a warning ──
+
+    @Test
+    @Order(6)
+    void underInsuredWarning() {
+        // Eve has only $50,000 total coverage — below the $100k recommended minimum.
+        var eve = new Policyholder("Eve", 500,
+                                   List.of(activePolicy()),
+                                   List.of(),
+                                   List.of(coverage(CoverageType.LIABILITY, 30_000),
+                                           coverage(CoverageType.COLLISION, 20_000)));
+        var actions = fireRules(eve);
+        assertTrue(actions.contains("coverage-gap-warning"),
+                   "Policyholder with $50k total coverage should get a coverage gap warning");
+
+        // Frank has $200,000 total coverage — well insured.
+        var frank = new Policyholder("Frank", 500,
+                                     List.of(activePolicy()),
+                                     List.of(),
+                                     List.of(coverage(CoverageType.LIABILITY, 100_000),
+                                             coverage(CoverageType.COMPREHENSIVE, 100_000)));
+        var frankActions = fireRules(frank);
+        assertFalse(frankActions.contains("coverage-gap-warning"),
+                    "Policyholder with $200k total coverage should not get a warning");
+    }
+
+    // ── Drools execution helper ───────────────────────────────
+
+    private List<String> fireRules(Policyholder... policyholders) {
+        String drl1 = compileRule("flag suspicious claimant",
+                                  "the number of denied claims of the policyholder is over 3",
+                                  "flag-suspicious");
+        String drl2 = compileRule("high value claim review",
+                                  "the highest claim amount of the policyholder is over $50,000",
+                                  "require-manual-review");
+        String drl3 = compileRule("under insured warning",
+                                  "the sum of the coverage limit of the policyholder is under $100,000",
+                                  "coverage-gap-warning");
+
+        var kieServices = KieServices.Factory.get();
+        var kfs         = kieServices.newKieFileSystem();
+        kfs.write("src/main/resources/rules/suspicious.drl", drl1);
+        kfs.write("src/main/resources/rules/high-value.drl", drl2);
+        kfs.write("src/main/resources/rules/under-insured.drl", drl3);
+        var builder = kieServices.newKieBuilder(kfs);
+        builder.buildAll();
+        var errors = builder.getResults().getMessages(Message.Level.ERROR);
+        assertTrue(errors.isEmpty(), "DRL should compile: " + errors);
+
+        var container = kieServices.newKieContainer(
+                kieServices.getRepository().getDefaultReleaseId());
+        var session = container.newKieSession();
+        var actions = new ArrayList<String>();
+        session.registerChannel("actions", (Channel) obj -> actions.add((String) obj));
+
+        for (var ph : policyholders) {
+            session.insert(ph);
+        }
+        session.fireAllRules();
+        session.dispose();
+        return actions;
+    }
+
+    // ── Test data factories ────────────────────────────────────
+
+    private static Policy activePolicy() {
+        return new Policy(new BigDecimal("1200"),
+                          LocalDate.now().plusYears(1), PolicyStatus.ACTIVE);
+    }
+
+    private static Claim denied(int amount) {
+        return new Claim(new BigDecimal(amount),
+                         LocalDate.now().minusDays(30), ClaimStatus.DENIED);
+    }
+
+    private static Claim openClaim(int amount) {
+        return new Claim(new BigDecimal(amount),
+                         LocalDate.now().minusDays(7), ClaimStatus.OPEN);
+    }
+
+    private static Coverage coverage(CoverageType type, int limit) {
+        return new Coverage(type, new BigDecimal(limit), new BigDecimal("500"));
+    }
+
+    private static List<Coverage> standardCoverages() {
+        return List.of(
+                coverage(CoverageType.LIABILITY, 100_000),
+                coverage(CoverageType.COLLISION, 50_000));
+    }
+
 
 }

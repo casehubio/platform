@@ -739,4 +739,58 @@ class PlaybookRunnerCoreTest {
         assertThat(result.error()).contains("provider failed");
         assertThat(result.error()).contains("connection refused");
     }
+
+    @Test
+    void domainAnnotationHandlersReceivePlaybookContext(@TempDir Path tempDir) throws IOException {
+        Files.writeString(tempDir.resolve("annotated.yaml"), """
+                                                             name: Annotated playbook
+                                                             ---
+                                                             #@audit(PII)
+                                                             - agent-invoke:
+                                                                 prompt: hello
+                                                             """);
+
+        var receivedContexts = new java.util.ArrayList<io.casehub.yaml.step.catalog.AnnotationContext>();
+        io.casehub.yaml.step.catalog.DomainAnnotationHandler recorder =
+                (step, ctx) -> receivedContexts.add(ctx);
+
+        var runner = new PlaybookRunnerCore(pluginRegistry, serviceRegistry,
+                                            tempDir, null, null,
+                                            java.util.List.<FailureRecoveryHandler>of(), null, null, null,
+                                            java.util.List.of(recorder));
+        var result = runner.run(tempDir.resolve("annotated.yaml"), PlaybookRunConfig.defaults());
+
+        assertThat(result.error()).as("run error").isNull();
+        assertThat(result.success()).isTrue();
+        assertThat(receivedContexts).hasSize(1);
+        assertThat(receivedContexts.get(0).documentType()).isEqualTo("playbook");
+        assertThat(receivedContexts.get(0).metadata()).containsEntry("name", "Annotated playbook");
+    }
+
+    @Test
+    void domainAnnotationHandlersReceivePlaybookContextFromInlineYaml() {
+        String yaml = """
+                      name: Inline annotated
+                      ---
+                      #@audit(PII)
+                      - agent-invoke:
+                          prompt: hello
+                      """;
+
+        var receivedContexts = new java.util.ArrayList<io.casehub.yaml.step.catalog.AnnotationContext>();
+        io.casehub.yaml.step.catalog.DomainAnnotationHandler recorder =
+                (step, ctx) -> receivedContexts.add(ctx);
+
+        var runner = new PlaybookRunnerCore(pluginRegistry, serviceRegistry,
+                                            PLAYBOOK_ROOT, null, null,
+                                            java.util.List.<FailureRecoveryHandler>of(), null, null, null,
+                                            java.util.List.of(recorder));
+        var result = runner.run(yaml, PlaybookRunConfig.defaults());
+
+        assertThat(result.error()).as("run error").isNull();
+        assertThat(result.success()).isTrue();
+        assertThat(receivedContexts).hasSize(1);
+        assertThat(receivedContexts.get(0).documentType()).isEqualTo("playbook");
+        assertThat(receivedContexts.get(0).metadata()).containsEntry("name", "Inline annotated");
+    }
 }

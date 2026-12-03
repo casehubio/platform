@@ -19,6 +19,8 @@ import io.casehub.yaml.core.resolver.VariableSource;
 import io.casehub.yaml.plugin.api.PluginRegistry;
 import io.casehub.yaml.plugin.api.Result;
 import io.casehub.yaml.plugin.api.ServiceRegistry;
+import io.casehub.yaml.step.catalog.AnnotationContext;
+import io.casehub.yaml.step.catalog.DomainAnnotationHandler;
 import io.casehub.yaml.step.catalog.ResolvedStep;
 import io.casehub.yaml.step.catalog.Walker;
 import io.casehub.yaml.step.eval.CatalogStepRunner;
@@ -48,6 +50,8 @@ public final class PlaybookRunnerCore {
     private final UserInputProvider userInputProvider;
     private final io.casehub.template.registry.UnifiedTemplateRegistry templateRegistry;
     private final WaitProvider waitProvider;
+    private final List<DomainAnnotationHandler> domainAnnotationHandlers;
+
     static final  int DEFAULT_MAX_RECOVERY_DEPTH = 3;
 
 
@@ -108,15 +112,30 @@ public final class PlaybookRunnerCore {
                               UserInputProvider userInputProvider,
                               io.casehub.template.registry.UnifiedTemplateRegistry templateRegistry,
                               WaitProvider waitProvider) {
-        this.pluginRegistry      = pluginRegistry;
-        this.serviceRegistry     = serviceRegistry;
-        this.resourceRoot        = resourceRoot;
-        this.simulationActivator = simulationActivator;
-        this.moduleLoader        = moduleLoader;
-        this.failureHandlers     = failureHandlers != null ? List.copyOf(failureHandlers) : List.of();
-        this.userInputProvider   = userInputProvider;
-        this.templateRegistry    = templateRegistry;
-        this.waitProvider        = waitProvider;
+        this(pluginRegistry, serviceRegistry, resourceRoot, simulationActivator,
+             moduleLoader, failureHandlers, userInputProvider, templateRegistry, waitProvider, List.of());
+    }
+
+    public PlaybookRunnerCore(PluginRegistry pluginRegistry,
+                              ServiceRegistry serviceRegistry,
+                              Path resourceRoot,
+                              SimulationActivator simulationActivator,
+                              ModuleLoader moduleLoader,
+                              List<FailureRecoveryHandler> failureHandlers,
+                              UserInputProvider userInputProvider,
+                              io.casehub.template.registry.UnifiedTemplateRegistry templateRegistry,
+                              WaitProvider waitProvider,
+                              List<DomainAnnotationHandler> domainAnnotationHandlers) {
+        this.pluginRegistry           = pluginRegistry;
+        this.serviceRegistry          = serviceRegistry;
+        this.resourceRoot             = resourceRoot;
+        this.simulationActivator      = simulationActivator;
+        this.moduleLoader             = moduleLoader;
+        this.failureHandlers          = failureHandlers != null ? List.copyOf(failureHandlers) : List.of();
+        this.userInputProvider        = userInputProvider;
+        this.templateRegistry         = templateRegistry;
+        this.waitProvider             = waitProvider;
+        this.domainAnnotationHandlers = domainAnnotationHandlers != null ? List.copyOf(domainAnnotationHandlers) : List.of();
     }
 
 
@@ -132,9 +151,10 @@ public final class PlaybookRunnerCore {
         EventCapture  eventCapture     = new EventCapture();
 
         try {
-            String              yaml    = Files.readString(playbookPath);
-            PlaybookDocument    doc     = PlaybookParser.parse(yaml);
-            Map<String, Object> content = new LinkedHashMap<>(doc.content());
+            String              yaml        = Files.readString(playbookPath);
+            AnnotationMap       annotations = io.casehub.yaml.core.annotation.AnnotationExtractor.extract(yaml);
+            PlaybookDocument    doc         = PlaybookParser.parse(yaml);
+            Map<String, Object> content     = new LinkedHashMap<>(doc.content());
 
             ImportExpansionResult            importResult       = expandImports(content, playbookPath);
             VariableSource                   moduleOutputSource = importResult != null ? importResult.outputSource() : null;
@@ -189,7 +209,7 @@ public final class PlaybookRunnerCore {
             }
 
             return executeSteps(steps, playbookName, playbookPath.toString(),
-                                config, resolver, start, eventCapture, true, recoveryState);
+                                config, resolver, start, eventCapture, true, recoveryState, annotations);
 
         } catch (io.casehub.yaml.core.module.ParameterValidationException e) {
             long durationMs = (System.nanoTime() - start) / 1_000_000;
@@ -217,8 +237,9 @@ public final class PlaybookRunnerCore {
         EventCapture eventCapture = new EventCapture();
 
         try {
-            PlaybookDocument    doc     = PlaybookParser.parse(yamlContent);
-            Map<String, Object> content = new LinkedHashMap<>(doc.content());
+            AnnotationMap       annotations = io.casehub.yaml.core.annotation.AnnotationExtractor.extract(yamlContent);
+            PlaybookDocument    doc         = PlaybookParser.parse(yamlContent);
+            Map<String, Object> content     = new LinkedHashMap<>(doc.content());
 
             @SuppressWarnings("unchecked")
             var rawImports = (List<Map<String, Object>>) content.get("imports");
@@ -265,7 +286,7 @@ public final class PlaybookRunnerCore {
 
             return executeSteps(steps, playbookName, INLINE_SOURCE,
                                 config, resolver, start, eventCapture, false,
-                                RecoveryState.initial(DEFAULT_MAX_RECOVERY_DEPTH));
+                                RecoveryState.initial(DEFAULT_MAX_RECOVERY_DEPTH), annotations);
 
         } catch (io.casehub.yaml.core.module.ParameterValidationException e) {
             long durationMs = (System.nanoTime() - start) / 1_000_000;
@@ -285,11 +306,16 @@ public final class PlaybookRunnerCore {
                                            PlaybookRunConfig config, VariableResolver resolver,
                                            long start, EventCapture eventCapture,
                                            boolean enableDryRunSimulation,
-                                           RecoveryState recoveryState) {
+                                           RecoveryState recoveryState,
+                                           AnnotationMap annotations) {
         var runServices = new io.casehub.yaml.plugin.api.MapServiceRegistry(serviceRegistry);
         runServices.register(EventSink.class, (EventSink) eventCapture::addEvent);
 
-        List<ResolvedStep>                   resolved     = Walker.resolve(steps, pluginRegistry);
+        List<ResolvedStep>                   resolved     = Walker.resolve(steps, pluginRegistry, annotations);
+        if (!domainAnnotationHandlers.isEmpty()) {
+            var annotationContext = new AnnotationContext("playbook", Map.of("name", playbookName));
+            Walker.callHandlers(resolved, domainAnnotationHandlers, annotationContext);
+        }
         var                                  stepRunner   = new CatalogStepRunner(pluginRegistry, runServices);
         java.util.function.Predicate<String> simChecker   = null;
         java.util.function.Consumer<String>  stepNotifier = null;

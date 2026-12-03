@@ -22,6 +22,8 @@ import io.casehub.yaml.plugin.api.ServiceRegistry;
 import io.casehub.yaml.step.catalog.ResolvedStep;
 import io.casehub.yaml.step.catalog.Walker;
 import io.casehub.yaml.step.eval.CatalogStepRunner;
+import io.casehub.yaml.step.eval.CompositeStepExecutionListener;
+import io.casehub.yaml.step.eval.OTelStepExecutionListener;
 import io.casehub.yaml.step.eval.StructuralStepEvaluator;
 import io.casehub.yaml.step.plugin.EventSink;
 import io.casehub.yaml.step.statemachine.PlaybookParser;
@@ -304,7 +306,7 @@ public final class PlaybookRunnerCore {
             var conditionEvaluator = new io.casehub.yaml.core.condition.ConditionEvaluator(null);
 
             var evaluator = new StructuralStepEvaluator(conditionEvaluator, scope, templateRegistry)
-                                    .withListener(traceCollector)
+                                    .withListener(new CompositeStepExecutionListener(traceCollector, new OTelStepExecutionListener()))
                                     .withCaptureCollector(captureCollector)
                                     .withWaitProvider(waitProvider);
 

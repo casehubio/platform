@@ -3,7 +3,6 @@ package io.casehub.yaml.step.catalog;
 import io.casehub.yaml.core.step.Declaration;
 import io.casehub.yaml.plugin.api.Action;
 import io.casehub.yaml.plugin.api.Definition;
-import io.casehub.yaml.step.ValidatingAction;
 import io.casehub.yaml.plugin.api.Execute;
 import io.casehub.yaml.plugin.api.Optional;
 import io.casehub.yaml.plugin.api.Parameter;
@@ -16,6 +15,7 @@ import io.casehub.yaml.plugin.api.Result;
 import io.casehub.yaml.plugin.api.StreamingStep;
 import io.casehub.yaml.plugin.api.StreamingStepFactory;
 import io.casehub.yaml.plugin.api.StreamingTypeInfo;
+import io.casehub.yaml.step.ValidatingAction;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -232,31 +232,31 @@ public class PluginScanner {
     private static Object extractParam(Map<String, Object> params, String key, Class<?> type) {
         Object value = params.get(key);
         if (value == null) {
-            if (type == int.class) return 0;
-            if (type == long.class) return 0L;
-            if (type == double.class) return 0.0;
-            if (type == float.class) return 0.0f;
-            if (type == boolean.class) return false;
+            if (type == int.class) {return 0;}
+            if (type == long.class) {return 0L;}
+            if (type == double.class) {return 0.0;}
+            if (type == float.class) {return 0.0f;}
+            if (type == boolean.class) {return false;}
             return null;
         }
         if (type == int.class || type == Integer.class) {
-            if (value instanceof Number n) return n.intValue();
+            if (value instanceof Number n) {return n.intValue();}
             return Integer.parseInt(value.toString());
         }
         if (type == long.class || type == Long.class) {
-            if (value instanceof Number n) return n.longValue();
+            if (value instanceof Number n) {return n.longValue();}
             return Long.parseLong(value.toString());
         }
         if (type == double.class || type == Double.class) {
-            if (value instanceof Number n) return n.doubleValue();
+            if (value instanceof Number n) {return n.doubleValue();}
             return Double.parseDouble(value.toString());
         }
         if (type == float.class || type == Float.class) {
-            if (value instanceof Number n) return n.floatValue();
+            if (value instanceof Number n) {return n.floatValue();}
             return Float.parseFloat(value.toString());
         }
         if (type == boolean.class || type == Boolean.class) {
-            if (value instanceof Boolean b) return b;
+            if (value instanceof Boolean b) {return b;}
             return Boolean.parseBoolean(value.toString());
         }
         if (type.isEnum()) {
@@ -268,8 +268,28 @@ public class PluginScanner {
             }
         }
         if (type == java.time.LocalDate.class) {
-            if (value instanceof java.time.LocalDate) return value;
+            if (value instanceof java.time.LocalDate) {return value;}
             return java.time.LocalDate.parse(value.toString());
+        }
+        if (type == java.time.LocalDateTime.class) {
+            if (value instanceof java.time.LocalDateTime) {return value;}
+            return java.time.LocalDateTime.parse(value.toString());
+        }
+        if (type == java.time.Instant.class) {
+            if (value instanceof java.time.Instant) {return value;}
+            return java.time.Instant.parse(value.toString());
+        }
+        if (type == java.time.ZonedDateTime.class) {
+            if (value instanceof java.time.ZonedDateTime) {return value;}
+            return java.time.ZonedDateTime.parse(value.toString());
+        }
+        if (type == java.time.LocalTime.class) {
+            if (value instanceof java.time.LocalTime) {return value;}
+            return java.time.LocalTime.parse(value.toString());
+        }
+        if (type == java.time.Duration.class) {
+            if (value instanceof java.time.Duration) {return value;}
+            return java.time.Duration.parse(value.toString());
         }
         return value;
     }
@@ -278,20 +298,24 @@ public class PluginScanner {
         Map<String, Object> coerced = new LinkedHashMap<>(params);
         for (var entry : inputs.entrySet()) {
             Object val = coerced.get(entry.getKey());
-            if (val instanceof java.time.LocalDate ld && entry.getValue().type() == ParameterType.STRING) {
-                coerced.put(entry.getKey(), ld.toString());
+            if (val instanceof java.time.temporal.Temporal && entry.getValue().type() == ParameterType.STRING) {
+                coerced.put(entry.getKey(), val.toString());
+                continue;
+            }
+            if (val instanceof java.time.Duration && entry.getValue().type() == ParameterType.STRING) {
+                coerced.put(entry.getKey(), val.toString());
                 continue;
             }
             if (val instanceof String s && entry.getValue().type().isScalar()
-                    && entry.getValue().type() != ParameterType.STRING
-                    && entry.getValue().type() != ParameterType.EXPRESSION) {
+                && entry.getValue().type() != ParameterType.STRING
+                && entry.getValue().type() != ParameterType.EXPRESSION) {
                 try {
                     coerced.put(entry.getKey(), entry.getValue().type().parseScalar(s));
                 } catch (IllegalArgumentException e) {
                     java.util.logging.Logger.getLogger(PluginScanner.class.getName())
-                            .log(java.util.logging.Level.WARNING,
-                                    "Cannot coerce ''{0}'' to {1} for parameter ''{2}'': {3}",
-                                    new Object[]{s, entry.getValue().type(), entry.getKey(), e.getMessage()});
+                                            .log(java.util.logging.Level.WARNING,
+                                                 "Cannot coerce ''{0}'' to {1} for parameter ''{2}'': {3}",
+                                                 new Object[]{s, entry.getValue().type(), entry.getKey(), e.getMessage()});
                 }
             }
         }
@@ -329,16 +353,21 @@ public class PluginScanner {
     }
 
     static ParameterType mapType(Class<?> type) {
-        if (type == String.class) return ParameterType.STRING;
+        if (type == String.class) {return ParameterType.STRING;}
         if (type == int.class || type == Integer.class
-                || type == long.class || type == Long.class) return ParameterType.INTEGER;
+            || type == long.class || type == Long.class) {return ParameterType.INTEGER;}
         if (type == double.class || type == Double.class
-                || type == float.class || type == Float.class) return ParameterType.NUMBER;
-        if (type == boolean.class || type == Boolean.class) return ParameterType.BOOLEAN;
-        if (type.isEnum()) return ParameterType.STRING;
-        if (type == java.time.LocalDate.class) return ParameterType.STRING;
-        if (java.util.List.class.isAssignableFrom(type)) return ParameterType.ARRAY;
-        if (java.util.Map.class.isAssignableFrom(type)) return ParameterType.OBJECT;
+            || type == float.class || type == Float.class) {return ParameterType.NUMBER;}
+        if (type == boolean.class || type == Boolean.class) {return ParameterType.BOOLEAN;}
+        if (type.isEnum()) {return ParameterType.STRING;}
+        if (type == java.time.LocalDate.class
+            || type == java.time.LocalDateTime.class
+            || type == java.time.Instant.class
+            || type == java.time.ZonedDateTime.class
+            || type == java.time.LocalTime.class
+            || type == java.time.Duration.class) {return ParameterType.STRING;}
+        if (java.util.List.class.isAssignableFrom(type)) {return ParameterType.ARRAY;}
+        if (java.util.Map.class.isAssignableFrom(type)) {return ParameterType.OBJECT;}
         return ParameterType.OBJECT;
     }
 

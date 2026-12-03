@@ -10,6 +10,7 @@ import io.casehub.yaml.step.catalog.scannertest.CamelCasePlugin;
 import io.casehub.yaml.step.catalog.scannertest.EnumPlugin;
 import io.casehub.yaml.step.catalog.scannertest.FloatPlugin;
 import io.casehub.yaml.step.catalog.scannertest.NumericStreamingPlugin;
+import io.casehub.yaml.step.catalog.scannertest.TemporalPlugin;
 import io.casehub.yaml.step.catalog.scannertest.TestPlugin;
 import io.casehub.yaml.step.catalog.scannertest.UniversalPlugin;
 import org.junit.jupiter.api.Test;
@@ -335,6 +336,73 @@ class PluginScannerTest {
     void mapsLocalDateToString() {
         assertThat(PluginScanner.mapType(java.time.LocalDate.class)).isEqualTo(ParameterType.STRING);
     }
+
+    @Test
+    void mapsLocalDateTimeToString() {
+        assertThat(PluginScanner.mapType(java.time.LocalDateTime.class)).isEqualTo(ParameterType.STRING);
+    }
+
+    @Test
+    void mapsInstantToString() {
+        assertThat(PluginScanner.mapType(java.time.Instant.class)).isEqualTo(ParameterType.STRING);
+    }
+
+    @Test
+    void mapsZonedDateTimeToString() {
+        assertThat(PluginScanner.mapType(java.time.ZonedDateTime.class)).isEqualTo(ParameterType.STRING);
+    }
+
+    @Test
+    void mapsLocalTimeToString() {
+        assertThat(PluginScanner.mapType(java.time.LocalTime.class)).isEqualTo(ParameterType.STRING);
+    }
+
+    @Test
+    void mapsDurationToString() {
+        assertThat(PluginScanner.mapType(java.time.Duration.class)).isEqualTo(ParameterType.STRING);
+    }
+
+    @Test
+    void temporalParametersAcceptStringValues() {
+        PluginScanner           scanner  = new PluginScanner();
+        CompositePluginRegistry registry = new CompositePluginRegistry();
+        scanner.scanAndRegister(TemporalPlugin.class, registry);
+
+        var def = registry.resolve("temporal-plugin").orElseThrow();
+        Result result = def.action().execute(
+                Map.of("date-time", "2026-12-20T10:30:00",
+                       "instant", "2026-12-20T10:30:00Z",
+                       "zoned-date-time", "2026-12-20T10:30:00+01:00[Europe/Paris]",
+                       "time", "10:30:00",
+                       "duration", "PT1H30M"),
+                new MapServiceRegistry());
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.output()).containsEntry("date-time", "2026-12-20T10:30");
+        assertThat(result.output()).containsEntry("instant", "2026-12-20T10:30:00Z");
+        assertThat(result.output()).containsEntry("zoned-date-time", "2026-12-20T10:30+01:00[Europe/Paris]");
+        assertThat(result.output()).containsEntry("time", "10:30");
+        assertThat(result.output()).containsEntry("duration", "PT1H30M");
+    }
+
+    @Test
+    void temporalParametersAcceptNativeValues() {
+        PluginScanner           scanner  = new PluginScanner();
+        CompositePluginRegistry registry = new CompositePluginRegistry();
+        scanner.scanAndRegister(TemporalPlugin.class, registry);
+
+        var def = registry.resolve("temporal-plugin").orElseThrow();
+        Result result = def.action().execute(
+                Map.of("date-time", java.time.LocalDateTime.of(2026, 12, 20, 10, 30),
+                       "instant", java.time.Instant.parse("2026-12-20T10:30:00Z"),
+                       "zoned-date-time", java.time.ZonedDateTime.parse("2026-12-20T10:30:00+01:00[Europe/Paris]"),
+                       "time", java.time.LocalTime.of(10, 30),
+                       "duration", java.time.Duration.ofMinutes(90)),
+                new MapServiceRegistry());
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.output()).containsEntry("date-time", "2026-12-20T10:30");
+        assertThat(result.output()).containsEntry("duration", "PT1H30M");
+    }
+
 
     @Test
     void localDateParameterAcceptsStringValue() {

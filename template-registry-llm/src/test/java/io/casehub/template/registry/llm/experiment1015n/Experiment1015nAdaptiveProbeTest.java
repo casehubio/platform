@@ -29,7 +29,7 @@ import java.util.Map;
  */
 class Experiment1015nAdaptiveProbeTest {
 
-    private static final Path OUT = Path.of("/Users/mdproctor/claude/casehub/slots/232/platform/template-registry-llm/target/experiment1015n");
+    private static final Path OUT = Path.of("target", "experiment1015n");
 
     private static String show(TemplateMatch m) {
         if (m instanceof TemplateMatch.Matched mm) {

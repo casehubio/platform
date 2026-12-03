@@ -119,4 +119,22 @@ class OTelStepExecutionListenerTest {
         assertThat(spans.get(0).getAttributes().get(AttributeKey.stringKey("casehub.step.outcome")))
                 .isEqualTo("SKIPPED");
     }
+
+    @Test
+    void onBackgroundFailureCreatesErrorSpan() {
+        var listener = new OTelStepExecutionListener(otelTesting.getOpenTelemetry());
+
+        listener.onBackgroundFailure("bg-step", Result.failed("background error"));
+
+        var spans = otelTesting.getSpans();
+        assertThat(spans).hasSize(1);
+        SpanData span = spans.get(0);
+        assertThat(span.getName()).isEqualTo("step:background:bg-step");
+        assertThat(span.getStatus().getStatusCode()).isEqualTo(StatusCode.ERROR);
+        assertThat(span.getAttributes().get(AttributeKey.stringKey("casehub.step.name")))
+                .isEqualTo("bg-step");
+        assertThat(span.getAttributes().get(AttributeKey.stringKey("casehub.step.outcome")))
+                .isEqualTo("FAILURE");
+    }
+
 }

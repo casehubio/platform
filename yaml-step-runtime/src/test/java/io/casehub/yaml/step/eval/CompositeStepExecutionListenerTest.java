@@ -59,6 +59,29 @@ class CompositeStepExecutionListenerTest {
         composite.onBackgroundFailure("step1", Result.failed("oops"));
     }
 
+    @Test
+    void isolatesListenerFailures() {
+        var calls = new ArrayList<String>();
+        var failing = new StepExecutionListener() {
+            @Override
+            public void beforeStep(ResolvedStep step) {throw new RuntimeException("boom");}
+
+            @Override
+            public void afterStep(ResolvedStep step, Result result, Map<String, Object> detail) {
+                throw new RuntimeException("boom");
+            }
+        };
+        var healthy   = recording("ok", calls);
+        var composite = new CompositeStepExecutionListener(failing, healthy);
+
+        var step = new ResolvedStep.PluginStep(null, "greet", Map.of(), Map.of());
+        composite.beforeStep(step);
+        composite.afterStep(step, Result.of(Map.of()), Map.of());
+
+        assertThat(calls).containsExactly("ok:before", "ok:after");
+    }
+
+
     private static StepExecutionListener recording(String name, List<String> calls) {
         return new StepExecutionListener() {
             @Override

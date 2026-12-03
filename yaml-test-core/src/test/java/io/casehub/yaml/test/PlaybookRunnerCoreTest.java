@@ -793,4 +793,28 @@ class PlaybookRunnerCoreTest {
         assertThat(receivedContexts.get(0).documentType()).isEqualTo("playbook");
         assertThat(receivedContexts.get(0).metadata()).containsEntry("name", "Inline annotated");
     }
+
+    @Test
+    void domainAnnotationHandlersNotCalledWhenNoAnnotations() {
+        String yaml = """
+                      name: No annotations
+                      ---
+                      - agent-invoke:
+                          prompt: hello
+                      """;
+
+        var receivedContexts = new java.util.ArrayList<io.casehub.yaml.step.catalog.AnnotationContext>();
+        io.casehub.yaml.step.catalog.DomainAnnotationHandler recorder =
+                (step, ctx) -> receivedContexts.add(ctx);
+
+        var runner = new PlaybookRunnerCore(pluginRegistry, serviceRegistry,
+                                            PLAYBOOK_ROOT, null, null,
+                                            java.util.List.<FailureRecoveryHandler>of(), null, null, null,
+                                            java.util.List.of(recorder));
+        var result = runner.run(yaml, PlaybookRunConfig.defaults());
+
+        assertThat(result.error()).as("run error").isNull();
+        assertThat(result.success()).isTrue();
+        assertThat(receivedContexts).isEmpty();
+    }
 }

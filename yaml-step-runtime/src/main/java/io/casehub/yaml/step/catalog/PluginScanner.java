@@ -267,6 +267,10 @@ public class PluginScanner {
                 return Enum.valueOf((Class<Enum>) type, name.toUpperCase(java.util.Locale.ROOT));
             }
         }
+        if (type == java.time.LocalDate.class) {
+            if (value instanceof java.time.LocalDate) return value;
+            return java.time.LocalDate.parse(value.toString());
+        }
         return value;
     }
 
@@ -274,6 +278,10 @@ public class PluginScanner {
         Map<String, Object> coerced = new LinkedHashMap<>(params);
         for (var entry : inputs.entrySet()) {
             Object val = coerced.get(entry.getKey());
+            if (val instanceof java.time.LocalDate ld && entry.getValue().type() == ParameterType.STRING) {
+                coerced.put(entry.getKey(), ld.toString());
+                continue;
+            }
             if (val instanceof String s && entry.getValue().type().isScalar()
                     && entry.getValue().type() != ParameterType.STRING
                     && entry.getValue().type() != ParameterType.EXPRESSION) {
@@ -328,6 +336,7 @@ public class PluginScanner {
                 || type == float.class || type == Float.class) return ParameterType.NUMBER;
         if (type == boolean.class || type == Boolean.class) return ParameterType.BOOLEAN;
         if (type.isEnum()) return ParameterType.STRING;
+        if (type == java.time.LocalDate.class) return ParameterType.STRING;
         if (java.util.List.class.isAssignableFrom(type)) return ParameterType.ARRAY;
         if (java.util.Map.class.isAssignableFrom(type)) return ParameterType.OBJECT;
         return ParameterType.OBJECT;

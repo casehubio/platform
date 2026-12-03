@@ -331,6 +331,37 @@ class PluginScannerTest {
     }
 
 
+    @Test
+    void mapsLocalDateToString() {
+        assertThat(PluginScanner.mapType(java.time.LocalDate.class)).isEqualTo(ParameterType.STRING);
+    }
 
+    @Test
+    void localDateParameterAcceptsStringValue() {
+        PluginScanner           scanner  = new PluginScanner();
+        CompositePluginRegistry registry = new CompositePluginRegistry();
+        scanner.scanAndRegister(io.casehub.yaml.step.catalog.scannertest.DatePlugin.class, registry);
 
+        var def = registry.resolve("date-plugin").orElseThrow();
+        Result result = def.action().execute(
+                Map.of("date", "2026-12-20", "label", "holiday"),
+                new MapServiceRegistry());
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.output()).containsEntry("formatted", "2026-12-20");
+        assertThat(result.output()).containsEntry("label", "holiday");
+    }
+
+    @Test
+    void localDateParameterAcceptsLocalDateValue() {
+        PluginScanner           scanner  = new PluginScanner();
+        CompositePluginRegistry registry = new CompositePluginRegistry();
+        scanner.scanAndRegister(io.casehub.yaml.step.catalog.scannertest.DatePlugin.class, registry);
+
+        var def = registry.resolve("date-plugin").orElseThrow();
+        Result result = def.action().execute(
+                Map.of("date", java.time.LocalDate.of(2026, 12, 20), "label", "holiday"),
+                new MapServiceRegistry());
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.output()).containsEntry("formatted", "2026-12-20");
+    }
 }

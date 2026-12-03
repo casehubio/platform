@@ -123,7 +123,7 @@ class AuthoringLoopExperimentTest {
                     .append(" | ").append(r.accepted ? "Accepted" : "Rejected").append(" |\n");
         }
 
-        var reportPath = Path.of("/Users/mdproctor/claude/casehub/slots/232/wksp/specs/issue-1015-nl-compositional-layer/explorations/authoring-loop-experiment.md");
+        var reportPath = Path.of("target", "authoring-loop-experiment.md");
         Files.createDirectories(reportPath.getParent());
         Files.writeString(reportPath, report.toString());
 

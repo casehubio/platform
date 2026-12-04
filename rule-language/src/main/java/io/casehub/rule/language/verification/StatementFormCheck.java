@@ -136,26 +136,23 @@ public final class StatementFormCheck {
         for (int i = 1; i < words.length - 2; i++) {
             if (!COORDINATION.contains(words[i])) {continue;}
 
-            boolean hasArticleBefore = false;
-            boolean hasNounBefore    = false;
+            boolean hasNounBefore = false;
             for (int j = Math.max(0, i - 3); j < i; j++) {
-                if (ARTICLES.contains(words[j])) {hasArticleBefore = true;}
-                if (lexicon.isTypeWord(words[j])) {hasNounBefore = true;}
+                if (lexicon.isTypeWord(words[j])) {
+                    hasNounBefore = true;
+                    break;
+                }
             }
             if (!hasNounBefore) {continue;}
 
-            boolean hasArticleAfter = false;
-            boolean hasNounAfter    = false;
-            int     afterNounPos    = -1;
+            int afterNounPos = -1;
             for (int j = i + 1; j < Math.min(words.length, i + 4); j++) {
-                if (ARTICLES.contains(words[j])) {hasArticleAfter = true;}
                 if (lexicon.isTypeWord(words[j])) {
-                    hasNounAfter = true;
                     afterNounPos = j;
                     break;
                 }
             }
-            if (!hasNounAfter || afterNounPos + 1 >= words.length) {continue;}
+            if (afterNounPos < 0 || afterNounPos + 1 >= words.length) {continue;}
 
             String afterSecondNoun = words[afterNounPos + 1];
             if (MODIFIER_STARTERS.contains(afterSecondNoun)) {
@@ -169,17 +166,18 @@ public final class StatementFormCheck {
 
 
     private static void checkPastParticiple(String[] words, Lexicon lexicon,
-                                             List<VerificationFailure> failures) {
+                                            List<VerificationFailure> failures) {
+        outer:
         for (int i = 0; i < words.length - 1; i++) {
             String w = words[i];
-            if (!w.equals("has") && !w.equals("have")) continue;
+            if (!w.equals("has") && !w.equals("have")) {continue;}
 
             int next = i + 1;
             while (next < words.length && AUXILIARY_WORDS.contains(words[next])) {
-                if (CHANGE_PHRASES.contains(words[next])) return;
+                if (CHANGE_PHRASES.contains(words[next])) {continue outer;}
                 next++;
             }
-            if (next >= words.length) continue;
+            if (next >= words.length) {continue;}
 
             String candidate = words[next];
 
@@ -187,18 +185,18 @@ public final class StatementFormCheck {
                 String afterBeen = words[next + 1];
                 if (!lexicon.isKnown(afterBeen) && isPastParticipleForm(afterBeen)) {
                     failures.add(new VerificationFailure("construction",
-                            "Rejected: 'has/have been " + afterBeen +
-                                    "' — past participle (present perfect/passive not allowed)"));
+                                                         "Rejected: 'has/have been " + afterBeen +
+                                                         "' — past participle (present perfect/passive not allowed)"));
                     return;
                 }
             }
 
-            if (candidate.equals("had")) return;
+            if (candidate.equals("had")) {continue;}
 
             if (!lexicon.isKnown(candidate) && isPastParticipleForm(candidate)) {
                 failures.add(new VerificationFailure("construction",
-                        "Rejected: 'has/have " + candidate +
-                                "' — past participle (present perfect not allowed)"));
+                                                     "Rejected: 'has/have " + candidate +
+                                                     "' — past participle (present perfect not allowed)"));
                 return;
             }
         }

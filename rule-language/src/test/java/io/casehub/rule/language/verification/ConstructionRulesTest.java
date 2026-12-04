@@ -115,7 +115,7 @@ class ConstructionRulesTest {
     }
 
     @Test
-    void statePropertyOnWrongTypeFails() {
+    void compareClauseDoesNotCheckPropertyOwnership() {
         var customerType = new TypeId("billing", "Customer");
         var invoiceType  = new TypeId("billing", "Invoice");
         var customerNameMember = billing.propertiesOf("Customer").stream()

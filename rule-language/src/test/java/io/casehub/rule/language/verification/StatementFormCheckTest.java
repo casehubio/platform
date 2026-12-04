@@ -11,7 +11,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StatementFormCheckTest {
 
@@ -121,5 +122,22 @@ class StatementFormCheckTest {
                 "customer credit score", lexicon, billing);
         assertFalse(failures.isEmpty());
         assertTrue(failures.stream().anyMatch(f -> f.message().contains("verb")));
+    }
+
+    // --- 2.2 Modifier attachment ---
+
+    @Test
+    void coordinatedNounsWithModifierRejects() {
+        List<VerificationFailure> failures = StatementFormCheck.check(
+                "the customer has an invoice and a payment over $1,000", lexicon, billing);
+        assertFalse(failures.isEmpty(), "Coordinated nouns with trailing modifier should reject");
+        assertTrue(failures.stream().anyMatch(f -> f.message().contains("modifier")));
+    }
+
+    @Test
+    void singleNounWithModifierPasses() {
+        List<VerificationFailure> failures = StatementFormCheck.check(
+                "the customer has a payment over $1,000", lexicon, billing);
+        assertTrue(failures.isEmpty(), "Single noun with modifier should pass: " + failures);
     }
 }

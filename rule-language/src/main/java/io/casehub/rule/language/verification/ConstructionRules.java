@@ -9,7 +9,9 @@ import io.casehub.rule.language.api.tree.Clause;
 import io.casehub.rule.language.api.tree.Thing;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class ConstructionRules {
 
@@ -24,6 +26,35 @@ public final class ConstructionRules {
         checkClause(tree, model, rootType, failures);
         return failures;
     }
+
+    public static List<VerificationFailure> checkNameConsistency(List<Clause> clauses) {
+        List<VerificationFailure> failures  = new ArrayList<>();
+        Map<String, TypeId>       nameTypes = new LinkedHashMap<>();
+
+        for (Clause clause : clauses) {
+            collectNameDeclarations(clause, nameTypes, failures);
+        }
+        return failures;
+    }
+
+    private static void collectNameDeclarations(Clause clause, Map<String, TypeId> nameTypes,
+                                                List<VerificationFailure> failures) {
+        switch (clause) {
+            case Clause.NameType nt -> {
+                TypeId existing = nameTypes.get(nt.name());
+                if (existing != null && !existing.equals(nt.type())) {
+                    failures.add(new VerificationFailure("construction",
+                                                         "Conflicting name types: '" + nt.name() + "' declared as both " +
+                                                         existing.name() + " and " + nt.type().name()));
+                } else {
+                    nameTypes.put(nt.name(), nt.type());
+                }
+            }
+            case Clause.Not n -> collectNameDeclarations(n.clause(), nameTypes, failures);
+            default -> {}
+        }
+    }
+
 
     private static void checkClause(Clause clause, ModelDescriptor model, TypeId rootType,
                                     List<VerificationFailure> failures) {

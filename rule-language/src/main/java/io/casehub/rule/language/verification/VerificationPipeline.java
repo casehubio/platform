@@ -30,6 +30,7 @@ public final class VerificationPipeline {
         if (itemContext != null) {allTrees.addAll(itemContext);}
         allTrees.add(tree);
         failures.addAll(ConsistencyCheck.check(allTrees, model));
+        failures.addAll(ConstructionRules.checkNameConsistency(allTrees));
 
         return failures.isEmpty()
                ? VerificationResult.allPassed()

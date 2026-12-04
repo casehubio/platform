@@ -59,20 +59,29 @@ public final class StatementFormCheck {
             "had", "just");
 
     private static final Pattern PAST_PARTICIPLE_SUFFIX = Pattern.compile(".*(?:ed|en|ied)$");
+    private static final Set<String> MODIFIER_STARTERS  = Set.of(
+            "with", "whose", "of", "over", "under", "that", "which", "where",
+            "above", "below", "exceeding", "worth", "containing", "having");
+
+    private static final Set<String> COORDINATION = Set.of("and", "or");
+
+    private static final Set<String> ARTICLES = Set.of("a", "an", "the", "every", "each", "any", "no");
+
 
     public static List<VerificationFailure> check(String originalText, Lexicon lexicon, ModelDescriptor model) {
         List<VerificationFailure> failures = new ArrayList<>();
-        if (originalText == null || originalText.isBlank()) return failures;
+        if (originalText == null || originalText.isBlank()) {return failures;}
 
-        String text = originalText.strip();
-        String lower = text.toLowerCase(Locale.ROOT);
+        String   text  = originalText.strip();
+        String   lower = text.toLowerCase(Locale.ROOT);
         String[] words = lower.split("\\s+");
-        if (words.length == 0) return failures;
+        if (words.length == 0) {return failures;}
 
         checkQuestionForm(text, lower, words, failures);
         checkCommandForm(words, lexicon, failures);
         checkConditionalForm(words, failures);
         checkPastParticiple(words, lexicon, failures);
+        checkModifierAttachment(words, lexicon, failures);
         checkVerbPresence(words, lexicon, failures);
 
         return failures;
@@ -121,6 +130,43 @@ public final class StatementFormCheck {
                     "Rejected: conditional/wish word '" + words[0] + "' at start of statement"));
         }
     }
+
+    private static void checkModifierAttachment(String[] words, Lexicon lexicon,
+                                                List<VerificationFailure> failures) {
+        for (int i = 1; i < words.length - 2; i++) {
+            if (!COORDINATION.contains(words[i])) {continue;}
+
+            boolean hasArticleBefore = false;
+            boolean hasNounBefore    = false;
+            for (int j = Math.max(0, i - 3); j < i; j++) {
+                if (ARTICLES.contains(words[j])) {hasArticleBefore = true;}
+                if (lexicon.isTypeWord(words[j])) {hasNounBefore = true;}
+            }
+            if (!hasNounBefore) {continue;}
+
+            boolean hasArticleAfter = false;
+            boolean hasNounAfter    = false;
+            int     afterNounPos    = -1;
+            for (int j = i + 1; j < Math.min(words.length, i + 4); j++) {
+                if (ARTICLES.contains(words[j])) {hasArticleAfter = true;}
+                if (lexicon.isTypeWord(words[j])) {
+                    hasNounAfter = true;
+                    afterNounPos = j;
+                    break;
+                }
+            }
+            if (!hasNounAfter || afterNounPos + 1 >= words.length) {continue;}
+
+            String afterSecondNoun = words[afterNounPos + 1];
+            if (MODIFIER_STARTERS.contains(afterSecondNoun)) {
+                failures.add(new VerificationFailure("construction",
+                                                     "Rejected: ambiguous modifier attachment — '" + afterSecondNoun +
+                                                     "' after coordinated noun phrases could attach to either"));
+                return;
+            }
+        }
+    }
+
 
     private static void checkPastParticiple(String[] words, Lexicon lexicon,
                                              List<VerificationFailure> failures) {

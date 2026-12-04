@@ -146,4 +146,42 @@ class ConstructionRulesTest {
         assertTrue(failures.isEmpty(), "Backward-compat check without rootType should pass: " + failures);
     }
 
+
+    // --- Naming consistency ---
+
+    @Test
+    void consistentNameTypesPasses() {
+        var customerType = new TypeId("billing", "Customer");
+        var clauses = List.<Clause>of(
+                new Clause.NameType("Globex", customerType),
+                new Clause.NameType("Globex", customerType));
+
+        List<VerificationFailure> failures = ConstructionRules.checkNameConsistency(clauses);
+        assertTrue(failures.isEmpty(), "Same name with same type should pass: " + failures);
+    }
+
+    @Test
+    void conflictingNameTypesFails() {
+        var customerType = new TypeId("billing", "Customer");
+        var invoiceType  = new TypeId("billing", "Invoice");
+        var clauses = List.<Clause>of(
+                new Clause.NameType("Globex", customerType),
+                new Clause.NameType("Globex", invoiceType));
+
+        List<VerificationFailure> failures = ConstructionRules.checkNameConsistency(clauses);
+        assertFalse(failures.isEmpty(), "Same name with different types should fail");
+        assertTrue(failures.stream().anyMatch(f -> f.message().contains("Conflicting")));
+    }
+
+    @Test
+    void differentNamesDifferentTypesPasses() {
+        var customerType = new TypeId("billing", "Customer");
+        var invoiceType  = new TypeId("billing", "Invoice");
+        var clauses = List.<Clause>of(
+                new Clause.NameType("Globex", customerType),
+                new Clause.NameType("INV-001", invoiceType));
+
+        List<VerificationFailure> failures = ConstructionRules.checkNameConsistency(clauses);
+        assertTrue(failures.isEmpty(), "Different names with different types should pass: " + failures);
+    }
 }

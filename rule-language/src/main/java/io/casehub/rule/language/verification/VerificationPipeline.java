@@ -15,20 +15,24 @@ public final class VerificationPipeline {
     private VerificationPipeline() {}
 
     public static VerificationResult verify(Clause tree, String originalText,
-                                             Lexicon lexicon, ModelDescriptor model,
-                                             List<Clause> itemContext, TypeId rootType) {
+                                            Lexicon lexicon, ModelDescriptor model,
+                                            List<Clause> itemContext, TypeId rootType) {
         List<VerificationFailure> failures = new ArrayList<>();
+        failures.addAll(StatementFormCheck.check(originalText, lexicon, model));
+        if (!failures.isEmpty()) {
+            return VerificationResult.failed(failures);
+        }
         failures.addAll(TreeConservationCheck.check(tree, originalText, lexicon));
-        failures.addAll(ConstructionRules.check(tree, model));
+        failures.addAll(ConstructionRules.check(tree, model, rootType));
         failures.addAll(NoInventedThingsCheck.check(tree, itemContext, model, rootType));
 
         List<Clause> allTrees = new ArrayList<>();
-        if (itemContext != null) allTrees.addAll(itemContext);
+        if (itemContext != null) {allTrees.addAll(itemContext);}
         allTrees.add(tree);
         failures.addAll(ConsistencyCheck.check(allTrees, model));
 
         return failures.isEmpty()
-                ? VerificationResult.allPassed()
-                : VerificationResult.failed(failures);
+               ? VerificationResult.allPassed()
+               : VerificationResult.failed(failures);
     }
 }

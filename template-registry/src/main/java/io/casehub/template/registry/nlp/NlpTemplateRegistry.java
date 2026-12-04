@@ -5,10 +5,10 @@ import io.casehub.template.registry.CandidateTrace;
 import io.casehub.template.registry.InMemoryTemplateRegistry;
 import io.casehub.template.registry.LanguageFamilyRegistry;
 import io.casehub.template.registry.MatchTrace;
-import io.casehub.template.registry.MessageFormatResolver;
-import io.casehub.template.registry.MessageFormatSchema;
 import io.casehub.template.registry.MatchTraceResult;
 import io.casehub.template.registry.MatchingStrategy;
+import io.casehub.template.registry.MessageFormatResolver;
+import io.casehub.template.registry.MessageFormatSchema;
 import io.casehub.template.registry.NlpTokenizer;
 import io.casehub.template.registry.NlpTokenizerFactory;
 import io.casehub.template.registry.TemplateDefinition;
@@ -173,13 +173,38 @@ public class NlpTemplateRegistry extends InMemoryTemplateRegistry {
                                              TemplateNamespace ns,
                                              String input,
                                              Snapshot snap) {
+        NamespaceState state = namespaceStates.get(namespaceName);
+
+        if (ns.config() != null && ns.config().completeMatchMode() && state != null) {
+            List<AnnotatedToken> tokens  = state.tokenizer.tokenize(input);
+            boolean              surface = ns.config().literalMode() == io.casehub.template.registry.NamespaceMatchConfig.LiteralMode.SURFACE;
+            MatchingStrategy.CompleteMatches cm = state.strategy.matchAllComplete(
+                    state.index, tokens, surface, 10_000);
+            List<MatchingStrategy.CompleteMatch> filtered =
+                    io.casehub.template.registry.nlp.svo.ClauseBoundaryFilter.filter(cm.matches());
+            if (!filtered.isEmpty()) {
+                MatchingStrategy.CompleteMatch best   = filtered.get(0);
+                java.util.Map<String, String>  fields = new java.util.LinkedHashMap<>();
+                for (var e : best.slots().entrySet()) {
+                    StringBuilder sb = new StringBuilder();
+                    for (AnnotatedToken t : e.getValue()) {
+                        if (!sb.isEmpty()) {sb.append(' ');}
+                        sb.append(t.surface());
+                    }
+                    fields.put(e.getKey(), sb.toString());
+                }
+                return new TemplateMatch.Matched(namespaceName, best.ref().templateName(),
+                                                 best.ref().patternIndex(), fields, 1.0, ns.version(), true);
+            }
+            return new TemplateMatch.Unmatched(input);
+        }
+
         TemplateMatch regexResult = super.matchInNamespace(
                 namespaceName, ns, input, snap);
         if (regexResult instanceof TemplateMatch.Matched) {
             return regexResult;
         }
 
-        NamespaceState state = namespaceStates.get(namespaceName);
         if (state == null) {
             return new TemplateMatch.Unmatched(input);
         }
@@ -188,10 +213,10 @@ public class NlpTemplateRegistry extends InMemoryTemplateRegistry {
         List<MatchingStrategy.PatternRef> candidates = state.strategy.selectCandidates(
                 state.index, inputTokens);
 
-        TemplateMatch.Matched bestMatch = null;
-        String nearMissTemplate = null;
-        String nearMissPattern = null;
-        double nearMissScore = 0.0;
+        TemplateMatch.Matched bestMatch        = null;
+        String                nearMissTemplate = null;
+        String                nearMissPattern  = null;
+        double                nearMissScore    = 0.0;
 
         for (MatchingStrategy.PatternRef ref : candidates) {
             Optional<MatchingStrategy.MatchResult> result = state.strategy.match(
@@ -204,7 +229,7 @@ public class NlpTemplateRegistry extends InMemoryTemplateRegistry {
                             result.get().fields(), result.get().score(), ns.version());
                 }
             } else if (result.isPresent() && result.get().score() > nearMissScore) {
-                nearMissScore = result.get().score();
+                nearMissScore    = result.get().score();
                 nearMissTemplate = ref.templateName();
                 TemplateDefinition def = ns.templates().get(ref.templateName());
                 if (def != null && ref.patternIndex() < def.patterns().size()) {
@@ -213,7 +238,7 @@ public class NlpTemplateRegistry extends InMemoryTemplateRegistry {
             }
         }
 
-        if (bestMatch != null) return bestMatch;
+        if (bestMatch != null) {return bestMatch;}
         if (nearMissTemplate != null) {
             return new TemplateMatch.NearMiss(
                     namespaceName, input, nearMissTemplate,

@@ -565,6 +565,25 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                 return new TemplateMatch.Unmatched(input);
             }
 
+            TemplateDefinition def = ns.templates().get(matched.templateName());
+            if (def != null) {
+                for (var entry : def.variables().entrySet()) {
+                    String                                           fieldValue = matched.fields().get(entry.getKey());
+                    io.casehub.yaml.core.resolver.VariableConstraint constraint = entry.getValue();
+                    if (constraint instanceof io.casehub.yaml.core.resolver.VariableConstraint.EnumConstraint ec) {
+                        if (fieldValue == null || ec.values().stream().noneMatch(v -> v.equalsIgnoreCase(fieldValue))) {
+                            classificationCache.putNegative(cacheKey);
+                            return new TemplateMatch.Unmatched(input);
+                        }
+                    } else if (constraint instanceof io.casehub.yaml.core.resolver.VariableConstraint.StringConstraint sc) {
+                        if (sc.required() && (fieldValue == null || fieldValue.isBlank())) {
+                            classificationCache.putNegative(cacheKey);
+                            return new TemplateMatch.Unmatched(input);
+                        }
+                    }
+                }
+            }
+
             classificationCache.putPositive(cacheKey, matched);
 
             if (matched.confidence() >= confidenceThreshold) {
@@ -586,6 +605,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
 
         TemplateNamespace ns = getNamespaceFromSnapshot(namespaceName);
         if (ns == null) {return;}
+        if (ns.config() != null && ns.config().governance()) {return;}
         TemplateDefinition def = ns.templates().get(matched.templateName());
         if (def == null) {return;}
 

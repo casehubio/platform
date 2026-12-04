@@ -161,6 +161,24 @@ The structural matcher (`template-registry-nlp-svo`) supports a **complete-match
 
 Key properties: `CompleteMatch` carries the `PatternRef` and a slot map (`Map<String, List<AnnotatedToken>>`); `CompleteMatches` carries all matches plus a step count and a capped flag for the step limit. Surface-form comparison (`LiteralMode.SURFACE`) is case-insensitive. The existing best-match path is unchanged.
 
+### Template Registry: Namespace Configuration and Guards
+
+Namespaces can opt into stricter matching via `NamespaceMatchConfig` on `TemplateNamespace`:
+
+| Flag | Default | Effect |
+|------|---------|--------|
+| `completeMatchMode` | false | Routes to `matchAllComplete` + `ClauseBoundaryFilter` instead of the partial-match path. Result is `Matched(complete=true, score=1.0)` or `Unmatched`. |
+| `governance` | false | Blocks auto-registration of learned variations in the adaptive tier (`AdaptiveTemplateRegistry`). LLM classification still runs. |
+| `literalMode` | LEMMA | `SURFACE` uses case-insensitive surface form comparison with `CriticalWordTable` equivalences instead of lemma matching. |
+
+The three flags compose independently.
+
+**Clause boundary filter** (`ClauseBoundaryFilter` in `template-registry-nlp-svo`): when `completeMatchMode` is on, alignments are post-filtered. A slot crosses a clause boundary when it captures: a subordinating conjunction (`SCONJ`) after its first token, a coordinating conjunction (`CCONJ`) after its first token, a finite verb (`AUX`/`VERB`) after noun content, or a discourse marker ("actually", "however") after its first token. Uses POS tags already on `AnnotatedToken`.
+
+**Adaptive tier constraint enforcement** (`AdaptiveTemplateRegistry.adaptiveFallback`): after the LLM returns a classification, extracted fields are validated against `VariableConstraint`. An `EnumConstraint` value outside the allowed set, or a blank required `StringConstraint`, returns `Unmatched`.
+
+**Completeness flag**: `TemplateMatch.Matched.complete()` indicates whether all required slots are filled and all tokens consumed. The existing 6-arg constructor defaults to `false`.
+
 ### @DefaultBean Displacement Pattern
 
 Every SPI in `platform-api/` gets a `@DefaultBean` implementation in `platform/`. When a real implementation (e.g. `casehub-platform-oidc`) is on the classpath, CDI displaces the mock automatically. No exclusion config needed.

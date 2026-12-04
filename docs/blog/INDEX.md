@@ -16,3 +16,4 @@
 | [2026-12-03-mdp01-step-engine-labels.md](2026-12-03-mdp01-step-engine-labels.md) | 2026-12-03 | Wired AnnotationContext through PlaybookRunnerCore, added JPA contract test for StaticCredentialStore, fixed String-to-LocalDate coercion in PluginScanner |
 | [2026-12-03-mdp01-matching-what-agents-actually-say.md](2026-12-03-mdp01-matching-what-agents-actually-say.md) | 2026-12-03 | Design session for run-time statement matching: three additive tiers, independent verification, admission miss path |
 | [2026-12-04-mdp01-four-verifiers-one-gate.md](2026-12-04-mdp01-four-verifiers-one-gate.md) | 2026-12-04 | Building the verification pipeline: TreeConservationCheck, slot ambiguity fix, and what "independent" means when verifiers share context |
+| [2026-12-04-mdp02-the-rules-the-checker-cant-see.md](2026-12-04-mdp02-the-rules-the-checker-cant-see.md) | 2026-12-04 | Construction rules ported from round 11 — two-layer verification with text-level and tree-level checks |

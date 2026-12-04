@@ -52,10 +52,12 @@ public record CriticalWordTable(
         Map<String, Set<String>> equivalences = new LinkedHashMap<>();
         Map<String, String> contractions = new LinkedHashMap<>();
         Map<String, Set<String>> verbForms = new LinkedHashMap<>();
-        try (var reader = new BufferedReader(new InputStreamReader(
-                Thread.currentThread().getContextClassLoader()
-                        .getResourceAsStream("critical-words-en.properties"),
-                StandardCharsets.UTF_8))) {
+        var is = Thread.currentThread().getContextClassLoader()
+                .getResourceAsStream("critical-words-en.properties");
+        if (is == null) {
+            throw new IllegalStateException("critical-words-en.properties not found on classpath");
+        }
+        try (var reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 line = line.trim();

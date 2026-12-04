@@ -16,8 +16,11 @@ import io.casehub.template.registry.TemplateFormatHelper;
 import io.casehub.template.registry.TemplateMatch;
 import io.casehub.template.registry.TemplateNamespace;
 import io.casehub.template.registry.TemplateSchema;
+import io.casehub.template.registry.NamespaceMatchConfig;
+import io.casehub.template.registry.nlp.svo.ClauseBoundaryFilter;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -177,14 +180,14 @@ public class NlpTemplateRegistry extends InMemoryTemplateRegistry {
 
         if (ns.config() != null && ns.config().completeMatchMode() && state != null) {
             List<AnnotatedToken> tokens  = state.tokenizer.tokenize(input);
-            boolean              surface = ns.config().literalMode() == io.casehub.template.registry.NamespaceMatchConfig.LiteralMode.SURFACE;
+            boolean              surface = ns.config().literalMode() == NamespaceMatchConfig.LiteralMode.SURFACE;
             MatchingStrategy.CompleteMatches cm = state.strategy.matchAllComplete(
                     state.index, tokens, surface, 10_000);
             List<MatchingStrategy.CompleteMatch> filtered =
-                    io.casehub.template.registry.nlp.svo.ClauseBoundaryFilter.filter(cm.matches());
+                    ClauseBoundaryFilter.filter(cm.matches());
             if (!filtered.isEmpty()) {
                 MatchingStrategy.CompleteMatch best   = filtered.get(0);
-                java.util.Map<String, String>  fields = new java.util.LinkedHashMap<>();
+                Map<String, String> fields = new LinkedHashMap<>();
                 for (var e : best.slots().entrySet()) {
                     StringBuilder sb = new StringBuilder();
                     for (AnnotatedToken t : e.getValue()) {

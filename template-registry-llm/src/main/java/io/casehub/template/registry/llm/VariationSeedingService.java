@@ -62,6 +62,6 @@ public class VariationSeedingService {
             expandedTemplates.put(def.name(),
                 new TemplateDefinition(def.name(), allPatterns, def.variables(), def.messageFormat()));
         }
-        return new TemplateNamespace(namespace.name(), expandedTemplates, namespace.language());
+        return new TemplateNamespace(namespace.name(), expandedTemplates, namespace.language(), namespace.version(), namespace.config());
     }
 }

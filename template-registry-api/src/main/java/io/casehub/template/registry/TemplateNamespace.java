@@ -9,18 +9,27 @@ public record TemplateNamespace(
         String name,
         Map<String, TemplateDefinition> templates,
         String language,
-        long version
+        long version,
+        NamespaceMatchConfig config
 ) {
     public TemplateNamespace(String name,
                              Map<String, TemplateDefinition> templates) {
-        this(name, templates, "en", 0);
+        this(name, templates, "en", 0, null);
     }
 
     public TemplateNamespace(String name,
                              Map<String, TemplateDefinition> templates,
                              String language) {
-        this(name, templates, language, 0);
+        this(name, templates, language, 0, null);
     }
+
+    public TemplateNamespace(String name,
+                             Map<String, TemplateDefinition> templates,
+                             String language,
+                             long version) {
+        this(name, templates, language, version, null);
+    }
+
 
     public TemplateNamespace {
         Objects.requireNonNull(name, "name");

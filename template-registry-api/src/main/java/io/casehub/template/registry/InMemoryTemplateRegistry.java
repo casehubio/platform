@@ -344,7 +344,7 @@ public class InMemoryTemplateRegistry implements UnifiedTemplateRegistry {
             long newVersion = currentVersion + 1;
 
             var versionedNs = new TemplateNamespace(
-                ns.name(), ns.templates(), ns.language(), newVersion);
+                ns.name(), ns.templates(), ns.language(), newVersion, ns.config());
 
             var newHistory = new LinkedHashMap<>(history);
             TemplateNamespace outgoing = namespaces.get(ns.name());

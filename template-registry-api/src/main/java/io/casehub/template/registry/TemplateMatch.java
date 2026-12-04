@@ -13,7 +13,8 @@ public sealed interface TemplateMatch {
             int patternIndex,
             Map<String, String> fields,
             double score,
-            long version
+            long version,
+            boolean complete
     ) implements TemplateMatch {
         public Matched {
             Objects.requireNonNull(namespace, "namespace");
@@ -25,6 +26,11 @@ public sealed interface TemplateMatch {
             }
             fields = Collections.unmodifiableMap(
                     new LinkedHashMap<>(fields));
+        }
+
+        public Matched(String namespace, String templateName, int patternIndex,
+                       Map<String, String> fields, double score, long version) {
+            this(namespace, templateName, patternIndex, fields, score, version, false);
         }
     }
 

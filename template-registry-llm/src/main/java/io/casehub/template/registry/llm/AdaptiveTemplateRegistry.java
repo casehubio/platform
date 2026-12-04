@@ -633,7 +633,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                 new LinkedHashMap<>(ns.templates());
         expandedTemplates.put(def.name(), expandedDef);
         TemplateNamespace expandedNs = new TemplateNamespace(
-                ns.name(), expandedTemplates, ns.language());
+                ns.name(), expandedTemplates, ns.language(), ns.version(), ns.config());
 
         replaceOrRegister(expandedNs);
     }

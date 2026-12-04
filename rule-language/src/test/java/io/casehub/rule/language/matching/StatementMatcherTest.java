@@ -4,14 +4,19 @@ import io.casehub.rule.language.ClauseChecker;
 import io.casehub.rule.language.Lexicon;
 import io.casehub.rule.language.LexiconBuilder;
 import io.casehub.rule.language.ReflectionModelProvider;
-import io.casehub.rule.language.api.*;
+import io.casehub.rule.language.api.MatchResult;
+import io.casehub.rule.language.api.ModelDescriptor;
+import io.casehub.rule.language.api.TypeId;
 import io.casehub.rule.language.testmodel.Customer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class StatementMatcherTest {
 
@@ -80,5 +85,33 @@ class StatementMatcherTest {
     void tierConfigDefaultsToStrict() {
         var config = TierConfig.strictOnly();
         assertEquals(TierConfig.Tier.STRICT, config.tierFor("anything"));
+    }
+
+    @Test
+    void strictMatchDelegatesToItemChecker() {
+        var matcher = new StatementMatcher(checker, lexicon, billing,
+                                           TierConfig.strictOnly(), null);
+        MatchResult result = matcher.match(
+                "the invoice total is over $10,000", customerType, "default");
+        assertInstanceOf(MatchResult.Accepted.class, result);
+        var accepted = (MatchResult.Accepted) result;
+        assertEquals(MatchResult.TierSource.STRICT, accepted.source());
+        assertNotNull(accepted.tree());
+        assertNotNull(accepted.canonicalText());
+        assertFalse(accepted.canonicalText().isEmpty());
+    }
+
+    @Test
+    void schemaTierMultiLineSplitAccepted() {
+        var schemaConfig = new TierConfig(Map.of("test", TierConfig.Tier.SCHEMA));
+        var matcher = new StatementMatcher(checker, lexicon, billing,
+                                           schemaConfig, null);
+        // semicolon triggers SPLIT in the prepass pipeline
+        MatchResult result = matcher.match(
+                "the invoice total is over $10,000; the credit score is under 500",
+                customerType, "test");
+        assertInstanceOf(MatchResult.Accepted.class, result);
+        var accepted = (MatchResult.Accepted) result;
+        assertEquals(MatchResult.TierSource.SCHEMA, accepted.source());
     }
 }

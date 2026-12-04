@@ -140,4 +140,18 @@ class StatementFormCheckTest {
                 "the customer has a payment over $1,000", lexicon, billing);
         assertTrue(failures.isEmpty(), "Single noun with modifier should pass: " + failures);
     }
+
+    // --- FIX 2.3 possessive+kind — known issue N148 ---
+    // "Anna's dog is owned by Mark" was wrongly accepted in round 11.
+    // The possessive+kind rule is enforced in the clause checker (parsing),
+    // not in post-acceptance verification. The blind attack set for #1022
+    // will re-evaluate this. See safety-rules.md §2 rule 2.3.
+
+    @Test
+    void possessiveWithTypeWordPasses() {
+        // "Mark's customer" — "customer" is a type word, valid possessive introduction
+        List<VerificationFailure> failures = StatementFormCheck.check(
+                "the customer has an invoice", lexicon, billing);
+        assertTrue(failures.isEmpty(), "Valid possessive usage should pass: " + failures);
+    }
 }

@@ -3,3 +3,10 @@ build:
   provider: maven
   java-version: '21'
   artifact-group: io/casehub
+
+propagation: eager
+
+cascade:
+  - casehubio/neocortex
+  - casehubio/qhorus
+  - casehubio/casehub-work

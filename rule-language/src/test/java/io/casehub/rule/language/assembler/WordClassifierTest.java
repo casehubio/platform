@@ -8,7 +8,7 @@ import io.casehub.rule.language.testmodel.Customer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class WordClassifierTest {
 
@@ -55,5 +55,28 @@ class WordClassifierTest {
     void unknownWordClassifiedAsUnknown() {
         assertEquals(WordCategory.UNKNOWN, WordClassifier.classify("frobnicator", lexicon, billing));
         assertEquals(WordCategory.UNKNOWN, WordClassifier.classify("borrower", lexicon, billing));
+    }
+
+    @Test
+    void forClassifiedAsGlueWithoutDuration() {
+        assertEquals(WordCategory.GLUE, WordClassifier.classify("for", lexicon, billing));
+    }
+
+    @Test
+    void forClassifiedAsAspectBeforeDuration() {
+        String[] words = {"paid", "for", "30", "days"};
+        assertEquals(WordCategory.ASPECT, WordClassifier.classifyInContext(words, 1, lexicon, billing));
+    }
+
+    @Test
+    void forClassifiedAsAspectBeforeDurationUnitWithoutNumber() {
+        String[] words = {"waited", "for", "days"};
+        assertEquals(WordCategory.ASPECT, WordClassifier.classifyInContext(words, 1, lexicon, billing));
+    }
+
+    @Test
+    void forClassifiedAsGlueInNonDurationContext() {
+        String[] words = {"looking", "for", "the", "customer"};
+        assertEquals(WordCategory.GLUE, WordClassifier.classifyInContext(words, 1, lexicon, billing));
     }
 }

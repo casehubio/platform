@@ -20,6 +20,10 @@ public final class WordClassifier {
             "of", "than", "to", "its", "their", "with", "that", "which",
             "in", "on", "for", "was", "and", "or", "other"
     );
+    private static final Set<String> DURATION_UNITS = Set.of(
+            "days", "weeks", "months", "years", "hours", "minutes",
+            "day", "week", "month", "year", "hour", "minute");
+
 
     private WordClassifier() {}
 
@@ -36,6 +40,34 @@ public final class WordClassifier {
 
         return WordCategory.UNKNOWN;
     }
+
+    public static WordCategory classifyInContext(String[] words, int index, Lexicon lexicon, ModelDescriptor model) {
+        String word = words[index];
+        if (word.equalsIgnoreCase("for") && isDurationContext(words, index)) {
+            return WordCategory.ASPECT;
+        }
+        return classify(word, lexicon, model);
+    }
+
+    private static boolean isDurationContext(String[] words, int forIndex) {
+        if (forIndex + 1 >= words.length) {return false;}
+        String next = words[forIndex + 1].toLowerCase();
+        if (DURATION_UNITS.contains(next)) {return true;}
+        if (forIndex + 2 < words.length && isNumeric(next)) {
+            return DURATION_UNITS.contains(words[forIndex + 2].toLowerCase());
+        }
+        return false;
+    }
+
+    private static boolean isNumeric(String s) {
+        try {
+            Double.parseDouble(s.replace(",", ""));
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
 
     private static boolean isLiteral(String word) {
         if (word.startsWith("$") || word.startsWith("£") || word.startsWith("€")) {

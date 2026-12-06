@@ -1,6 +1,9 @@
 package io.casehub.rule.language;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
 
 public final class ConservationCheck {
 
@@ -15,12 +18,12 @@ public final class ConservationCheck {
     private ConservationCheck() {}
 
     public static List<String> check(String original, String rewritten) {
-        var violations = new ArrayList<String>();
-        var originalWords = tokenize(original);
+        var violations     = new ArrayList<String>();
+        var originalWords  = tokenize(original);
         var rewrittenWords = tokenize(rewritten);
 
         for (String critical : CRITICAL_WORDS) {
-            boolean inOriginal = containsPhrase(originalWords, critical);
+            boolean inOriginal  = containsPhrase(originalWords, critical);
             boolean inRewritten = containsPhrase(rewrittenWords, critical);
 
             if (inOriginal && !inRewritten) {
@@ -37,8 +40,37 @@ public final class ConservationCheck {
             }
         }
 
+        boolean forDurationInOriginal  = containsForDuration(originalWords);
+        boolean forDurationInRewritten = containsForDuration(rewrittenWords);
+        if (forDurationInOriginal && !forDurationInRewritten) {
+            violations.add("Aspect word 'for' (before duration) was dropped");
+        }
+        if (!forDurationInOriginal && forDurationInRewritten) {
+            violations.add("Aspect word 'for' (before duration) was added");
+        }
+
         return violations;
     }
+
+    private static final Set<String> DURATION_UNITS = Set.of(
+            "days", "weeks", "months", "years", "hours", "minutes",
+            "day", "week", "month", "year", "hour", "minute");
+
+    private static boolean containsForDuration(List<String> words) {
+        for (int i = 0; i < words.size(); i++) {
+            if (words.get(i).equals("for")) {
+                if (i + 1 < words.size() && DURATION_UNITS.contains(words.get(i + 1))) {return true;}
+                if (i + 2 < words.size() && DURATION_UNITS.contains(words.get(i + 2))) {
+                    try {
+                        Double.parseDouble(words.get(i + 1).replace(",", ""));
+                        return true;
+                    } catch (NumberFormatException ignored) {}
+                }
+            }
+        }
+        return false;
+    }
+
 
     private static List<String> tokenize(String text) {
         return Arrays.asList(text.toLowerCase().split("\\s+"));

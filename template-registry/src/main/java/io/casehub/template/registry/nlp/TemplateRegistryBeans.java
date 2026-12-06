@@ -12,6 +12,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 @ApplicationScoped
 public class TemplateRegistryBeans {
@@ -21,8 +22,8 @@ public class TemplateRegistryBeans {
     public LanguageFamilyRegistry languageFamilyRegistry(
             Instance<MatchingStrategy> strategies,
             Instance<NlpTokenizerFactory> factories,
-            @ConfigProperty(name = "casehub.template.language-families",
-                            defaultValue = "") String languageFamiliesConfig) {
+            @ConfigProperty(name = "casehub.template.language-families")
+                    Optional<String> languageFamiliesConfig) {
         var                           registry    = new LanguageFamilyRegistry();
         Map<String, MatchingStrategy> strategyMap = new LinkedHashMap<>();
         for (MatchingStrategy strategy : strategies) {
@@ -35,8 +36,8 @@ public class TemplateRegistryBeans {
                     registry.register(lang, familyId);
                 }
             }
-        } else if (!languageFamiliesConfig.isBlank()) {
-            for (String entry : languageFamiliesConfig.split(",")) {
+        } else if (languageFamiliesConfig.isPresent() && !languageFamiliesConfig.get().isBlank()) {
+            for (String entry : languageFamiliesConfig.get().split(",")) {
                 String[] parts = entry.strip().split("=", 2);
                 if (parts.length == 2) {
                     String lang     = parts[0].strip();

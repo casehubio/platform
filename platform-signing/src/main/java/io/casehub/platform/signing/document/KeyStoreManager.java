@@ -4,23 +4,22 @@ import eu.europa.esig.dss.model.DSSException;
 import eu.europa.esig.dss.token.DSSPrivateKeyEntry;
 import eu.europa.esig.dss.token.Pkcs12SignatureToken;
 import eu.europa.esig.dss.token.SignatureTokenConnection;
-import org.jboss.logging.Logger;
-
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import org.jboss.logging.Logger;
 
 import java.io.IOException;
 import java.security.KeyStore;
 import java.util.List;
 
 @ApplicationScoped
-public class KeyStoreManager {
+public class KeyStoreManager implements SignatureTokenProvider {
 
     private static final Logger LOG = Logger.getLogger(KeyStoreManager.class);
 
-    private final boolean loaded;
+    private final boolean              loaded;
     private final Pkcs12SignatureToken token;
-    private final String defaultAlias;
+    private final String               defaultAlias;
 
     @Inject
     KeyStoreManager(DssSigningConfig config) {
@@ -33,15 +32,15 @@ public class KeyStoreManager {
     public KeyStoreManager(String path, String password, String type, String alias) {
         if (path == null || path.isBlank()) {
             LOG.warn("No keystore path configured — document signing disabled");
-            this.loaded = false;
-            this.token = null;
+            this.loaded       = false;
+            this.token        = null;
             this.defaultAlias = null;
             return;
         }
         try {
             var protection = new KeyStore.PasswordProtection(
                     password != null ? password.toCharArray() : null);
-            this.token = new Pkcs12SignatureToken(path, protection);
+            this.token        = new Pkcs12SignatureToken(path, protection);
             this.defaultAlias = alias;
             var keys = this.token.getKeys();
             if (keys.isEmpty()) {
@@ -57,25 +56,33 @@ public class KeyStoreManager {
         return loaded;
     }
 
+    @Override
+    public boolean isAvailable() {
+        return loaded;
+    }
+
+    @Override
     public List<DSSPrivateKeyEntry> getKeys() {
-        if (!loaded) return List.of();
+        if (!loaded) {return List.of();}
         return token.getKeys();
     }
 
+    @Override
     public SignatureTokenConnection getToken() {
         return token;
     }
 
+    @Override
     public DSSPrivateKeyEntry resolveKey(String tenancyId) {
-        if (!loaded) return null;
+        if (!loaded) {return null;}
         var keys = token.getKeys();
-        if (keys.isEmpty()) return null;
+        if (keys.isEmpty()) {return null;}
 
         if (tenancyId != null) {
             String tenantAlias = tenancyId + "-seal";
             for (var key : keys) {
                 if (key.getCertificate().getSubject().getPrincipal().getName()
-                        .contains("CN=" + tenantAlias)) {
+                       .contains("CN=" + tenantAlias)) {
                     return key;
                 }
             }

@@ -79,4 +79,17 @@ class KeyStoreManagerTest {
         var mgr = new KeyStoreManager(null, null, "PKCS12", null);
         assertThat(mgr.resolveKey(null)).isNull();
     }
+
+    @Test
+    void implementsSignatureTokenProvider() {
+        var mgr = new KeyStoreManager(
+                keystorePath.toString(), TestKeyStoreHelper.PASSWORD,
+                "PKCS12", TestKeyStoreHelper.ALIAS);
+        SignatureTokenProvider provider = mgr;
+        assertThat(provider.isAvailable()).isTrue();
+        assertThat(provider.getToken()).isNotNull();
+        assertThat(provider.getKeys()).isNotEmpty();
+        assertThat(provider.resolveKey("unknown")).isNotNull();
+    }
+
 }

@@ -123,7 +123,8 @@ testing/                    <- companion: @Alternative @Priority(200) test fixtu
 | `schema-generator/` | `casehub-platform-schema-generator` | (none) | JSON Schema generation -- victools/jsonschema-generator (Draft 2020-12), `SealedHierarchyModule`, `ShorthandModule` |
 | `drift-detection/` | `casehub-platform-drift-detection` | (Maven Enforcer) | Drift detection custom rule -- detects hand-written types in codegen-managed packages |
 | `platform-pdf/` | `casehub-platform-pdf` | `@ApplicationScoped` | HTML-to-PDF with PDF/A-2b conformance -- OpenHTMLtoPDF + PDFBox 3.0.3. Displaces `NoOpPdfGenerator @DefaultBean` |
-| `platform-signing/` | `casehub-platform-signing` | `@ApplicationScoped` | EU DSS 6.2 document signing -- PAdES PDF + CAdES detached. Displaces `NoOpDocumentSigningService @DefaultBean` |
+| `platform-signing/` | `casehub-platform-signing` | `@ApplicationScoped` | EU DSS 6.2 document signing -- PAdES PDF + CAdES detached. `SignatureTokenProvider` SPI for pluggable key-material backends. Displaces `NoOpDocumentSigningService @DefaultBean` |
+| `platform-signing-pkcs11/` | `casehub-platform-signing-pkcs11` | `@Alternative @Priority(APPLICATION+1)` | PKCS#11/HSM-backed `SignatureTokenProvider`. Displaces `KeyStoreManager` when on classpath |
 | `yaml-codegen/` | `casehub-platform-yaml-codegen` | (Maven plugin) | YAML codegen -- generates Java records/POJOs from JSON Schema via jsonschema2pojo-core |
 | `llm-config/` | `casehub-platform-llm-config` | `@ApplicationScoped` | LLM config wizard -- vendor discovery, credential validation, model listing |
 | `llm-config-core/` | `casehub-platform-llm-config-core` | (none) | Framework-neutral LLM config types -- `LlmConfigApi` SPI, request/result records |
@@ -412,16 +413,25 @@ These are deliberately separate SPIs — document signing requires X.509 certifi
 
 `platform-signing/` implements document sealing via EU DSS 6.2:
 - `document/` — core signing and verification:
-  - `KeyStoreManager @ApplicationScoped` — wraps `Pkcs12SignatureToken`, `@Inject` from `DssSigningConfig`. Shared by `DssDocumentSigningService`, `CertificateExpiryScheduler`, and `TenantKeyStoreResolver`
-  - `DssDocumentSigningService` — 3-step DSS flow: `getDataToSign()` → `token.sign()` → `signDocument()`. Stateless per call
+  - `SignatureTokenProvider` interface — pluggable token source SPI (`isAvailable()`, `getToken()`, `resolveKey()`, `getKeys()`, `resolveCertificateChain()`). `DssDocumentSigningService` and monitoring classes inject this instead of a concrete token implementation
+  - `KeyStoreManager @ApplicationScoped implements SignatureTokenProvider` — wraps `Pkcs12SignatureToken`, `@Inject` from `DssSigningConfig`. The default PKCS#12 token provider. Also used directly by `KeyStoreRotationService` and `TenantKeyStoreResolver` (PKCS#12-specific)
+  - `DssDocumentSigningService` — 3-step DSS flow: `getDataToSign()` → `token.sign()` → `signDocument()`. Uses `resolveCertificateChain()` from the token provider for external cert chain support. Stateless per call
   - `DssDocumentVerificationService` — `SignedDocumentValidator.fromDocument()` with optional `TrustedListManager` as trusted cert source
   - `TrustedListManager @ApplicationScoped` — EU LOTL loading via `dss-tsl-validation` (`TLValidationJob.onlineRefresh()`). File-cached 24h. Disabled when `casehub.signing.trusted-list-url` absent
 - `lifecycle/` — certificate lifecycle management:
-  - `CertificateExpiryMonitor` — scans keystore certificates, fires `CertificateExpiryEvent` CDI event when within threshold. Clock-injected for deterministic tests
+  - `CertificateExpiryMonitor` — scans token provider certificates via `SignatureTokenProvider.getKeys()`, fires `CertificateExpiryEvent` CDI event when within threshold. Clock-injected for deterministic tests
   - `CertificateExpiryScheduler` — `@Scheduled(every = "6h")` driver
-  - `KeyStoreRotationService` — atomic `AtomicReference<KeyStoreManager>` swap. Failed rotations (wrong password, missing file) keep the old manager — no signing downtime
+  - `KeyStoreRotationService` — atomic `AtomicReference<KeyStoreManager>` swap. PKCS#12-specific. Failed rotations (wrong password, missing file) keep the old manager — no signing downtime
 - `tenant/` — multi-tenant keystore support:
-  - `TenantKeyStoreResolver` — maps tenancyId to per-tenant PKCS#12 via `TenantKeyStoreConfig`. ConcurrentHashMap cache (one `KeyStoreManager` per tenant, created on first resolve). Unknown tenants fall back to the default `KeyStoreManager`
+  - `TenantKeyStoreResolver` — maps tenancyId to per-tenant PKCS#12 via `TenantKeyStoreConfig`. ConcurrentHashMap cache (one `KeyStoreManager` per tenant, created on first resolve). Unknown tenants fall back to the default `KeyStoreManager`. PKCS#12-specific
+
+`platform-signing-pkcs11/` provides an alternative `SignatureTokenProvider` backed by PKCS#11/HSM:
+- `Pkcs11TokenProvider @Alternative @Priority(APPLICATION+1) implements SignatureTokenProvider` — wraps DSS `Pkcs11SignatureToken`. Displaces `KeyStoreManager` when on classpath. Config: `casehub.signing.pkcs11.*` (libraryPath, slot, pin, certChainPath, certChainType, certChainPassword, keyAlias)
+- `CertificateChainLoader` — loads certificate chain from local PEM (`.pem`/`.crt`) or PKCS#12 file. Public data only — private key stays in HSM
+- `Pkcs11SigningConfig @ConfigMapping(prefix = "casehub.signing.pkcs11")` — all properties Optional for safe classpath presence
+- `resolveCertificateChain()` returns external chain when configured, falls back to key's built-in chain
+
+**Adding new token backends:** implement `SignatureTokenProvider`, register as `@Alternative @Priority(APPLICATION+N)` where N > 1 (or use `@DefaultBean` if it should be the last resort). The signing service picks up whichever provider CDI selects.
 
 **PDFBox version constraint:** `platform-pdf` uses PDFBox 3.0.3 (via OpenHTMLtoPDF 1.1.37). `platform-signing` uses PDFBox 3.0.4 (via DSS 6.2). Both 3.0.x — binary compatible. Maven resolves to 3.0.4. If either dependency bumps PDFBox major version, alignment must be verified.
 

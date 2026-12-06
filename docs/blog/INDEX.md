@@ -19,3 +19,4 @@
 | [2026-12-04-mdp02-the-rules-the-checker-cant-see.md](2026-12-04-mdp02-the-rules-the-checker-cant-see.md) | 2026-12-04 | Construction rules ported from round 11 — two-layer verification with text-level and tree-level checks |
 | [2026-12-04-mdp03-slots-swallow-clauses.md](2026-12-04-mdp03-slots-swallow-clauses.md) | 2026-12-04 | Template matcher slot swallowing fixed with POS-tag clause boundary detection in complete-match mode |
 | [2026-12-05-mdp01-phrase-matching.md](2026-12-05-mdp01-phrase-matching.md) | 2026-12-05 | Multi-token phrase matching in alignAll — contractions, equivalences, and the pruning bound fix |
+| [2026-12-06-MP01-single-valued-relation-check.md](2026-12-06-MP01-single-valued-relation-check.md) | 2026-12-06 | Closing the ownership gap — single-valued relation consistency check rejects trees where a thing has two owners |

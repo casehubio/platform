@@ -15,19 +15,19 @@ class DssDocumentSigningServiceTest {
 
     @TempDir
     static Path tempDir;
-    static KeyStoreManager keyStoreManager;
+    static SignatureTokenProvider tokenProvider;
 
     @BeforeAll
     static void setup() throws Exception {
         Path ks = TestKeyStoreHelper.createTestKeystore(tempDir);
-        keyStoreManager = new KeyStoreManager(
+        tokenProvider = new KeyStoreManager(
                 ks.toString(), TestKeyStoreHelper.PASSWORD,
                 "PKCS12", TestKeyStoreHelper.ALIAS);
     }
 
     @Test
     void signPdf_bBProfile_producesSignedBytes() throws Exception {
-        var service = new DssDocumentSigningService(keyStoreManager, SigningProfile.B_B, null);
+        var service = new DssDocumentSigningService(tokenProvider, SigningProfile.B_B, null);
         byte[] pdf = TestKeyStoreHelper.createMinimalPdf();
         var result = service.signPdf(pdf, new SigningIdentity("actor", "tenant"));
         assertThat(result).isPresent();
@@ -40,7 +40,7 @@ class DssDocumentSigningServiceTest {
 
     @Test
     void signDetached_producesSignature() throws Exception {
-        var service = new DssDocumentSigningService(keyStoreManager, SigningProfile.B_B, null);
+        var service = new DssDocumentSigningService(tokenProvider, SigningProfile.B_B, null);
         byte[] data = "test compliance report content".getBytes();
         var result = service.signDetached(data, new SigningIdentity("actor", "tenant"));
         assertThat(result).isPresent();
@@ -51,7 +51,7 @@ class DssDocumentSigningServiceTest {
 
     @Test
     void signPdf_bTProfile_noTsa_throws() throws Exception {
-        var service = new DssDocumentSigningService(keyStoreManager, SigningProfile.B_T, null);
+        var service = new DssDocumentSigningService(tokenProvider, SigningProfile.B_T, null);
         byte[] pdf = TestKeyStoreHelper.createMinimalPdf();
         assertThatThrownBy(() ->
                 service.signPdf(pdf, new SigningIdentity("actor", "tenant")))
@@ -61,7 +61,7 @@ class DssDocumentSigningServiceTest {
 
     @Test
     void signDetached_bTProfile_noTsa_throws() {
-        var service = new DssDocumentSigningService(keyStoreManager, SigningProfile.B_T, null);
+        var service = new DssDocumentSigningService(tokenProvider, SigningProfile.B_T, null);
         assertThatThrownBy(() ->
                 service.signDetached("data".getBytes(), new SigningIdentity("actor", "tenant")))
                 .isInstanceOf(IllegalStateException.class)

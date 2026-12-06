@@ -26,43 +26,43 @@ import java.util.Optional;
 @ApplicationScoped
 public class DssDocumentSigningService implements DocumentSigningService {
 
-    private final KeyStoreManager keyStoreManager;
-    private final SigningProfile profile;
-    private final String tsaUrl;
+    private final SignatureTokenProvider tokenProvider;
+    private final SigningProfile         profile;
+    private final String                 tsaUrl;
 
     @Inject
-    DssDocumentSigningService(KeyStoreManager keyStoreManager, DssSigningConfig config) {
-        this(keyStoreManager, config.padesProfile(), config.tsaUrl().orElse(null));
+    DssDocumentSigningService(SignatureTokenProvider tokenProvider, DssSigningConfig config) {
+        this(tokenProvider, config.padesProfile(), config.tsaUrl().orElse(null));
     }
 
-    DssDocumentSigningService(KeyStoreManager keyStoreManager, SigningProfile profile,
+    DssDocumentSigningService(SignatureTokenProvider tokenProvider, SigningProfile profile,
                               String tsaUrl) {
-        this.keyStoreManager = keyStoreManager;
-        this.profile = profile;
-        this.tsaUrl = tsaUrl;
+        this.tokenProvider = tokenProvider;
+        this.profile       = profile;
+        this.tsaUrl        = tsaUrl;
     }
 
     @Override
     public Optional<SignedDocument> signPdf(byte[] pdfBytes, SigningIdentity identity) {
-        if (!keyStoreManager.isLoaded()) return Optional.empty();
+        if (!tokenProvider.isAvailable()) {return Optional.empty();}
         validateTsaAvailability();
 
-        DSSPrivateKeyEntry key = keyStoreManager.resolveKey(identity.tenancyId());
-        var params = new PAdESSignatureParameters();
+        DSSPrivateKeyEntry key    = tokenProvider.resolveKey(identity.tenancyId());
+        var                params = new PAdESSignatureParameters();
         params.setSignatureLevel(toPadesLevel(profile));
         params.setDigestAlgorithm(DigestAlgorithm.SHA256);
         params.setSigningCertificate(key.getCertificate());
-        params.setCertificateChain(key.getCertificateChain());
+        params.setCertificateChain(tokenProvider.resolveCertificateChain(key));
 
         var verifier = new CommonCertificateVerifier();
-        var service = new PAdESService(verifier);
+        var service  = new PAdESService(verifier);
         if (profile.requiresTimestamp()) {
             service.setTspSource(new OnlineTSPSource(tsaUrl));
         }
 
-        DSSDocument doc = new InMemoryDocument(pdfBytes);
-        var dataToSign = service.getDataToSign(doc, params);
-        var signatureValue = keyStoreManager.getToken().sign(
+        DSSDocument doc        = new InMemoryDocument(pdfBytes);
+        var         dataToSign = service.getDataToSign(doc, params);
+        var signatureValue = tokenProvider.getToken().sign(
                 dataToSign, DigestAlgorithm.SHA256, key);
         DSSDocument signed = service.signDocument(doc, params, signatureValue);
 
@@ -74,26 +74,26 @@ public class DssDocumentSigningService implements DocumentSigningService {
 
     @Override
     public Optional<DetachedSignature> signDetached(byte[] data, SigningIdentity identity) {
-        if (!keyStoreManager.isLoaded()) return Optional.empty();
+        if (!tokenProvider.isAvailable()) {return Optional.empty();}
         validateTsaAvailability();
 
-        DSSPrivateKeyEntry key = keyStoreManager.resolveKey(identity.tenancyId());
-        var params = new CAdESSignatureParameters();
+        DSSPrivateKeyEntry key    = tokenProvider.resolveKey(identity.tenancyId());
+        var                params = new CAdESSignatureParameters();
         params.setSignatureLevel(toCadesLevel(profile));
         params.setSignaturePackaging(SignaturePackaging.DETACHED);
         params.setDigestAlgorithm(DigestAlgorithm.SHA256);
         params.setSigningCertificate(key.getCertificate());
-        params.setCertificateChain(key.getCertificateChain());
+        params.setCertificateChain(tokenProvider.resolveCertificateChain(key));
 
         var verifier = new CommonCertificateVerifier();
-        var service = new CAdESService(verifier);
+        var service  = new CAdESService(verifier);
         if (profile.requiresTimestamp()) {
             service.setTspSource(new OnlineTSPSource(tsaUrl));
         }
 
-        DSSDocument doc = new InMemoryDocument(data);
-        var dataToSign = service.getDataToSign(doc, params);
-        var signatureValue = keyStoreManager.getToken().sign(
+        DSSDocument doc        = new InMemoryDocument(data);
+        var         dataToSign = service.getDataToSign(doc, params);
+        var signatureValue = tokenProvider.getToken().sign(
                 dataToSign, DigestAlgorithm.SHA256, key);
         DSSDocument signed = service.signDocument(doc, params, signatureValue);
 

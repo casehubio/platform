@@ -3,6 +3,8 @@ package io.casehub.rule.language.verification;
 import io.casehub.rule.language.api.MatchResult.VerificationFailure;
 import io.casehub.rule.language.api.ModelDescriptor;
 import io.casehub.rule.language.api.PropertyDescriptor;
+import io.casehub.rule.language.api.RelationDescriptor;
+import io.casehub.rule.language.api.RelationId;
 import io.casehub.rule.language.api.tree.*;
 
 import java.util.*;
@@ -15,15 +17,25 @@ public final class ConsistencyCheck {
         List<VerificationFailure> failures = new ArrayList<>();
 
         Map<String, Set<String>> stateAssertions = new LinkedHashMap<>();
-
         for (Clause tree : trees) {
             collectStateAssertions(tree, model, stateAssertions);
         }
-
         for (var entry : stateAssertions.entrySet()) {
             if (entry.getValue().size() > 1) {
                 failures.add(new VerificationFailure("consistency",
                         "Contradictory values for single-valued property '" +
+                                entry.getKey() + "': " + entry.getValue()));
+            }
+        }
+
+        Map<String, Set<String>> relationAssertions = new LinkedHashMap<>();
+        for (Clause tree : trees) {
+            collectRelationAssertions(tree, model, relationAssertions);
+        }
+        for (var entry : relationAssertions.entrySet()) {
+            if (entry.getValue().size() > 1) {
+                failures.add(new VerificationFailure("consistency",
+                        "Conflicting owners for single-valued relation '" +
                                 entry.getKey() + "': " + entry.getValue()));
             }
         }
@@ -49,6 +61,25 @@ public final class ConsistencyCheck {
         }
     }
 
+    private static void collectRelationAssertions(Clause clause, ModelDescriptor model,
+                                                   Map<String, Set<String>> assertions) {
+        switch (clause) {
+            case Clause.Exists e -> {
+                RelationDescriptor rel = findRelationDescriptor(e.relation(), model);
+                if (rel != null) {
+                    RelationDescriptor inverse = findInverse(rel, model);
+                    if (inverse != null && inverse.singleValued()) {
+                        String relKey = e.relation().owner().name() + "." + e.relation().name();
+                        assertions.computeIfAbsent(relKey, k -> new LinkedHashSet<>())
+                                .add(thingKey(e.owner()));
+                    }
+                }
+            }
+            case Clause.Not n -> {}
+            default -> {}
+        }
+    }
+
     private static String thingKey(Thing thing) {
         return switch (thing) {
             case Thing.Bound b -> "bound:" + b.binding().ordinal();
@@ -65,6 +96,34 @@ public final class ConsistencyCheck {
                 if (prop.memberId().equals(memberId)) {
                     return prop;
                 }
+            }
+        }
+        return null;
+    }
+
+    private static RelationDescriptor findRelationDescriptor(RelationId relId,
+                                                              ModelDescriptor model) {
+        for (var type : model.allTypes()) {
+            for (var rel : model.relationsOf(type.name())) {
+                if (rel.memberId().owner().equals(relId.owner())
+                    && rel.memberId().name().equals(relId.name())) {
+                    return rel;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static RelationDescriptor findInverse(RelationDescriptor forward,
+                                                   ModelDescriptor model) {
+        RelationDescriptor.Direction inverseDir =
+                forward.direction() == RelationDescriptor.Direction.FORWARD
+                        ? RelationDescriptor.Direction.INVERSE
+                        : RelationDescriptor.Direction.FORWARD;
+        for (var rel : model.relationsOf(forward.targetType())) {
+            if (rel.direction() == inverseDir
+                && rel.javaName().equals(forward.javaName())) {
+                return rel;
             }
         }
         return null;

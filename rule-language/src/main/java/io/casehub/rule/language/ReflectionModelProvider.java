@@ -63,7 +63,7 @@ public final class ReflectionModelProvider implements ModelDescriptorProvider {
                         var relId = new MemberId(typeId, javaName);
                         rels.add(new RelationDescriptor(
                                 relId, typeName, elementClass.getSimpleName(),
-                                RelationDescriptor.Direction.FORWARD, javaName));
+                                RelationDescriptor.Direction.FORWARD, javaName, false));
                         queue.add(elementClass);
                         continue;
                     }
@@ -75,7 +75,7 @@ public final class ReflectionModelProvider implements ModelDescriptorProvider {
                     var relId = new MemberId(typeId, javaName);
                     rels.add(new RelationDescriptor(
                             relId, typeName, rawReturn.getSimpleName(),
-                            RelationDescriptor.Direction.FORWARD, javaName));
+                            RelationDescriptor.Direction.FORWARD, javaName, true));
                     queue.add(rawReturn);
                     continue;
                 }
@@ -121,7 +121,7 @@ public final class ReflectionModelProvider implements ModelDescriptorProvider {
                 if (rd.direction() == RelationDescriptor.Direction.FORWARD) {
                     var inverseId = new MemberId(new TypeId(modelName, rd.targetType()), rd.javaName());
                     var inverse = new RelationDescriptor(inverseId, rd.targetType(), rd.sourceType(),
-                            RelationDescriptor.Direction.INVERSE, rd.javaName());
+                            RelationDescriptor.Direction.INVERSE, rd.javaName(), !rd.singleValued());
                     inverses.computeIfAbsent(rd.targetType(), k -> new ArrayList<>()).add(inverse);
                 }
             }

@@ -16,7 +16,8 @@ public record RelationDescriptor(
         String sourceType,
         String targetType,
         Direction direction,
-        String javaName
+        String javaName,
+        boolean singleValued
 ) {
     public enum Direction { FORWARD, INVERSE }
 
@@ -25,5 +26,10 @@ public record RelationDescriptor(
         Objects.requireNonNull(sourceType, "sourceType");
         Objects.requireNonNull(targetType, "targetType");
         Objects.requireNonNull(direction, "direction");
+    }
+
+    public RelationDescriptor(MemberId memberId, String sourceType, String targetType,
+                              Direction direction, String javaName) {
+        this(memberId, sourceType, targetType, direction, javaName, false);
     }
 }

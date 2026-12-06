@@ -151,6 +151,27 @@ class ReflectionModelProviderTest {
             assertTrue(targets.contains("Invoice"), "Should have relation to Invoice");
             assertTrue(targets.contains("Payment"), "Should have relation to Payment");
         }
+
+        @Test
+        void listRelationIsNotSingleValued() {
+            var rels = billing.relationsOf("Customer");
+            var invoiceRel = rels.stream()
+                    .filter(r -> r.targetType().equals("Invoice")
+                                 && r.direction() == RelationDescriptor.Direction.FORWARD)
+                    .findFirst().orElseThrow();
+            assertFalse(invoiceRel.singleValued(),
+                    "List<Entity> forward relation should not be single-valued");
+        }
+
+        @Test
+        void inverseOfListRelationIsSingleValued() {
+            var rels = billing.relationsOf("Invoice");
+            var inverse = rels.stream()
+                    .filter(r -> r.direction() == RelationDescriptor.Direction.INVERSE)
+                    .findFirst().orElseThrow();
+            assertTrue(inverse.singleValued(),
+                    "Inverse of List<Entity> forward should be single-valued");
+        }
     }
 
     // ── Helpers ───────────────────────────────────────────────────

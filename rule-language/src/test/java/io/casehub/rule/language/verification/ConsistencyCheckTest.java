@@ -76,4 +76,67 @@ class ConsistencyCheckTest {
         List<VerificationFailure> failures = ConsistencyCheck.check(List.of(tree1, tree2), billing);
         assertTrue(failures.isEmpty(), "Negated state should not contribute: " + failures);
     }
+
+    // ── Relation consistency ─────────────────────────────────────
+
+    @Test
+    void contradictorySingleValuedRelationFails() {
+        RelationDescriptor custToInv = billing.relationsOf("Customer").stream()
+                .filter(r -> r.javaName().equals("invoices")
+                             && r.direction() == RelationDescriptor.Direction.FORWARD)
+                .findFirst().orElseThrow();
+        RelationId relId = new RelationId(custToInv.memberId().owner(), custToInv.memberId().name());
+
+        var customer1 = new Thing.Named("Alice", new TypeId("billing", "Customer"));
+        var customer2 = new Thing.Named("Bob", new TypeId("billing", "Customer"));
+
+        var exists1 = new Clause.Exists(customer1, relId, null, null, Quantity.SOME);
+        var exists2 = new Clause.Exists(customer2, relId, null, null, Quantity.SOME);
+
+        List<VerificationFailure> failures = ConsistencyCheck.check(
+                List.of(exists1, exists2), billing);
+        assertFalse(failures.isEmpty(),
+                "Two owners claiming same single-valued-inverse relation should fail");
+        assertTrue(failures.stream().anyMatch(
+                f -> f.message().contains("single-valued")));
+    }
+
+    @Test
+    void sameOwnerSameRelationPasses() {
+        RelationDescriptor custToInv = billing.relationsOf("Customer").stream()
+                .filter(r -> r.javaName().equals("invoices")
+                             && r.direction() == RelationDescriptor.Direction.FORWARD)
+                .findFirst().orElseThrow();
+        RelationId relId = new RelationId(custToInv.memberId().owner(), custToInv.memberId().name());
+
+        var customer = new Thing.Named("Alice", new TypeId("billing", "Customer"));
+        var exists1 = new Clause.Exists(customer, relId, null, null, Quantity.SOME);
+        var exists2 = new Clause.Exists(customer, relId, null, null, Quantity.exactly(3));
+
+        List<VerificationFailure> failures = ConsistencyCheck.check(
+                List.of(exists1, exists2), billing);
+        assertTrue(failures.isEmpty(),
+                "Same owner asserting same relation twice should pass: " + failures);
+    }
+
+    @Test
+    void negatedExistsDoesNotContributeToRelationConflict() {
+        RelationDescriptor custToInv = billing.relationsOf("Customer").stream()
+                .filter(r -> r.javaName().equals("invoices")
+                             && r.direction() == RelationDescriptor.Direction.FORWARD)
+                .findFirst().orElseThrow();
+        RelationId relId = new RelationId(custToInv.memberId().owner(), custToInv.memberId().name());
+
+        var customer1 = new Thing.Named("Alice", new TypeId("billing", "Customer"));
+        var customer2 = new Thing.Named("Bob", new TypeId("billing", "Customer"));
+
+        var exists1 = new Clause.Exists(customer1, relId, null, null, Quantity.SOME);
+        var exists2 = new Clause.Not(
+                new Clause.Exists(customer2, relId, null, null, Quantity.SOME));
+
+        List<VerificationFailure> failures = ConsistencyCheck.check(
+                List.of(exists1, exists2), billing);
+        assertTrue(failures.isEmpty(),
+                "Negated Exists should not contribute to relation conflict: " + failures);
+    }
 }

@@ -26,7 +26,7 @@ public final class CertificateChainLoader {
     }
 
     private static List<X509Certificate> loadPem(String path) {
-        try (var parser = new PEMParser(new FileReader(path))) {
+        try (var parser = new PEMParser(new FileReader(path, java.nio.charset.StandardCharsets.UTF_8))) {
             var converter = new JcaX509CertificateConverter();
             List<X509Certificate> certs = new ArrayList<>();
             Object obj;

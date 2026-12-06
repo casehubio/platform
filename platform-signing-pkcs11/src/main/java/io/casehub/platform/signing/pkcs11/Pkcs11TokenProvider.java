@@ -122,4 +122,12 @@ public class Pkcs11TokenProvider implements SignatureTokenProvider {
     public List<X509Certificate> getExternalCertificateChain() {
         return externalChain;
     }
+
+    @jakarta.annotation.PreDestroy
+    void close() {
+        if (token != null) {
+            token.close();
+        }
+    }
+
 }

@@ -8,10 +8,6 @@ import java.util.Optional;
 
 @ConfigMapping(prefix = "casehub.signing")
 public interface DssSigningConfig {
-    @WithDefault("pkcs12")
-    String tokenType();
-
-
     Optional<String> keystorePath();
 
     Optional<String> keystorePassword();

@@ -30,10 +30,4 @@ class Pkcs11TokenProviderTest {
         assertThat(provider.getExternalCertificateChain()).isEmpty();
     }
 
-    @Test
-    void resolveCertificateChain_delegatesToKeyWhenNoExternalChain() {
-        var provider = new Pkcs11TokenProvider(
-                null, 0, null, null, "PKCS12", null, null);
-        assertThat(provider.getExternalCertificateChain()).isEmpty();
-    }
 }

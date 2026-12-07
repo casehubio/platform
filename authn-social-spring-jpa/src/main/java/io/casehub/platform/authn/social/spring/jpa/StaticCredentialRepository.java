@@ -37,4 +37,14 @@ public interface StaticCredentialRepository extends JpaRepository<StaticCredenti
     @Modifying
     void deleteByActorIdAndProviderAndTenancyId(
             String actorId, String provider, String tenancyId);
+
+
+    @Modifying(clearAutomatically = true)
+    @Query("DELETE FROM StaticCredentialEntity e WHERE e.status = :status AND e.updatedAt < :cutoff")
+    int deleteByStatusAndUpdatedAtBefore(CredentialState status, Instant cutoff);
+
+    @Modifying(clearAutomatically = true)
+    @Query("DELETE FROM StaticCredentialEntity e WHERE e.status = :status AND e.expiresAt IS NOT NULL AND e.expiresAt < :cutoff")
+    int deleteByStatusAndExpiredBefore(CredentialState status, Instant cutoff);
+
 }

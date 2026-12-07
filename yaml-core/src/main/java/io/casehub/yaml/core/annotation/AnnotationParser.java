@@ -1,7 +1,9 @@
 package io.casehub.yaml.core.annotation;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class AnnotationParser {
 
@@ -59,18 +61,27 @@ public final class AnnotationParser {
 
             if (i < argsStr.length() && argsStr.charAt(i) == ':') {
                 i = skipWhitespace(argsStr, i + 1);
-                String value;
-                int valueEnd;
-                if (i < argsStr.length() && argsStr.charAt(i) == '"') {
-                    valueEnd = findClosingQuote(argsStr, i);
-                    value = argsStr.substring(i + 1, valueEnd);
-                    valueEnd++;
+                if (i < argsStr.length() && argsStr.charAt(i) == '{') {
+                    int braceEnd = argsStr.indexOf('}', i);
+                    if (braceEnd < 0) throw new IllegalArgumentException("Unclosed brace in annotation");
+                    String mapContent = argsStr.substring(i + 1, braceEnd).trim();
+                    Map<String, String> map = parseMapContent(mapContent);
+                    result.add(new AnnotationArg.NamedMap(token, map));
+                    i = braceEnd + 1;
                 } else {
-                    valueEnd = findTokenEnd(argsStr, i);
-                    value = argsStr.substring(i, valueEnd).trim();
+                    String value;
+                    int valueEnd;
+                    if (i < argsStr.length() && argsStr.charAt(i) == '"') {
+                        valueEnd = findClosingQuote(argsStr, i);
+                        value = argsStr.substring(i + 1, valueEnd);
+                        valueEnd++;
+                    } else {
+                        valueEnd = findTokenEnd(argsStr, i);
+                        value = argsStr.substring(i, valueEnd).trim();
+                    }
+                    result.add(new AnnotationArg.Named(token, value));
+                    i = valueEnd;
                 }
-                result.add(new AnnotationArg.Named(token, value));
-                i = valueEnd;
             } else {
                 result.add(new AnnotationArg.Positional(token));
             }
@@ -102,6 +113,21 @@ public final class AnnotationParser {
     private static int skipWhitespace(String s, int pos) {
         while (pos < s.length() && Character.isWhitespace(s.charAt(pos))) pos++;
         return pos;
+    }
+
+    private static Map<String, String> parseMapContent(String content) {
+        Map<String, String> map = new LinkedHashMap<>();
+        if (content.isEmpty()) return map;
+        String[] entries = content.split(",");
+        for (String entry : entries) {
+            String trimmed = entry.trim();
+            int colon = trimmed.indexOf(':');
+            if (colon < 0) throw new IllegalArgumentException("Invalid map entry: " + trimmed);
+            String key = trimmed.substring(0, colon).trim();
+            String value = trimmed.substring(colon + 1).trim();
+            map.put(key, value);
+        }
+        return map;
     }
 
     private static boolean isValidName(String name) {

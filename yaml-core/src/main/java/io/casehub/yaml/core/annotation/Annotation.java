@@ -19,6 +19,7 @@ public record Annotation(String name, List<AnnotationArg> args) {
         return switch (args.get(index)) {
             case AnnotationArg.Positional p -> p.value();
             case AnnotationArg.Named n -> n.value();
+            case AnnotationArg.NamedMap m -> m.name();
         };
     }
 

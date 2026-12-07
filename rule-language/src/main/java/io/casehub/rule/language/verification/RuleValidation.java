@@ -134,7 +134,7 @@ public final class RuleValidation {
             }
         }
 
-        return new GroupResult(errors, warnings, complementConstraints(union));
+        return new GroupResult(errors, warnings, complementConstraints(union, model));
     }
 
     static GroupResult analyseExactlyOne(List<ConditionItem> items, ModelDescriptor model) {
@@ -353,13 +353,16 @@ public final class RuleValidation {
     }
 
     private static Map<ConstraintKey, PropertyConstraint> complementConstraints(
-            Map<ConstraintKey, PropertyConstraint> constraints) {
+            Map<ConstraintKey, PropertyConstraint> constraints, ModelDescriptor model) {
         Map<ConstraintKey, PropertyConstraint> result = new LinkedHashMap<>();
         for (var entry : constraints.entrySet()) {
             var complemented = switch (entry.getValue()) {
                 case PropertyConstraint.Range r ->
                         new PropertyConstraint.Range(r.intervals().complement(), r.kind());
-                case PropertyConstraint.Enum e -> entry.getValue();
+                case PropertyConstraint.Enum e -> {
+                    Set<String> domain = enumDomain(entry.getKey().member(), model);
+                    yield new PropertyConstraint.Enum(e.values().complement(domain), e.kind());
+                }
             };
             result.put(entry.getKey(), complemented);
         }
@@ -420,6 +423,8 @@ public final class RuleValidation {
 
     private static boolean branchSubsumed(Map<ConstraintKey, PropertyConstraint> sub,
                                            Map<ConstraintKey, PropertyConstraint> sup) {
+        if (sub.isEmpty()) return false;
+        if (!sub.keySet().containsAll(sup.keySet())) return false;
         for (var entry : sub.entrySet()) {
             var supConstraint = sup.get(entry.getKey());
             if (supConstraint == null) return false;
@@ -433,7 +438,7 @@ public final class RuleValidation {
             };
             if (!contains) return false;
         }
-        return !sub.isEmpty();
+        return true;
     }
 
     static String thingKey(Thing thing) {

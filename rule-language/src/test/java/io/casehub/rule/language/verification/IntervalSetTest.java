@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class IntervalSetTest {
 
@@ -101,6 +103,15 @@ class IntervalSetTest {
         var result = a.union(b);
         assertTrue(result.isUnbounded());
     }
+
+    @Test
+    void unionMergesAdjacentOpenClosedBoundary() {
+        var a      = IntervalSet.of(Interval.atMost(BigDecimal.valueOf(50), true));
+        var b      = IntervalSet.of(Interval.atLeast(BigDecimal.valueOf(50), false));
+        var result = a.union(b);
+        assertTrue(result.isUnbounded(), "(-inf, 50) ∪ [50, inf) should merge to (-inf, inf)");
+    }
+
 
     @Test
     void complementOfBetweenProducesTwoIntervals() {

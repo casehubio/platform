@@ -95,7 +95,9 @@ public record IntervalSet(List<Interval> intervals) {
     }
 
     private static boolean canMerge(Interval a, Interval b) {
-        int cmp = Interval.compareUpper(a.upper(), a.upperOpen(), b.lower(), b.lowerOpen());
+        if (a.upper() == null) return true;
+        if (b.lower() == null) return true;
+        int cmp = Interval.compareBounds(a.upper(), b.lower());
         if (cmp > 0) return true;
         if (cmp == 0) return !a.upperOpen() || !b.lowerOpen();
         return false;

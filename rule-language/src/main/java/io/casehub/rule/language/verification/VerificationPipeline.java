@@ -29,7 +29,6 @@ public final class VerificationPipeline {
         List<Clause> allTrees = new ArrayList<>();
         if (itemContext != null) {allTrees.addAll(itemContext);}
         allTrees.add(tree);
-        failures.addAll(ConsistencyCheck.check(allTrees, model));
         failures.addAll(ConstructionRules.checkNameConsistency(allTrees));
         failures.addAll(ConstructionRules.checkIndefiniteScope(allTrees, model));
 

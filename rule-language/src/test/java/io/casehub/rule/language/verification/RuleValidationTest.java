@@ -1,8 +1,21 @@
 package io.casehub.rule.language.verification;
 
 import io.casehub.rule.language.ReflectionModelProvider;
-import io.casehub.rule.language.api.*;
-import io.casehub.rule.language.api.tree.*;
+import io.casehub.rule.language.api.EnumValueId;
+import io.casehub.rule.language.api.MemberId;
+import io.casehub.rule.language.api.ModelDescriptor;
+import io.casehub.rule.language.api.RelationDescriptor;
+import io.casehub.rule.language.api.RelationId;
+import io.casehub.rule.language.api.TypeId;
+import io.casehub.rule.language.api.tree.BindingId;
+import io.casehub.rule.language.api.tree.Clause;
+import io.casehub.rule.language.api.tree.ConditionGroup;
+import io.casehub.rule.language.api.tree.ConditionItem;
+import io.casehub.rule.language.api.tree.GroupKind;
+import io.casehub.rule.language.api.tree.Op;
+import io.casehub.rule.language.api.tree.Quantity;
+import io.casehub.rule.language.api.tree.Thing;
+import io.casehub.rule.language.api.tree.Value;
 import io.casehub.rule.language.testmodel.Customer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
@@ -10,9 +23,9 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RuleValidationTest {
 
@@ -290,6 +303,23 @@ class RuleValidationTest {
             var result = RuleValidation.validate(group, billing);
             assertFalse(result.passed());
         }
+
+        @Test
+        void numericDomainCoverageLtGeCombination() {
+            var amountMember = findMember("Invoice", "total");
+            var thing        = new Thing.Bound(new BindingId(0));
+            var group = new ConditionGroup(GroupKind.None.INSTANCE, List.of(
+                    new ConditionItem.Line(new Clause.Compare(
+                            new Value.Prop(thing, amountMember), Op.LT,
+                            new Value.Literal(BigDecimal.valueOf(100), "100", null))),
+                    new ConditionItem.Line(new Clause.Compare(
+                            new Value.Prop(thing, amountMember), Op.GE,
+                            new Value.Literal(BigDecimal.valueOf(100), "100", null)))));
+            var result = RuleValidation.validate(group, billing);
+            assertFalse(result.passed(), "LT + GE at same value covers entire domain");
+        }
+
+
     }
 
     // ── ExactlyOne group ────────────────────────────────────────

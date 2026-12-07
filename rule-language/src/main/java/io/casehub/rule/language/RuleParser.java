@@ -47,7 +47,14 @@ public final class RuleParser {
         List<Action> actions = List.of();
 
         var tree = new RuleTree(rule.name(), conditions, actions, ruleText);
-        return new RuleParseResult.Accepted(tree);
+        var validation = io.casehub.rule.language.verification.RuleValidation.validate(conditions, descriptor);
+        if (!validation.passed()) {
+            var diags = validation.errors().stream()
+                    .map(f -> new RuleDiagnostic(RuleDiagnosticReason.CONSTRAINT_VIOLATION, 0, f.message()))
+                    .toList();
+            return new RuleParseResult.Rejected(diags);
+        }
+        return new RuleParseResult.Accepted(tree, validation);
     }
 
     public DefinitionParseResult parseDefinition(String definitionText) {
@@ -92,8 +99,15 @@ public final class RuleParser {
         var tree = new DefinitionTree(defId, def.adjective(), subjectType,
                 conditions, definitionText);
 
+        var validation = io.casehub.rule.language.verification.RuleValidation.validate(conditions, descriptor);
+        if (!validation.passed()) {
+            var diags = validation.errors().stream()
+                    .map(f -> new RuleDiagnostic(RuleDiagnosticReason.CONSTRAINT_VIOLATION, 0, f.message()))
+                    .toList();
+            return new DefinitionParseResult.Rejected(diags);
+        }
         definitionRegistry.register(tree);
-        return new DefinitionParseResult.Accepted(tree);
+        return new DefinitionParseResult.Accepted(tree, validation);
     }
 
     private static String capitalize(String s) {

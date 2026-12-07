@@ -23,3 +23,4 @@
 | [2026-12-06-mdp01-the-abstraction-was-already-there.md](2026-12-06-mdp01-the-abstraction-was-already-there.md) | 2026-12-06 | Surfacing DSS's SignatureTokenConnection as a platform SPI for pluggable document signing backends |
 | [2026-12-06-mdp01-one-in-six.md](2026-12-06-mdp01-one-in-six.md) | 2026-12-06 | Why 1 in 6 learned variations admits a wrong meaning, and seven checks to close the gap |
 | [2026-12-07-mdp01-defence-in-depth.md](2026-12-07-mdp01-defence-in-depth.md) | 2026-12-07 | Porting round 11 construction rules as defence-in-depth verification gates |
+| [2026-12-07-mdp01-the-credential-cascade.md](2026-12-07-mdp01-the-credential-cascade.md) | 2026-12-07 | Unified credential facade — gap analysis reshaped the cascade design |

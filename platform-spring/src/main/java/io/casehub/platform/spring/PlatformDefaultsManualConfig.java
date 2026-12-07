@@ -67,6 +67,12 @@ public class PlatformDefaultsManualConfig {
 
 
     @Bean
+    @ConditionalOnMissingBean(io.casehub.platform.api.credentials.LlmCredentialStore.class)
+    public io.casehub.platform.credentials.NoOpLlmCredentialStore noOpLlmCredentialStore() {
+        return new io.casehub.platform.credentials.NoOpLlmCredentialStore();
+    }
+
+    @Bean
     @ConditionalOnMissingBean(ProcessExecutor.class)
     public ProcessExecutor processExecutor(
             @Value("${casehub.invoke.process.allowed-commands:}") List<String> allowedCommands) {

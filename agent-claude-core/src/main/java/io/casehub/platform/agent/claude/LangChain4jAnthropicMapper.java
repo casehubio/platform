@@ -1,8 +1,8 @@
 package io.casehub.platform.agent.claude;
 
 import com.anthropic.models.messages.CacheControlEphemeral;
-import io.casehub.platform.agent.CachePolicy;
 import com.anthropic.models.messages.ContentBlock;
+import com.anthropic.models.messages.ContentBlockParam;
 import com.anthropic.models.messages.Message;
 import com.anthropic.models.messages.MessageParam;
 import com.anthropic.models.messages.TextBlockParam;
@@ -21,6 +21,7 @@ import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.chat.response.ChatResponseMetadata;
 import dev.langchain4j.model.output.FinishReason;
 import dev.langchain4j.model.output.TokenUsage;
+import io.casehub.platform.agent.CachePolicy;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,53 +57,101 @@ final class LangChain4jAnthropicMapper {
 
 
     static List<MessageParam> toAnthropicMessages(List<ChatMessage> messages) {
+        return toAnthropicMessages(messages, null);
+    }
+
+    static List<MessageParam> toAnthropicMessages(List<ChatMessage> messages, CachePolicy cachePolicy) {
+        boolean cachePrefix = cachePolicy == CachePolicy.ALL_STATIC;
+        int     cacheTarget = -1;
+        if (cachePrefix) {
+            int nonSystemCount = 0;
+            for (ChatMessage m : messages) {
+                if (!(m instanceof SystemMessage)) {nonSystemCount++;}
+            }
+            if (nonSystemCount >= 2) {cacheTarget = nonSystemCount - 2;}
+        }
+
         List<MessageParam> result = new ArrayList<>();
+        int                idx    = 0;
         for (ChatMessage msg : messages) {
+            boolean markCached = idx == cacheTarget;
             switch (msg) {
-                case SystemMessage ignored -> {} // handled by extractSystemBlocks
-                case UserMessage um -> result.add(MessageParam.builder()
-                        .role(MessageParam.Role.USER)
-                        .content(um.singleText())
-                        .build());
-                case AiMessage ai -> {
-                    if (ai.hasToolExecutionRequests()) {
-                        var contentBlocks = ai.toolExecutionRequests().stream()
-                                .map(req -> {
-                                    var inputMap = parseJsonToMap(req.arguments());
-                                    return com.anthropic.models.messages.ContentBlockParam.ofToolUse(
-                                            ToolUseBlockParam.builder()
-                                                    .id(req.id())
-                                                    .name(req.name())
-                                                    .input(com.anthropic.core.JsonValue.from(inputMap))
-                                                    .build());
-                                })
-                                .toList();
+                case SystemMessage ignored -> {}
+                case UserMessage um -> {
+                    if (markCached) {
                         result.add(MessageParam.builder()
-                                .role(MessageParam.Role.ASSISTANT)
-                                .contentOfBlockParams(contentBlocks)
-                                .build());
+                                               .role(MessageParam.Role.USER)
+                                               .contentOfBlockParams(List.of(
+                                                       ContentBlockParam.ofText(
+                                                               TextBlockParam.builder()
+                                                                             .text(um.singleText())
+                                                                             .cacheControl(CacheControlEphemeral.builder().build())
+                                                                             .build())))
+                                               .build());
                     } else {
                         result.add(MessageParam.builder()
-                                .role(MessageParam.Role.ASSISTANT)
-                                .content(ai.text() != null ? ai.text() : "")
-                                .build());
+                                               .role(MessageParam.Role.USER)
+                                               .content(um.singleText())
+                                               .build());
                     }
+                    idx++;
                 }
-                case ToolExecutionResultMessage tr -> result.add(MessageParam.builder()
-                        .role(MessageParam.Role.USER)
-                        .contentOfBlockParams(List.of(
-                                com.anthropic.models.messages.ContentBlockParam.ofToolResult(
-                                        ToolResultBlockParam.builder()
-                                                .toolUseId(tr.id())
-                                                .content(tr.text())
-                                                .build())))
-                        .build());
+                case AiMessage ai -> {
+                    if (ai.hasToolExecutionRequests()) {
+                        List<ContentBlockParam> contentBlocks = ai.toolExecutionRequests().stream()
+                                              .map(req -> {
+                                                  var inputMap = parseJsonToMap(req.arguments());
+                                                  return ContentBlockParam.ofToolUse(
+                                                          ToolUseBlockParam.builder()
+                                                                           .id(req.id())
+                                                                           .name(req.name())
+                                                                           .input(com.anthropic.core.JsonValue.from(inputMap))
+                                                                           .build());
+                                              })
+                                              .toList();
+                        result.add(MessageParam.builder()
+                                               .role(MessageParam.Role.ASSISTANT)
+                                               .contentOfBlockParams(contentBlocks)
+                                               .build());
+                    } else {
+                        if (markCached) {
+                            result.add(MessageParam.builder()
+                                                   .role(MessageParam.Role.ASSISTANT)
+                                                   .contentOfBlockParams(List.of(
+                                                           ContentBlockParam.ofText(
+                                                                   TextBlockParam.builder()
+                                                                                 .text(ai.text() != null ? ai.text() : "")
+                                                                                 .cacheControl(CacheControlEphemeral.builder().build())
+                                                                                 .build())))
+                                                   .build());
+                        } else {
+                            result.add(MessageParam.builder()
+                                                   .role(MessageParam.Role.ASSISTANT)
+                                                   .content(ai.text() != null ? ai.text() : "")
+                                                   .build());
+                        }
+                    }
+                    idx++;
+                }
+                case ToolExecutionResultMessage tr -> {
+                    result.add(MessageParam.builder()
+                                           .role(MessageParam.Role.USER)
+                                           .contentOfBlockParams(List.of(
+                                                   ContentBlockParam.ofToolResult(
+                                                           ToolResultBlockParam.builder()
+                                                                               .toolUseId(tr.id())
+                                                                               .content(tr.text())
+                                                                               .build())))
+                                           .build());
+                    idx++;
+                }
                 default -> throw new IllegalArgumentException(
                         "Unsupported message type: " + msg.getClass().getSimpleName());
             }
         }
         return result;
     }
+
 
     static List<Tool> toAnthropicTools(List<ToolSpecification> tools) {return toAnthropicTools(tools, CachePolicy.ALL_STATIC);}
 

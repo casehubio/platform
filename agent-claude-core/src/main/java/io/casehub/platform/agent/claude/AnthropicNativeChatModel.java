@@ -1,13 +1,13 @@
 package io.casehub.platform.agent.claude;
 
 import com.anthropic.client.AnthropicClient;
-import io.casehub.platform.agent.CachePolicy;
 import com.anthropic.models.messages.Message;
 import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.ToolUnion;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.response.ChatResponse;
+import io.casehub.platform.agent.CachePolicy;
 
 import java.time.Duration;
 import java.util.Objects;
@@ -54,7 +54,7 @@ public class AnthropicNativeChatModel implements ChatModel {
                            : defaultModel;
 
         var systemBlocks = LangChain4jAnthropicMapper.extractSystemBlocks(request.messages(), cachePolicy);
-        var messages     = LangChain4jAnthropicMapper.toAnthropicMessages(request.messages());
+        var messages     = LangChain4jAnthropicMapper.toAnthropicMessages(request.messages(), cachePolicy);
 
         int effectiveMaxTokens = request.parameters().maxOutputTokens() != null
                                  ? request.parameters().maxOutputTokens()

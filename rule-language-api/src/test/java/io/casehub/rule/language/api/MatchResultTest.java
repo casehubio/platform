@@ -1,15 +1,18 @@
 package io.casehub.rule.language.api;
 
-import io.casehub.rule.language.api.tree.Clause;
-import io.casehub.rule.language.api.tree.Thing;
 import io.casehub.rule.language.api.tree.BindingId;
+import io.casehub.rule.language.api.tree.Clause;
 import io.casehub.rule.language.api.tree.Op;
+import io.casehub.rule.language.api.tree.Thing;
 import io.casehub.rule.language.api.tree.Value;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MatchResultTest {
 
@@ -62,6 +65,35 @@ class MatchResultTest {
         assertFalse(v.passed());
         assertEquals(1, v.failures().size());
     }
+
+    @Test
+    void verificationResultPassedWithWarnings() {
+        var warning = new MatchResult.VerificationFailure("test", "warn");
+        var result  = MatchResult.VerificationResult.withWarnings(List.of(warning));
+        assertTrue(result.passed());
+        assertTrue(result.errors().isEmpty());
+        assertEquals(1, result.warnings().size());
+    }
+
+    @Test
+    void verificationResultMixedErrorsAndWarnings() {
+        var error   = new MatchResult.VerificationFailure("test", "err");
+        var warning = new MatchResult.VerificationFailure("test", "warn");
+        var result  = MatchResult.VerificationResult.of(List.of(error), List.of(warning));
+        assertFalse(result.passed());
+        assertEquals(1, result.errors().size());
+        assertEquals(1, result.warnings().size());
+    }
+
+    @Test
+    void verificationResultWithErrorsNotPassed() {
+        var failure = new MatchResult.VerificationFailure("test", "msg");
+        var result  = MatchResult.VerificationResult.withErrors(List.of(failure));
+        assertFalse(result.passed());
+        assertEquals(1, result.errors().size());
+        assertTrue(result.warnings().isEmpty());
+    }
+
 
     @Test
     void unmatchedRequiresDiagnostic() {

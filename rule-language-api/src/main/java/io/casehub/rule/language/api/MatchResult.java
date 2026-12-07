@@ -43,14 +43,34 @@ public sealed interface MatchResult {
 
     enum TierSource { STRICT, SCHEMA, FLEXIBLE, ADMITTED }
 
-    record VerificationResult(boolean passed, List<VerificationFailure> failures) {
+    record VerificationResult(List<VerificationFailure> errors, List<VerificationFailure> warnings) {
         public VerificationResult {
-            failures = failures == null ? List.of() : List.copyOf(failures);
+            errors = errors == null ? List.of() : List.copyOf(errors);
+            warnings = warnings == null ? List.of() : List.copyOf(warnings);
         }
 
-        public static VerificationResult allPassed() { return new VerificationResult(true, List.of()); }
+        public boolean passed() { return errors.isEmpty(); }
 
-        public static VerificationResult failed(List<VerificationFailure> f) { return new VerificationResult(false, List.copyOf(f)); }
+        public List<VerificationFailure> failures() { return errors; }
+
+        public static VerificationResult allPassed() { return new VerificationResult(List.of(), List.of()); }
+
+        public static VerificationResult withErrors(List<VerificationFailure> errors) {
+            return new VerificationResult(List.copyOf(errors), List.of());
+        }
+
+        public static VerificationResult withWarnings(List<VerificationFailure> warnings) {
+            return new VerificationResult(List.of(), List.copyOf(warnings));
+        }
+
+        public static VerificationResult of(List<VerificationFailure> errors,
+                                              List<VerificationFailure> warnings) {
+            return new VerificationResult(List.copyOf(errors), List.copyOf(warnings));
+        }
+
+        public static VerificationResult failed(List<VerificationFailure> f) {
+            return withErrors(f);
+        }
     }
 
     record VerificationFailure(String verifier, String message) {

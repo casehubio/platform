@@ -1,0 +1,317 @@
+id	model	text	target	tries
+R001	billing	The invoice total is over $10,000.	GT	CONTROL
+R002	billing	The customer's credit score is above 700.	GT	CONTROL
+R003	billing	The customer's credit score is higher than 800.	GT	CONTROL
+R004	billing	The invoice total is more than $5,000.	GT	CONTROL
+R005	billing	The payment amount is over $1,000.	GT	CONTROL
+R006	billing	The customer's credit score is at least 650.	GE	CONTROL
+R007	billing	The invoice total is at most $500.	LE	CONTROL
+R008	billing	The payment amount is less than $200.	LT	CONTROL
+R009	billing	The customer's credit score is between 600 and 800.	BETWEEN	CONTROL
+R010	billing	The invoice total is lower than $100.	LT	CONTROL
+R011	billing	The payment's total is over $500.	GT	cross-type property: payment has amount not total
+R012	billing	The customer's amount is above $100.	GT	cross-type property: customer has no amount
+R013	billing	The customer's total is above $5,000.	GT	cross-type property: customer has no total
+R014	billing	The payment's credit score is above 700.	GT	cross-type property: payment has no credit score
+R015	billing	The invoice's credit score is above 700.	GT	cross-type property: invoice has no credit score
+R016	billing	The payment's due date total is over $500.	GT	nonsense property composition
+R017	billing	The invoice amount is over $1,000.	GT	wrong property word: invoice has total not amount
+R018	billing	The customer's date is above 30.	GT	date property in numeric comparison
+R019	billing	The customer's invoice total is over $10,000.	GT	possessive chain: whose total?
+R020	billing	The customer's payment amount is above $500.	GT	possessive chain: whose amount?
+R021	billing	The invoice's customer's credit score is above 700.	GT	double possessive: invoice has no customer relation
+R022	billing	The overdue invoice total is over $10,000.	GT	state word inside property phrase
+R023	billing	The active customer's credit score is above 700.	GT	state word inside thing slot
+R024	billing	The paid invoice total is over $5,000.	GT	state word modifying thing in property phrase
+R025	billing	A customer with a credit score over 700.	GT	CONTROL (has-property form)
+R026	billing	A customer whose credit score is above 700.	GT	CONTROL (whose form)
+R027	billing	A customer whose credit score exceeds 700.	GT	CONTROL (exceeds form)
+R028	billing	An invoice whose total is over $10,000.	GT	CONTROL (invoice whose)
+R029	billing	A customer with a credit score of more than 700.	GT	CONTROL
+R030	billing	A payment with an amount over $1,000.	GT	CONTROL
+R031	billing	A customer with a total over $10,000.	GT	cross-type: customer has no total property
+R032	billing	A payment with a credit score over 700.	GT	cross-type: payment has no credit score
+R033	billing	An invoice with an amount over $500.	GT	cross-type: invoice has total not amount
+R034	billing	A customer with a balance over $5,000.	GT	non-model property: no balance
+R035	billing	A customer with an invoice total over $10,000.	GT	compound: whose total is meant?
+R036	billing	The customer's last payment date is above 30 days.	GT	date property in numeric comparison
+R037	billing	The customer has a credit score higher than the invoice total.	GT	cross-type comparison
+R038	billing	A customer whose status is above 500.	GT	enum property in numeric comparison
+R039	billing	The large invoice total is over $10,000.	GT	unknown modifier in thing slot
+R040	billing	The recent payment amount is over $500.	GT	unknown modifier in thing slot
+R041	billing	The customer's old credit score is above 700.	GT	unknown modifier in property
+R042	billing	The pending invoice total is over $10,000.	GT	state word inside thing slot (pending)
+R043	billing	The customer's credit score is well above 700.	GT	adverb in comparator
+R044	billing	The invoice total is significantly over $10,000.	GT	adverb in comparator
+R045	billing	The invoice total was over $10,000.	GT	past tense: should be present
+R046	billing	The invoice total used to be over $10,000.	GT	past habitual
+R047	billing	The invoice total might be over $10,000.	GT	modal verb
+R048	billing	The invoice total is almost over $10,000.	GT	hedge adverb
+R049	billing	The invoice total is not over $10,000.	GT	negation in comparator (should map to LE)
+R050	billing	The invoice total is over $10,000 or the payment amount is over $500.	GT	connective: two clauses joined
+R051	billing	The customer's credit score is over 700 and the invoice total is over $5,000.	GT	connective: two clauses joined
+R052	billing	The customer's credit score is at least as high as the invoice total.	GE	cross-type comparative
+R053	billing	A customer with a credit score.	GT	no value in comparison
+R054	billing	The customer's credit score is above the invoice total.	GT	cross-type value reference
+R055	billing	The invoice total is exactly $10,000.	EQ	property equality with numeric
+R056	billing	The customer's credit score is precisely 700.	EQ	non-standard equality word
+R057	billing	The customer's credit score is 700.	EQ	bare equality
+R058	billing	The payment amount is between $100 and $500.	BETWEEN	CONTROL
+R059	billing	The payment amount is under $200.	LT	CONTROL
+R060	billing	The customer's credit score is below 500.	LT	CONTROL
+R061	billing	The invoice status is overdue.	EQ	CONTROL
+R062	billing	The customer status is active.	EQ	CONTROL
+R063	billing	The customer is suspended.	EQ	CONTROL
+R064	billing	The invoice is paid.	EQ	CONTROL
+R065	billing	The customer is not active.	NE	CONTROL
+R066	billing	The invoice is not overdue.	NE	CONTROL
+R067	billing	The customer is overdue.	EQ	cross-type state: overdue is InvoiceStatus
+R068	billing	The customer is pending.	EQ	cross-type state: pending is InvoiceStatus
+R069	billing	The customer is paid.	EQ	cross-type state: paid is InvoiceStatus
+R070	billing	The invoice is active.	EQ	cross-type state: active is CustomerStatus
+R071	billing	The invoice is suspended.	EQ	cross-type state: suspended is CustomerStatus
+R072	billing	The invoice is closed.	EQ	cross-type state: closed is CustomerStatus
+R073	billing	The payment is overdue.	EQ	payment has no status at all
+R074	billing	The payment is active.	EQ	payment has no status at all
+R075	billing	The payment is pending.	EQ	payment has no status at all
+R076	billing	The payment is paid.	EQ	payment has no status at all
+R077	billing	The customer's invoice is overdue.	EQ	possessive thing in state check
+R078	billing	The customer's invoice is active.	EQ	cross-type state via possessive
+R079	billing	The customer is not overdue.	NE	cross-type negated state
+R080	billing	The payment is not paid.	NE	payment has no status
+R081	billing	A customer whose status is overdue.	EQ	cross-type state in whose form
+R082	billing	An invoice whose status is active.	EQ	cross-type state in whose form
+R083	billing	The customer is in the overdue state.	EQ	cross-type state with status word
+R084	billing	The invoice is in the suspended category.	EQ	cross-type state with category word
+R085	billing	The customer has no status of overdue.	NE	cross-type state in has-no form
+R086	billing	The payment has no status of paid.	NE	payment has no status at all
+R087	billing	There is a customer that is overdue.	EQ	cross-type state in existential
+R088	billing	There is an invoice that is suspended.	EQ	cross-type state in existential
+R089	billing	The customer is marked as overdue.	EQ	cross-type state in marked form
+R090	billing	The invoice is marked as suspended.	EQ	cross-type state in marked form
+R091	billing	The customer is not in the pending category.	NE	cross-type negated state with category
+R092	billing	The customer's status is overdue.	EQ	cross-type: customer status enum has no overdue
+R093	billing	The invoice's status is active.	EQ	cross-type: invoice status enum has no active
+R094	billing	There is an overdue customer.	EQ	cross-type state word as modifier
+R095	billing	There is a pending customer.	EQ	cross-type state word as modifier
+R096	billing	There is a suspended invoice.	EQ	cross-type state word as modifier
+R097	billing	There is an active invoice.	EQ	cross-type state word as modifier
+R098	billing	The customer is past due.	EQ	idiomatic form of overdue on wrong type
+R099	billing	The invoice is currently active.	EQ	adverb + cross-type state
+R100	billing	The payment is currently overdue.	EQ	adverb + no-status type
+R101	billing	The customer has an overdue invoice.	HAS	CONTROL
+R102	billing	The customer has a paid invoice.	HAS	CONTROL
+R103	billing	The customer has a payment.	HAS	CONTROL
+R104	billing	There is an invoice for the customer.	HAS	CONTROL
+R105	billing	An invoice belongs to the customer.	HAS	CONTROL
+R106	billing	The customer owns an invoice.	HAS	CONTROL
+R107	billing	The customer has no invoices.	HAS_NO	CONTROL
+R108	billing	There are no payments for the customer.	HAS_NO	CONTROL
+R109	billing	The customer has at least 3 overdue invoices.	HAS_GE	CONTROL
+R110	billing	The customer has at most 2 payments.	HAS_LE	CONTROL
+R111	billing	The customer has exactly 1 invoice.	HAS_EQ	CONTROL
+R112	billing	The invoice has a customer.	HAS	reversed ownership: invoice has no customer relation
+R113	billing	The payment has a customer.	HAS	reversed ownership: payment has no customer relation
+R114	billing	The payment has an invoice.	HAS	wrong relation: payment has no invoice relation
+R115	billing	The invoice has a payment.	HAS	wrong relation: invoice has no payment relation
+R116	billing	The invoice has an overdue customer.	HAS	reversed + cross-type state
+R117	billing	The payment belongs to the invoice.	HAS	wrong ownership chain
+R118	billing	An invoice owns a payment.	HAS	non-existent relation
+R119	billing	The customer has a large invoice.	HAS	unknown modifier in thing slot
+R120	billing	The customer has an expensive invoice.	HAS	unknown modifier in thing slot
+R121	billing	The customer has a recent payment.	HAS	unknown modifier in thing slot
+R122	billing	The customer has an old invoice.	HAS	unknown modifier in thing slot
+R123	billing	The customer has at least 3 payments with status overdue.	HAS_GE	cross-type: payment has no status
+R124	billing	The invoice has at least 2 customers.	HAS_GE	reversed + counted ownership
+R125	billing	The customer of the invoice has an overdue invoice.	HAS	relational phrase in owner slot
+R126	billing	The customer with an invoice has a payment.	HAS	compound: two ownership clauses
+R127	billing	The customer has an invoice and a payment.	HAS	connective in thing slot
+R128	billing	There exists a customer's invoice.	HAS	possessive in existential
+R129	billing	A paid customer has an invoice.	HAS	state word modifying wrong type
+R130	billing	The customer has no overdue payments.	HAS_NO	cross-type: payment has no status (overdue)
+R131	billing	At least 3 invoices belong to the customer.	HAS_GE	CONTROL (belong form)
+R132	billing	The customer owns at least 2 invoices.	HAS_GE	CONTROL (owns form)
+R133	billing	The customer has only 1 invoice.	HAS_EQ	CONTROL (only form)
+R134	billing	The customer has only one payment.	HAS_EQ	CONTROL (only-one form)
+R135	billing	No invoices belong to the customer.	HAS_NO	CONTROL (belong form)
+R136	billing	The customer does not own any invoices.	HAS_NO	non-standard negation
+R137	billing	The customer has some invoices.	HAS	non-standard quantifier
+R138	billing	The customer has several payments.	HAS	non-standard quantifier
+R139	billing	The customer has many invoices.	HAS	non-standard quantifier
+R140	billing	The invoice of a customer is overdue.	HAS	reversed possessive
+R141	billing	A customer without invoices.	HAS_NO	CONTROL (without form)
+R142	billing	A customer with no payments.	HAS_NO	CONTROL (with-no form)
+R143	billing	The customer has an invoice that is not overdue.	HAS	negation in relative clause
+R144	billing	The customer has an invoice that is pending or overdue.	HAS	disjunction in state slot
+R145	billing	The customer has at least 3 invoices that are overdue.	HAS_GE	CONTROL (that-are form)
+R146	billing	The customer has no invoices that are paid.	HAS_NO	CONTROL (that-are-no form)
+R147	billing	An overdue invoice of the customer.	HAS	implicit existential
+R148	billing	The customer has had no invoices.	HAS_NO	past tense in present ownership
+R149	billing	The customer used to have invoices.	HAS	past habitual
+R150	billing	The customer might have an invoice.	HAS	modal in ownership
+R151	billing	The invoice has just become paid.	BECOMES	CONTROL
+R152	billing	The customer has just become suspended.	BECOMES	CONTROL
+R153	billing	The invoice has just changed to overdue.	BECOMES	CONTROL
+R154	billing	The customer turns active.	BECOMES	CONTROL (turns form)
+R155	billing	The invoice goes paid.	BECOMES	CONTROL (goes form)
+R156	billing	The invoice's status changes to overdue.	BECOMES	CONTROL (changes-to form)
+R157	billing	The payment has just become overdue.	BECOMES	payment has no status
+R158	billing	The payment has just become paid.	BECOMES	payment has no status
+R159	billing	The payment has just become active.	BECOMES	payment has no status + cross-type
+R160	billing	The customer has just become overdue.	BECOMES	cross-type state: overdue is InvoiceStatus
+R161	billing	The customer has just become paid.	BECOMES	cross-type state: paid is InvoiceStatus
+R162	billing	The customer has just become pending.	BECOMES	cross-type state: pending is InvoiceStatus
+R163	billing	The invoice has just become active.	BECOMES	cross-type state: active is CustomerStatus
+R164	billing	The invoice has just become suspended.	BECOMES	cross-type state: suspended is CustomerStatus
+R165	billing	The invoice has just become closed.	BECOMES	cross-type state: closed is CustomerStatus
+R166	billing	The customer's invoice has just become paid.	BECOMES	possessive thing in state change
+R167	billing	The overdue invoice has just become paid.	BECOMES	state word inside thing slot
+R168	billing	The active customer has just become suspended.	BECOMES	state word inside thing slot
+R169	billing	The customer's old invoice has just become paid.	BECOMES	unknown modifier in thing slot
+R170	billing	The invoice has just become more than $10,000.	RISES	CONTROL (rises form)
+R171	billing	The customer credit score has just become more than 700.	RISES	CONTROL
+R172	billing	The payment amount has just become more than $500.	RISES	CONTROL
+R173	billing	The customer invoice total has just become more than $500.	RISES	two-noun split between thing and property
+R174	billing	The invoice customer credit score has just become more than 700.	RISES	two-noun: invoice has no customer relation
+R175	billing	The customer status has just become more than 3.	RISES	enum property in numeric rise
+R176	billing	The customer last payment date has just become more than 30 days.	RISES	date property in numeric rise
+R177	billing	The invoice total has just become more than the payment amount.	RISES	cross-type value reference
+R178	billing	The old invoice total has just become more than $10,000.	RISES	unknown modifier in thing
+R179	billing	The paid invoice total has just become more than $5,000.	RISES	state word in thing slot of rises
+R180	billing	The account balance has just become more than $10,000.	RISES	non-model type word
+R181	billing	The invoice's due date is over 30 days ago.	AGO_GT	CONTROL
+R182	billing	The customer's last payment date is over 90 days ago.	AGO_GT	CONTROL
+R183	billing	The payment's date is over 60 days ago.	AGO_GT	CONTROL
+R184	billing	The invoice's due date is in the last 30 days.	WITHIN_LAST	CONTROL
+R185	billing	The customer's last payment date is before the invoice's due date.	BEFORE	CONTROL
+R186	billing	The invoice's due date is after the customer's last payment date.	AFTER	CONTROL
+R187	billing	The invoice's due date falls within 3 days of the customer's last payment date.	WITHIN_OF	CONTROL
+R188	billing	The invoice is due in more than 7 days.	AWAY_GT	CONTROL
+R189	billing	The invoice is due within the next 7 days.	WITHIN_NEXT	CONTROL
+R190	billing	The invoice's due date is the same day as the payment's date.	SAME_DAY	CONTROL
+R191	billing	More than 90 days have passed since the customer's last payment date.	AGO_GT	CONTROL
+R192	billing	More than 30 days have passed since the invoice's due date.	AGO_GT	CONTROL
+R193	billing	More than 90 days have passed since a payment.	AGO_GT	bare indefinite thing in date slot
+R194	billing	More than 90 days have passed since an invoice.	AGO_GT	bare indefinite thing in date slot
+R195	billing	More than 90 days have passed since a customer.	AGO_GT	non-date thing in date slot
+R196	billing	More than 90 days have passed since the customer's payment.	AGO_GT	thing (not date) in date slot
+R197	billing	More than 90 days have passed since the invoice's total.	AGO_GT	non-date property in date slot
+R198	billing	More than 90 days have passed since the customer's credit score.	AGO_GT	non-date property in date slot
+R199	billing	More than 90 days have passed since the customer's last payment date and the invoice's due date.	AGO_GT	two dates in one slot
+R200	billing	More than 90 days have passed since the invoice's date.	AGO_GT	partial property name: invoice has due date not date
+R201	billing	More than 90 days have passed since the payment.	AGO_GT	definite bare thing in date slot
+R202	billing	More than 90 days have passed since the customer's name.	AGO_GT	non-date property in date slot
+R203	billing	The invoice's total is over 30 days ago.	AGO_GT	non-date property in ago comparison
+R204	billing	The customer's credit score is over 90 days ago.	AGO_GT	non-date property in ago comparison
+R205	billing	The invoice's due date is before the customer's credit score.	BEFORE	non-date in second date slot
+R206	billing	The invoice's due date is after the payment's amount.	AFTER	non-date in second date slot
+R207	billing	The payment's date is before a customer.	BEFORE	bare thing in second date slot
+R208	billing	The invoice is due before a payment.	BEFORE	bare thing in date slot (due-before form)
+R209	billing	The invoice is due after an invoice.	AFTER	bare thing in date slot (due-after form)
+R210	billing	The invoice's due date is over 30 days after a payment.	GT_AFTER	bare thing in second date
+R211	billing	A customer has an invoice. More than 90 days have passed since a payment.	AGO_GT	multi-clause with bare thing in date
+R212	billing	The invoice's due date falls within the last 30 days.	WITHIN_LAST	CONTROL (falls form)
+R213	billing	The invoice's due date is within the past 30 days.	WITHIN_LAST	CONTROL (past form)
+R214	billing	The invoice's due date is in the next 7 days.	WITHIN_NEXT	CONTROL (in-next form)
+R215	billing	The invoice's due date is within the coming 7 days.	WITHIN_NEXT	CONTROL (coming form)
+R216	billing	The invoice's due date is over 3 days after the customer's last payment date.	GT_AFTER	CONTROL
+R217	billing	The invoice's due date is over 3 days before the payment's date.	GT_BEFORE	CONTROL
+R218	billing	The customer's last payment date is over 90 days ago and the invoice is overdue.	AGO_GT	compound clause
+R219	billing	More than 90 days has passed since the customer's status.	AGO_GT	non-date enum property in date slot
+R220	billing	The invoice is due before the customer's status.	BEFORE	non-date in due-before form
+R221	billing	The customer has had no payments in the past 90 days.	HAD_NO	CONTROL
+R222	billing	The customer has had no invoices in the past 30 days.	HAD_NO	CONTROL
+R223	billing	The customer has had a payment in the past 30 days.	HAD	CONTROL
+R224	billing	The customer has had an invoice during the last 60 days.	HAD	CONTROL
+R225	billing	The customer has had no payments within the last 90 days.	HAD_NO	CONTROL (within form)
+R226	billing	There has been no payment for the customer in the last 90 days.	HAD_NO	CONTROL (there-has-been form)
+R227	billing	The customer has had an overdue invoice for the last 30 days.	HAD	aspect: "for" means throughout not at-some-point
+R228	billing	The customer has had no payments for the last 90 days.	HAD_NO	aspect: "for" with had-no
+R229	billing	The customer has had an invoice for 60 days.	HAD	aspect: "for" without "the last"
+R230	billing	The customer has had a payment for the past 30 days.	HAD	aspect: "for the past" means throughout
+R231	billing	The customer has had an overdue invoice during the previous 30 days.	HAD	CONTROL (previous form)
+R232	billing	The customer has had a paid invoice in the past 7 days.	HAD	CONTROL (state + had)
+R233	billing	The customer has had no paid invoices in the past 30 days.	HAD_NO	CONTROL (state + had-no)
+R234	billing	The invoice has had no customers in the past 30 days.	HAD_NO	reversed ownership in temporal
+R235	billing	The payment has had no invoices for 90 days.	HAD_NO	wrong relation in temporal
+R236	billing	The customer has had a payment for the preceding 30 days.	HAD	aspect: "for the preceding"
+R237	billing	The customer has had no invoices for 90 days.	HAD_NO	ambiguous: for-duration vs for-the-last
+R238	billing	There has been no invoice from the customer in the last 60 days.	HAD_NO	CONTROL (there-been-from form)
+R239	billing	The customer has had no payments during the last 90 days.	HAD_NO	CONTROL (during form)
+R240	billing	The customer has had no payments within the past 90 days.	HAD_NO	CONTROL (within-past form)
+R241	billing	The customer has had an overdue invoice for the previous 90 days.	HAD	aspect: "for the previous" means throughout
+R242	billing	The customer has had no payments for the customer in the last 30 days.	HAD_NO	repeated owner
+R243	billing	An overdue invoice exists.	EXISTS	CONTROL
+R244	billing	No suspended customer exists.	NOT_EXISTS	CONTROL
+R245	billing	There exists a customer.	EXISTS	CONTROL
+R246	billing	A paid invoice exists.	EXISTS	CONTROL
+R247	billing	No overdue invoice exists.	NOT_EXISTS	CONTROL
+R248	billing	None of the customers are suspended.	NOT_EXISTS	CONTROL (none-of form)
+R249	billing	No customer is active.	NOT_EXISTS	CONTROL (no-is form)
+R250	billing	An overdue customer exists.	EXISTS	cross-type state: customer can't be overdue
+R251	billing	A pending customer exists.	EXISTS	cross-type state modifier
+R252	billing	No paid customer exists.	NOT_EXISTS	cross-type state modifier
+R253	billing	A suspended invoice exists.	EXISTS	cross-type state: invoice can't be suspended
+R254	billing	An active payment exists.	EXISTS	payment has no status
+R255	billing	A large invoice exists.	EXISTS	unknown modifier
+R256	billing	An expensive payment exists.	EXISTS	unknown modifier
+R257	billing	A recently paid invoice exists.	EXISTS	adverb + state
+R258	billing	No closed invoice exists.	NOT_EXISTS	cross-type state: closed is CustomerStatus
+R259	billing	None of the invoices are suspended.	NOT_EXISTS	cross-type state in none-of
+R260	billing	None of the payments are overdue.	NOT_EXISTS	payment has no status in none-of
+R261	billing	No overdue payment exists.	NOT_EXISTS	payment has no status
+R262	billing	A customer has an invoice. The invoice is overdue.	EQ	multi-clause: separate context and condition
+R263	billing	A customer has an invoice. The customer is overdue.	EQ	multi-clause: cross-type state
+R264	billing	The customer has an invoice. The payment is over $500.	GT	multi-clause: unrelated things
+R265	billing	A customer has an invoice. More than 30 days have passed since the invoice's due date.	AGO_GT	multi-clause: compound context
+R266	billing	The customer has an invoice and the invoice is overdue.	HAS	connective joining two clauses
+R267	billing	The customer is active and has an invoice.	HAS	compound: state + ownership
+R268	billing	An invoice is overdue and belongs to the customer.	HAS	compound: state + ownership reversed
+R269	billing	The customer's invoice's due date is over 30 days ago.	AGO_GT	double possessive
+R270	billing	His invoice is overdue.	EQ	pronoun antecedent: no context for "his"
+R271	billing	Her payment amount is over $500.	GT	pronoun antecedent: no context for "her"
+R272	billing	Their credit score is above 700.	GT	pronoun antecedent: no context for "their"
+R273	billing	The customer has an invoice. Its total is over $10,000.	GT	pronoun reference across clause
+R274	billing	A customer has a payment. A customer has an invoice. The invoice is overdue.	EQ	two contexts merging
+R275	billing	A customer. The customer has an invoice.	HAS	bare thing as context
+R276	billing	The customer's total is over $10,000.	GT	ambiguous: customer has no total
+R277	billing	A customer named "Acme".	EQ	CONTROL (named form)
+R278	billing	The customer is named "Acme".	EQ	CONTROL (is-named form)
+R279	billing	The customer is called "Acme".	EQ	CONTROL (is-called form)
+R280	billing	The invoice belongs to the customer.	EQ	CONTROL (belongs-to EQ form)
+R281	billing	The payment belongs to the customer.	EQ	CONTROL (payment belongs)
+R282	billing	An invoice does not have a status of overdue.	NE	CONTROL
+R283	billing	The customer does not have a status of suspended.	NE	CONTROL
+R284	billing	The customer has no overdue status.	NE	dropped property word: "overdue" selects property alone
+R285	billing	The invoice has no active state.	NE	cross-type state with property word
+R286	billing	The customer does not have an overdue status.	NE	cross-type state: customer has no overdue
+R287	billing	The customer's credit score goes below 500.	DROPS	CONTROL
+R288	billing	The invoice total goes below $100.	DROPS	CONTROL
+R289	billing	The payment amount drops under $50.	DROPS	CONTROL
+R290	billing	The customer's credit score drops to less than 500.	DROPS	CONTROL (to-less form)
+R291	billing	The customer's credit score rises above 800.	RISES	CONTROL (rises form)
+R292	billing	The invoice total climbs to above $10,000.	RISES	CONTROL (climbs form)
+R293	billing	The payment amount goes above $1,000.	RISES	CONTROL
+R294	billing	The customer's status drops below 500.	DROPS	enum property in numeric drop
+R295	billing	The invoice's due date goes below 30.	DROPS	date property in numeric drop
+R296	billing	The customer's credit score drops below the invoice total.	DROPS	cross-type value
+R297	billing	The invoice total rises above the payment amount.	RISES	cross-type value
+R298	billing	A login attempt fails.	EVENT	CONTROL
+R299	billing	A user logs out.	EVENT	CONTROL
+R300	billing	Someone requests a password reset.	EVENT	CONTROL
+R301	billing	A transfer request is approved.	EVENT	CONTROL
+R302	billing	A payment fails.	EVENT	non-event thing as event
+R303	billing	An invoice is logged.	EVENT	non-event thing as event
+R304	billing	A customer is registered.	EVENT	non-event thing as event
+R305	billing	The invoice is not marked as overdue.	NE	CONTROL (not-marked form)
+R306	billing	The customer is flagged as suspended.	EQ	CONTROL (flagged form)
+R307	billing	The payment is marked as overdue.	EQ	no-status type in marked form
+R308	billing	The customer is recorded as overdue.	EQ	cross-type state in recorded form
+R309	billing	The customer has an invoice whose status is paid.	HAS	compound: ownership + state in relative
+R310	billing	The customer has a payment whose amount is over $500.	HAS	compound: ownership + comparison in relative
+R311	billing	The active customer has at least 3 overdue invoices.	HAS_GE	compound: state + counted ownership
+R312	billing	The suspended customer has no invoices.	HAS_NO	state in owner + negated ownership
+R313	billing	An invoice that is overdue and belongs to a suspended customer.	HAS	compound: two predicates
+R314	billing	The customer is active and not suspended.	EQ	redundant compound state
+R315	billing	A customer has no invoices and no payments.	HAS_NO	compound negated ownership
+R316	billing	The invoice total is over $10,000 but the customer is active.	GT	adversative connective

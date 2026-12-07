@@ -8,6 +8,7 @@ import io.casehub.rule.language.api.TypeId;
 import io.casehub.rule.language.api.tree.Clause;
 import io.casehub.rule.language.api.variation.AdmissionCheckResult;
 import io.casehub.rule.language.api.variation.PatternElement;
+import io.casehub.rule.language.api.variation.SlotType;
 import io.casehub.rule.language.api.variation.Variation;
 
 import java.util.ArrayList;
@@ -49,12 +50,14 @@ public final class ExtendedMutationProbe {
         Set<String> literalWords = collectLiteralWords(variation);
         List<String> typeWordsInOrigin = findTypeWordsInOrigin(variation.origin(), model, literalWords);
 
-        // Mutation 1: "the X" → "a X" for each type word
-        for (String typeWord : typeWordsInOrigin) {
-            String mutated = mutateArticle(variation.origin(), typeWord);
-            if (mutated != null) {
-                var refused = checkMutant(mutated, rootTd, originRelations, checker, "the→a on " + typeWord);
-                if (refused.isPresent()) return refused;
+        // Mutation 1: "the X" → "a X" — only when variation has DATE slots (targets W4)
+        if (hasDateSlots(variation)) {
+            for (String typeWord : typeWordsInOrigin) {
+                String mutated = mutateArticle(variation.origin(), typeWord);
+                if (mutated != null) {
+                    var refused = checkMutant(mutated, rootTd, originRelations, checker, "the→a on " + typeWord);
+                    if (refused.isPresent()) return refused;
+                }
             }
         }
 
@@ -91,6 +94,14 @@ public final class ExtendedMutationProbe {
         }
         return Optional.empty();
     }
+
+    private static boolean hasDateSlots(Variation variation) {
+        for (var slot : variation.slots()) {
+            if (slot.type() == SlotType.DATE) {return true;}
+        }
+        return false;
+    }
+
 
     private static String mutateArticle(String origin, String typeWord) {
         String[] tokens = origin.split("\\s+");

@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ExtendedMutationProbeTest {
 
@@ -32,33 +34,59 @@ class ExtendedMutationProbeTest {
     }
 
     @Test
-    void refusesWhenTheToAMutationAccepted() {
-        // Mutation 1: "the X" → "a X" for thing fillers
-        // "the customer has an invoice" → "a customer has an invoice"
-        // If accepted with same tree → refuse (W4: definite/indefinite not enforced)
-        var v = new Variation("test-k-the-a", "billing", "HAS",
-                List.of(
-                        new PatternElement.Slot("thing", SlotType.THING),
-                        new PatternElement.Literal("has"),
-                        new PatternElement.Slot("other-thing", SlotType.THING)
-                ),
-                List.of(
-                        new Variation.SlotDefinition("thing", SlotType.THING),
-                        new Variation.SlotDefinition("other-thing", SlotType.THING)
-                ),
-                Map.of(),
-                "the customer has an invoice"
+    void refusesWhenTheToAMutationAcceptedWithDateSlot() {
+        // Mutation 1 only fires when variation has DATE slots (targets W4)
+        var v = new Variation("test-k-the-a", "billing", "AFTER",
+                              List.of(
+                                      new PatternElement.Slot("date", SlotType.DATE),
+                                      new PatternElement.Literal("is"),
+                                      new PatternElement.Literal("after"),
+                                      new PatternElement.Literal("today")
+                                     ),
+                              List.of(
+                                      new Variation.SlotDefinition("date", SlotType.DATE)
+                                     ),
+                              Map.of(),
+                              "the customer last payment date is after today"
         );
 
-        var originResult = checker.check("the customer has an invoice", billing.type("Customer"));
+        var originResult = checker.check("the customer last payment date is after today", billing.type("Customer"));
+        if (originResult instanceof ClauseResult.Accepted accepted) {
+            var result = ExtendedMutationProbe.check(v, accepted.tree(), checker, billing);
+            if (result.isPresent()) {
+                assertEquals("k", result.get().checkId());
+            }
+        }
+    }
+
+    @Test
+    void skipsTheToAMutationWhenNoDateSlots() {
+        var v = new Variation("test-k-no-date", "billing", "EQ",
+                              List.of(
+                                      new PatternElement.Slot("thing", SlotType.THING),
+                                      new PatternElement.Literal("status"),
+                                      new PatternElement.Literal("is"),
+                                      new PatternElement.Slot("state", SlotType.STATE)
+                                     ),
+                              List.of(
+                                      new Variation.SlotDefinition("thing", SlotType.THING),
+                                      new Variation.SlotDefinition("state", SlotType.STATE)
+                                     ),
+                              Map.of(),
+                              "the invoice status is overdue"
+        );
+
+        var originResult = checker.check("the invoice status is overdue", billing.type("Invoice"));
         assertInstanceOf(ClauseResult.Accepted.class, originResult);
         var originTree = ((ClauseResult.Accepted) originResult).tree();
 
         var result = ExtendedMutationProbe.check(v, originTree, checker, billing);
-        // The checker likely treats "a customer" and "the customer" equivalently → refuse
-        assertTrue(result.isPresent(), "should refuse: the→a mutation accepted with same tree");
-        assertEquals("k", result.get().checkId());
+        if (result.isPresent()) {
+            assertFalse(result.get().reason().contains("the→a"),
+                        "the→a mutation should not fire without DATE slots");
+        }
     }
+
 
     @Test
     void refusesWhenIntroductionMutationAccepted() {

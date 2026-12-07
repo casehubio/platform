@@ -39,6 +39,25 @@ public class MvelExpressionEngine implements ExpressionEngine {
         )).compile();
     }
 
+    @SuppressWarnings("unchecked")
+    static <R> Evaluator<Map<String, Object>, Void, R> compileMapEvaluator(
+            String expression, Map<String, Object> evalContext, Class<R> resultType,
+            Map<String, Class<?>> declaredTypes) {
+        Map<String, Type<?>> types = MVEL.getTypeMap(evalContext);
+        for (var entry : declaredTypes.entrySet()) {
+            types.put(entry.getKey(), Type.type(entry.getValue()));
+        }
+        var content = MVEL.<Object>map(Declaration.from(types)).<R>out(resultType);
+        var builder = expression.indexOf(';') > 0
+                      ? content.block(expression) : content.expression(expression);
+        return builder.imports(Set.of(
+                "java.math.BigDecimal", "java.math.BigInteger",
+                "java.time.LocalDate", "java.time.Instant",
+                "java.time.Duration", "java.time.temporal.ChronoUnit"
+                                     )).compile();
+    }
+
+
     @Override
     public String type() {return "mvel";}
 
@@ -70,6 +89,29 @@ public class MvelExpressionEngine implements ExpressionEngine {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
+    public <C, R> CompiledExpression<C, R> compile(
+            String expression, Class<C> contextType, Class<R> resultType,
+            Map<String, Object> variables, Map<String, Class<?>> variableTypes) {
+        Objects.requireNonNull(expression, "expression");
+        Objects.requireNonNull(contextType, "contextType");
+        Objects.requireNonNull(resultType, "resultType");
+
+        Map<String, Object>   boundVars     = variables.isEmpty() ? Map.of() : Map.copyOf(variables);
+        Map<String, Class<?>> declaredTypes = variableTypes.isEmpty() ? Map.of() : Map.copyOf(variableTypes);
+        var                   key           = new CacheKey(expression, contextType, resultType, boundVars);
+
+        return (CompiledExpression<C, R>) cache.computeIfAbsent(key, k -> {
+            if (Map.class.isAssignableFrom(contextType)) {
+                return new LazyMapMvelExpression<>(expression, resultType, boundVars, declaredTypes);
+            } else {
+                return new PojoAdapterMvelExpression<>(expression, contextType, resultType, boundVars, declaredTypes);
+            }
+        });
+    }
+
+
+    @Override
     public void validate(String expression) {
         Objects.requireNonNull(expression, "expression");
         if (expression.isBlank()) {
@@ -81,12 +123,19 @@ public class MvelExpressionEngine implements ExpressionEngine {
         private final    String                                  expression;
         private final    Class<R>                                resultType;
         private final    Map<String, Object>                     boundVars;
+        private final    Map<String, Class<?>>                   declaredTypes;
         private volatile Evaluator<Map<String, Object>, Void, R> delegate;
 
         LazyMapMvelExpression(String expression, Class<R> resultType, Map<String, Object> boundVars) {
-            this.expression = expression;
-            this.resultType = resultType;
-            this.boundVars  = boundVars;
+            this(expression, resultType, boundVars, Map.of());
+        }
+
+        LazyMapMvelExpression(String expression, Class<R> resultType,
+                              Map<String, Object> boundVars, Map<String, Class<?>> declaredTypes) {
+            this.expression    = expression;
+            this.resultType    = resultType;
+            this.boundVars     = boundVars;
+            this.declaredTypes = declaredTypes;
         }
 
         @Override
@@ -106,7 +155,9 @@ public class MvelExpressionEngine implements ExpressionEngine {
                 synchronized (this) {
                     if (delegate == null) {
                         try {
-                            delegate = compileMapEvaluator(expression, evalContext, resultType);
+                            delegate = declaredTypes.isEmpty()
+                                       ? compileMapEvaluator(expression, evalContext, resultType)
+                                       : compileMapEvaluator(expression, evalContext, resultType, declaredTypes);
                         } catch (Exception e) {
                             throw new ExpressionCompilationException(
                                     "Failed to compile MVEL expression: " + expression, e);
@@ -131,15 +182,23 @@ public class MvelExpressionEngine implements ExpressionEngine {
         private final    Class<C>                                contextType;
         private final    Class<R>                                resultType;
         private final    Map<String, Object>                     boundVars;
+        private final    Map<String, Class<?>>                   declaredTypes;
         private final    java.beans.PropertyDescriptor[]         propertyDescriptors;
         private volatile Evaluator<Map<String, Object>, Void, R> delegate;
 
         PojoAdapterMvelExpression(String expression, Class<C> contextType,
                                   Class<R> resultType, Map<String, Object> boundVars) {
-            this.expression  = expression;
-            this.contextType = contextType;
-            this.resultType  = resultType;
-            this.boundVars   = boundVars;
+            this(expression, contextType, resultType, boundVars, Map.of());
+        }
+
+        PojoAdapterMvelExpression(String expression, Class<C> contextType,
+                                  Class<R> resultType, Map<String, Object> boundVars,
+                                  Map<String, Class<?>> declaredTypes) {
+            this.expression    = expression;
+            this.contextType   = contextType;
+            this.resultType    = resultType;
+            this.boundVars     = boundVars;
+            this.declaredTypes = declaredTypes;
             try {
                 this.propertyDescriptors = java.beans.Introspector
                                                    .getBeanInfo(contextType, Object.class).getPropertyDescriptors();
@@ -160,7 +219,9 @@ public class MvelExpressionEngine implements ExpressionEngine {
                 synchronized (this) {
                     if (delegate == null) {
                         try {
-                            delegate = compileMapEvaluator(expression, map, resultType);
+                            delegate = declaredTypes.isEmpty()
+                                       ? compileMapEvaluator(expression, map, resultType)
+                                       : compileMapEvaluator(expression, map, resultType, declaredTypes);
                         } catch (Exception e) {
                             throw new ExpressionCompilationException(
                                     "Failed to compile MVEL expression: " + expression, e);

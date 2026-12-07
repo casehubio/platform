@@ -29,6 +29,13 @@ public interface ExpressionEngine {
             String expression, Class<C> contextType, Class<R> resultType,
             Map<String, Object> variables);
 
+    default <C, R> CompiledExpression<C, R> compile(
+            String expression, Class<C> contextType, Class<R> resultType,
+            Map<String, Object> variables, Map<String, Class<?>> variableTypes) {
+        return compile(expression, contextType, resultType, variables);
+    }
+
+
     void validate(String expression);
 
     default boolean supportsStringCreation() { return true; }

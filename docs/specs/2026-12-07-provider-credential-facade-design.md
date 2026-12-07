@@ -2,7 +2,7 @@
 
 **Issue:** #966
 **Date:** 2026-12-07
-**Status:** Design
+**Status:** Implemented
 
 ## Problem
 

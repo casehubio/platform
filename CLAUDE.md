@@ -460,8 +460,11 @@ io.casehub.platform.api
                    DigestBufferKey (record: userId, tenancyId, channelId),
                    DigestSummary (record: userId, tenancyId, channelId, notifications, periodStart, periodEnd)
   .credentials   — CredentialResolver (SPI: resolve(credentialRef) → Map<String, String>),
-  .display       — DisplayTermResolver (SPI: resolveLabel(value, vocabUri) → label, mapTerm(value, sourceVocabUri, targetVocabUri) → Optional<String>, mapTerm(value, sourceVocabUri, targetVocabUri, mappingContext) → Optional<String>),
+                   LlmCredentialStore (SPI: store/resolve/delete/listRefs — tenant-scoped credential map storage),
+                   ProviderCredentialFacade (SPI: resolve/resolveAll/isConfigured/source — cascading system credential resolution via LlmCredentialStore → CredentialResolver, tenancy from CurrentPrincipal),
+                   CredentialSource (enum: CREDENTIAL_STORE/CONFIG/NONE),
                    CredentialPropertyKeys (reserved keys: USER, PASSWORD, BEARER_TOKEN, API_KEY, EXPIRES_AT, SIGNING_SECRET)
+  .display       — DisplayTermResolver (SPI: resolveLabel(value, vocabUri) → label, mapTerm(value, sourceVocabUri, targetVocabUri) → Optional<String>, mapTerm(value, sourceVocabUri, targetVocabUri, mappingContext) → Optional<String>)
   .signing.document — DocumentSigningService (SPI: signPdf(byte[], SigningIdentity) → Optional<SignedDocument>, signDetached(byte[], SigningIdentity) → Optional<DetachedSignature>),
                    DocumentVerificationService (SPI: verifyPdf(byte[]) → DocumentVerificationResult, verifyDetached(byte[], byte[]) → DocumentVerificationResult),
                    SigningIdentity (record: actorId, tenancyId),

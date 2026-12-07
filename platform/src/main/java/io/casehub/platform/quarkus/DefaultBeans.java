@@ -224,6 +224,13 @@ public class DefaultBeans {
         return new io.casehub.platform.api.process.DefaultProcessExecutor(patterns);
     }
 
+    // --- Credentials ---
+
+    @Produces @DefaultBean @ApplicationScoped
+    public io.casehub.platform.credentials.NoOpLlmCredentialStore noOpLlmCredentialStore() {
+        return new io.casehub.platform.credentials.NoOpLlmCredentialStore();
+    }
+
     private static io.casehub.platform.api.process.CommandPattern parseCommandPattern(String spec) {
         var     segments = List.of(spec.split("\\s+"));
         boolean hasGlob  = segments.stream().anyMatch(s -> s.contains("*"));

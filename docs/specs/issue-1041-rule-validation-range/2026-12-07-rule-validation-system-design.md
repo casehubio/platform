@@ -40,6 +40,8 @@ Both variants carry a `ValueKind` tag that prevents cross-domain intersection at
 | Clause | Constraint |
 |--------|-----------|
 | `Compare(Prop(t,m), GT, Literal(100))` | `key(t,m) → Range([100, ∞) open-lower)` |
+| `Compare(Prop(t,m), EQ, Literal(100))` | `key(t,m) → Range([100, 100] both closed)` — point interval |
+| `Compare(Prop(t,m), NE, Literal(100))` | `key(t,m) → Range((-∞, 100) ∪ (100, ∞))` — two intervals |
 | `Compare(Prop(t,m), LE, Literal(50))` | `key(t,m) → Range((-∞, 50] closed-upper)` |
 | `Compare(Literal(10), LT, Prop(t,m))` | `key(t,m) → Range((10, ∞) open-lower)` — converse applied |
 | `Between(Prop(t,m), Literal(10), Literal(90))` | `key(t,m) → Range([10, 90] both closed)` |

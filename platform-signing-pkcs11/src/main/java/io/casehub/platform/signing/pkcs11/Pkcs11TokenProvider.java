@@ -90,6 +90,16 @@ public class Pkcs11TokenProvider implements SignatureTokenProvider {
         var keys = token.getKeys();
         if (keys.isEmpty()) return null;
 
+        if (tenancyId != null) {
+            String tenantAlias = tenancyId + "-seal";
+            for (var key : keys) {
+                if (key.getCertificate().getSubject().getPrincipal().getName()
+                        .contains("CN=" + tenantAlias)) {
+                    return key;
+                }
+            }
+        }
+
         if (keyAlias != null) {
             for (var key : keys) {
                 String cn = key.getCertificate().getSubject()

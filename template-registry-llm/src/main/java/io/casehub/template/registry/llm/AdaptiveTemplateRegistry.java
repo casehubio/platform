@@ -1,9 +1,6 @@
 package io.casehub.template.registry.llm;
 
-import dev.langchain4j.data.embedding.Embedding;
-import dev.langchain4j.data.segment.TextSegment;
-import dev.langchain4j.model.embedding.EmbeddingModel;
-import dev.langchain4j.store.embedding.CosineSimilarity;
+import io.casehub.neocortex.inference.DenseEmbedder;
 import io.casehub.template.registry.AdaptiveFallbackMatcher;
 import io.casehub.template.registry.AnnotatedToken;
 import io.casehub.template.registry.CandidateOutcome;
@@ -54,7 +51,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
     private final AdaptiveFallbackMatcher                                    fallbackMatcher;
     private final double                                                     confidenceThreshold;
     private final ClassificationCache                                        classificationCache;
-    private final EmbeddingModel                                             embeddingModel;
+    private final DenseEmbedder                                             denseEmbedder;
     private final double                                                     embeddingSimilarityThreshold;
     private final ConcurrentMap<String, NlpTemplateCompiler.CompiledNlpTemplate> nlpCompiled = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, NlpTokenizer>                        namespaceTokenizers = new ConcurrentHashMap<>();
@@ -85,11 +82,11 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                                     AdaptiveFallbackMatcher fallbackMatcher,
                                     double confidenceThreshold,
                                     ClassificationCache classificationCache,
-                                    EmbeddingModel embeddingModel,
+                                    DenseEmbedder denseEmbedder,
                                     double embeddingSimilarityThreshold) {
         this(tokenizerFactory, familyRegistry, strategies, scoreThreshold,
              fallbackMatcher, confidenceThreshold, classificationCache,
-             embeddingModel, embeddingSimilarityThreshold, null);
+             denseEmbedder, embeddingSimilarityThreshold, null);
     }
 
     public AdaptiveTemplateRegistry(NlpTokenizerFactory tokenizerFactory,
@@ -99,12 +96,12 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                                     AdaptiveFallbackMatcher fallbackMatcher,
                                     double confidenceThreshold,
                                     ClassificationCache classificationCache,
-                                    EmbeddingModel embeddingModel,
+                                    DenseEmbedder denseEmbedder,
                                     double embeddingSimilarityThreshold,
                                     io.casehub.template.registry.MessageFormatResolver resolver) {
         this(tokenizerFactory, familyRegistry, strategies, scoreThreshold,
              fallbackMatcher, confidenceThreshold, classificationCache,
-             embeddingModel, embeddingSimilarityThreshold, resolver, VariationStore.noOp(), null);
+             denseEmbedder, embeddingSimilarityThreshold, resolver, VariationStore.noOp(), null);
     }
 
     public AdaptiveTemplateRegistry(NlpTokenizerFactory tokenizerFactory,
@@ -114,7 +111,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                                     AdaptiveFallbackMatcher fallbackMatcher,
                                     double confidenceThreshold,
                                     ClassificationCache classificationCache,
-                                    EmbeddingModel embeddingModel,
+                                    DenseEmbedder denseEmbedder,
                                     double embeddingSimilarityThreshold,
                                     io.casehub.template.registry.MessageFormatResolver resolver,
                                     VariationStore variationStore,
@@ -126,7 +123,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
         this.fallbackMatcher              = fallbackMatcher;
         this.confidenceThreshold          = confidenceThreshold;
         this.classificationCache          = classificationCache;
-        this.embeddingModel               = embeddingModel;
+        this.denseEmbedder               = denseEmbedder;
         this.embeddingSimilarityThreshold = embeddingSimilarityThreshold;
         this.variationStore               = variationStore != null ? variationStore : VariationStore.noOp();
         this.executor                     = executor;
@@ -234,7 +231,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                                   : LemmatisedKeywordFilter.affinity(keywords, normalised);
 
                 if (affinity < affinityThreshold && !keywords.isEmpty()) {
-                    if (embeddingModel != null) {
+                    if (denseEmbedder != null) {
                         try {
                             if (inputEmbedding == null) {
                                 inputEmbedding = computeInputEmbedding(inputTokens);
@@ -242,7 +239,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                             String  embKey      = namespaceName + ":" + def.name() + ":" + i;
                             float[] templateEmb = templateEmbeddings.get(embKey);
                             if (templateEmb != null && inputEmbedding != null) {
-                                double similarity = CosineSimilarity.between(Embedding.from(templateEmb), Embedding.from(inputEmbedding));
+                                double similarity = cosineSimilarity(templateEmb, inputEmbedding);
                                 if (similarity >= embeddingSimilarityThreshold) {
                                     StructuralMatcher matcher = compiled.matchers().get(i);
                                     var               result  = matcher.match(inputTokens, def.variables());
@@ -388,7 +385,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
         List<CandidateTrace> candidates = new java.util.ArrayList<>(
                 super.matchInNamespaceWithTrace(namespaceName, ns, input, snap));
 
-        if (embeddingModel == null) {return candidates;}
+        if (denseEmbedder == null) {return candidates;}
 
         NlpTokenizer                       tokenizer         = tokenizerFor(namespaceName);
         List<AnnotatedToken>               inputTokens       = tokenizer.tokenize(input);
@@ -417,8 +414,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                         String  embKey      = namespaceName + ":" + def.name() + ":" + i;
                         float[] templateEmb = templateEmbeddings.get(embKey);
                         if (templateEmb != null && inputEmbedding != null) {
-                            double similarity = CosineSimilarity.between(
-                                    Embedding.from(templateEmb), Embedding.from(inputEmbedding));
+                            double similarity = cosineSimilarity(templateEmb, inputEmbedding);
                             if (similarity >= embeddingSimilarityThreshold) {
                                 StructuralMatcher  matcher     = compiled.matchers().get(i);
                                 var                traceResult = matcher.matchWithTrace(inputTokens, def.variables());
@@ -450,7 +446,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
     }
 
     private void computeTemplateEmbeddings(TemplateNamespace namespace) {
-        if (embeddingModel == null) {return;}
+        if (denseEmbedder == null) {return;}
         for (var templateEntry : namespace.templates().entrySet()) {
             TemplateDefinition                      def      = templateEntry.getValue();
             String                                  key      = namespace.name() + ":" + def.name();
@@ -462,7 +458,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                 if (keywords.isEmpty()) {continue;}
                 try {
                     String  phrase = String.join(" ", keywords);
-                    float[] vec    = embeddingModel.embed(phrase).content().vector();
+                    float[] vec    = denseEmbedder.embed(phrase);
                     templateEmbeddings.put(key + ":" + i, vec);
                 } catch (Exception e) {
                     LOG.log(Level.WARNING, "Failed to embed template " + key + " pattern " + i, e);
@@ -481,8 +477,20 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
         }
         if (inputLemmas.isEmpty()) {return null;}
         String phrase = String.join(" ", inputLemmas);
-        return embeddingModel.embed(phrase).content().vector();
+        return denseEmbedder.embed(phrase);
     }
+
+    private static double cosineSimilarity(float[] a, float[] b) {
+        double dot = 0.0, normA = 0.0, normB = 0.0;
+        for (int i = 0; i < a.length; i++) {
+            dot += a[i] * b[i];
+            normA += a[i] * a[i];
+            normB += b[i] * b[i];
+        }
+        double denom = Math.sqrt(normA) * Math.sqrt(normB);
+        return denom == 0.0 ? 0.0 : dot / denom;
+    }
+
 
     ConcurrentMap<String, ConcurrentMap<String, Set<String>>> synonyms() {
         return synonyms;
@@ -491,7 +499,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
 
     private void learnSynonyms(String namespaceName, Set<String> templateKeywords,
                                List<AnnotatedToken> inputTokens) {
-        if (embeddingModel == null) {return;}
+        if (denseEmbedder == null) {return;}
 
         Set<String> inputLemmas = new LinkedHashSet<>();
         for (AnnotatedToken t : inputTokens) {
@@ -507,21 +515,18 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
 
         List<String> inputLemmaList = new java.util.ArrayList<>(inputLemmas);
         try {
-            var missingEmbeddings = embeddingModel.embedAll(
-                    missing.stream().map(TextSegment::from).toList()).content();
-            var inputEmbeddings = embeddingModel.embedAll(
-                    inputLemmaList.stream().map(TextSegment::from).toList()).content();
+            List<float[]> missingEmbeddings = denseEmbedder.embedBatch(missing);
+            List<float[]> inputEmbeddings = denseEmbedder.embedBatch(inputLemmaList);
 
             var namespaceSynonyms = synonyms.computeIfAbsent(namespaceName,
                                                              k -> new ConcurrentHashMap<>());
 
             for (int m = 0; m < missing.size(); m++) {
-                float[] mVec      = missingEmbeddings.get(m).vector();
+                float[] mVec      = missingEmbeddings.get(m);
                 double  bestSim   = 0.0;
                 String  bestLemma = null;
                 for (int j = 0; j < inputLemmaList.size(); j++) {
-                    double sim = CosineSimilarity.between(
-                            Embedding.from(mVec), inputEmbeddings.get(j));
+                    double sim = cosineSimilarity(mVec, inputEmbeddings.get(j));
                     if (sim > bestSim) {
                         bestSim   = sim;
                         bestLemma = inputLemmaList.get(j);

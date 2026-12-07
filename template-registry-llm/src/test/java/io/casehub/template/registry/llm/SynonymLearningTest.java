@@ -1,16 +1,13 @@
 package io.casehub.template.registry.llm;
 
-import dev.langchain4j.data.embedding.Embedding;
-import dev.langchain4j.data.segment.TextSegment;
-import dev.langchain4j.model.embedding.EmbeddingModel;
-import dev.langchain4j.model.output.Response;
+import io.casehub.neocortex.inference.DenseEmbedder;
 import io.casehub.template.registry.ClassificationResult;
-import io.casehub.template.registry.TemplateDefinition;
-import io.casehub.template.registry.TemplateMatch;
-import io.casehub.template.registry.TemplateNamespace;
 import io.casehub.template.registry.LanguageFamilyRegistry;
 import io.casehub.template.registry.MatchingStrategy;
 import io.casehub.template.registry.NlpTokenizerFactory;
+import io.casehub.template.registry.TemplateDefinition;
+import io.casehub.template.registry.TemplateMatch;
+import io.casehub.template.registry.TemplateNamespace;
 import io.casehub.template.registry.nlp.svo.OpenNlpTokenizerFactory;
 import io.casehub.template.registry.nlp.svo.SvoMatchingStrategy;
 import org.junit.jupiter.api.Test;
@@ -43,7 +40,7 @@ class SynonymLearningTest {
         // Template "${action} the ${target} at ${location} promptly" — keyword "promptly"
         // Input "Handle the report at headquarters" — missing "promptly"
         // After embedding rescue + structural match, "promptly" should learn a synonym
-        var embeddingModel = synonymAwareEmbeddingModel();
+        var embeddingModel = synonymAwareDenseEmbedder();
         var registry = createRegistry(embeddingModel);
         registerTrailingKeywordTemplate(registry);
 
@@ -59,7 +56,7 @@ class SynonymLearningTest {
 
     @Test
     void synonymClearedOnNamespaceReplace() {
-        var embeddingModel = synonymAwareEmbeddingModel();
+        var embeddingModel = synonymAwareDenseEmbedder();
         var registry = createRegistry(embeddingModel);
         registerTrailingKeywordTemplate(registry);
 
@@ -78,7 +75,7 @@ class SynonymLearningTest {
 
     @Test
     void concurrentSynonymLearning_noCorruption() throws Exception {
-        var embeddingModel = synonymAwareEmbeddingModel();
+        var embeddingModel = synonymAwareDenseEmbedder();
         var registry = createRegistry(embeddingModel);
         registerTrailingKeywordTemplate(registry);
 
@@ -100,7 +97,7 @@ class SynonymLearningTest {
     @Test
     void secondMatchUsesSynonymAffinity() {
         var callCount = new AtomicInteger(0);
-        var embeddingModel = countingEmbeddingModel(callCount);
+        var embeddingModel = countingDenseEmbedder(callCount);
         var registry = createRegistry(embeddingModel);
         registerTrailingKeywordTemplate(registry);
 
@@ -121,7 +118,7 @@ class SynonymLearningTest {
         assertThat(embeddingCallsDuringSecond).isEqualTo(0);
     }
 
-    private AdaptiveTemplateRegistry createRegistry(EmbeddingModel embeddingModel) {
+    private AdaptiveTemplateRegistry createRegistry(DenseEmbedder embeddingModel) {
         return new AdaptiveTemplateRegistry(tokenizerFactory, familyRegistry, strategies, 0.5,
                 (input, candidates, language) -> new ClassificationResult.Unmatched(),
                 0.8, new ClassificationCache(Duration.ofMinutes(5), Duration.ofMinutes(1), 100),
@@ -135,37 +132,33 @@ class SynonymLearningTest {
         registry.register(new TemplateNamespace("test-ns", templates, "en"));
     }
 
-    private static EmbeddingModel synonymAwareEmbeddingModel() {
-        return new EmbeddingModel() {
+    private static DenseEmbedder synonymAwareDenseEmbedder() {
+        return new DenseEmbedder() {
             @Override
-            public Response<java.util.List<Embedding>> embedAll(java.util.List<TextSegment> segments) {
-                return Response.from(segments.stream()
-                        .map(s -> {
-                            // Return similar vectors for all words — simulating semantic similarity
-                            float[] vec = new float[]{0.9f, 0.1f};
-                            return Embedding.from(vec);
-                        })
-                        .toList());
+            public float[] embed(String text) {
+                return new float[]{0.9f, 0.1f};
             }
+
+            @Override
+            public int dimension() {return 2;}
         };
     }
 
-    private static EmbeddingModel countingEmbeddingModel(AtomicInteger counter) {
-        float bx = 0.75f;
-        float by = (float) Math.sqrt(1.0 - bx * bx);
+    private static DenseEmbedder countingDenseEmbedder(AtomicInteger counter) {
+        float   bx          = 0.75f;
+        float   by          = (float) Math.sqrt(1.0 - bx * bx);
         float[] templateVec = new float[]{1.0f, 0.0f};
-        float[] inputVec = new float[]{bx, by};
-        return new EmbeddingModel() {
+        float[] inputVec    = new float[]{bx, by};
+        return new DenseEmbedder() {
             @Override
-            public Response<java.util.List<Embedding>> embedAll(java.util.List<TextSegment> segments) {
-                counter.addAndGet(segments.size());
-                return Response.from(segments.stream()
-                        .map(s -> {
-                            boolean isTemplateKeyword = s.text().toLowerCase().contains("promptly");
-                            return Embedding.from(isTemplateKeyword ? templateVec : inputVec);
-                        })
-                        .toList());
+            public float[] embed(String text) {
+                counter.incrementAndGet();
+                boolean isTemplateKeyword = text.toLowerCase().contains("promptly");
+                return isTemplateKeyword ? templateVec : inputVec;
             }
+
+            @Override
+            public int dimension() {return 2;}
         };
     }
 }

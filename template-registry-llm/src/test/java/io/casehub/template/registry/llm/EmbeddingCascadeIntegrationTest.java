@@ -1,17 +1,14 @@
 package io.casehub.template.registry.llm;
 
-import dev.langchain4j.data.embedding.Embedding;
-import dev.langchain4j.data.segment.TextSegment;
-import dev.langchain4j.model.embedding.EmbeddingModel;
-import dev.langchain4j.model.output.Response;
+import io.casehub.neocortex.inference.DenseEmbedder;
 import io.casehub.template.registry.CandidateOutcome;
 import io.casehub.template.registry.ClassificationResult;
-import io.casehub.template.registry.TemplateDefinition;
-import io.casehub.template.registry.TemplateMatch;
-import io.casehub.template.registry.TemplateNamespace;
 import io.casehub.template.registry.LanguageFamilyRegistry;
 import io.casehub.template.registry.MatchingStrategy;
 import io.casehub.template.registry.NlpTokenizerFactory;
+import io.casehub.template.registry.TemplateDefinition;
+import io.casehub.template.registry.TemplateMatch;
+import io.casehub.template.registry.TemplateNamespace;
 import io.casehub.template.registry.nlp.svo.OpenNlpTokenizerFactory;
 import io.casehub.template.registry.nlp.svo.SvoMatchingStrategy;
 import org.junit.jupiter.api.Nested;
@@ -96,26 +93,27 @@ class EmbeddingCascadeIntegrationTest {
     }
 
     @Nested
-    class EmbeddingModelFailures {
+    class DenseEmbedderFailures {
         @Test
         void throwsDuringMatch_degradesGracefully() {
-            EmbeddingModel failingModel = new EmbeddingModel() {
+            DenseEmbedder failingModel = new DenseEmbedder() {
                 private boolean firstCall = true;
 
                 @Override
-                public Response<java.util.List<Embedding>> embedAll(java.util.List<TextSegment> segments) {
+                public float[] embed(String text) {
                     if (firstCall) {
                         firstCall = false;
-                        return Response.from(segments.stream()
-                                .map(s -> Embedding.from(new float[]{1.0f, 0.0f}))
-                                .toList());
+                        return new float[]{1.0f, 0.0f};
                     }
                     throw new RuntimeException("Transient API failure");
                 }
+
+                @Override
+                public int dimension() {return 2;}
             };
             var registry = new AdaptiveTemplateRegistry(tokenizerFactory, familyRegistry, strategies, 0.5,
-                    (input, candidates, language) -> new ClassificationResult.Unmatched(),
-                    0.8, newCache(), failingModel, 0.5);
+                                                        (input, candidates, language) -> new ClassificationResult.Unmatched(),
+                                                        0.8, newCache(), failingModel, 0.5);
             registerTrailingKeywordTemplate(registry);
 
             TemplateMatch result = registry.match("test-ns", "Handle the report at headquarters");
@@ -123,7 +121,7 @@ class EmbeddingCascadeIntegrationTest {
         }
 
         @Test
-        void nullEmbeddingModel_standardBehavior() {
+        void nullDenseEmbedder_standardBehavior() {
             var registry = new AdaptiveTemplateRegistry(tokenizerFactory, familyRegistry, strategies, 0.5,
                     (input, candidates, language) -> new ClassificationResult.Unmatched(),
                     0.8, newCache());
@@ -163,7 +161,7 @@ class EmbeddingCascadeIntegrationTest {
                                                             callCount.incrementAndGet();
                                                             return new ClassificationResult.Unmatched();
                                                         },
-                                                        0.8, newCache(), stubEmbeddingModel(0.75f), 0.5);
+                                                        0.8, newCache(), stubDenseEmbedder(0.75f), 0.5);
             registerTrailingKeywordTemplate(registry);
 
             registry.matchStructural("Handle the report at headquarters");
@@ -206,29 +204,28 @@ class EmbeddingCascadeIntegrationTest {
     private AdaptiveTemplateRegistry createRegistryWithEmbedding(float similarity) {
         return new AdaptiveTemplateRegistry(tokenizerFactory, familyRegistry, strategies, 0.5,
                 (input, candidates, language) -> new ClassificationResult.Unmatched(),
-                0.8, newCache(), stubEmbeddingModel(similarity), 0.5);
+                0.8, newCache(), stubDenseEmbedder(similarity), 0.5);
     }
 
     private AdaptiveTemplateRegistry createRegistryWithCountingModel(AtomicInteger counter) {
-        float bx = 0.75f;
-        float by = (float) Math.sqrt(1.0 - bx * bx);
+        float   bx          = 0.75f;
+        float   by          = (float) Math.sqrt(1.0 - bx * bx);
         float[] templateVec = new float[]{1.0f, 0.0f};
-        float[] inputVec = new float[]{bx, by};
-        EmbeddingModel model = new EmbeddingModel() {
+        float[] inputVec    = new float[]{bx, by};
+        DenseEmbedder model = new DenseEmbedder() {
             @Override
-            public Response<java.util.List<Embedding>> embedAll(java.util.List<TextSegment> segments) {
-                counter.addAndGet(segments.size());
-                return Response.from(segments.stream()
-                        .map(s -> {
-                            boolean isTemplateKeyword = s.text().toLowerCase().contains("promptly");
-                            return Embedding.from(isTemplateKeyword ? templateVec : inputVec);
-                        })
-                        .toList());
+            public float[] embed(String text) {
+                counter.incrementAndGet();
+                boolean isTemplateKeyword = text.toLowerCase().contains("promptly");
+                return isTemplateKeyword ? templateVec : inputVec;
             }
+
+            @Override
+            public int dimension() {return 2;}
         };
         return new AdaptiveTemplateRegistry(tokenizerFactory, familyRegistry, strategies, 0.5,
-                (input, candidates, language) -> new ClassificationResult.Unmatched(),
-                0.8, newCache(), model, 0.5);
+                                            (input, candidates, language) -> new ClassificationResult.Unmatched(),
+                                            0.8, newCache(), model, 0.5);
     }
 
     private ClassificationCache newCache() {
@@ -242,21 +239,20 @@ class EmbeddingCascadeIntegrationTest {
         registry.register(new TemplateNamespace("test-ns", templates, "en"));
     }
 
-    private static EmbeddingModel stubEmbeddingModel(float similarity) {
-        float bx = similarity;
-        float by = (float) Math.sqrt(1.0 - similarity * similarity);
+    private static DenseEmbedder stubDenseEmbedder(float similarity) {
+        float   bx          = similarity;
+        float   by          = (float) Math.sqrt(1.0 - similarity * similarity);
         float[] templateVec = new float[]{1.0f, 0.0f};
-        float[] inputVec = new float[]{bx, by};
-        return new EmbeddingModel() {
+        float[] inputVec    = new float[]{bx, by};
+        return new DenseEmbedder() {
             @Override
-            public Response<java.util.List<Embedding>> embedAll(java.util.List<TextSegment> segments) {
-                return Response.from(segments.stream()
-                        .map(s -> {
-                            boolean isTemplateKeyword = s.text().toLowerCase().contains("promptly");
-                            return Embedding.from(isTemplateKeyword ? templateVec : inputVec);
-                        })
-                        .toList());
+            public float[] embed(String text) {
+                boolean isTemplateKeyword = text.toLowerCase().contains("promptly");
+                return isTemplateKeyword ? templateVec : inputVec;
             }
+
+            @Override
+            public int dimension() {return 2;}
         };
     }
 }

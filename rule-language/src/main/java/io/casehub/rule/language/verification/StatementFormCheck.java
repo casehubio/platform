@@ -5,6 +5,7 @@ import io.casehub.rule.language.api.MatchResult.VerificationFailure;
 import io.casehub.rule.language.api.ModelDescriptor;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -82,6 +83,7 @@ public final class StatementFormCheck {
         checkConditionalForm(words, failures);
         checkPastParticiple(words, lexicon, failures);
         checkModifierAttachment(words, lexicon, failures);
+        checkVerblessAfterNegation(words, failures);
         checkVerbPresence(words, lexicon, failures);
 
         return failures;
@@ -160,6 +162,45 @@ public final class StatementFormCheck {
                                                      "Rejected: ambiguous modifier attachment — '" + afterSecondNoun +
                                                      "' after coordinated noun phrases could attach to either"));
                 return;
+            }
+        }
+    }
+
+    private static void checkVerblessAfterNegation(String[] words, List<VerificationFailure> failures) {
+        boolean inNegatedPart = false;
+        for (int i = 0; i < words.length; i++) {
+            String w = words[i];
+            if (w.equals("not") || w.equals("no") || w.equals("never") || w.equals("without")
+                || w.equals("neither") || w.equals("nor")) {
+                inNegatedPart = true;
+                continue;
+            }
+            if (!inNegatedPart) {continue;}
+
+            if (COORDINATION.contains(w) && i + 1 < words.length) {
+                int partStart = i + 1;
+                int partEnd   = words.length;
+                for (int j = partStart; j < words.length; j++) {
+                    if (COORDINATION.contains(words[j]) || words[j].equals(",")) {
+                        partEnd = j;
+                        break;
+                    }
+                }
+                boolean partHasVerb = false;
+                for (int j = partStart; j < partEnd; j++) {
+                    if (VERB_INDICATORS.contains(words[j])
+                        || (words[j].endsWith("s") && VERB_INDICATORS.contains(words[j].substring(0, words[j].length() - 1)))) {
+                        partHasVerb = true;
+                        break;
+                    }
+                }
+                if (!partHasVerb && partEnd > partStart) {
+                    failures.add(new VerificationFailure("construction",
+                                                         "Rejected: ambiguous verbless part after negation — '" +
+                                                         String.join(" ", Arrays.copyOfRange(words, partStart, partEnd)) +
+                                                         "' after negated clause"));
+                    return;
+                }
             }
         }
     }

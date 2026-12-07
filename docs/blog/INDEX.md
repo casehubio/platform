@@ -22,3 +22,4 @@
 | [2026-12-06-MP01-single-valued-relation-check.md](2026-12-06-MP01-single-valued-relation-check.md) | 2026-12-06 | Closing the ownership gap — single-valued relation consistency check rejects trees where a thing has two owners |
 | [2026-12-06-mdp01-the-abstraction-was-already-there.md](2026-12-06-mdp01-the-abstraction-was-already-there.md) | 2026-12-06 | Surfacing DSS's SignatureTokenConnection as a platform SPI for pluggable document signing backends |
 | [2026-12-06-mdp01-one-in-six.md](2026-12-06-mdp01-one-in-six.md) | 2026-12-06 | Why 1 in 6 learned variations admits a wrong meaning, and seven checks to close the gap |
+| [2026-12-07-mdp01-defence-in-depth.md](2026-12-07-mdp01-defence-in-depth.md) | 2026-12-07 | Porting round 11 construction rules as defence-in-depth verification gates |

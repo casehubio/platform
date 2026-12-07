@@ -124,6 +124,37 @@ class StatementFormCheckTest {
         assertTrue(failures.stream().anyMatch(f -> f.message().contains("verb")));
     }
 
+    @Test
+    void verblessPartAfterNegationRejects() {
+        List<VerificationFailure> failures = StatementFormCheck.check(
+                "the invoice is not overdue and paid", lexicon, billing);
+        assertFalse(failures.isEmpty(), "Verbless part after negation should reject");
+        assertTrue(failures.stream().anyMatch(f -> f.message().contains("verbless") || f.message().contains("ambiguous")));
+    }
+
+    @Test
+    void negatedPartsWithVerbsPasses() {
+        List<VerificationFailure> failures = StatementFormCheck.check(
+                "the invoice is not overdue and the customer is active", lexicon, billing);
+        assertTrue(failures.isEmpty(), "Both parts have verbs, should pass: " + failures);
+    }
+
+    @Test
+    void coordinatedStatesWithoutNegationPasses() {
+        List<VerificationFailure> failures = StatementFormCheck.check(
+                "the customer is gold and active", lexicon, billing);
+        assertTrue(failures.isEmpty(), "Coordinated states without negation should pass: " + failures);
+    }
+
+    @Test
+    void verblessPartAfterNegationWithOrRejects() {
+        List<VerificationFailure> failures = StatementFormCheck.check(
+                "the invoice is not overdue or paid", lexicon, billing);
+        assertFalse(failures.isEmpty(), "Verbless part after negation with 'or' should reject");
+        assertTrue(failures.stream().anyMatch(f -> f.message().contains("verbless") || f.message().contains("ambiguous")));
+    }
+
+
     // --- 2.2 Modifier attachment ---
 
     @Test

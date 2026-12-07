@@ -31,6 +31,7 @@ public final class VerificationPipeline {
         allTrees.add(tree);
         failures.addAll(ConsistencyCheck.check(allTrees, model));
         failures.addAll(ConstructionRules.checkNameConsistency(allTrees));
+        failures.addAll(ConstructionRules.checkIndefiniteScope(allTrees, model));
 
         return failures.isEmpty()
                ? VerificationResult.allPassed()

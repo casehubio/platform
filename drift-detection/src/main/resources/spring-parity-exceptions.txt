@@ -48,6 +48,8 @@ config
 pdf
 # Optional module — activated by classpath, no CDI beans requiring Spring translation
 signing
+# Optional module — activated by classpath, no CDI beans requiring Spring translation
+signing-pkcs11
 
 # Test fixtures — not deployed to Spring
 testing

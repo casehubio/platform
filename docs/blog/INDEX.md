@@ -25,3 +25,4 @@
 | [2026-12-07-mdp01-defence-in-depth.md](2026-12-07-mdp01-defence-in-depth.md) | 2026-12-07 | Porting round 11 construction rules as defence-in-depth verification gates |
 | [2026-12-07-mdp01-the-credential-cascade.md](2026-12-07-mdp01-the-credential-cascade.md) | 2026-12-07 | Unified credential facade — gap analysis reshaped the cascade design |
 | [2026-12-07-mdp02-interval-arithmetic-for-rules.md](2026-12-07-mdp02-interval-arithmetic-for-rules.md) | 2026-12-07 | Rule validation system using interval arithmetic — detects range contradictions, tautologies, and unreachable branches in typed condition trees |
+| [2026-12-07-mdp03-textnormaliser-spi.md](2026-12-07-mdp03-textnormaliser-spi.md) | 2026-12-07 | TextNormaliser SPI — shared normalisation contract for five divergent stacks in platform-api |

@@ -1,7 +1,7 @@
 # Work Plan — issue-782-hibernate-session-vt-corruption
 
 ## State
-status: complete
+status: active
 branch: 
 project-sha: eaecf32a37138e850429e5cc5fcc99d1e32298a3
 date: 2026-11-25
@@ -13,3 +13,8 @@ design-section-hashes:
 
 ## Queue
 - [x] casehubio/platform#1026 — issue 1026 (S/Med)
+- [ ] casehubio/platform#1034 — surface-audit-annotation-otel-spans (S/Low)
+- [ ] casehubio/platform#919 — spring-contract-test-static-credential (XS/Low)
+- [ ] casehubio/platform#940 — schema-builder-required-array
+- [ ] casehubio/platform#941 — schema-builder-cycle-guard
+- [ ] casehubio/platform#918 — contract-test-worker-credential (S/Low)

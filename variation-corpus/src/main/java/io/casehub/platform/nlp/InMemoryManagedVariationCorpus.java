@@ -25,7 +25,9 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
     @Override
     public void register(String canonical, Set<String> variations) {
         canonicalToVariations.merge(canonical, new HashSet<>(variations), (existing, incoming) -> {
-            existing.addAll(incoming);
+            synchronized (existing) {
+                existing.addAll(incoming);
+            }
             return existing;
         });
         surfaceToCanonical.put(canonical, canonical);

@@ -58,13 +58,31 @@ public record JsonRpcPlugin(
             var it = map.entrySet().iterator();
             while (it.hasNext()) {
                 var entry = it.next();
-                sb.append("\"").append(entry.getKey()).append("\":").append(toJson(entry.getValue()));
-                if (it.hasNext()) sb.append(",");
+                sb.append("\"").append(escapeJson(String.valueOf(entry.getKey()))).append("\":").append(toJson(entry.getValue()));
+                if (it.hasNext()) {sb.append(",");}
             }
             return sb.append("}").toString();
         }
-        if (value instanceof String s) return "\"" + s + "\"";
-        if (value instanceof Number || value instanceof Boolean) return value.toString();
+        if (value instanceof Iterable<?> list) {
+            var sb = new StringBuilder("[");
+            var it = list.iterator();
+            while (it.hasNext()) {
+                sb.append(toJson(it.next()));
+                if (it.hasNext()) {sb.append(",");}
+            }
+            return sb.append("]").toString();
+        }
+        if (value instanceof String s) {return "\"" + escapeJson(s) + "\"";}
+        if (value instanceof Number || value instanceof Boolean) {return value.toString();}
         return "null";
     }
+
+    private String escapeJson(String s) {
+        return s.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r")
+                .replace("\t", "\\t");
+    }
+
 }

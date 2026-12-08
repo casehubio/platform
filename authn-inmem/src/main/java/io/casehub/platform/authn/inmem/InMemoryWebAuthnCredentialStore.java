@@ -25,16 +25,16 @@ public class InMemoryWebAuthnCredentialStore implements WebAuthnCredentialStore 
     @Override
     public List<WebAuthnCredential> findByActorId(String actorId, String tenancyId) {
         return credentials.values().stream()
-                .filter(c -> c.actorId().equals(actorId) && c.tenancyId().equals(tenancyId))
-                .toList();
+                          .filter(c -> c.actorId().equals(actorId) && c.tenancyId().equals(tenancyId))
+                          .toList();
     }
 
     @Override
     public void updateAfterAuthentication(String credentialId, long newSignCount, Instant lastUsedAt) {
         credentials.computeIfPresent(credentialId, (k, c) ->
-                new WebAuthnCredential(c.credentialId(), c.actorId(), c.tenancyId(),
-                        c.publicKeyCose(), newSignCount, c.transports(), c.aaguid(),
-                        c.displayName(), c.createdAt(), lastUsedAt, c.discoverable()));
+                                                           new WebAuthnCredential(c.credentialId(), c.actorId(), c.tenancyId(),
+                                                                                  c.publicKeyCose(), newSignCount, c.transports(), c.aaguid(),
+                                                                                  c.displayName(), c.createdAt(), lastUsedAt, c.discoverable()));
     }
 
     @Override
@@ -44,11 +44,12 @@ public class InMemoryWebAuthnCredentialStore implements WebAuthnCredentialStore 
 
     @Override
     public void delete(String credentialId, String actorId, String tenancyId) {
-        WebAuthnCredential credential = credentials.get(credentialId);
-        if (credential == null || !credential.actorId().equals(actorId) || !credential.tenancyId().equals(tenancyId)) {
-            throw new SecurityException("Credential not found or not owned by current user");
-        }
-        credentials.remove(credentialId);
+        credentials.compute(credentialId, (k, existing) -> {
+            if (existing == null || !existing.actorId().equals(actorId) || !existing.tenancyId().equals(tenancyId)) {
+                throw new SecurityException("Credential not found or not owned by current user");
+            }
+            return null;
+        });
     }
 
 

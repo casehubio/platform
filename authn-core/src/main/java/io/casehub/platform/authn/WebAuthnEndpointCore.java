@@ -23,11 +23,11 @@ import java.util.Optional;
 public class WebAuthnEndpointCore {
 
     private final WebAuthnCredentialStore credentialStore;
-    private final AuthenticationRouter authenticationRouter;
+    private final AuthenticationRouter    authenticationRouter;
 
     public WebAuthnEndpointCore(WebAuthnCredentialStore credentialStore,
                                 AuthenticationRouter authenticationRouter) {
-        this.credentialStore = credentialStore;
+        this.credentialStore      = credentialStore;
         this.authenticationRouter = authenticationRouter;
     }
 

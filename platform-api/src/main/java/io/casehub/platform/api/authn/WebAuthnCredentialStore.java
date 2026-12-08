@@ -10,4 +10,9 @@ public interface WebAuthnCredentialStore {
     List<WebAuthnCredential> findByActorId(String actorId, String tenancyId);
     void updateAfterAuthentication(String credentialId, long newSignCount, Instant lastUsedAt);
     void delete(String credentialId);
+
+    default void delete(String credentialId, String actorId, String tenancyId) {
+        delete(credentialId);
+    }
+
 }

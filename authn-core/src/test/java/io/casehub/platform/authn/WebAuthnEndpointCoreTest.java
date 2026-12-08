@@ -112,6 +112,19 @@ class WebAuthnEndpointCoreTest {
         @Override public List<WebAuthnCredential> findByActorId(String actorId, String tenancyId) { return credentials; }
         @Override public void updateAfterAuthentication(String credentialId, long newSignCount, Instant lastUsedAt) {}
         @Override public void delete(String credentialId) { deletedId = credentialId; }
+
+        @Override
+        public void delete(String credentialId, String actorId, String tenancyId) {
+            credentials.stream()
+                       .filter(c -> c.credentialId().equals(credentialId) && c.actorId().equals(actorId) && c.tenancyId().equals(tenancyId))
+                       .findFirst()
+                       .ifPresentOrElse(
+                               c -> deletedId = credentialId,
+                               () -> {
+                                   throw new SecurityException("Credential not found or not owned by current user");
+                               });
+        }
+
     }
 
     private static class RecordingAuthRouter implements AuthenticationRouter {

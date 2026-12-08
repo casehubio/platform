@@ -31,4 +31,8 @@ public class NoOpWebAuthnCredentialStore implements WebAuthnCredentialStore {
 
     @Override
     public void delete(String credentialId) {}
+
+    @Override
+    public void delete(String credentialId, String actorId, String tenancyId) {}
+
 }

@@ -144,6 +144,36 @@ class InMemoryAuthnStoresTest {
             assertThat(store.findByCredentialId("cred-1")).isEmpty();
         }
 
+        @Test
+        void deleteWithOwnership_removesOwnedCredential() {
+            store.store(credential("cred-1", "actor-1", "t-1"));
+            store.delete("cred-1", "actor-1", "t-1");
+            assertThat(store.findByCredentialId("cred-1")).isEmpty();
+        }
+
+        @Test
+        void deleteWithOwnership_rejectsNonOwner() {
+            store.store(credential("cred-1", "actor-1", "t-1"));
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> store.delete("cred-1", "actor-2", "t-1"))
+                                           .isInstanceOf(SecurityException.class);
+            assertThat(store.findByCredentialId("cred-1")).isPresent();
+        }
+
+        @Test
+        void deleteWithOwnership_rejectsWrongTenant() {
+            store.store(credential("cred-1", "actor-1", "t-1"));
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> store.delete("cred-1", "actor-1", "t-2"))
+                                           .isInstanceOf(SecurityException.class);
+            assertThat(store.findByCredentialId("cred-1")).isPresent();
+        }
+
+        @Test
+        void deleteWithOwnership_throwsWhenNotFound() {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> store.delete("missing", "actor-1", "t-1"))
+                                           .isInstanceOf(SecurityException.class);
+        }
+
+
         private WebAuthnCredential credential(String credId, String actorId, String tenancyId) {
             return new WebAuthnCredential(credId, actorId, tenancyId, new byte[]{1, 2, 3}, 0, Set.of("usb"), null, "Key", Instant.now(), null, true);
         }

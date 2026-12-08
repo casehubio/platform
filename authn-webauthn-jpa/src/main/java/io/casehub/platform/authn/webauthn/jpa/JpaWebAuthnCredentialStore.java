@@ -59,4 +59,20 @@ public class JpaWebAuthnCredentialStore implements WebAuthnCredentialStore {
                 .setParameter("id", credentialId)
                 .executeUpdate();
     }
+
+    @Override
+    @Transactional
+    public void delete(String credentialId, String actorId, String tenancyId) {
+        int deleted = em.createQuery(
+                                "DELETE FROM WebAuthnCredentialEntity " +
+                                "WHERE credentialId = :id AND actorId = :actorId AND tenancyId = :tenancyId")
+                        .setParameter("id", credentialId)
+                        .setParameter("actorId", actorId)
+                        .setParameter("tenancyId", tenancyId)
+                        .executeUpdate();
+        if (deleted == 0) {
+            throw new SecurityException("Credential not found or not owned by current user");
+        }
+    }
+
 }

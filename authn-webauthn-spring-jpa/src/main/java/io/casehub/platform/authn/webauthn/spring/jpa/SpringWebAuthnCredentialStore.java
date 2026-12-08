@@ -52,4 +52,14 @@ public class SpringWebAuthnCredentialStore implements WebAuthnCredentialStore {
     public void delete(String credentialId) {
         repo.deleteById(credentialId);
     }
+
+    @Override
+    @Transactional
+    public void delete(String credentialId, String actorId, String tenancyId) {
+        int deleted = repo.deleteByCredentialIdAndActorIdAndTenancyId(credentialId, actorId, tenancyId);
+        if (deleted == 0) {
+            throw new SecurityException("Credential not found or not owned by current user");
+        }
+    }
+
 }

@@ -42,6 +42,16 @@ public class InMemoryWebAuthnCredentialStore implements WebAuthnCredentialStore 
         credentials.remove(credentialId);
     }
 
+    @Override
+    public void delete(String credentialId, String actorId, String tenancyId) {
+        WebAuthnCredential credential = credentials.get(credentialId);
+        if (credential == null || !credential.actorId().equals(actorId) || !credential.tenancyId().equals(tenancyId)) {
+            throw new SecurityException("Credential not found or not owned by current user");
+        }
+        credentials.remove(credentialId);
+    }
+
+
     public int size() {
         return credentials.size();
     }

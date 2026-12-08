@@ -409,6 +409,10 @@
         "contains": {
           "type": "string"
         },
+        "contains-normalised": {
+          "type": "string",
+          "description": "Normalised substring match — applies TextNormaliser to both subject and expected before comparing."
+        },
         "delay": {
           "type": "string",
           "description": "Duration (e.g. 1000ms, 5s)."

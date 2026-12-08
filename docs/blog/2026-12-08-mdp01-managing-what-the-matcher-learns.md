@@ -33,6 +33,8 @@ Two of the eight operations aren't about corpora at all. `listNormalisers` retur
 
 ## What this opens up
 
-The management API is the foundation for a corpus management UI — an operator can browse what the system has learned, approve or reject individual variations, and monitor corpus health. The qhorus integration point is straightforward: when `CorpusApprovalService` approves a candidate, it calls `registry.resolve("governance").register(canonical, variations)` to add it to the platform corpus. That's a one-line change in qhorus, not a platform concern.
+The obvious consumer is a corpus management UI — browse what the system learned, approve or reject individual variations, monitor corpus health. But the more interesting consumer is an LLM. An agent with access to the management API can analyze corpus contents for gaps and redundancies, export corpora, combine them across domains, or build published variation dictionaries that other NLP systems can import. The corpus stops being a private cache inside one matcher and becomes a sharable artifact.
+
+The qhorus integration point is a one-line change: when `CorpusApprovalService` approves a candidate, it calls `registry.resolve("governance").register(canonical, variations)`. That bridges the governance approval workflow to the platform corpus — qhorus owns the review process, platform owns the data.
 
 The reverse index in `InMemoryManagedVariationCorpus` maintains a `ConcurrentHashMap<String, String>` mapping every surface form back to its canonical, alongside the forward map. This keeps `lookup` at O(1) and makes `search` a scan of two maps rather than a nested iteration.

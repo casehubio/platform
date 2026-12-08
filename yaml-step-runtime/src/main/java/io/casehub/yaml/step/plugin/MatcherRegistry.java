@@ -1,6 +1,8 @@
 package io.casehub.yaml.step.plugin;
 
 import io.casehub.platform.api.handler.NamedHandlerRegistry;
+import io.casehub.platform.api.nlp.CaseFoldingTextNormaliser;
+import io.casehub.platform.api.nlp.TextNormaliser;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -26,9 +28,18 @@ public final class MatcherRegistry {
         REGISTRY.register("not-null", (Matcher) (s, e) -> s != null ? MatchResult.pass() : MatchResult.fail("not-null: value is null"));
         REGISTRY.register("not-empty", (Matcher) MatcherRegistry::matchNotEmpty);
         REGISTRY.register("empty", (Matcher) MatcherRegistry::matchEmpty);
+        REGISTRY.register("contains-normalised", containsNormalisedMatcher(new CaseFoldingTextNormaliser()));
     }
 
     private MatcherRegistry() {}
+
+    public static void register(String name, Matcher matcher) {
+        REGISTRY.register(name, matcher);
+    }
+
+    public static Matcher containsNormalisedMatcher(TextNormaliser normaliser) {
+        return (subject, expected) -> matchContainsNormalised(subject, expected, normaliser);
+    }
 
     public static Optional<Matcher> resolve(String name) {
         if (!REGISTRY.contains(name)) return Optional.empty();
@@ -58,6 +69,33 @@ public final class MatcherRegistry {
         return subjectStr.contains(expectedStr)
                 ? MatchResult.pass()
                 : MatchResult.fail("contains: '" + expectedStr + "' — actual value does not contain '" + expectedStr + "'");
+    }
+
+    private static MatchResult matchContainsNormalised(Object subject, Object expected, TextNormaliser normaliser) {
+        if (subject == null) {
+            return MatchResult.fail("contains-normalised: subject is null");
+        }
+        String expectedStr = String.valueOf(expected);
+        String normExpected = normaliser.normalise(expectedStr).canonical();
+
+        if (subject instanceof String s) {
+            String normSubject = normaliser.normalise(s).canonical();
+            return normSubject.contains(normExpected)
+                    ? MatchResult.pass()
+                    : MatchResult.fail("contains-normalised: '" + expectedStr + "' — normalised actual does not contain normalised expected");
+        }
+        if (subject instanceof Collection<?> c) {
+            boolean found = c.stream()
+                    .map(e -> normaliser.normalise(String.valueOf(e)).canonical())
+                    .anyMatch(norm -> norm.equals(normExpected));
+            return found
+                    ? MatchResult.pass()
+                    : MatchResult.fail("contains-normalised: " + expected + " — collection does not contain normalised element");
+        }
+        String normSubject = normaliser.normalise(String.valueOf(subject)).canonical();
+        return normSubject.contains(normExpected)
+                ? MatchResult.pass()
+                : MatchResult.fail("contains-normalised: '" + expectedStr + "' — normalised actual does not contain normalised expected");
     }
 
     private static MatchResult matchEquals(Object subject, Object expected) {

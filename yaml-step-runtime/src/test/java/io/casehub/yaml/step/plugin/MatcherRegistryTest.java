@@ -203,6 +203,68 @@ class MatcherRegistryTest {
     }
 
     @Nested
+    class ContainsNormalised {
+
+        @Test
+        void passesWhenNormalisedSubjectContainsNormalisedExpected() {
+            var matcher = MatcherRegistry.resolve("contains-normalised").orElseThrow();
+            assertThat(matcher.apply("Hello World", "hello").passed()).isTrue();
+        }
+
+        @Test
+        void failsWhenNormalisedSubjectDoesNotContain() {
+            var matcher = MatcherRegistry.resolve("contains-normalised").orElseThrow();
+            MatchResult result = matcher.apply("Hello World", "goodbye");
+            assertThat(result.passed()).isFalse();
+            assertThat(result.description()).contains("contains-normalised");
+        }
+
+        @Test
+        void nullSubjectFails() {
+            var matcher = MatcherRegistry.resolve("contains-normalised").orElseThrow();
+            MatchResult result = matcher.apply(null, "test");
+            assertThat(result.passed()).isFalse();
+            assertThat(result.description()).contains("subject is null");
+        }
+
+        @Test
+        void collectionNormalisedElementMatch() {
+            var matcher = MatcherRegistry.resolve("contains-normalised").orElseThrow();
+            assertThat(matcher.apply(java.util.List.of("Alpha", "BETA"), "beta").passed()).isTrue();
+        }
+
+        @Test
+        void collectionNormalisedElementNoMatch() {
+            var matcher = MatcherRegistry.resolve("contains-normalised").orElseThrow();
+            assertThat(matcher.apply(java.util.List.of("Alpha", "BETA"), "gamma").passed()).isFalse();
+        }
+
+        @Test
+        void nonStringSubjectConvertedAndNormalised() {
+            var matcher = MatcherRegistry.resolve("contains-normalised").orElseThrow();
+            assertThat(matcher.apply(42, "42").passed()).isTrue();
+        }
+
+        @Test
+        void customNormaliserViaRegister() {
+            io.casehub.platform.api.nlp.TextNormaliser stripDashes = text ->
+                    new io.casehub.platform.api.nlp.NormalisedText(
+                            text.replaceAll("-", "").toLowerCase(java.util.Locale.ROOT),
+                            java.util.Set.of());
+            MatcherRegistry.register("contains-normalised",
+                    MatcherRegistry.containsNormalisedMatcher(stripDashes));
+            try {
+                var matcher = MatcherRegistry.resolve("contains-normalised").orElseThrow();
+                assertThat(matcher.apply("TX-7429", "tx7429").passed()).isTrue();
+            } finally {
+                MatcherRegistry.register("contains-normalised",
+                        MatcherRegistry.containsNormalisedMatcher(
+                                new io.casehub.platform.api.nlp.CaseFoldingTextNormaliser()));
+            }
+        }
+    }
+
+    @Nested
     class HandlerIntegration {
 
         @Test
@@ -221,10 +283,11 @@ class MatcherRegistryTest {
         }
 
         @Test
-        void all12MatchersRegistered() {
-            String[] names = {"contains", "equals", "matches", "hasSize", "startsWith",
-                              "endsWith", "greaterThan", "greaterThanOrEqual", "lessThan",
-                              "not-null", "not-empty", "empty"};
+        void all13MatchersRegistered() {
+            String[] names = {"contains", "contains-normalised", "equals", "matches",
+                              "hasSize", "startsWith", "endsWith", "greaterThan",
+                              "greaterThanOrEqual", "lessThan", "not-null", "not-empty",
+                              "empty"};
             for (String name : names) {
                 assertThat(MatcherRegistry.isMatcher(name))
                         .as("Matcher '%s' should be registered", name)

@@ -169,6 +169,47 @@ class AssertThatPluginTest {
     }
 
     @Test
+    void containsNormalisedPassesCaseInsensitive() {
+        var params = Map.<String, Object>of(
+                "_subject", "Moderate Risk: 60% Equities",
+                "contains-normalised", "equities"
+        );
+        Result result = plugin.execute(params, services);
+        assertThat(result.isSuccess()).isTrue();
+    }
+
+    @Test
+    void containsNormalisedFailsWhenNotPresent() {
+        var params = Map.<String, Object>of(
+                "_subject", "The portfolio is balanced.",
+                "contains-normalised", "equities"
+        );
+        Result result = plugin.execute(params, services);
+        assertThat(result.isSuccess()).isFalse();
+        String msg = ((Result.Failure) result).message();
+        assertThat(msg).contains("contains-normalised");
+        assertThat(msg).contains("equities");
+    }
+
+    @Test
+    void containsNormalisedWithNullSubjectFails() {
+        var params = new LinkedHashMap<String, Object>();
+        params.put("_subject", null);
+        params.put("contains-normalised", "test");
+        Result result = plugin.execute(params, services);
+        assertThat(result.isSuccess()).isFalse();
+    }
+
+    @Test
+    void containsNormalisedOnCollectionPasses() {
+        var params = Map.<String, Object>of(
+                "_subject", List.of("Hello", "World"),
+                "contains-normalised", "hello"
+        );
+        assertThat(plugin.execute(params, services).isSuccess()).isTrue();
+    }
+
+    @Test
     void resolvedSubjectUsedForMatching() {
         var params = Map.<String, Object>of("_subject", "already resolved", "contains", "resolved");
         assertThat(plugin.execute(params, services).isSuccess()).isTrue();

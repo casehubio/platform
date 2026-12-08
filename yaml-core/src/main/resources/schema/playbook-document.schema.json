@@ -198,23 +198,6 @@
     "step": {
       "type": "object",
       "properties": {
-        "step": {
-          "type": "string",
-          "description": "Names a step for barrier/quorum references. Alias: 'name'."
-        },
-        "name": {
-          "type": "string",
-          "description": "Human-readable step name for tracing, state machine transitions, and step-lifecycle events. Alias for 'step' but allowed inside structural blocks."
-        },
-        "invoke": {
-          "$ref": "#/$defs/invokeBinding"
-        },
-        "block": {
-          "$ref": "#/$defs/stepList"
-        },
-        "parallel": {
-          "$ref": "#/$defs/stepList"
-        },
         "advance-after": {
           "oneOf": [
             {
@@ -226,178 +209,6 @@
           ],
           "description": "Parallel policy: complete after N branches (or 'all')."
         },
-        "cancel-remaining": {
-          "type": "boolean",
-          "description": "Parallel policy: cancel remaining branches after advance-after reached."
-        },
-        "collection-timeout": {
-          "type": "string",
-          "description": "Parallel policy: max time to wait for remaining branches."
-        },
-        "concurrency": {
-          "type": "integer",
-          "description": "Parallel policy: max concurrent branches."
-        },
-        "try": {
-          "$ref": "#/$defs/stepList"
-        },
-        "catch": {
-          "$ref": "#/$defs/stepList"
-        },
-        "finally": {
-          "$ref": "#/$defs/stepList"
-        },
-        "if": {
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "boolean"
-            }
-          ],
-          "description": "Condition expression (structural or decorator)."
-        },
-        "then": {
-          "$ref": "#/$defs/stepList"
-        },
-        "else": {
-          "$ref": "#/$defs/stepList"
-        },
-        "match": {
-          "type": "string",
-          "description": "Value to match against."
-        },
-        "cases": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/matchCase"
-          }
-        },
-        "select": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/selectBranch"
-          }
-        },
-        "race": {
-          "$ref": "#/$defs/stepList"
-        },
-        "barrier": {
-          "oneOf": [
-            {
-              "type": "object",
-              "properties": {
-                "await": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "timeout": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "await"
-              ]
-            },
-            {
-              "type": "string",
-              "description": "Barrier decorator."
-            },
-            {
-              "type": "boolean",
-              "description": "Barrier decorator (true)."
-            }
-          ]
-        },
-        "quorum": {
-          "oneOf": [
-            {
-              "type": "object",
-              "properties": {
-                "required": {
-                  "type": "integer"
-                },
-                "of": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "timeout": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "required",
-                "of"
-              ]
-            },
-            {
-              "type": "string",
-              "description": "Quorum decorator."
-            },
-            {
-              "type": "boolean",
-              "description": "Quorum decorator (true)."
-            }
-          ]
-        },
-        "pause": {
-          "type": "string"
-        },
-        "resume": {
-          "type": "string"
-        },
-        "log": {
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "object",
-              "properties": {
-                "message": {
-                  "type": "string"
-                }
-              }
-            }
-          ]
-        },
-        "delay": {
-          "type": "string",
-          "description": "Duration (e.g. 1000ms, 5s)."
-        },
-        "signal": {
-          "type": "string",
-          "description": "Send a signal (structural or decorator)."
-        },
-        "await": {
-          "type": "string",
-          "description": "Wait for signal."
-        },
-        "rest-request:GET": {
-          "type": "string",
-          "description": "HTTP GET: rest-request:GET: URL"
-        },
-        "rest-request:POST": {
-          "type": "string",
-          "description": "HTTP POST: rest-request:POST: URL"
-        },
-        "rest-request:PUT": {
-          "type": "string",
-          "description": "HTTP PUT: rest-request:PUT: URL"
-        },
-        "rest-request:DELETE": {
-          "type": "string",
-          "description": "HTTP DELETE: rest-request:DELETE: URL"
-        },
-        "rest-request:PATCH": {
-          "type": "string",
-          "description": "HTTP PATCH: rest-request:PATCH: URL"
-        },
         "advisory": {
           "oneOf": [
             {
@@ -406,6 +217,17 @@
             {
               "type": "object"
             }
+          ]
+        },
+        "agent-invoke": {
+          "type": "object",
+          "properties": {
+            "prompt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prompt"
           ]
         },
         "agent-session-clear": {
@@ -446,25 +268,6 @@
             }
           ]
         },
-        "graphql-exec": {
-          "oneOf": [
-            {
-              "type": "string",
-              "description": "Shorthand: GraphQL query string."
-            },
-            {
-              "type": "object",
-              "properties": {
-                "query": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "query"
-              ]
-            }
-          ]
-        },
         "assert": {
           "type": "object",
           "properties": {
@@ -483,100 +286,135 @@
           "type": "string",
           "description": "Expression to assert against."
         },
-        "contains": {
-          "type": "string"
+        "at": {
+          "description": "Scheduled time."
         },
-        "equals": {},
-        "matches": {
+        "await": {
           "type": "string",
-          "description": "Regex pattern."
+          "description": "Wait for signal."
         },
-        "hasSize": {
-          "type": "integer"
+        "background": {
+          "type": "boolean",
+          "description": "Run step in background."
         },
-        "startsWith": {
-          "type": "string"
+        "barrier": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "await": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "timeout": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "await"
+              ]
+            },
+            {
+              "type": "string",
+              "description": "Barrier decorator."
+            },
+            {
+              "type": "boolean",
+              "description": "Barrier decorator (true)."
+            }
+          ]
         },
-        "endsWith": {
-          "type": "string"
+        "block": {
+          "$ref": "#/$defs/stepList"
         },
-        "greaterThan": {
-          "type": "number"
+        "cancel": {
+          "type": "string",
+          "description": "Cancellation trigger name."
         },
-        "greaterThanOrEqual": {
-          "type": "number"
+        "cancel-remaining": {
+          "type": "boolean",
+          "description": "Parallel policy: cancel remaining branches after advance-after reached."
         },
-        "lessThan": {
-          "type": "number"
-        },
-        "not-null": {
-          "type": "boolean"
-        },
-        "not-empty": {
-          "type": "boolean"
-        },
-        "empty": {
-          "type": "boolean"
-        },
-        "rest-call": {
+        "capability-check": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
-            "url": {
+            "capability": {
               "type": "string"
             },
-            "method": {
-              "type": "string"
-            },
-            "body": {
-              "type": "object"
-            },
-            "headers": {
-              "type": "object"
-            },
-            "timeout": {
+            "sub": {
               "type": "string"
             }
           },
           "required": [
-            "url"
-          ]
+            "capability"
+          ],
+          "additionalProperties": false
         },
-        "process": {
+        "capture": {
+          "type": "string",
+          "description": "Capture step output to named variable."
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/matchCase"
+          }
+        },
+        "catch": {
+          "$ref": "#/$defs/stepList"
+        },
+        "collection-timeout": {
+          "type": "string",
+          "description": "Parallel policy: max time to wait for remaining branches."
+        },
+        "command-check": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "command": {
               "type": "string"
             },
-            "args": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "working-dir": {
-              "type": "string"
-            },
             "timeout": {
               "type": "string"
-            },
-            "merge-stderr": {
-              "type": "boolean"
             }
           },
           "required": [
             "command"
-          ]
+          ],
+          "additionalProperties": false
         },
-        "agent-invoke": {
+        "concurrency": {
+          "type": "integer",
+          "description": "Parallel policy: max concurrent branches."
+        },
+        "config-check": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
-            "prompt": {
+            "property": {
+              "type": "string"
+            },
+            "expected-value": {
               "type": "string"
             }
           },
           "required": [
-            "prompt"
-          ]
+            "property"
+          ],
+          "additionalProperties": false
+        },
+        "contains": {
+          "type": "string"
+        },
+        "delay": {
+          "type": "string",
+          "description": "Duration (e.g. 1000ms, 5s)."
+        },
+        "else": {
+          "$ref": "#/$defs/stepList"
         },
         "emit-event": {
           "oneOf": [
@@ -603,115 +441,43 @@
             }
           ]
         },
-        "run-playbook": {
-          "oneOf": [
-            {
-              "type": "string",
-              "description": "Shorthand: file path."
-            },
-            {
-              "type": "object",
-              "properties": {
-                "file": {
-                  "type": "string"
-                },
-                "vars": {
-                  "type": "object"
-                }
-              },
-              "required": [
-                "file"
-              ]
-            }
-          ]
+        "empty": {
+          "type": "boolean"
         },
-        "verify-simulation": {
+        "endsWith": {
+          "type": "string"
+        },
+        "equals": {},
+        "field-present": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
-            "method": {
+            "field": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "field"
+          ],
+          "additionalProperties": false
+        },
+        "file-check": {
+          "type": "object",
+          "properties": {
+            "path": {
               "type": "string"
             },
-            "called": {
-              "type": "integer"
-            },
-            "calledAtLeast": {
-              "type": "integer"
-            },
-            "calledAtMost": {
-              "type": "integer"
-            },
-            "neverCalled": {
-              "type": "boolean"
-            },
-            "inOrder": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "exhaustive": {
-              "type": "boolean"
-            }
-          }
-        },
-        "when": {
-          "oneOf": [
-            {
+            "type": {
               "type": "string"
-            },
-            {
-              "type": "boolean"
             }
+          },
+          "required": [
+            "path"
           ],
-          "description": "Conditional guard expression."
+          "additionalProperties": false
         },
-        "timeout": {
-          "type": "string",
-          "description": "Max execution time (e.g. 5s, 200ms)."
-        },
-        "retry": {
-          "oneOf": [
-            {
-              "type": "integer"
-            },
-            {
-              "type": "object",
-              "properties": {
-                "max": {
-                  "type": "integer"
-                },
-                "backoff": {
-                  "type": "string"
-                }
-              }
-            }
-          ],
-          "description": "Retry count or policy."
-        },
-        "loop": {
-          "oneOf": [
-            {
-              "type": "integer"
-            },
-            {
-              "type": "string"
-            },
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "object"
-            }
-          ],
-          "description": "Repeat N times, loop until condition, or loop config object."
-        },
-        "mutex": {
-          "type": "string",
-          "description": "Mutual exclusion group."
-        },
-        "capture": {
-          "type": "string",
-          "description": "Capture step output to named variable."
+        "finally": {
+          "$ref": "#/$defs/stepList"
         },
         "for-each": {
           "oneOf": [
@@ -747,10 +513,6 @@
           ],
           "description": "Iteration directive."
         },
-        "wait": {
-          "type": "string",
-          "description": "Wait for signal."
-        },
         "from": {
           "oneOf": [
             {
@@ -773,94 +535,33 @@
           ],
           "description": "Channel subscription."
         },
-        "publish": {
-          "type": "object",
-          "properties": {
-            "channel": {
-              "type": "string"
+        "graphql-exec": {
+          "oneOf": [
+            {
+              "type": "string",
+              "description": "Shorthand: GraphQL query string."
             },
-            "data": {
-              "type": "object"
+            {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "query"
+              ]
             }
-          },
-          "description": "Publish to channel."
+          ]
         },
-        "cancel": {
-          "type": "string",
-          "description": "Cancellation trigger name."
+        "greaterThan": {
+          "type": "number"
         },
-        "background": {
-          "type": "boolean",
-          "description": "Run step in background."
+        "greaterThanOrEqual": {
+          "type": "number"
         },
-        "on-error": {
-          "type": "string",
-          "description": "Error handling strategy."
-        },
-        "on-success": {
-          "description": "Success handler."
-        },
-        "on-failure": {
-          "description": "Failure handler."
-        },
-        "on-complete": {
-          "description": "Completion handler."
-        },
-        "trigger": {
-          "description": "Event trigger."
-        },
-        "transform": {
-          "description": "Data transform."
-        },
-        "transition": {
-          "description": "State transition."
-        },
-        "semaphore": {
-          "description": "Semaphore constraint."
-        },
-        "at": {
-          "description": "Scheduled time."
-        },
-        "resource": {
-          "description": "Resource constraint."
-        },
-        "priority": {
-          "description": "Execution priority."
-        },
-        "meta": {
-          "type": "object",
-          "description": "Metadata (stripped, not functional)."
-        },
-        "file-check": {
-          "type": "object",
-          "properties": {
-            "path": {
-              "type": "string"
-            },
-            "type": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "path"
-          ],
-          "additionalProperties": false
-        },
-        "config-check": {
-          "$schema": "https://json-schema.org/draft/2020-12/schema",
-          "type": "object",
-          "properties": {
-            "property": {
-              "type": "string"
-            },
-            "expected-value": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "property"
-          ],
-          "additionalProperties": false
+        "hasSize": {
+          "type": "integer"
         },
         "health-check": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -881,21 +582,126 @@
           ],
           "additionalProperties": false
         },
-        "command-check": {
+        "if": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Condition expression (structural or decorator)."
+        },
+        "invoke": {
+          "$ref": "#/$defs/invokeBinding"
+        },
+        "json-rpc": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
-            "command": {
+            "host": {
               "type": "string"
             },
-            "timeout": {
+            "port": {
+              "type": "integer"
+            },
+            "method": {
               "type": "string"
+            },
+            "params": {
+              "type": "object"
+            },
+            "timeout": {
+              "type": "integer"
             }
           },
           "required": [
-            "command"
+            "host",
+            "port",
+            "method"
           ],
           "additionalProperties": false
+        },
+        "lessThan": {
+          "type": "number"
+        },
+        "log": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "loop": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object"
+            }
+          ],
+          "description": "Repeat N times, loop until condition, or loop config object."
+        },
+        "match": {
+          "type": "string",
+          "description": "Value to match against."
+        },
+        "matches": {
+          "type": "string",
+          "description": "Regex pattern."
+        },
+        "meta": {
+          "type": "object",
+          "description": "Metadata (stripped, not functional)."
+        },
+        "mutex": {
+          "type": "string",
+          "description": "Mutual exclusion group."
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable step name for tracing, state machine transitions, and step-lifecycle events. Alias for 'step' but allowed inside structural blocks."
+        },
+        "not-empty": {
+          "type": "boolean"
+        },
+        "not-null": {
+          "type": "boolean"
+        },
+        "on-complete": {
+          "description": "Completion handler."
+        },
+        "on-error": {
+          "type": "string",
+          "description": "Error handling strategy."
+        },
+        "on-failure": {
+          "description": "Failure handler."
+        },
+        "on-success": {
+          "description": "Success handler."
+        },
+        "parallel": {
+          "$ref": "#/$defs/stepList"
+        },
+        "pause": {
+          "type": "string"
         },
         "port-check": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -916,6 +722,35 @@
           ],
           "additionalProperties": false
         },
+        "priority": {
+          "description": "Execution priority."
+        },
+        "process": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string"
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "working-dir": {
+              "type": "string"
+            },
+            "timeout": {
+              "type": "string"
+            },
+            "merge-stderr": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "command"
+          ]
+        },
         "process-check": {
           "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
@@ -928,6 +763,270 @@
             "name"
           ],
           "additionalProperties": false
+        },
+        "prompt-field": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "default-value": {
+              "type": "string"
+            },
+            "validation": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "field",
+            "prompt"
+          ],
+          "additionalProperties": false
+        },
+        "publish": {
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "string"
+            },
+            "data": {
+              "type": "object"
+            }
+          },
+          "description": "Publish to channel."
+        },
+        "quorum": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "required": {
+                  "type": "integer"
+                },
+                "of": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "timeout": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "required",
+                "of"
+              ]
+            },
+            {
+              "type": "string",
+              "description": "Quorum decorator."
+            },
+            {
+              "type": "boolean",
+              "description": "Quorum decorator (true)."
+            }
+          ]
+        },
+        "race": {
+          "$ref": "#/$defs/stepList"
+        },
+        "request-intervention": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "summary": {
+              "type": "string"
+            },
+            "instructions": {
+              "type": "string"
+            },
+            "severity": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "summary",
+            "instructions"
+          ],
+          "additionalProperties": false
+        },
+        "resource": {
+          "description": "Resource constraint."
+        },
+        "rest-call": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            },
+            "body": {
+              "type": "object"
+            },
+            "headers": {
+              "type": "object"
+            },
+            "timeout": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "url"
+          ]
+        },
+        "rest-request:DELETE": {
+          "type": "string",
+          "description": "HTTP DELETE: rest-request:DELETE: URL"
+        },
+        "rest-request:GET": {
+          "type": "string",
+          "description": "HTTP GET: rest-request:GET: URL"
+        },
+        "rest-request:PATCH": {
+          "type": "string",
+          "description": "HTTP PATCH: rest-request:PATCH: URL"
+        },
+        "rest-request:POST": {
+          "type": "string",
+          "description": "HTTP POST: rest-request:POST: URL"
+        },
+        "rest-request:PUT": {
+          "type": "string",
+          "description": "HTTP PUT: rest-request:PUT: URL"
+        },
+        "resume": {
+          "type": "string"
+        },
+        "retry": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "max": {
+                  "type": "integer"
+                },
+                "backoff": {
+                  "type": "string"
+                }
+              }
+            }
+          ],
+          "description": "Retry count or policy."
+        },
+        "run-playbook": {
+          "oneOf": [
+            {
+              "type": "string",
+              "description": "Shorthand: file path."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "vars": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "file"
+              ]
+            }
+          ]
+        },
+        "select": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/selectBranch"
+          }
+        },
+        "semaphore": {
+          "description": "Semaphore constraint."
+        },
+        "signal": {
+          "type": "string",
+          "description": "Send a signal (structural or decorator)."
+        },
+        "startsWith": {
+          "type": "string"
+        },
+        "step": {
+          "type": "string",
+          "description": "Names a step for barrier/quorum references. Alias: 'name'."
+        },
+        "then": {
+          "$ref": "#/$defs/stepList"
+        },
+        "timeout": {
+          "type": "string",
+          "description": "Max execution time (e.g. 5s, 200ms)."
+        },
+        "transform": {
+          "description": "Data transform."
+        },
+        "transition": {
+          "description": "State transition."
+        },
+        "trigger": {
+          "description": "Event trigger."
+        },
+        "try": {
+          "$ref": "#/$defs/stepList"
+        },
+        "verify-simulation": {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string"
+            },
+            "called": {
+              "type": "integer"
+            },
+            "calledAtLeast": {
+              "type": "integer"
+            },
+            "calledAtMost": {
+              "type": "integer"
+            },
+            "neverCalled": {
+              "type": "boolean"
+            },
+            "inOrder": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "exhaustive": {
+              "type": "boolean"
+            }
+          }
+        },
+        "wait": {
+          "type": "string",
+          "description": "Wait for signal."
+        },
+        "when": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "Conditional guard expression."
         }
       },
       "patternProperties": {

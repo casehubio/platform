@@ -231,6 +231,13 @@ public class DefaultBeans {
         return new io.casehub.platform.credentials.NoOpLlmCredentialStore();
     }
 
+    // --- NLP ---
+
+    @Produces @DefaultBean @ApplicationScoped
+    public io.casehub.platform.api.nlp.TextNormaliser textNormaliser() {
+        return new io.casehub.platform.api.nlp.CaseFoldingTextNormaliser();
+    }
+
     private static io.casehub.platform.api.process.CommandPattern parseCommandPattern(String spec) {
         var     segments = List.of(spec.split("\\s+"));
         boolean hasGlob  = segments.stream().anyMatch(s -> s.contains("*"));

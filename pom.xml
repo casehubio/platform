@@ -274,6 +274,7 @@
         <module>rule-language-api</module>
         <module>rule-language</module>
         <module>rule-language-drl</module>
+        <module>variation-corpus</module>
     </modules>
 
     <properties>

@@ -27,3 +27,4 @@
 | [2026-12-07-mdp02-interval-arithmetic-for-rules.md](2026-12-07-mdp02-interval-arithmetic-for-rules.md) | 2026-12-07 | Rule validation system using interval arithmetic — detects range contradictions, tautologies, and unreachable branches in typed condition trees |
 | [2026-12-07-mdp03-textnormaliser-spi.md](2026-12-07-mdp03-textnormaliser-spi.md) | 2026-12-07 | TextNormaliser SPI — shared normalisation contract for five divergent stacks in platform-api |
 | [2026-12-07-mdp06-three-repos-one-spi.md](2026-12-07-mdp06-three-repos-one-spi.md) | 2026-12-07 | Cross-repo NLP SPI adoption: DenseEmbedder migration in platform, Jaccard consolidation across agency and qhorus |
+| [2026-12-08-mdp01-managing-what-the-matcher-learns.md](2026-12-08-mdp01-managing-what-the-matcher-learns.md) | 2026-12-08 | Management API surface for the VariationCorpus SPI — browse, search, register, remove variations via MCP and REST |

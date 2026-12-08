@@ -29,3 +29,4 @@
 | [2026-12-07-mdp06-three-repos-one-spi.md](2026-12-07-mdp06-three-repos-one-spi.md) | 2026-12-07 | Cross-repo NLP SPI adoption: DenseEmbedder migration in platform, Jaccard consolidation across agency and qhorus |
 | [2026-12-08-mdp01-managing-what-the-matcher-learns.md](2026-12-08-mdp01-managing-what-the-matcher-learns.md) | 2026-12-08 | Management API surface for the VariationCorpus SPI — browse, search, register, remove variations via MCP and REST |
 | [2026-12-08-mdp02-hardening-the-invisible-layers.md](2026-12-08-mdp02-hardening-the-invisible-layers.md) | 2026-12-08 | Credential retention purge, WebAuthn ownership enforcement at the SPI level, and 5 goal pre-flight step type plugins |
+| [2026-12-08-mdp03-four-states-of-not-knowing.md](2026-12-08-mdp03-four-states-of-not-knowing.md) | 2026-12-08 | IntentResolution's four-valued sealed hierarchy — why Ambiguous is a computational fourth permit alongside Resolved, Unresolved, and OutOfScope |

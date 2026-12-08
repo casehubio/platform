@@ -287,7 +287,19 @@
           "description": "Expression to assert against."
         },
         "at": {
-          "description": "Scheduled time."
+          "description": "Scheduled time or metric gate.",
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } },
+            {
+              "type": "object",
+              "properties": {
+                "metric": { "type": "string" },
+                "mode": { "enum": ["wait", "guard"] }
+              },
+              "required": ["metric"]
+            }
+          ]
         },
         "await": {
           "type": "string",
@@ -689,7 +701,9 @@
           "type": "boolean"
         },
         "on-complete": {
-          "description": "Completion handler."
+          "description": "Completion handler.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/step" }
         },
         "on-error": {
           "type": "string",
@@ -727,7 +741,8 @@
           "additionalProperties": false
         },
         "priority": {
-          "description": "Execution priority."
+          "description": "Execution priority.",
+          "enum": ["background", "normal", "high"]
         },
         "process": {
           "type": "object",
@@ -860,6 +875,7 @@
           "additionalProperties": false
         },
         "resource": {
+          "type": "string",
           "description": "Resource constraint."
         },
         "rest-call": {

@@ -1906,6 +1906,13 @@ public class GraphQLResolverProcessor extends AbstractProcessor {
                 effectiveOptionalParams = new HashSet<>(effectiveOptionalParams);
                 effectiveOptionalParams.add(inferred.routingParamName());
             }
+            if (annotationGuided) {
+                Set<String> spiRouting = inferRoutingParamsFromSpi(meta, op);
+                if (!spiRouting.isEmpty()) {
+                    effectiveOptionalParams = new HashSet<>(effectiveOptionalParams);
+                    effectiveOptionalParams.addAll(spiRouting);
+                }
+            }
             List<PluginField> fields = mapParamsToFields(op, meta, effectiveOptionalParams, null);
 
             // Apply AST-inferred static defaults (Rule 5)
@@ -2255,6 +2262,88 @@ public class GraphQLResolverProcessor extends AbstractProcessor {
         }
 
         return result;
+    }
+
+    private Set<String> inferRoutingParamsFromSpi(PluginMeta meta, ResolvedOperation op) {
+        if (meta.spiFqcn.isEmpty()) return Set.of();
+
+        String targetMethodName = !meta.spiMethod.isEmpty() ? meta.spiMethod : op.methodName();
+        Set<String> spiParams = resolveSpiMethodParams(meta.spiFqcn, targetMethodName, op);
+        if (spiParams == null) return Set.of();
+
+        Set<String> routing = new HashSet<>();
+        for (ResolvedParam p : op.params()) {
+            if (!p.isContextParam() && !spiParams.contains(p.name())) {
+                routing.add(p.name());
+            }
+        }
+        return routing;
+    }
+
+    private Set<String> resolveSpiMethodParams(String spiFqcn, String methodName, ResolvedOperation op) {
+        Set<String> connectorParams = op.params().stream().map(ResolvedParam::name).collect(java.util.stream.Collectors.toSet());
+
+        javax.lang.model.element.TypeElement te = processingEnv.getElementUtils().getTypeElement(spiFqcn);
+        if (te != null) {
+            List<javax.lang.model.element.ExecutableElement> matches = new ArrayList<>();
+            for (javax.lang.model.element.Element enclosed : te.getEnclosedElements()) {
+                if (enclosed instanceof javax.lang.model.element.ExecutableElement exec
+                        && enclosed.getSimpleName().toString().equals(methodName)) {
+                    matches.add(exec);
+                }
+            }
+            if (matches.size() == 1) {
+                return extractParamNames(matches.get(0));
+            }
+            if (matches.size() > 1) {
+                return matches.stream().map(this::extractParamNames)
+                              .max(java.util.Comparator.comparingLong(params -> params.stream().filter(connectorParams::contains).count()))
+                              .orElse(null);
+            }
+        }
+
+        if (jandexIndex != null) {
+            ClassInfo spiClass = jandexIndex.getClassByName(DotName.createSimple(spiFqcn));
+            if (spiClass != null) {
+                List<org.jboss.jandex.MethodInfo> matches = new ArrayList<>();
+                for (org.jboss.jandex.MethodInfo method : spiClass.methods()) {
+                    if (method.name().equals(methodName)) {
+                        matches.add(method);
+                    }
+                }
+                if (!matches.isEmpty()) {
+                    org.jboss.jandex.MethodInfo best = matches.size() == 1 ? matches.get(0)
+                            : matches.stream()
+                                      .max(java.util.Comparator.comparingLong(m -> {
+                                          long overlap = 0;
+                                          for (int i = 0; i < m.parametersCount(); i++) {
+                                              String n = m.parameterName(i);
+                                              if (n != null && connectorParams.contains(n)) overlap++;
+                                          }
+                                          return overlap;
+                                      }))
+                                      .orElse(null);
+                    if (best != null) {
+                        Set<String> params = new HashSet<>();
+                        for (int i = 0; i < best.parametersCount(); i++) {
+                            String n = best.parameterName(i);
+                            if (n != null && !n.startsWith("arg")) params.add(n);
+                        }
+                        if (!params.isEmpty() || best.parametersCount() == 0) return params;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private Set<String> extractParamNames(javax.lang.model.element.ExecutableElement exec) {
+        Set<String> names = new HashSet<>();
+        for (var param : exec.getParameters()) {
+            names.add(param.getSimpleName().toString());
+        }
+        return names;
     }
 
     private List<PluginField> mapParamsToFields(ResolvedOperation op, PluginMeta meta,

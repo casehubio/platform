@@ -288,6 +288,68 @@ class AstInferenceIntegrationTest {
                                                          }
                                                          """;
 
+    private static final String SPEECH_SPI_SOURCE = """
+                                                     package test.connector;
+                                                     
+                                                     public class SpeechSpi {
+                                                         public String synthesise(String text) { return null; }
+                                                     }
+                                                     """;
+
+    private static final String SPEECH_ROUTING_SERVICE_SOURCE = """
+                                                                package test.connector;
+                                                                
+                                                                public class SpeechRoutingService {
+                                                                    public SpeechSpi resolve(String voice, String language) { return null; }
+                                                                }
+                                                                """;
+
+    private static final String SPEECH_CONNECTOR_SOURCE = """
+                                                           package test.connector;
+                                                           
+                                                           import io.casehub.platform.api.mcp.McpDomain;
+                                                           import io.casehub.platform.api.mcp.PlatformQuery;
+                                                           import io.casehub.platform.api.mcp.GeneratePlugin;
+                                                           import jakarta.inject.Inject;
+                                                           
+                                                           @McpDomain("connectors/test-speech")
+                                                           public class TestSpeechConnector {
+                                                           
+                                                               @Inject SpeechRoutingService routingService;
+                                                           
+                                                               @PlatformQuery("Synthesise speech")
+                                                               @GeneratePlugin(spi = SpeechSpi.class, spiMethod = "synthesise")
+                                                               public String synthesise(String text, String voice, String language) {
+                                                                   SpeechSpi resolved = routingService.resolve(voice, language);
+                                                                   return resolved.synthesise(text);
+                                                               }
+                                                           }
+                                                           """;
+
+    @Test
+    void spi_annotation_auto_detects_routing_params() throws IOException {
+        Compilation compilation = javac()
+                                          .withProcessors(new GraphQLResolverProcessor())
+                                          .withOptions("-AgeneratePlugins=true", "-AgenerateGraphQL=false", "-AgenerateRest=false",
+                                                       "-AdomainFilter=connectors/test-speech")
+                                          .compile(
+                                                  JavaFileObjects.forSourceString("test.connector.TestSpeechConnector", SPEECH_CONNECTOR_SOURCE),
+                                                  JavaFileObjects.forSourceString("test.connector.SpeechRoutingService", SPEECH_ROUTING_SERVICE_SOURCE),
+                                                  JavaFileObjects.forSourceString("test.connector.SpeechSpi", SPEECH_SPI_SOURCE));
+
+        Optional<JavaFileObject> plugin = compilation.generatedSourceFiles().stream()
+                                                     .filter(f -> f.getName().contains("TestSpeechSynthesise"))
+                                                     .findFirst();
+
+        assertThat(plugin).as("Synthesise plugin should be generated").isPresent();
+
+        String source = new String(plugin.get().openInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(source).contains("resolved via: @GeneratePlugin(spi) annotation");
+        assertThat(source).contains("@Optional String voice");
+        assertThat(source).contains("@Optional String language");
+        assertThat(source).doesNotContain("@Optional String text");
+    }
+
     @Test
     void spi_annotation_bypasses_inference_and_counts_as_resolved() throws IOException {
         Compilation compilation = javac()

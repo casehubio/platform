@@ -3,6 +3,7 @@ package io.casehub.template.registry;
 import java.time.Instant;
 import java.util.List;
 
+@Deprecated(forRemoval = true)
 public interface VariationStore {
 
     void save(String namespace, String templateName, String pattern);

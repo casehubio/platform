@@ -1,5 +1,7 @@
 package io.casehub.template.registry.llm;
 
+import io.casehub.platform.api.nlp.ManagedVariationCorpus;
+import io.casehub.platform.api.nlp.VariationCorpusRegistry;
 import io.casehub.template.registry.AdaptiveFallbackMatcher;
 import io.casehub.template.registry.ClassificationResult;
 import io.casehub.template.registry.LanguageFamilyRegistry;
@@ -8,7 +10,6 @@ import io.casehub.template.registry.NlpTokenizerFactory;
 import io.casehub.template.registry.TemplateDefinition;
 import io.casehub.template.registry.TemplateMatch;
 import io.casehub.template.registry.TemplateNamespace;
-import io.casehub.template.registry.VariationStore;
 import io.casehub.template.registry.nlp.svo.OpenNlpTokenizerFactory;
 import io.casehub.template.registry.nlp.svo.SvoMatchingStrategy;
 import io.casehub.yaml.core.resolver.VariableConstraint;
@@ -17,9 +18,9 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -30,7 +31,7 @@ class VariationStorePersistenceTest {
     private NlpTokenizerFactory tokenizerFactory;
     private LanguageFamilyRegistry familyRegistry;
     private Map<String, MatchingStrategy> strategies;
-    private RecordingVariationStore store;
+    private RecordingCorpusRegistry corpusRegistry;
 
     @BeforeEach
     void setUp() {
@@ -38,7 +39,7 @@ class VariationStorePersistenceTest {
         familyRegistry = new LanguageFamilyRegistry();
         familyRegistry.register("en", "svo");
         strategies = Map.of("svo", new SvoMatchingStrategy());
-        store = new RecordingVariationStore();
+        corpusRegistry = new RecordingCorpusRegistry();
     }
 
     private ClassificationCache newCache() {
@@ -56,37 +57,34 @@ class VariationStorePersistenceTest {
     }
 
     @Test
-    void tryRegisterVariation_savesToStore() {
+    void tryRegisterVariation_savesToCorpus() {
+        corpusRegistry.getOrCreate("protocol:review");
         var fallback = stubFallback(new ClassificationResult.Matched(
                 "vote", Map.of("decision", "approve", "subject", "design"),
                 "I totally ${decision} the ${subject}", 0.95));
 
         var registry = new AdaptiveTemplateRegistry(
                 tokenizerFactory, familyRegistry, strategies, 0.5,
-                fallback, 0.8, newCache(), null, 0.5, null, store, null);
+                fallback, 0.8, newCache(), null, 0.5, null, corpusRegistry, null);
         registry.register(reviewNamespace());
 
         registry.match("protocol:review", "I totally approve the design");
 
-        assertThat(store.saved).hasSize(1);
-        assertThat(store.saved.get(0).namespace()).isEqualTo("protocol:review");
-        assertThat(store.saved.get(0).templateName()).isEqualTo("vote");
-        assertThat(store.saved.get(0).pattern())
-                .isEqualTo("I totally ${decision} the ${subject}");
+        var corpus = corpusRegistry.resolve("protocol:review");
+        assertThat(corpus).isPresent();
+        assertThat(corpus.get().variationsOf("vote"))
+                .contains("I totally ${decision} the ${subject}");
     }
 
     @Test
     void register_loadsPersistedVariations() {
-        store.preload("protocol:review",
-                new VariationStore.LearnedVariation(
-                        "protocol:review", "vote",
-                        "I ${decision} the ${subject}",
-                        Instant.now()));
+        var corpus = corpusRegistry.getOrCreate("protocol:review");
+        corpus.register("vote", Set.of("I ${decision} the ${subject}"));
 
         var fallback = stubFallback(new ClassificationResult.Unmatched());
         var registry = new AdaptiveTemplateRegistry(
                 tokenizerFactory, familyRegistry, strategies, 0.5,
-                fallback, 0.8, newCache(), null, 0.5, null, store, null);
+                fallback, 0.8, newCache(), null, 0.5, null, corpusRegistry, null);
         registry.register(reviewNamespace());
 
         var result = registry.match("protocol:review",
@@ -95,59 +93,122 @@ class VariationStorePersistenceTest {
     }
 
     @Test
-    void deregister_deletesAllFromStore() {
+    void deregister_removesCorpus() {
         var fallback = stubFallback(new ClassificationResult.Unmatched());
         var registry = new AdaptiveTemplateRegistry(
                 tokenizerFactory, familyRegistry, strategies, 0.5,
-                fallback, 0.8, newCache(), null, 0.5, null, store, null);
+                fallback, 0.8, newCache(), null, 0.5, null, corpusRegistry, null);
         registry.register(reviewNamespace());
         registry.deregister("protocol:review");
 
-        assertThat(store.deletedNamespaces).contains("protocol:review");
+        assertThat(corpusRegistry.deregistered).contains("protocol:review");
     }
 
     @Test
-    void replaceOrRegister_deletesAllFromStore() {
+    void replaceOrRegister_clearsCorpusContents() {
+        var corpus = corpusRegistry.getOrCreate("protocol:review");
+        corpus.register("vote", Set.of("some learned pattern"));
+
         var fallback = stubFallback(new ClassificationResult.Unmatched());
         var registry = new AdaptiveTemplateRegistry(
                 tokenizerFactory, familyRegistry, strategies, 0.5,
-                fallback, 0.8, newCache(), null, 0.5, null, store, null);
+                fallback, 0.8, newCache(), null, 0.5, null, corpusRegistry, null);
         registry.register(reviewNamespace());
         registry.replaceOrRegister(reviewNamespace());
 
-        assertThat(store.deletedNamespaces).contains("protocol:review");
+        assertThat(corpusRegistry.resolve("protocol:review")).isPresent();
+        assertThat(corpus.allCanonicals()).isEmpty();
     }
 
     private static AdaptiveFallbackMatcher stubFallback(ClassificationResult result) {
         return (input, candidates, language) -> result;
     }
 
-    static class RecordingVariationStore implements VariationStore {
-        final CopyOnWriteArrayList<LearnedVariation> saved = new CopyOnWriteArrayList<>();
-        final CopyOnWriteArrayList<String> deletedNamespaces = new CopyOnWriteArrayList<>();
-        private final ConcurrentHashMap<String, List<LearnedVariation>> preloaded = new ConcurrentHashMap<>();
+    static class RecordingCorpusRegistry implements VariationCorpusRegistry {
+        final CopyOnWriteArrayList<String> deregistered = new CopyOnWriteArrayList<>();
+        private final ConcurrentHashMap<String, InlineCorpus> corpuses = new ConcurrentHashMap<>();
 
-        void preload(String namespace, LearnedVariation... variations) {
-            preloaded.computeIfAbsent(namespace, k -> new ArrayList<>())
-                    .addAll(List.of(variations));
+        InlineCorpus getOrCreate(String name) {
+            return corpuses.computeIfAbsent(name, k -> new InlineCorpus());
         }
 
         @Override
-        public void save(String namespace, String templateName, String pattern) {
-            saved.add(new LearnedVariation(namespace, templateName, pattern, Instant.now()));
+        public void register(String name, ManagedVariationCorpus corpus) {
+            if (corpus instanceof InlineCorpus ic) {
+                corpuses.put(name, ic);
+            }
         }
 
         @Override
-        public List<LearnedVariation> loadAll(String namespace) {
-            return preloaded.getOrDefault(namespace, List.of());
+        public Optional<ManagedVariationCorpus> resolve(String name) {
+            return Optional.ofNullable(corpuses.get(name));
         }
 
         @Override
-        public void delete(String namespace, String templateName, String pattern) {}
+        public Map<String, ManagedVariationCorpus> discover() {
+            return Map.copyOf(corpuses);
+        }
 
         @Override
-        public void deleteAll(String namespace) {
-            deletedNamespaces.add(namespace);
+        public boolean deregister(String name) {
+            deregistered.add(name);
+            return corpuses.remove(name) != null;
+        }
+    }
+
+    static class InlineCorpus implements ManagedVariationCorpus {
+        private final ConcurrentHashMap<String, Set<String>> data = new ConcurrentHashMap<>();
+
+        @Override
+        public Optional<String> lookup(String surfaceForm) {
+            for (var entry : data.entrySet()) {
+                if (entry.getKey().equals(surfaceForm) || entry.getValue().contains(surfaceForm)) {
+                    return Optional.of(entry.getKey());
+                }
+            }
+            return Optional.empty();
+        }
+
+        @Override
+        public void register(String canonical, Set<String> variations) {
+            data.computeIfAbsent(canonical, k -> ConcurrentHashMap.newKeySet())
+                .addAll(variations);
+        }
+
+        @Override
+        public Set<String> variationsOf(String canonical) {
+            return data.getOrDefault(canonical, Set.of());
+        }
+
+        @Override
+        public int size() {
+            return data.size();
+        }
+
+        @Override
+        public boolean remove(String canonical, String surfaceForm) {
+            var set = data.get(canonical);
+            return set != null && set.remove(surfaceForm);
+        }
+
+        @Override
+        public boolean removeCanonical(String canonical) {
+            return data.remove(canonical) != null;
+        }
+
+        @Override
+        public Set<String> allCanonicals() {
+            return Set.copyOf(data.keySet());
+        }
+
+        @Override
+        public Set<String> search(String query) {
+            return Set.of();
+        }
+
+        @Override
+        public Instant lastUpdated() {
+            return Instant.now();
         }
     }
 }

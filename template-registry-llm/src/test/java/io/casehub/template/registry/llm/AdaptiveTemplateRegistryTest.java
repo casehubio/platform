@@ -65,7 +65,7 @@ class AdaptiveTemplateRegistryTest {
         var matched = (TemplateMatch.Matched) result;
         assertThat(matched.templateName()).isEqualTo("vote");
         assertThat(matched.fields()).containsEntry("decision", "approve");
-        assertThat(matched.score()).isEqualTo(0.9);
+        assertThat(matched.score()).isEqualTo(0.95);
         assertThat(matched.patternIndex()).isEqualTo(-1);
     }
 
@@ -110,9 +110,11 @@ class AdaptiveTemplateRegistryTest {
         registry.register(reviewNamespace);
 
         registry.match("protocol:review", "I'm in favour of this design");
-        registry.match("protocol:review", "I'm in favour of this design");
+        var cached = registry.match("protocol:review", "I'm in favour of this design");
 
         assertThat(counter.get()).isEqualTo(1);
+        assertThat(cached).isInstanceOf(TemplateMatch.Matched.class);
+        assertThat(((TemplateMatch.Matched) cached).score()).isEqualTo(0.95);
     }
 
     @Test
@@ -224,7 +226,7 @@ class AdaptiveTemplateRegistryTest {
             .filter(c -> c.outcome() == CandidateOutcome.ADAPTIVE_MATCHED)
             .findFirst();
         assertThat(adaptiveCandidate).isPresent();
-        assertThat(adaptiveCandidate.get().score()).isEqualTo(0.9);
+        assertThat(adaptiveCandidate.get().score()).isEqualTo(0.95);
     }
 
     @Test
@@ -260,7 +262,7 @@ class AdaptiveTemplateRegistryTest {
 
         var result = registry.match("I'm in favour of this design");
         assertThat(result).isInstanceOf(TemplateMatch.Matched.class);
-        assertThat(((TemplateMatch.Matched) result).score()).isEqualTo(0.9);
+        assertThat(((TemplateMatch.Matched) result).score()).isEqualTo(0.95);
     }
 
     private static AdaptiveFallbackMatcher stubFallback(ClassificationResult result) {

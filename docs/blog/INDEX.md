@@ -32,3 +32,4 @@
 | [2026-12-08-mdp03-four-states-of-not-knowing.md](2026-12-08-mdp03-four-states-of-not-knowing.md) | 2026-12-08 | IntentResolution's four-valued sealed hierarchy — why Ambiguous is a computational fourth permit alongside Resolved, Unresolved, and OutOfScope |
 | [2026-12-09-mdp01-learning-loop.md](2026-12-09-mdp01-learning-loop.md) | 2026-12-09 | Teaching the IntentNormaliser to learn from confirmed resolutions — feedback SPI, auto-promotion decorator, and collision detection |
 | [2026-12-09-mdp02-nli-prefilter.md](2026-12-09-mdp02-nli-prefilter.md) | 2026-12-09 | Replacing keyword affinity pre-filter with NLI entailment scoring in AdaptiveTemplateRegistry |
+| [2026-12-09-mdp03-closing-the-foundation.md](2026-12-09-mdp03-closing-the-foundation.md) | 2026-12-09 | Final Phase 1-2 migrations: ConfidenceScore band checks replace hardcoded thresholds, VariationCorpus SPI replaces internal VariationStore |

@@ -1,6 +1,10 @@
 package io.casehub.template.registry.llm;
 
 import io.casehub.neocortex.inference.DenseEmbedder;
+import io.casehub.neocortex.inference.tasks.NliClassifier;
+import io.casehub.platform.api.nlp.ConfidenceScore;
+import io.casehub.platform.api.nlp.ConfidenceScore.ConfidenceBand;
+import io.casehub.platform.api.nlp.VariationCorpusRegistry;
 import io.casehub.template.registry.AdaptiveFallbackMatcher;
 import io.casehub.template.registry.AnnotatedToken;
 import io.casehub.template.registry.CandidateOutcome;
@@ -19,10 +23,7 @@ import io.casehub.template.registry.TemplateDefinition;
 import io.casehub.template.registry.TemplateFormatHelper;
 import io.casehub.template.registry.TemplateMatch;
 import io.casehub.template.registry.TemplateNamespace;
-import io.casehub.template.registry.VariationStore;
 import io.casehub.template.registry.nlp.NlpTemplateRegistry;
-import io.casehub.neocortex.inference.tasks.NliClassifier;
-import io.casehub.neocortex.inference.tasks.NliResult;
 import io.casehub.template.registry.nlp.svo.LemmatisedKeywordFilter;
 import io.casehub.template.registry.nlp.svo.NlpTemplateCompiler;
 import io.casehub.template.registry.nlp.svo.StructuralMatcher;
@@ -54,7 +55,8 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
     private final double                                                     localScoreThreshold;
     private final double                                                     affinityThreshold;
     private final AdaptiveFallbackMatcher                                    fallbackMatcher;
-    private final double                                                     confidenceThreshold;
+    private final double                                                     autoThreshold;
+    private final double                                                     confirmThreshold;
     private final ClassificationCache                                        classificationCache;
     private final DenseEmbedder                                             denseEmbedder;
     private final double                                                     embeddingSimilarityThreshold;
@@ -64,7 +66,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
 
     private final ConcurrentMap<String, float[]>                             templateEmbeddings = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, ConcurrentMap<String, Set<String>>>  synonyms           = new ConcurrentHashMap<>();
-    private final VariationStore                                             variationStore;
+    private final VariationCorpusRegistry                                     corpusRegistry;
     private final java.util.concurrent.ExecutorService                       executor;
     private final NliClassifier                                              nliClassifier;
     private final double                                                     entailmentThreshold;
@@ -76,10 +78,10 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                                     Map<String, MatchingStrategy> strategies,
                                     double scoreThreshold,
                                     AdaptiveFallbackMatcher fallbackMatcher,
-                                    double confidenceThreshold,
+                                    double confirmThreshold,
                                     ClassificationCache classificationCache) {
         this(tokenizerFactory, familyRegistry, strategies, scoreThreshold,
-             fallbackMatcher, confidenceThreshold, classificationCache, null, 0.5, null);
+             fallbackMatcher, confirmThreshold, classificationCache, null, 0.5, null);
     }
 
 
@@ -88,12 +90,12 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                                     Map<String, MatchingStrategy> strategies,
                                     double scoreThreshold,
                                     AdaptiveFallbackMatcher fallbackMatcher,
-                                    double confidenceThreshold,
+                                    double confirmThreshold,
                                     ClassificationCache classificationCache,
                                     DenseEmbedder denseEmbedder,
                                     double embeddingSimilarityThreshold) {
         this(tokenizerFactory, familyRegistry, strategies, scoreThreshold,
-             fallbackMatcher, confidenceThreshold, classificationCache,
+             fallbackMatcher, confirmThreshold, classificationCache,
              denseEmbedder, embeddingSimilarityThreshold, null);
     }
 
@@ -102,14 +104,14 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                                     Map<String, MatchingStrategy> strategies,
                                     double scoreThreshold,
                                     AdaptiveFallbackMatcher fallbackMatcher,
-                                    double confidenceThreshold,
+                                    double confirmThreshold,
                                     ClassificationCache classificationCache,
                                     DenseEmbedder denseEmbedder,
                                     double embeddingSimilarityThreshold,
                                     io.casehub.template.registry.MessageFormatResolver resolver) {
         this(tokenizerFactory, familyRegistry, strategies, scoreThreshold,
-             fallbackMatcher, confidenceThreshold, classificationCache,
-             denseEmbedder, embeddingSimilarityThreshold, resolver, VariationStore.noOp(), null);
+             fallbackMatcher, confirmThreshold, classificationCache,
+             denseEmbedder, embeddingSimilarityThreshold, resolver, null, null);
     }
 
     public AdaptiveTemplateRegistry(NlpTokenizerFactory tokenizerFactory,
@@ -117,17 +119,17 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                                     Map<String, MatchingStrategy> strategies,
                                     double scoreThreshold,
                                     AdaptiveFallbackMatcher fallbackMatcher,
-                                    double confidenceThreshold,
+                                    double confirmThreshold,
                                     ClassificationCache classificationCache,
                                     DenseEmbedder denseEmbedder,
                                     double embeddingSimilarityThreshold,
                                     io.casehub.template.registry.MessageFormatResolver resolver,
-                                    VariationStore variationStore,
+                                    VariationCorpusRegistry corpusRegistry,
                                     java.util.concurrent.ExecutorService executor) {
         this(tokenizerFactory, familyRegistry, strategies, scoreThreshold,
-             fallbackMatcher, confidenceThreshold, classificationCache,
+             fallbackMatcher, confirmThreshold, classificationCache,
              denseEmbedder, embeddingSimilarityThreshold, resolver,
-             variationStore, executor, null, DEFAULT_ENTAILMENT_THRESHOLD);
+             corpusRegistry, executor, null, DEFAULT_ENTAILMENT_THRESHOLD);
     }
 
     public AdaptiveTemplateRegistry(NlpTokenizerFactory tokenizerFactory,
@@ -135,12 +137,12 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                                     Map<String, MatchingStrategy> strategies,
                                     double scoreThreshold,
                                     AdaptiveFallbackMatcher fallbackMatcher,
-                                    double confidenceThreshold,
+                                    double confirmThreshold,
                                     ClassificationCache classificationCache,
                                     DenseEmbedder denseEmbedder,
                                     double embeddingSimilarityThreshold,
                                     io.casehub.template.registry.MessageFormatResolver resolver,
-                                    VariationStore variationStore,
+                                    VariationCorpusRegistry corpusRegistry,
                                     java.util.concurrent.ExecutorService executor,
                                     NliClassifier nliClassifier,
                                     double entailmentThreshold) {
@@ -149,11 +151,12 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
         this.localScoreThreshold          = scoreThreshold;
         this.affinityThreshold            = DEFAULT_AFFINITY_THRESHOLD;
         this.fallbackMatcher              = fallbackMatcher;
-        this.confidenceThreshold          = confidenceThreshold;
+        this.autoThreshold                = Math.max(confirmThreshold, 0.95);
+        this.confirmThreshold             = confirmThreshold;
         this.classificationCache          = classificationCache;
-        this.denseEmbedder               = denseEmbedder;
+        this.denseEmbedder                = denseEmbedder;
         this.embeddingSimilarityThreshold = embeddingSimilarityThreshold;
-        this.variationStore               = variationStore != null ? variationStore : VariationStore.noOp();
+        this.corpusRegistry               = corpusRegistry;
         this.executor                     = executor;
         this.nliClassifier                = nliClassifier;
         this.entailmentThreshold          = entailmentThreshold;
@@ -173,9 +176,23 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
         super.register(namespace);
         compileAndStore(namespace);
         computeTemplateEmbeddings(namespace);
-        List<VariationStore.LearnedVariation> persisted = variationStore.loadAll(namespace.name());
-        for (VariationStore.LearnedVariation v : persisted) {
-            registerLearnedVariation(v.namespace(), v.templateName(), v.pattern());
+        if (corpusRegistry != null) {
+            corpusRegistry.resolve(namespace.name()).ifPresent(corpus -> {
+                for (String templateName : corpus.allCanonicals()) {
+                    for (String variation : corpus.variationsOf(templateName)) {
+                        registerLearnedVariation(namespace.name(), templateName, variation);
+                    }
+                }
+            });
+            corpusRegistry.resolve(namespace.name() + ":synonyms").ifPresent(corpus -> {
+                var namespaceSynonyms = synonyms.computeIfAbsent(namespace.name(),
+                                                                 k -> new ConcurrentHashMap<>());
+                for (String keyword : corpus.allCanonicals()) {
+                    namespaceSynonyms.computeIfAbsent(keyword,
+                                                      k -> ConcurrentHashMap.newKeySet())
+                                     .addAll(corpus.variationsOf(keyword));
+                }
+            });
         }
     }
 
@@ -187,7 +204,12 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
         namespaceTokenizers.remove(namespaceName);
         synonyms.remove(namespaceName);
         super.deregister(namespaceName);
-        asyncStore(() -> variationStore.deleteAll(namespaceName));
+        if (corpusRegistry != null) {
+            asyncStore(() -> {
+                corpusRegistry.deregister(namespaceName);
+                corpusRegistry.deregister(namespaceName + ":synonyms");
+            });
+        }
     }
 
     @Override
@@ -200,7 +222,14 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
         computeTemplateEmbeddings(namespace);
         synonyms.remove(namespace.name());
         classificationCache.invalidateNamespace(namespace.name());
-        asyncStore(() -> variationStore.deleteAll(namespace.name()));
+        if (corpusRegistry != null) {
+            asyncStore(() -> {
+                corpusRegistry.resolve(namespace.name()).ifPresent(corpus ->
+                    Set.copyOf(corpus.allCanonicals()).forEach(corpus::removeCanonical));
+                corpusRegistry.resolve(namespace.name() + ":synonyms").ifPresent(corpus ->
+                    Set.copyOf(corpus.allCanonicals()).forEach(corpus::removeCanonical));
+            });
+        }
     }
 
     private void compileAndStore(TemplateNamespace namespace) {
@@ -613,8 +642,14 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                     }
                 }
                 if (bestSim >= SYNONYM_LEARNING_THRESHOLD && bestLemma != null) {
-                    namespaceSynonyms.computeIfAbsent(missing.get(m),
-                                                      k -> ConcurrentHashMap.newKeySet()).add(bestLemma);
+                    String keyword = missing.get(m);
+                    String synonym = bestLemma;
+                    namespaceSynonyms.computeIfAbsent(keyword,
+                                                      k -> ConcurrentHashMap.newKeySet()).add(synonym);
+                    if (corpusRegistry != null) {
+                        asyncStore(() -> corpusRegistry.resolve(namespaceName + ":synonyms")
+                            .ifPresent(corpus -> corpus.register(keyword, Set.of(synonym))));
+                    }
                 }
             }
         } catch (Exception e) {
@@ -677,13 +712,15 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
 
             classificationCache.putPositive(cacheKey, matched);
 
-            if (matched.confidence() >= confidenceThreshold) {
+            ConfidenceScore llmConfidence = ConfidenceScore.of(
+                    matched.confidence(), autoThreshold, confirmThreshold);
+            if (llmConfidence.band() != ConfidenceBand.ESCALATE) {
                 tryRegisterVariation(namespaceName, matched);
             }
 
             return new TemplateMatch.Matched(
                     namespaceName, matched.templateName(), -1,
-                    matched.fields(), 0.9, ns.version());
+                    matched.fields(), matched.confidence(), ns.version());
         }
 
         classificationCache.putNegative(cacheKey);
@@ -711,7 +748,10 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
 
         if (collisions.isEmpty()) {
             registerLearnedVariation(namespaceName, matched.templateName(), variation);
-            asyncStore(() -> variationStore.save(namespaceName, matched.templateName(), variation));
+            if (corpusRegistry != null) {
+                asyncStore(() -> corpusRegistry.resolve(namespaceName).ifPresent(corpus ->
+                    corpus.register(matched.templateName(), Set.of(variation))));
+            }
         } else {
             LOG.log(Level.WARNING, "Variation ''{0}'' collides with {1}:{2} — not registered",
                     new Object[]{variation, collisions.get(0).collidingNamespace(),

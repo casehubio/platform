@@ -4,6 +4,7 @@ import io.casehub.platform.api.nlp.AtomicIntent;
 import io.casehub.platform.api.nlp.ConfidenceScore;
 import io.casehub.platform.api.nlp.IntentFeedback;
 import io.casehub.platform.api.nlp.IntentResolution;
+import io.casehub.template.registry.TemplateMatch;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -16,6 +17,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 class TemplateBackedIntentFeedbackTest {
 
     private StubVariationCorpusRegistry corpusRegistry;
+    private StubTemplateRegistry templateRegistry;
     private InMemoryVariationCorpus bankingCorpus;
     private IntentFeedback feedback;
 
@@ -24,7 +26,9 @@ class TemplateBackedIntentFeedbackTest {
         bankingCorpus = new InMemoryVariationCorpus();
         corpusRegistry = new StubVariationCorpusRegistry();
         corpusRegistry.register("banking", bankingCorpus);
-        feedback = new TemplateBackedIntentFeedback(corpusRegistry);
+        templateRegistry = new StubTemplateRegistry();
+        templateRegistry.willMatchStructurally(new TemplateMatch.Unmatched("no match"));
+        feedback = new TemplateBackedIntentFeedback(corpusRegistry, templateRegistry);
     }
 
     @Test
@@ -64,5 +68,36 @@ class TemplateBackedIntentFeedbackTest {
 
         assertThat(bankingCorpus.variationsOf("check-balance"))
                 .containsExactlyInAnyOrder("what is my balance", "show my balance");
+    }
+
+    @Test
+    void confirmRejectsVariationThatCollidesWithDifferentIntent() {
+        templateRegistry.willMatchStructurally(new TemplateMatch.Matched(
+                "banking", "transfer-funds", 0, Map.of(), 0.95, 1L));
+
+        var resolved = new IntentResolution.Resolved(
+                new AtomicIntent("check-balance", "banking", Set.of()),
+                ConfidenceScore.of(0.92),
+                Map.of());
+
+        feedback.confirm(resolved, "transfer 500 to savings");
+
+        assertThat(bankingCorpus.variationsOf("check-balance")).isEmpty();
+    }
+
+    @Test
+    void confirmAllowsVariationThatMatchesSameIntent() {
+        templateRegistry.willMatchStructurally(new TemplateMatch.Matched(
+                "banking", "check-balance", 0, Map.of(), 0.95, 1L));
+
+        var resolved = new IntentResolution.Resolved(
+                new AtomicIntent("check-balance", "banking", Set.of()),
+                ConfidenceScore.of(0.92),
+                Map.of());
+
+        feedback.confirm(resolved, "show me my balance");
+
+        assertThat(bankingCorpus.variationsOf("check-balance"))
+                .contains("show me my balance");
     }
 }

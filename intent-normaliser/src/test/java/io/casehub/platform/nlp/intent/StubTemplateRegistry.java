@@ -18,10 +18,15 @@ import java.util.Set;
 final class StubTemplateRegistry implements UnifiedTemplateRegistry {
 
     private MatchTraceResult nextTraceResult;
+    private TemplateMatch nextStructuralResult;
     private final Map<String, List<TemplateSchema>> schemasByNamespace = new LinkedHashMap<>();
 
     void willReturn(final TemplateMatch result, final MatchTrace trace) {
         this.nextTraceResult = new MatchTraceResult(result, trace);
+    }
+
+    void willMatchStructurally(final TemplateMatch result) {
+        this.nextStructuralResult = result;
     }
 
     void addSchema(final TemplateSchema schema) {
@@ -46,7 +51,11 @@ final class StubTemplateRegistry implements UnifiedTemplateRegistry {
 
     @Override public void register(final TemplateNamespace namespace) {}
     @Override public void deregister(final String namespaceName) {}
-    @Override public TemplateMatch match(final String input) { throw new UnsupportedOperationException(); }
+    @Override
+    public TemplateMatch match(final String input) {
+        if (nextStructuralResult != null) return nextStructuralResult;
+        throw new UnsupportedOperationException();
+    }
     @Override public TemplateMatch match(final String namespaceName, final String input) { throw new UnsupportedOperationException(); }
     @Override public MatchTraceResult matchWithTrace(final String input) { throw new UnsupportedOperationException(); }
     @Override public String generate(final String namespaceName, final String templateName, final Map<String, String> values) { throw new UnsupportedOperationException(); }

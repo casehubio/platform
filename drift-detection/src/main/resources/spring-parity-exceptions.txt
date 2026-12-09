@@ -157,3 +157,7 @@ template-registry-nlp-svo
 rule-language
 # Rule language DRL compilation on Drools — plain Java, no CDI beans
 rule-language-drl
+# NLP intent resolution over the template registry — CDI beans; Spring auto-configuration deferred with the NLP template registry stack (same as template-registry)
+intent-normaliser
+# VariationCorpus management surface (registry, service, generated REST/MCP) — CDI beans; Spring auto-configuration deferred with the NLP stack
+variation-corpus

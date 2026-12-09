@@ -4,6 +4,9 @@ import io.casehub.platform.api.nlp.ConfidenceScore;
 import io.casehub.platform.api.nlp.IntentFeedback;
 import io.casehub.platform.api.nlp.IntentNormaliser;
 import io.casehub.platform.api.nlp.IntentResolution;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import jakarta.annotation.Priority;
 import jakarta.decorator.Decorator;
 import jakarta.decorator.Delegate;
@@ -13,6 +16,8 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 @Decorator
 @Priority(jakarta.interceptor.Interceptor.Priority.APPLICATION + 100)
 public class AutoPromotingIntentNormaliser implements IntentNormaliser {
+
+    private static final Logger LOG = Logger.getLogger(AutoPromotingIntentNormaliser.class.getName());
 
     private final IntentNormaliser delegate;
     private final IntentFeedback feedback;
@@ -38,7 +43,12 @@ public class AutoPromotingIntentNormaliser implements IntentNormaliser {
         IntentResolution result = delegate.resolve(text, namespace);
         if (enabled && result instanceof IntentResolution.Resolved resolved
                 && resolved.confidence().band().ordinal() <= minBand.ordinal()) {
-            feedback.confirm(resolved, text);
+            try {
+                feedback.confirm(resolved, text);
+            } catch (Exception e) {
+                LOG.log(Level.WARNING, "Auto-promotion failed for intent '"
+                        + resolved.intent().name() + "' — resolution returned normally", e);
+            }
         }
         return result;
     }

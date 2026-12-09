@@ -1,0 +1,60 @@
+package io.casehub.platform.nlp.intent;
+
+import io.casehub.platform.api.nlp.AtomicIntent;
+import io.casehub.platform.api.nlp.IntentRegistry;
+import io.casehub.template.registry.TemplateSchema;
+import io.casehub.template.registry.UnifiedTemplateRegistry;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+
+@ApplicationScoped
+public class TemplateBackedIntentRegistry implements IntentRegistry {
+
+    private final UnifiedTemplateRegistry templateRegistry;
+    private final ConcurrentHashMap<String, AtomicIntent> intents = new ConcurrentHashMap<>();
+
+    @Inject
+    public TemplateBackedIntentRegistry(final UnifiedTemplateRegistry templateRegistry) {
+        this.templateRegistry = Objects.requireNonNull(templateRegistry, "templateRegistry");
+    }
+
+    @Override
+    public void register(final AtomicIntent intent) {
+        Objects.requireNonNull(intent, "intent");
+        intents.put(key(intent.name(), intent.namespace()), intent);
+    }
+
+    @Override
+    public Optional<AtomicIntent> resolve(final String name, final String namespace) {
+        return Optional.ofNullable(intents.get(key(name, namespace)));
+    }
+
+    @Override
+    public Set<AtomicIntent> allIntents(final String namespace) {
+        return intents.values().stream()
+                .filter(i -> i.namespace().equals(namespace))
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    public void scan() {
+        for (final String namespace : templateRegistry.namespaces()) {
+            for (final TemplateSchema schema : templateRegistry.schemas(namespace)) {
+                String k = key(schema.templateName(), namespace);
+                intents.putIfAbsent(k, new AtomicIntent(
+                        schema.templateName(),
+                        namespace,
+                        schema.variables().keySet()));
+            }
+        }
+    }
+
+    private static String key(final String name, final String namespace) {
+        return namespace + ":" + name;
+    }
+}

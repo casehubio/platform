@@ -73,6 +73,12 @@ public class PlatformDefaultsManualConfig {
     }
 
     @Bean
+    @ConditionalOnMissingBean(io.casehub.platform.api.nlp.TextNormaliser.class)
+    public io.casehub.platform.api.nlp.TextNormaliser textNormaliser() {
+        return new io.casehub.platform.api.nlp.CaseFoldingTextNormaliser();
+    }
+
+    @Bean
     @ConditionalOnMissingBean(ProcessExecutor.class)
     public ProcessExecutor processExecutor(
             @Value("${casehub.invoke.process.allowed-commands:}") List<String> allowedCommands) {

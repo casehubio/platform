@@ -34,6 +34,7 @@ public final class LemmatisedKeywordFilter {
         return Set.copyOf(keywords);
     }
 
+    @Deprecated(forRemoval = true)
     public static double affinity(Set<String> keywords, NormalisedText normalised) {
         if (keywords.isEmpty()) {return 0.0;}
         Set<String> inputWords = wordsFrom(normalised.canonical());
@@ -41,6 +42,7 @@ public final class LemmatisedKeywordFilter {
         return (double) matches / keywords.size();
     }
 
+    @Deprecated(forRemoval = true)
     public static double affinity(Set<String> keywords, NormalisedText normalised,
                                   Map<String, Set<String>> synonyms) {
         if (keywords.isEmpty()) {return 0.0;}

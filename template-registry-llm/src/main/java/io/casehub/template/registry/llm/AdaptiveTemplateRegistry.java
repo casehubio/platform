@@ -21,6 +21,8 @@ import io.casehub.template.registry.TemplateMatch;
 import io.casehub.template.registry.TemplateNamespace;
 import io.casehub.template.registry.VariationStore;
 import io.casehub.template.registry.nlp.NlpTemplateRegistry;
+import io.casehub.neocortex.inference.tasks.NliClassifier;
+import io.casehub.neocortex.inference.tasks.NliResult;
 import io.casehub.template.registry.nlp.svo.LemmatisedKeywordFilter;
 import io.casehub.template.registry.nlp.svo.NlpTemplateCompiler;
 import io.casehub.template.registry.nlp.svo.StructuralMatcher;
@@ -44,6 +46,9 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
             AdaptiveTemplateRegistry.class.getName());
     private static final double SYNONYM_LEARNING_THRESHOLD = 0.7;
     private static final double DEFAULT_AFFINITY_THRESHOLD = 0.3;
+    private static final java.util.regex.Pattern HYPOTHESIS_VAR = java.util.regex.Pattern.compile("\\$\\{([^}]+)}");
+    private static final java.util.regex.Pattern HYPOTHESIS_OPTIONAL = java.util.regex.Pattern.compile("\\[([^\\]]*)\\]");
+    private static final double DEFAULT_ENTAILMENT_THRESHOLD = 0.5;
 
     private final NlpTokenizerFactory                                        tokenizerFactory;
     private final double                                                     localScoreThreshold;
@@ -61,6 +66,9 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
     private final ConcurrentMap<String, ConcurrentMap<String, Set<String>>>  synonyms           = new ConcurrentHashMap<>();
     private final VariationStore                                             variationStore;
     private final java.util.concurrent.ExecutorService                       executor;
+    private final NliClassifier                                              nliClassifier;
+    private final double                                                     entailmentThreshold;
+    private final ConcurrentMap<String, List<String>>                        nliHypotheses      = new ConcurrentHashMap<>();
 
 
     public AdaptiveTemplateRegistry(NlpTokenizerFactory tokenizerFactory,
@@ -116,6 +124,26 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
                                     io.casehub.template.registry.MessageFormatResolver resolver,
                                     VariationStore variationStore,
                                     java.util.concurrent.ExecutorService executor) {
+        this(tokenizerFactory, familyRegistry, strategies, scoreThreshold,
+             fallbackMatcher, confidenceThreshold, classificationCache,
+             denseEmbedder, embeddingSimilarityThreshold, resolver,
+             variationStore, executor, null, DEFAULT_ENTAILMENT_THRESHOLD);
+    }
+
+    public AdaptiveTemplateRegistry(NlpTokenizerFactory tokenizerFactory,
+                                    LanguageFamilyRegistry familyRegistry,
+                                    Map<String, MatchingStrategy> strategies,
+                                    double scoreThreshold,
+                                    AdaptiveFallbackMatcher fallbackMatcher,
+                                    double confidenceThreshold,
+                                    ClassificationCache classificationCache,
+                                    DenseEmbedder denseEmbedder,
+                                    double embeddingSimilarityThreshold,
+                                    io.casehub.template.registry.MessageFormatResolver resolver,
+                                    VariationStore variationStore,
+                                    java.util.concurrent.ExecutorService executor,
+                                    NliClassifier nliClassifier,
+                                    double entailmentThreshold) {
         super(tokenizerFactory, familyRegistry, strategies, scoreThreshold, resolver);
         this.tokenizerFactory             = tokenizerFactory;
         this.localScoreThreshold          = scoreThreshold;
@@ -127,6 +155,8 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
         this.embeddingSimilarityThreshold = embeddingSimilarityThreshold;
         this.variationStore               = variationStore != null ? variationStore : VariationStore.noOp();
         this.executor                     = executor;
+        this.nliClassifier                = nliClassifier;
+        this.entailmentThreshold          = entailmentThreshold;
     }
 
     private void asyncStore(Runnable task) {
@@ -153,6 +183,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
     public void deregister(String namespaceName) {
         templateEmbeddings.keySet().removeIf(k -> k.startsWith(namespaceName + ":"));
         nlpCompiled.keySet().removeIf(k -> k.startsWith(namespaceName + ":"));
+        nliHypotheses.keySet().removeIf(k -> k.startsWith(namespaceName + ":"));
         namespaceTokenizers.remove(namespaceName);
         synonyms.remove(namespaceName);
         super.deregister(namespaceName);
@@ -163,6 +194,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
     public void replaceOrRegister(TemplateNamespace namespace) {
         super.replaceOrRegister(namespace);
         nlpCompiled.keySet().removeIf(k -> k.startsWith(namespace.name() + ":"));
+        nliHypotheses.keySet().removeIf(k -> k.startsWith(namespace.name() + ":"));
         compileAndStore(namespace);
         templateEmbeddings.keySet().removeIf(k -> k.startsWith(namespace.name() + ":"));
         computeTemplateEmbeddings(namespace);
@@ -181,7 +213,43 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
         for (TemplateDefinition def : namespace.templates().values()) {
             String key = namespace.name() + ":" + def.name();
             nlpCompiled.put(key, NlpTemplateCompiler.compile(def, tokenizer, normaliser, stopWords));
+            if (nliClassifier != null) {
+                List<String> hypotheses = new ArrayList<>();
+                for (String pattern : def.patterns()) {
+                    hypotheses.add(computeHypothesis(pattern));
+                }
+                nliHypotheses.put(key, List.copyOf(hypotheses));
+            }
         }
+    }
+
+    static String computeHypothesis(String pattern) {
+        String h = HYPOTHESIS_VAR.matcher(pattern).replaceAll("$1");
+        h = HYPOTHESIS_OPTIONAL.matcher(h).replaceAll("$1");
+        return h.trim().replaceAll("\\s+", " ");
+    }
+
+    private boolean computePassesPreFilter(String input, String templateKey, int patternIndex,
+                                           Set<String> keywords,
+                                           io.casehub.platform.api.nlp.NormalisedText normalised,
+                                           ConcurrentMap<String, Set<String>> namespaceSynonyms) {
+        if (nliClassifier != null) {
+            List<String> hypotheses = nliHypotheses.get(templateKey);
+            if (hypotheses != null && patternIndex < hypotheses.size()) {
+                String hypothesis = hypotheses.get(patternIndex);
+                if (hypothesis != null && !hypothesis.isBlank()) {
+                    try {
+                        return nliClassifier.classify(input, hypothesis).entailment() >= entailmentThreshold;
+                    } catch (Exception e) {
+                        LOG.log(Level.WARNING, "NLI classification failed, falling back to keywords", e);
+                    }
+                }
+            }
+        }
+        double affinity = namespaceSynonyms != null
+                ? LemmatisedKeywordFilter.affinity(keywords, normalised, namespaceSynonyms)
+                : LemmatisedKeywordFilter.affinity(keywords, normalised);
+        return affinity >= affinityThreshold || keywords.isEmpty();
     }
 
     private NlpTokenizer tokenizerFor(String namespaceName) {
@@ -226,11 +294,10 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
 
             for (int i = 0; i < compiled.matchers().size(); i++) {
                 Set<String> keywords = compiled.keywordSets().get(i);
-                double affinity = namespaceSynonyms != null
-                                  ? LemmatisedKeywordFilter.affinity(keywords, normalised, namespaceSynonyms)
-                                  : LemmatisedKeywordFilter.affinity(keywords, normalised);
+                boolean passesPreFilter = computePassesPreFilter(
+                        input, key, i, keywords, normalised, namespaceSynonyms);
 
-                if (affinity < affinityThreshold && !keywords.isEmpty()) {
+                if (!passesPreFilter) {
                     if (denseEmbedder != null) {
                         try {
                             if (inputEmbedding == null) {
@@ -385,7 +452,7 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
         List<CandidateTrace> candidates = new java.util.ArrayList<>(
                 super.matchInNamespaceWithTrace(namespaceName, ns, input, snap));
 
-        if (denseEmbedder == null) {return candidates;}
+        if (denseEmbedder == null && nliClassifier == null) {return candidates;}
 
         NlpTokenizer                       tokenizer         = tokenizerFor(namespaceName);
         List<AnnotatedToken>               inputTokens       = tokenizer.tokenize(input);
@@ -402,42 +469,55 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
 
             for (int i = 0; i < compiled.matchers().size(); i++) {
                 Set<String> keywords = compiled.keywordSets().get(i);
-                double affinity = namespaceSynonyms != null
-                                  ? LemmatisedKeywordFilter.affinity(keywords, traceNormalised, namespaceSynonyms)
-                                  : LemmatisedKeywordFilter.affinity(keywords, traceNormalised);
+                boolean passesPreFilter = computePassesPreFilter(
+                        input, key, i, keywords, traceNormalised, namespaceSynonyms);
+                double affinity = passesPreFilter ? 1.0 : 0.0;
 
-                if (affinity < affinityThreshold && !keywords.isEmpty()) {
-                    try {
-                        if (inputEmbedding == null) {
-                            inputEmbedding = computeInputEmbedding(inputTokens);
-                        }
-                        String  embKey      = namespaceName + ":" + def.name() + ":" + i;
-                        float[] templateEmb = templateEmbeddings.get(embKey);
-                        if (templateEmb != null && inputEmbedding != null) {
-                            double similarity = cosineSimilarity(templateEmb, inputEmbedding);
-                            if (similarity >= embeddingSimilarityThreshold) {
-                                StructuralMatcher  matcher     = compiled.matchers().get(i);
-                                var                traceResult = matcher.matchWithTrace(inputTokens, def.variables());
-                                List<ElementTrace> elements    = traceResult.elements();
-                                if (traceResult.result().isPresent()
-                                    && traceResult.result().get().score() > localScoreThreshold) {
-                                    double score = traceResult.result().get().score();
-                                    candidates.add(new CandidateTrace(
-                                            namespaceName, def.name(), i, affinity, similarity,
-                                            CandidateOutcome.EMBEDDING_RESCUED, elements, score));
-                                } else {
-                                    candidates.add(new CandidateTrace(
-                                            namespaceName, def.name(), i, affinity, similarity,
-                                            CandidateOutcome.STRUCTURAL_FAILED, List.of(), 0.0));
-                                }
-                            } else {
-                                candidates.add(new CandidateTrace(
-                                        namespaceName, def.name(), i, affinity, similarity,
-                                        CandidateOutcome.EMBEDDING_FILTERED, List.of(), 0.0));
+                if (!passesPreFilter) {
+                    boolean rescued = false;
+                    if (denseEmbedder != null) {
+                        try {
+                            if (inputEmbedding == null) {
+                                inputEmbedding = computeInputEmbedding(inputTokens);
                             }
+                            String  embKey      = namespaceName + ":" + def.name() + ":" + i;
+                            float[] templateEmb = templateEmbeddings.get(embKey);
+                            if (templateEmb != null && inputEmbedding != null) {
+                                double similarity = cosineSimilarity(templateEmb, inputEmbedding);
+                                if (similarity >= embeddingSimilarityThreshold) {
+                                    StructuralMatcher  matcher     = compiled.matchers().get(i);
+                                    var                traceResult = matcher.matchWithTrace(inputTokens, def.variables());
+                                    List<ElementTrace> elements    = traceResult.elements();
+                                    rescued = true;
+                                    if (traceResult.result().isPresent()
+                                        && traceResult.result().get().score() > localScoreThreshold) {
+                                        double score = traceResult.result().get().score();
+                                        candidates.add(new CandidateTrace(
+                                                namespaceName, def.name(), i, affinity, similarity,
+                                                CandidateOutcome.EMBEDDING_RESCUED, elements, score));
+                                    } else {
+                                        candidates.add(new CandidateTrace(
+                                                namespaceName, def.name(), i, affinity, similarity,
+                                                CandidateOutcome.STRUCTURAL_FAILED, List.of(), 0.0));
+                                    }
+                                } else {
+                                    rescued = true;
+                                    candidates.add(new CandidateTrace(
+                                            namespaceName, def.name(), i, affinity, similarity,
+                                            CandidateOutcome.EMBEDDING_FILTERED, List.of(), 0.0));
+                                }
+                            }
+                        } catch (Exception e) {
+                            LOG.log(Level.WARNING, "Embedding trace failed for namespace " + namespaceName, e);
                         }
-                    } catch (Exception e) {
-                        LOG.log(Level.WARNING, "Embedding trace failed for namespace " + namespaceName, e);
+                    }
+                    if (!rescued) {
+                        CandidateOutcome filterOutcome = nliClassifier != null
+                                ? CandidateOutcome.NLI_FILTERED
+                                : CandidateOutcome.KEYWORD_FILTERED;
+                        candidates.add(new CandidateTrace(
+                                namespaceName, def.name(), i, affinity, -1.0,
+                                filterOutcome, List.of(), 0.0));
                     }
                 }
             }

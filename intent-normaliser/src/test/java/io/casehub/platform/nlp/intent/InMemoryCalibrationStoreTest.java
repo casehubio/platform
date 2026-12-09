@@ -105,6 +105,16 @@ class InMemoryCalibrationStoreTest {
     }
 
     @Test
+    void escalateOutcomesDoNotPollutConfirmCounters() {
+        for (int i = 0; i < 50; i++) {
+            store.recordOutcome("banking", ConfidenceBand.ESCALATE, false);
+        }
+
+        CalibrationState state = store.current("banking");
+        assertThat(state).isEqualTo(CalibrationState.defaults());
+    }
+
+    @Test
     void insufficientDataReturnsDefaults() {
         // Only 5 samples — below minimum for adjustment
         for (int i = 0; i < 3; i++) {

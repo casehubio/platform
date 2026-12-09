@@ -27,6 +27,10 @@ public class InMemoryCalibrationStore implements CalibrationStore {
         Objects.requireNonNull(namespace, "namespace");
         Objects.requireNonNull(band, "band");
 
+        if (band == ConfidenceBand.ESCALATE) {
+            return;
+        }
+
         BandCounters bc = counters.computeIfAbsent(namespace, k -> new BandCounters());
         if (correct) {
             bc.correct(band).incrementAndGet();

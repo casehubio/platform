@@ -131,6 +131,12 @@ with the refresh token.
   challenge cannot be replayed against both the old `callback()` endpoint
   and the new `session/create` endpoint.
 
+- **Session revoke does not enforce ownership.** `revokeSession(sessionId)`
+  deletes without checking that the caller owns the session. Session IDs are
+  UUIDs (unguessable), so this is safe against enumeration. The `@ContextParam`
+  annotations on `revoke` are for future ownership enforcement if needed — the
+  current implementation matches `SessionManagerCore`'s existing contract.
+
 - **Refresh token rotation with family-based replay detection.**
   `SessionManagerCore.refreshSession()` already implements this — consuming
   the old token, issuing a new one in the same family, and revoking the

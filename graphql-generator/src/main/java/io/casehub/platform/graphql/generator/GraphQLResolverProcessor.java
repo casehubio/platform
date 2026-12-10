@@ -28,12 +28,14 @@ import java.io.InputStream;
 import java.io.PrintWriter;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @SupportedAnnotationTypes("*")
 public class GraphQLResolverProcessor extends AbstractProcessor {
@@ -2281,13 +2283,13 @@ public class GraphQLResolverProcessor extends AbstractProcessor {
     }
 
     private Set<String> resolveSpiMethodParams(String spiFqcn, String methodName, ResolvedOperation op) {
-        Set<String> connectorParams = op.params().stream().map(ResolvedParam::name).collect(java.util.stream.Collectors.toSet());
+        Set<String> connectorParams = op.params().stream().map(ResolvedParam::name).collect(Collectors.toSet());
 
-        javax.lang.model.element.TypeElement te = processingEnv.getElementUtils().getTypeElement(spiFqcn);
+        TypeElement te = processingEnv.getElementUtils().getTypeElement(spiFqcn);
         if (te != null) {
-            List<javax.lang.model.element.ExecutableElement> matches = new ArrayList<>();
-            for (javax.lang.model.element.Element enclosed : te.getEnclosedElements()) {
-                if (enclosed instanceof javax.lang.model.element.ExecutableElement exec
+            List<ExecutableElement> matches = new ArrayList<>();
+            for (Element enclosed : te.getEnclosedElements()) {
+                if (enclosed instanceof ExecutableElement exec
                         && enclosed.getSimpleName().toString().equals(methodName)) {
                     matches.add(exec);
                 }
@@ -2297,7 +2299,7 @@ public class GraphQLResolverProcessor extends AbstractProcessor {
             }
             if (matches.size() > 1) {
                 return matches.stream().map(this::extractParamNames)
-                              .max(java.util.Comparator.comparingLong(params -> params.stream().filter(connectorParams::contains).count()))
+                              .max(Comparator.comparingLong(params -> params.stream().filter(connectorParams::contains).count()))
                               .orElse(null);
             }
         }
@@ -2305,16 +2307,16 @@ public class GraphQLResolverProcessor extends AbstractProcessor {
         if (jandexIndex != null) {
             ClassInfo spiClass = jandexIndex.getClassByName(DotName.createSimple(spiFqcn));
             if (spiClass != null) {
-                List<org.jboss.jandex.MethodInfo> matches = new ArrayList<>();
-                for (org.jboss.jandex.MethodInfo method : spiClass.methods()) {
+                List<MethodInfo> matches = new ArrayList<>();
+                for (MethodInfo method : spiClass.methods()) {
                     if (method.name().equals(methodName)) {
                         matches.add(method);
                     }
                 }
                 if (!matches.isEmpty()) {
-                    org.jboss.jandex.MethodInfo best = matches.size() == 1 ? matches.get(0)
+                    MethodInfo best = matches.size() == 1 ? matches.get(0)
                             : matches.stream()
-                                      .max(java.util.Comparator.comparingLong(m -> {
+                                      .max(Comparator.comparingLong(m -> {
                                           long overlap = 0;
                                           for (int i = 0; i < m.parametersCount(); i++) {
                                               String n = m.parameterName(i);
@@ -2338,7 +2340,7 @@ public class GraphQLResolverProcessor extends AbstractProcessor {
         return null;
     }
 
-    private Set<String> extractParamNames(javax.lang.model.element.ExecutableElement exec) {
+    private Set<String> extractParamNames(ExecutableElement exec) {
         Set<String> names = new HashSet<>();
         for (var param : exec.getParameters()) {
             names.add(param.getSimpleName().toString());

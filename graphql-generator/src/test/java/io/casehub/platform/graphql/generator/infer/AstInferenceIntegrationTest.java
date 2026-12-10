@@ -326,6 +326,28 @@ class AstInferenceIntegrationTest {
                                                            }
                                                            """;
 
+    private static final String SPEECH_CONNECTOR_NAME_MATCH_SOURCE = """
+                                                                     package test.connector;
+
+                                                                     import io.casehub.platform.api.mcp.McpDomain;
+                                                                     import io.casehub.platform.api.mcp.PlatformQuery;
+                                                                     import io.casehub.platform.api.mcp.GeneratePlugin;
+                                                                     import jakarta.inject.Inject;
+
+                                                                     @McpDomain("connectors/test-tts")
+                                                                     public class TestTtsConnector {
+
+                                                                         @Inject SpeechRoutingService routingService;
+
+                                                                         @PlatformQuery("Synthesise speech")
+                                                                         @GeneratePlugin(spi = SpeechSpi.class)
+                                                                         public String synthesise(String text, String voice, String language) {
+                                                                             SpeechSpi resolved = routingService.resolve(voice, language);
+                                                                             return resolved.synthesise(text);
+                                                                         }
+                                                                     }
+                                                                     """;
+
     @Test
     void spi_annotation_auto_detects_routing_params() throws IOException {
         Compilation compilation = javac()
@@ -345,6 +367,29 @@ class AstInferenceIntegrationTest {
 
         String source = new String(plugin.get().openInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertThat(source).contains("resolved via: @GeneratePlugin(spi) annotation");
+        assertThat(source).contains("@Optional String voice");
+        assertThat(source).contains("@Optional String language");
+        assertThat(source).doesNotContain("@Optional String text");
+    }
+
+    @Test
+    void spi_annotation_name_match_without_spiMethod() throws IOException {
+        Compilation compilation = javac()
+                                          .withProcessors(new GraphQLResolverProcessor())
+                                          .withOptions("-AgeneratePlugins=true", "-AgenerateGraphQL=false", "-AgenerateRest=false",
+                                                       "-AdomainFilter=connectors/test-tts")
+                                          .compile(
+                                                  JavaFileObjects.forSourceString("test.connector.TestTtsConnector", SPEECH_CONNECTOR_NAME_MATCH_SOURCE),
+                                                  JavaFileObjects.forSourceString("test.connector.SpeechRoutingService", SPEECH_ROUTING_SERVICE_SOURCE),
+                                                  JavaFileObjects.forSourceString("test.connector.SpeechSpi", SPEECH_SPI_SOURCE));
+
+        Optional<JavaFileObject> plugin = compilation.generatedSourceFiles().stream()
+                                                     .filter(f -> f.getName().contains("TestTtsSynthesise"))
+                                                     .findFirst();
+
+        assertThat(plugin).as("Synthesise plugin should be generated via name match").isPresent();
+
+        String source = new String(plugin.get().openInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertThat(source).contains("@Optional String voice");
         assertThat(source).contains("@Optional String language");
         assertThat(source).doesNotContain("@Optional String text");

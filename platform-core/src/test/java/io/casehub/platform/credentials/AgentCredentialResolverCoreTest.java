@@ -9,7 +9,6 @@ import io.casehub.platform.api.authn.ServiceConnectionProvider;
 import io.casehub.platform.api.authn.ServiceConnectionStatus;
 import io.casehub.platform.api.authn.StaticCredentialRecord;
 import io.casehub.platform.api.authn.StaticCredentialStore;
-import io.casehub.platform.api.credentials.CredentialAvailability;
 import io.casehub.platform.api.credentials.CredentialResolutionResult;
 import io.casehub.platform.api.credentials.CredentialResolved;
 import io.casehub.platform.api.credentials.ResolvedCredential;
@@ -134,6 +133,19 @@ class AgentCredentialResolverCoreTest {
         resolver.resolve("unknown", "actor1", "tenant1");
         assertTrue(auditEvents.isEmpty());
     }
+
+    @Test
+    void resolve_nullProvider_returnsNotFound() {
+        var result = resolver.resolve(null, "actor1", "tenant1");
+        assertInstanceOf(CredentialResolutionResult.NotFound.class, result);
+    }
+
+    @Test
+    void resolve_blankProvider_returnsNotFound() {
+        var result = resolver.resolve("  ", "actor1", "tenant1");
+        assertInstanceOf(CredentialResolutionResult.NotFound.class, result);
+    }
+
 
     @Test
     void listAvailable_mergesOAuthAndStatic() {

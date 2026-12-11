@@ -1,0 +1,15 @@
+{
+  "method": "google",
+  "displayName": "Google",
+  "authorizationEndpoint": "https://accounts.google.com/o/oauth2/v2/auth",
+  "tokenEndpoint": "https://oauth2.googleapis.com/token",
+  "identityEndpoint": "https://openidconnect.googleapis.com/v1/userinfo",
+  "scopes": ["openid", "email", "profile"],
+  "requireVerifiedEmail": true,
+  "identity": {
+    "externalId": "sub",
+    "email": "email",
+    "name": "name",
+    "emailVerified": "email_verified"
+  }
+}

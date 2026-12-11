@@ -1,0 +1,75 @@
+package io.casehub.platform.authn.social;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class OAuthProviderDefinitionLoaderTest {
+
+    @Test
+    void discoversBuiltInProviders() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+
+        assertThat(descriptors).extracting(OAuthProviderDefinitionLoader.ProviderDescriptor::method)
+                .containsExactlyInAnyOrder("google", "github", "slack");
+    }
+
+    @Test
+    void googleDefinitionHasCorrectEndpoints() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+        var google = descriptors.stream().filter(d -> "google".equals(d.method())).findFirst().orElseThrow();
+
+        assertThat(google.displayName()).isEqualTo("Google");
+        assertThat(google.authorizationEndpoint()).contains("accounts.google.com");
+        assertThat(google.tokenEndpoint()).contains("googleapis.com");
+        assertThat(google.identityEndpoint()).contains("openidconnect.googleapis.com");
+        assertThat(google.scopes()).containsExactlyInAnyOrder("openid", "email", "profile");
+        assertThat(google.requireVerifiedEmail()).isTrue();
+        assertThat(google.identity().externalId()).isEqualTo("sub");
+        assertThat(google.identity().emailVerified()).isEqualTo("email_verified");
+    }
+
+    @Test
+    void slackDefinitionHasNestedIdentityPaths() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+        var slack = descriptors.stream().filter(d -> "slack".equals(d.method())).findFirst().orElseThrow();
+
+        assertThat(slack.identity().externalId()).isEqualTo("user.id");
+        assertThat(slack.identity().email()).isEqualTo("user.email");
+        assertThat(slack.identity().name()).isEqualTo("user.name");
+    }
+
+    @Test
+    void githubDefinitionHasNameFallback() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+        var github = descriptors.stream().filter(d -> "github".equals(d.method())).findFirst().orElseThrow();
+
+        assertThat(github.identity().nameFallback()).isEqualTo("login");
+    }
+
+    @Test
+    void mergeProducesCompleteDefinition() {
+        var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
+                "test", "Test Provider",
+                "https://test.com/authorize", "https://test.com/token",
+                "https://test.com/userinfo", Set.of("profile"),
+                new OAuthProviderDefinitionLoader.IdentityDescriptor("id", "email", "name", null, null),
+                false);
+
+        var definition = OAuthProviderDefinitionLoader.merge(descriptor,
+                "client-123", "secret-456", "https://app.com/callback");
+
+        assertThat(definition.method()).isEqualTo("test");
+        assertThat(definition.clientId()).isEqualTo("client-123");
+        assertThat(definition.clientSecret()).isEqualTo("secret-456");
+        assertThat(definition.redirectUri()).isEqualTo("https://app.com/callback");
+        assertThat(definition.authorizationEndpoint()).isEqualTo("https://test.com/authorize");
+        assertThat(definition.identityMapping().externalId()).isEqualTo("id");
+    }
+}

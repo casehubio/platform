@@ -25,6 +25,7 @@ import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.IdentityMapping;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.ProviderDefinition;
 import io.casehub.platform.authn.social.HttpTokenRefreshClient;
+import io.casehub.platform.authn.social.OAuthProviderDefinitionLoader;
 import io.casehub.platform.authn.social.JdkOAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthTokenManagerCore;
@@ -106,8 +107,18 @@ public class AuthnBeans {
         });
 
         var social = config.social();
+        var discovered = OAuthProviderDefinitionLoader.discoverAll(Thread.currentThread().getContextClassLoader());
+        for (var descriptor : discovered) {
+            var sc = social.get(descriptor.method());
+            if (sc != null) {
+                var definition = OAuthProviderDefinitionLoader.merge(descriptor, sc.clientId(), sc.clientSecret(), sc.redirectUri());
+                providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
+            }
+        }
+        var discoveredNames = discovered.stream().map(OAuthProviderDefinitionLoader.ProviderDescriptor::method).collect(java.util.stream.Collectors.toSet());
         for (var entry : social.entrySet()) {
             var name = entry.getKey();
+            if (discoveredNames.contains(name)) continue;
             var sc = entry.getValue();
             if (sc.identity().isPresent()) {
                 var im = sc.identity().get();
@@ -154,7 +165,16 @@ public class AuthnBeans {
                                                        AuthenticationEventListener eventListener) {
         var refreshConfigs = new java.util.LinkedHashMap<String, HttpTokenRefreshClient.ProviderRefreshConfig>();
         var social         = config.social();
+        var discoveredProviders = OAuthProviderDefinitionLoader.discoverAll(Thread.currentThread().getContextClassLoader());
+        for (var descriptor : discoveredProviders) {
+            var sc = social.get(descriptor.method());
+            if (sc != null && descriptor.tokenEndpoint() != null) {
+                refreshConfigs.put(descriptor.method(), new HttpTokenRefreshClient.ProviderRefreshConfig(
+                        descriptor.tokenEndpoint(), sc.clientId(), sc.clientSecret()));
+            }
+        }
         for (var entry : social.entrySet()) {
+            if (refreshConfigs.containsKey(entry.getKey())) continue;
             var sc = entry.getValue();
             if (sc.tokenEndpoint().isPresent()) {
                 refreshConfigs.put(entry.getKey(), new HttpTokenRefreshClient.ProviderRefreshConfig(

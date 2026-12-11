@@ -1,0 +1,14 @@
+{
+  "method": "github",
+  "displayName": "GitHub",
+  "authorizationEndpoint": "https://github.com/login/oauth/authorize",
+  "tokenEndpoint": "https://github.com/login/oauth/access_token",
+  "identityEndpoint": "https://api.github.com/user",
+  "scopes": ["user:email"],
+  "identity": {
+    "externalId": "id",
+    "email": "email",
+    "name": "name",
+    "nameFallback": "login"
+  }
+}

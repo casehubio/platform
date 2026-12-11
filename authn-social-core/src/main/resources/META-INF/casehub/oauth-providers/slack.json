@@ -1,0 +1,13 @@
+{
+  "method": "slack",
+  "displayName": "Slack",
+  "authorizationEndpoint": "https://slack.com/oauth/v2/authorize",
+  "tokenEndpoint": "https://slack.com/api/oauth.v2.access",
+  "identityEndpoint": "https://slack.com/api/users.identity",
+  "scopes": ["identity.basic", "identity.email"],
+  "identity": {
+    "externalId": "user.id",
+    "email": "user.email",
+    "name": "user.name"
+  }
+}

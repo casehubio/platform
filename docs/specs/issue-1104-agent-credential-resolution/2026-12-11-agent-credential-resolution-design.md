@@ -31,7 +31,7 @@ These are separate authorization intents, not a fallback chain. An agent either 
 | # | Decision | Choice |
 |---|----------|--------|
 | D1 | Source scope | User-scoped only (OAuth + static). System credentials are a separate authorization scope via ProviderCredentialFacade |
-| D2 | SPI and core location | SPI in platform-api. Core POJO in platform-core (structural symmetry with ProviderCredentialFacadeCore) |
+| D2 | SPI and core location | SPI in platform-api. Core POJO in platform-core (structural symmetry with ProviderCredentialFacadeCore). Endpoint core in authn-core (follows @McpDomain endpoint pattern) |
 | D3 | Audit | CDI event (CredentialResolved) in platform-api. Fallback structured log in platform/. Ledger integration downstream |
 | D4 | REST/MCP | @McpDomain("credential-resolution") on Core endpoint class. graphql-generator APT generates endpoints |
 | D5 | Resolution priority | OAuth first, then static. OAuth carries richer metadata and signals stronger user intent |
@@ -55,7 +55,7 @@ public interface AgentCredentialResolver {
     /**
      * List all providers with available credentials for this actor.
      */
-    List<AvailableProvider> listAvailable(String actorId, String tenancyId);
+    List<CredentialAvailability> listAvailable(String actorId, String tenancyId);
 }
 ```
 
@@ -79,14 +79,14 @@ public sealed interface ResolvedCredential {
 
     String token();
 
-    Instant expiresAt();
+    Optional<Instant> expiresAt();
 
     record OAuthCredential(String provider, String token,
-                           Instant expiresAt, Set<String> scopes)
+                           Optional<Instant> expiresAt, Set<String> scopes)
             implements ResolvedCredential {}
 
     record StaticCredential(String provider, String token,
-                            CredentialType credentialType, Instant expiresAt)
+                            CredentialType credentialType, Optional<Instant> expiresAt)
             implements ResolvedCredential {}
 }
 ```
@@ -113,12 +113,13 @@ public sealed interface CredentialResolutionResult {
 - `NotFound` — no OAuth connection and no static credential for this provider
 - `ResolutionFailed` — credential exists but resolution failed (e.g., OAuth token expired and refresh failed, static credential revoked)
 
-### `AvailableProvider`
+### `CredentialAvailability`
 
 ```java
-public record AvailableProvider(String provider, String credentialType,
-                                boolean connected) {}
+public record CredentialAvailability(String provider, String credentialType) {}
 ```
+
+The `credentialType` field is `"oauth"` for OAuth connections or the `CredentialType` enum name (`"API_KEY"`, `"BOT_TOKEN"`, `"PERSONAL_ACCESS_TOKEN"`) for static credentials.
 
 ### `CredentialResolved` — CDI event
 
@@ -153,34 +154,32 @@ public class AgentCredentialResolverCore implements AgentCredentialResolver {
     @Override
     public CredentialResolutionResult resolve(String provider, String actorId,
                                               String tenancyId) {
-        // 1. Try OAuth first — getAccessToken() throws ServiceConnectionException
-        //    when no connection exists (scope info in exception, no status enum).
-        //    OAuthTokenManagerCore handles auto-refresh internally.
-        try {
-            ServiceAccessToken oauthToken =
-                    connectionProvider.getAccessToken(actorId, provider, tenancyId);
-            var credential = new ResolvedCredential.OAuthCredential(
-                    provider, oauthToken.accessToken(),
-                    oauthToken.expiresAt(), oauthToken.grantedScopes());
-            fireAuditEvent(actorId, provider, "oauth", tenancyId);
-            return new CredentialResolutionResult.Resolved(credential);
-        } catch (ServiceConnectionException e) {
-            // No OAuth connection for this provider — fall through to static.
-            // ServiceConnectionException is thrown for both "no connection" and
-            // "token refresh failed" — distinguish via getConnection() status check
-            // before attempting getAccessToken() if finer-grained error handling
-            // is needed in the future.
+        // 1. Check OAuth connection status first — distinguishes "no connection"
+        //    from "connection exists but refresh failed"
+        ServiceConnection connection =
+                connectionProvider.getConnection(actorId, provider, tenancyId);
+        if (connection.status() != ServiceConnectionStatus.DISCONNECTED) {
+            try {
+                ServiceAccessToken oauthToken =
+                        connectionProvider.getAccessToken(actorId, provider, tenancyId);
+                var credential = new ResolvedCredential.OAuthCredential(
+                        provider, oauthToken.accessToken(),
+                        oauthToken.expiresAt(), oauthToken.grantedScopes());
+                fireAuditEvent(actorId, provider, "oauth", tenancyId);
+                return new CredentialResolutionResult.Resolved(credential);
+            } catch (ServiceConnectionException e) {
+                return new CredentialResolutionResult.ResolutionFailed(
+                        provider, "OAuth token refresh failed: " + e.getMessage());
+            }
         }
 
-        // 2. Fall back to static credentials
+        // 2. No OAuth connection — fall back to static credentials.
+        //    find() returns ACTIVE credentials only (JPA and InMemory both filter).
+        //    Defensive isExpired() check covers ACTIVE credentials past expiresAt.
         Optional<StaticCredentialRecord> staticCred =
                 staticStore.find(actorId, provider, tenancyId);
         if (staticCred.isPresent()) {
             StaticCredentialRecord record = staticCred.get();
-            if (record.state() == CredentialState.REVOKED) {
-                return new CredentialResolutionResult.ResolutionFailed(
-                        provider, "Static credential revoked");
-            }
             if (record.isExpired()) {
                 return new CredentialResolutionResult.ResolutionFailed(
                         provider, "Static credential expired");
@@ -197,22 +196,23 @@ public class AgentCredentialResolverCore implements AgentCredentialResolver {
     }
 
     @Override
-    public List<AvailableProvider> listAvailable(String actorId, String tenancyId) {
-        var providers = new LinkedHashMap<String, AvailableProvider>();
+    public List<CredentialAvailability> listAvailable(String actorId, String tenancyId) {
+        var providers = new LinkedHashMap<String, CredentialAvailability>();
 
         // OAuth connections — connected or partial
         for (ServiceConnection conn : connectionProvider.listConnections(actorId, tenancyId)) {
             if (conn.status() != ServiceConnectionStatus.DISCONNECTED) {
                 providers.put(conn.provider(),
-                    new AvailableProvider(conn.provider(), "oauth", true));
+                    new CredentialAvailability(conn.provider(), "oauth"));
             }
         }
 
-        // Static credentials — add if not already covered by OAuth
+        // Static credentials — add if not already covered by OAuth.
+        // findAll() returns ACTIVE credentials only.
         for (StaticCredentialRecord record : staticStore.findAll(actorId, tenancyId)) {
-            if (record.state() != CredentialState.REVOKED && !record.isExpired()) {
+            if (!record.isExpired()) {
                 providers.putIfAbsent(record.provider(),
-                    new AvailableProvider(record.provider(), record.type().name(), false));
+                    new CredentialAvailability(record.provider(), record.type().name()));
             }
         }
 
@@ -229,8 +229,8 @@ public class AgentCredentialResolverCore implements AgentCredentialResolver {
 
 ## MCP/REST Endpoint — `CredentialResolutionEndpointCore`
 
-**Package:** `io.casehub.platform.credentials`
-**Module:** `platform-core`
+**Package:** `io.casehub.platform.authn`
+**Module:** `authn-core` (follows established pattern — all `@McpDomain` endpoint cores for auth concerns live in `authn-core`)
 
 ```java
 @McpDomain("credential-resolution")
@@ -251,7 +251,7 @@ public class CredentialResolutionEndpointCore {
     }
 
     @PlatformQuery("List all providers with available credentials")
-    public List<AvailableProvider> listAvailable(
+    public List<CredentialAvailability> listAvailable(
             @ContextParam("actorId") String actorId,
             @ContextParam("tenancyId") String tenancyId) {
         return resolver.listAvailable(actorId, tenancyId);
@@ -322,10 +322,9 @@ Generated via `spring-generator` from the Quarkus `@Produces`:
 
 **Unit tests for `AgentCredentialResolverCore`:**
 - OAuth available → Resolved(OAuthCredential) with scopes
-- OAuth disconnected, static available → Resolved(StaticCredential)
-- OAuth disconnected, no static → NotFound
-- OAuth refresh failed → ResolutionFailed with reason
-- Static credential revoked → ResolutionFailed
+- OAuth DISCONNECTED, static available → Resolved(StaticCredential)
+- OAuth DISCONNECTED, no static → NotFound
+- OAuth CONNECTED but refresh failed → ResolutionFailed (not fallthrough to static)
 - Static credential expired → ResolutionFailed
 - Both OAuth and static exist → OAuth wins (D5 priority)
 - Audit event fired on Resolved outcomes only
@@ -358,7 +357,7 @@ Generated via `spring-generator` from the Quarkus `@Produces`:
 
 ## CLAUDE.md Updates
 
-After implementation, update the modules table to add the new types to the `platform-api` package structure under `.credentials` and add `AgentCredentialResolverCore` + `CredentialResolutionEndpointCore` to the `platform-core` module description. Add `CredentialResolutionBeans` + `CredentialAccessLogger` to the `platform/` module description.
+After implementation, update the modules table to add the new types to the `platform-api` package structure under `.credentials`, add `AgentCredentialResolverCore` to the `platform-core` module description, add `CredentialResolutionEndpointCore` to the `authn-core` module description, and add `CredentialResolutionBeans` + `CredentialAccessLogger` to the `platform/` module description.
 
 ## References
 
@@ -372,5 +371,4 @@ After implementation, update the modules table to add the new types to the `plat
 - casehubio/platform#1101 — OAuth access token retrieval
 - casehubio/platform#1102 — Static credential REST
 - casehubio/casehub-mosaic#328 — MCP server connection homepage (first consumer)
-- Protocol: store-tenancy-stamping-on-insert — audit records must stamp tenancyId
-- Protocol: async-event-tenant-context-propagation — async CDI events must establish tenant context
+- Protocol PP-20260611-d4e5cf (cdi-async-event-tenancyid) — async CDI events must carry tenancyId

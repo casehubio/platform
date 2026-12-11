@@ -9,4 +9,10 @@ public interface AuthenticationProvider {
     ChallengeResponse initiate(AuthenticationContext context);
 
     AuthenticationResult verify(ChallengeRecord challenge, Map<String, Object> data);
+
+    default AuthenticationProviderDescriptor descriptor() {
+        return new AuthenticationProviderDescriptor(
+                method(), method(), AuthenticationMethodType.OAUTH, java.util.Set.of());
+    }
+
 }

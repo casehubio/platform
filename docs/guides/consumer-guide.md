@@ -738,7 +738,36 @@ The `CaseMemoryStore` SPI and related types (`MemoryDomain`, `MemoryPermissions`
 
 ### Credentials
 
+**Two-tier credential architecture:**
+
+| Scope | SPI | Purpose |
+|-------|-----|---------|
+| System | `CredentialResolver` / `ProviderCredentialFacade` | Org-wide API keys, endpoint secrets (by logical ref name) |
+| User | `AgentCredentialResolver` | Per-user OAuth tokens and static API keys (by provider name) |
+
 `CredentialResolver` resolves outbound endpoint credentials by logical reference name. Returns `Map<String, String>` keyed by `CredentialPropertyKeys` constants: `USER`, `PASSWORD`, `BEARER_TOKEN`, `API_KEY`, `EXPIRES_AT`, `SIGNING_SECRET`. Distinct from inbound Verifiable Credential validation in identity.
+
+`AgentCredentialResolver` resolves user-scoped credentials for agents making API calls on a user's behalf. Checks OAuth tokens first (via `ServiceConnectionProvider`, auto-refreshing if expired), then static credentials (via `StaticCredentialStore`). Returns a sealed `CredentialResolutionResult`: `Resolved(ResolvedCredential)`, `NotFound(provider)`, or `ResolutionFailed(provider, reason)`. `ResolvedCredential` is itself sealed: `OAuthCredential` (with scopes) or `StaticCredential` (with credential type). Fires a `CredentialResolved` CDI event on successful resolution for audit.
+
+```java
+// Resolve a credential for the current user
+var result = resolver.resolve("github", actorId, tenancyId);
+switch (result) {
+    case CredentialResolutionResult.Resolved r -> {
+        String token = r.credential().token();
+        // Use token for API call
+    }
+    case CredentialResolutionResult.NotFound n ->
+        log.warn("No credential for " + n.provider());
+    case CredentialResolutionResult.ResolutionFailed f ->
+        log.error("Resolution failed: " + f.reason());
+}
+
+// Discover available credentials
+List<CredentialAvailability> available = resolver.listAvailable(actorId, tenancyId);
+```
+
+REST: `GET /credential-resolution/{provider}`, `GET /credential-resolution/available`. MCP tools: `credential_resolution_resolve`, `credential_resolution_list_available`.
 
 ### Governance
 

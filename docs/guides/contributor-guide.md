@@ -317,6 +317,23 @@ agent-config.yaml files → ManifestLoader → ManifestProcessor → existing SP
 - `file:/path` → file contents (k8s mounted secrets)
 - `ref:credential-ref` → `CredentialResolver` SPI → `credentials-quarkus` bridge → Quarkus `CredentialsProvider` → Vault/AWS/GCP
 
+### Two-Tier Credential Architecture
+
+Platform provides two credential resolution facades for different authorization scopes:
+
+| Scope | Facade | Stores | Module |
+|-------|--------|--------|--------|
+| System | `ProviderCredentialFacade` | `LlmCredentialStore` → `CredentialResolver` | platform-core |
+| User | `AgentCredentialResolver` | `ServiceConnectionProvider` (OAuth) → `StaticCredentialStore` (static) | platform-core |
+
+**System-scoped** (ProviderCredentialFacade): resolves org-wide API keys by provider ID. Used by agent backends for LLM API calls. The cascade is LlmCredentialStore first, then CredentialResolver (config-based).
+
+**User-scoped** (AgentCredentialResolver): resolves per-user OAuth tokens and static API keys by provider name. Used by agents (MCP connectors) making API calls on a user's behalf. OAuth checked first (auto-refreshing via OAuthTokenManagerCore), then static credentials. Returns a sealed result type (`Resolved` / `NotFound` / `ResolutionFailed`) for explicit error handling.
+
+**Adding a new credential source:** Extend the core POJO (`AgentCredentialResolverCore` in platform-core) to check the new source in the resolution cascade. The sealed `ResolvedCredential` interface may need a new permit for the credential type.
+
+**Audit:** Every successful resolution fires a `CredentialResolved` CDI event (async). The event carries metadata only (actorId, provider, credentialType, tenancyId, timestamp) — never the token. `CredentialAccessLogger` in platform/ provides structured logging as a minimum audit floor. Ledger integration (tamper-proof audit trail) is downstream.
+
 **Adding a new vendor:** Implement `VendorClient` in `llm-config/`. The interface requires `vendorKey()`, `backendKey()`, `displayName()`, `authMethod()`, `requiredFields()`, and `listModels(credentials)`. The manifest processor picks up required fields automatically via CDI discovery in `AgentConfigBeans`.
 
 **model-selection.schema.json:** Published as a Maven artifact resource in `agent-config-core`. Defines a union type (string | ModelConstraints object). Eidos and org descriptors `$ref` this schema for task-level model requirements. The schema uses open `type: string` for capabilities (not a closed enum) to allow new capabilities without schema updates.

@@ -236,12 +236,7 @@ public class DefaultBeans {
     // --- NLP ---
 
     @Produces @DefaultBean @ApplicationScoped
-    public io.casehub.platform.api.nlp.TextNormaliser textNormaliser() {
-        return new io.casehub.platform.api.nlp.CaseFoldingTextNormaliser();
-    }
-
-    @Produces @DefaultBean @ApplicationScoped
-    public TextNormaliser defaultTextNormaliser() {
+    public TextNormaliser textNormaliser() {
         return new CaseFoldingTextNormaliser();
     }
 

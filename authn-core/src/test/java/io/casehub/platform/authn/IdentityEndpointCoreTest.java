@@ -8,6 +8,7 @@ import io.casehub.platform.api.authn.StaticCredentialRecord;
 import io.casehub.platform.api.authn.StaticCredentialStore;
 import io.casehub.platform.api.authn.WebAuthnCredential;
 import io.casehub.platform.api.authn.WebAuthnCredentialStore;
+import io.casehub.platform.api.identity.CurrentPrincipal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,25 +22,36 @@ import static org.assertj.core.api.Assertions.assertThat;
 class IdentityEndpointCoreTest {
 
     private IdentityEndpointCore endpoint;
+    private StubPrincipal principal;
     private StubConnectionProvider connectionProvider;
     private StubWebAuthnStore webAuthnStore;
     private StubCredentialStore credentialStore;
 
     @BeforeEach
     void setUp() {
+        principal = new StubPrincipal("human:user-1", "tenant-1", Set.of("admin", "users"));
         connectionProvider = new StubConnectionProvider();
         webAuthnStore = new StubWebAuthnStore();
         credentialStore = new StubCredentialStore();
-        endpoint = new IdentityEndpointCore(connectionProvider, webAuthnStore, credentialStore);
+        endpoint = new IdentityEndpointCore(principal, connectionProvider, webAuthnStore, credentialStore);
     }
 
     @Test
     void meReturnsCurrentPrincipalData() {
-        var profile = endpoint.me("human:user-1", "tenant-1", Set.of("admin", "users"));
+        var profile = endpoint.me();
 
         assertThat(profile.actorId()).isEqualTo("human:user-1");
         assertThat(profile.tenancyId()).isEqualTo("tenant-1");
         assertThat(profile.groups()).containsExactlyInAnyOrder("admin", "users");
+    }
+
+    @Test
+    void meReturnsUserStatus() {
+        principal.userStatus = "ACTIVE";
+
+        var profile = endpoint.me();
+
+        assertThat(profile.userStatus()).isEqualTo("ACTIVE");
     }
 
     @Test
@@ -48,7 +60,7 @@ class IdentityEndpointCoreTest {
                 connection("google"),
                 connection("github"));
 
-        var profile = endpoint.me("human:user-1", "tenant-1", Set.of());
+        var profile = endpoint.me();
 
         assertThat(profile.connectedProviders()).containsExactly("google", "github");
     }
@@ -59,7 +71,7 @@ class IdentityEndpointCoreTest {
                 credential("cred-1"),
                 credential("cred-2"));
 
-        var profile = endpoint.me("human:user-1", "tenant-1", Set.of());
+        var profile = endpoint.me();
 
         assertThat(profile.passkeyCount()).isEqualTo(2);
     }
@@ -70,19 +82,18 @@ class IdentityEndpointCoreTest {
                 staticCredential("slack"),
                 staticCredential("jira"));
 
-        var profile = endpoint.me("human:user-1", "tenant-1", Set.of());
+        var profile = endpoint.me();
 
         assertThat(profile.staticCredentialCount()).isEqualTo(2);
     }
 
     @Test
     void meHandlesEmptyEnrichment() {
-        var profile = endpoint.me("human:user-1", "tenant-1", Set.of());
+        var profile = endpoint.me();
 
         assertThat(profile.connectedProviders()).isEmpty();
         assertThat(profile.passkeyCount()).isZero();
         assertThat(profile.staticCredentialCount()).isZero();
-        assertThat(profile.userStatus()).isNull();
     }
 
     @Test
@@ -91,12 +102,31 @@ class IdentityEndpointCoreTest {
         webAuthnStore.shouldThrow = true;
         credentialStore.shouldThrow = true;
 
-        var profile = endpoint.me("human:user-1", "tenant-1", Set.of("users"));
+        var profile = endpoint.me();
 
         assertThat(profile.actorId()).isEqualTo("human:user-1");
         assertThat(profile.connectedProviders()).isEmpty();
         assertThat(profile.passkeyCount()).isZero();
         assertThat(profile.staticCredentialCount()).isZero();
+    }
+
+    private static class StubPrincipal implements CurrentPrincipal {
+        private final String actorId;
+        private final String tenancyId;
+        private final Set<String> groups;
+        String userStatus;
+
+        StubPrincipal(String actorId, String tenancyId, Set<String> groups) {
+            this.actorId = actorId;
+            this.tenancyId = tenancyId;
+            this.groups = groups;
+        }
+
+        @Override public String actorId() { return actorId; }
+        @Override public String tenancyId() { return tenancyId; }
+        @Override public Set<String> groups() { return groups; }
+        @Override public boolean isCrossTenantAdmin() { return false; }
+        @Override public Optional<String> userStatus() { return Optional.ofNullable(userStatus); }
     }
 
     private static ServiceConnection connection(String provider) {

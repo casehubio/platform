@@ -3,38 +3,42 @@ package io.casehub.platform.authn;
 import io.casehub.platform.api.authn.ServiceConnectionProvider;
 import io.casehub.platform.api.authn.StaticCredentialStore;
 import io.casehub.platform.api.authn.WebAuthnCredentialStore;
+import io.casehub.platform.api.identity.CurrentPrincipal;
 import io.casehub.platform.api.identity.UserProfile;
 import io.casehub.platform.api.mcp.McpDomain;
 import io.casehub.platform.api.mcp.PlatformQuery;
-import io.casehub.platform.api.mcp.ContextParam;
 
 import java.util.List;
-import java.util.Set;
 
 @McpDomain("identity")
 public class IdentityEndpointCore {
 
+    private final CurrentPrincipal currentPrincipal;
     private final ServiceConnectionProvider connectionProvider;
     private final WebAuthnCredentialStore webAuthnStore;
     private final StaticCredentialStore credentialStore;
 
-    public IdentityEndpointCore(ServiceConnectionProvider connectionProvider,
+    public IdentityEndpointCore(CurrentPrincipal currentPrincipal,
+                                ServiceConnectionProvider connectionProvider,
                                 WebAuthnCredentialStore webAuthnStore,
                                 StaticCredentialStore credentialStore) {
+        this.currentPrincipal   = currentPrincipal;
         this.connectionProvider = connectionProvider;
         this.webAuthnStore      = webAuthnStore;
         this.credentialStore    = credentialStore;
     }
 
     @PlatformQuery("Get the current user's identity profile")
-    public UserProfile me(@ContextParam("actorId") String actorId,
-                          @ContextParam("tenancyId") String tenancyId,
-                          @ContextParam("groups") Set<String> groups) {
+    public UserProfile me() {
+        var actorId = currentPrincipal.actorId();
+        var tenancyId = currentPrincipal.tenancyId();
+        var groups = currentPrincipal.groups();
+        var userStatus = currentPrincipal.userStatus().orElse(null);
         var providers = safeConnectedProviders(actorId, tenancyId);
         int passkeys = safePasskeyCount(actorId, tenancyId);
         int credentials = safeCredentialCount(actorId, tenancyId);
 
-        return new UserProfile(actorId, tenancyId, groups, null,
+        return new UserProfile(actorId, tenancyId, groups, userStatus,
                 providers, passkeys, credentials);
     }
 

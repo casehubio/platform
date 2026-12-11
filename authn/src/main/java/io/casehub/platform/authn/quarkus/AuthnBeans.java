@@ -14,6 +14,7 @@ import io.casehub.platform.api.authn.WebAuthnCredentialStore;
 import io.casehub.platform.authn.AuthenticationRouterCore;
 import io.casehub.platform.authn.ConnectionEndpointCore;
 import io.casehub.platform.authn.JwtIssuerCore;
+import io.casehub.platform.authn.IdentityEndpointCore;
 import io.casehub.platform.authn.SessionEndpointCore;
 import io.casehub.platform.authn.SessionManagerCore;
 import io.casehub.platform.authn.SocialAuthEndpointCore;
@@ -251,5 +252,14 @@ public class AuthnBeans {
         return new SessionEndpointCore(authenticationRouter, sessionManager);
     }
 
+    @Produces
+    @ApplicationScoped
+    public IdentityEndpointCore identityEndpointCore(
+            io.casehub.platform.api.identity.CurrentPrincipal currentPrincipal,
+            io.casehub.platform.api.authn.ServiceConnectionProvider connectionProvider,
+            WebAuthnCredentialStore webAuthnStore,
+            io.casehub.platform.api.authn.StaticCredentialStore credentialStore) {
+        return new IdentityEndpointCore(currentPrincipal, connectionProvider, webAuthnStore, credentialStore);
+    }
 
 }

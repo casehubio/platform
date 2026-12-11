@@ -1,0 +1,252 @@
+package io.casehub.platform.credentials;
+
+import io.casehub.platform.api.authn.CredentialState;
+import io.casehub.platform.api.authn.CredentialType;
+import io.casehub.platform.api.authn.ServiceAccessToken;
+import io.casehub.platform.api.authn.ServiceConnection;
+import io.casehub.platform.api.authn.ServiceConnectionException;
+import io.casehub.platform.api.authn.ServiceConnectionProvider;
+import io.casehub.platform.api.authn.ServiceConnectionStatus;
+import io.casehub.platform.api.authn.StaticCredentialRecord;
+import io.casehub.platform.api.authn.StaticCredentialStore;
+import io.casehub.platform.api.credentials.CredentialAvailability;
+import io.casehub.platform.api.credentials.CredentialResolutionResult;
+import io.casehub.platform.api.credentials.CredentialResolved;
+import io.casehub.platform.api.credentials.ResolvedCredential;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class AgentCredentialResolverCoreTest {
+
+    private StubConnectionProvider connectionProvider;
+    private StubStaticCredentialStore staticStore;
+    private List<CredentialResolved> auditEvents;
+    private AgentCredentialResolverCore resolver;
+
+    @BeforeEach
+    void setUp() {
+        connectionProvider = new StubConnectionProvider();
+        staticStore = new StubStaticCredentialStore();
+        auditEvents = new ArrayList<>();
+        resolver = new AgentCredentialResolverCore(
+                connectionProvider, staticStore, auditEvents::add);
+    }
+
+    @Test
+    void resolve_oauthConnected_returnsOAuthCredential() {
+        connectionProvider.addConnection("github", ServiceConnectionStatus.CONNECTED,
+                Set.of("repo", "user"));
+        connectionProvider.addToken("github", "oauth-token-123",
+                Instant.now().plusSeconds(3600), Set.of("repo", "user"));
+
+        var result = resolver.resolve("github", "actor1", "tenant1");
+
+        assertInstanceOf(CredentialResolutionResult.Resolved.class, result);
+        var resolved = (CredentialResolutionResult.Resolved) result;
+        assertInstanceOf(ResolvedCredential.OAuthCredential.class, resolved.credential());
+        var oauth = (ResolvedCredential.OAuthCredential) resolved.credential();
+        assertEquals("github", oauth.provider());
+        assertEquals("oauth-token-123", oauth.token());
+        assertEquals(Set.of("repo", "user"), oauth.scopes());
+        assertEquals(1, auditEvents.size());
+        assertEquals("oauth", auditEvents.getFirst().credentialType());
+    }
+
+    @Test
+    void resolve_disconnectedWithStaticCredential_returnsStaticCredential() {
+        staticStore.addCredential("github", "ghp_abc123", CredentialType.PERSONAL_ACCESS_TOKEN);
+
+        var result = resolver.resolve("github", "actor1", "tenant1");
+
+        assertInstanceOf(CredentialResolutionResult.Resolved.class, result);
+        var resolved = (CredentialResolutionResult.Resolved) result;
+        assertInstanceOf(ResolvedCredential.StaticCredential.class, resolved.credential());
+        var cred = (ResolvedCredential.StaticCredential) resolved.credential();
+        assertEquals("ghp_abc123", cred.token());
+        assertEquals(CredentialType.PERSONAL_ACCESS_TOKEN, cred.credentialType());
+        assertEquals(1, auditEvents.size());
+        assertEquals("PERSONAL_ACCESS_TOKEN", auditEvents.getFirst().credentialType());
+    }
+
+    @Test
+    void resolve_disconnectedNoStatic_returnsNotFound() {
+        var result = resolver.resolve("github", "actor1", "tenant1");
+
+        assertInstanceOf(CredentialResolutionResult.NotFound.class, result);
+        assertEquals("github", ((CredentialResolutionResult.NotFound) result).provider());
+        assertTrue(auditEvents.isEmpty());
+    }
+
+    @Test
+    void resolve_oauthConnectedButRefreshFails_returnsResolutionFailed() {
+        connectionProvider.addConnection("github", ServiceConnectionStatus.CONNECTED,
+                Set.of("repo"));
+
+        var result = resolver.resolve("github", "actor1", "tenant1");
+
+        assertInstanceOf(CredentialResolutionResult.ResolutionFailed.class, result);
+        var failed = (CredentialResolutionResult.ResolutionFailed) result;
+        assertTrue(failed.reason().contains("OAuth token refresh failed"));
+        assertTrue(auditEvents.isEmpty());
+    }
+
+    @Test
+    void resolve_oauthWinsOverStatic() {
+        connectionProvider.addConnection("github", ServiceConnectionStatus.CONNECTED,
+                Set.of("repo"));
+        connectionProvider.addToken("github", "oauth-token",
+                Instant.now().plusSeconds(3600), Set.of("repo"));
+        staticStore.addCredential("github", "static-key", CredentialType.API_KEY);
+
+        var result = resolver.resolve("github", "actor1", "tenant1");
+
+        assertInstanceOf(CredentialResolutionResult.Resolved.class, result);
+        var resolved = (CredentialResolutionResult.Resolved) result;
+        assertInstanceOf(ResolvedCredential.OAuthCredential.class, resolved.credential());
+        assertEquals("oauth-token", resolved.credential().token());
+    }
+
+    @Test
+    void resolve_staticExpired_returnsResolutionFailed() {
+        staticStore.addCredentialWithExpiry("github", "expired-key",
+                CredentialType.API_KEY, Instant.now().minusSeconds(3600));
+
+        var result = resolver.resolve("github", "actor1", "tenant1");
+
+        assertInstanceOf(CredentialResolutionResult.ResolutionFailed.class, result);
+        assertTrue(auditEvents.isEmpty());
+    }
+
+    @Test
+    void resolve_auditEventNotFiredOnNotFound() {
+        resolver.resolve("unknown", "actor1", "tenant1");
+        assertTrue(auditEvents.isEmpty());
+    }
+
+    @Test
+    void listAvailable_mergesOAuthAndStatic() {
+        connectionProvider.addConnection("github", ServiceConnectionStatus.CONNECTED,
+                Set.of("repo"));
+        staticStore.addCredential("slack", "xoxb-123", CredentialType.BOT_TOKEN);
+
+        var available = resolver.listAvailable("actor1", "tenant1");
+
+        assertEquals(2, available.size());
+        assertEquals("github", available.get(0).provider());
+        assertEquals("oauth", available.get(0).credentialType());
+        assertEquals("slack", available.get(1).provider());
+        assertEquals("BOT_TOKEN", available.get(1).credentialType());
+    }
+
+    @Test
+    void listAvailable_oauthTakesPrecedenceOverStatic() {
+        connectionProvider.addConnection("github", ServiceConnectionStatus.CONNECTED,
+                Set.of("repo"));
+        staticStore.addCredential("github", "ghp_abc", CredentialType.PERSONAL_ACCESS_TOKEN);
+
+        var available = resolver.listAvailable("actor1", "tenant1");
+
+        assertEquals(1, available.size());
+        assertEquals("oauth", available.getFirst().credentialType());
+    }
+
+    @Test
+    void listAvailable_excludesExpiredStatic() {
+        staticStore.addCredentialWithExpiry("slack", "expired",
+                CredentialType.BOT_TOKEN, Instant.now().minusSeconds(3600));
+
+        var available = resolver.listAvailable("actor1", "tenant1");
+
+        assertTrue(available.isEmpty());
+    }
+
+    static class StubConnectionProvider implements ServiceConnectionProvider {
+        private final Map<String, ServiceConnection> connections = new LinkedHashMap<>();
+        private final Map<String, ServiceAccessToken> tokens = new LinkedHashMap<>();
+
+        void addConnection(String provider, ServiceConnectionStatus status, Set<String> scopes) {
+            connections.put(provider, new ServiceConnection(
+                    "actor1", provider, "tenant1", status, scopes, Set.of(), Instant.now()));
+        }
+
+        void addToken(String provider, String accessToken, Instant expiresAt, Set<String> scopes) {
+            tokens.put(provider, new ServiceAccessToken(accessToken, expiresAt, scopes));
+        }
+
+        @Override
+        public ServiceConnection getConnection(String actorId, String provider, String tenancyId) {
+            return connections.getOrDefault(provider, new ServiceConnection(
+                    actorId, provider, tenancyId, ServiceConnectionStatus.DISCONNECTED,
+                    Set.of(), Set.of(), null));
+        }
+
+        @Override
+        public ServiceAccessToken getAccessToken(String actorId, String provider, String tenancyId) {
+            var token = tokens.get(provider);
+            if (token == null) {
+                throw new ServiceConnectionException("No connection", provider, actorId,
+                        Set.of(), Set.of(), Set.of());
+            }
+            return token;
+        }
+
+        @Override
+        public List<ServiceConnection> listConnections(String actorId, String tenancyId) {
+            return List.copyOf(connections.values());
+        }
+
+        @Override
+        public Set<String> missingScopes(String actorId, String provider, String tenancyId) {
+            return Set.of();
+        }
+    }
+
+    static class StubStaticCredentialStore implements StaticCredentialStore {
+        private final Map<String, StaticCredentialRecord> records = new LinkedHashMap<>();
+
+        void addCredential(String provider, String credential, CredentialType type) {
+            records.put(provider, new StaticCredentialRecord(
+                    "actor1", "tenant1", provider, credential, type,
+                    Instant.now(), Instant.now()));
+        }
+
+        void addCredentialWithExpiry(String provider, String credential,
+                                     CredentialType type, Instant expiresAt) {
+            records.put(provider, new StaticCredentialRecord(
+                    "actor1", "tenant1", provider, credential, type,
+                    Instant.now(), Instant.now(), CredentialState.ACTIVE, expiresAt));
+        }
+
+        @Override
+        public void store(StaticCredentialRecord record) {
+            records.put(record.provider(), record);
+        }
+
+        @Override
+        public Optional<StaticCredentialRecord> find(String actorId, String provider, String tenancyId) {
+            return Optional.ofNullable(records.get(provider));
+        }
+
+        @Override
+        public List<StaticCredentialRecord> findAll(String actorId, String tenancyId) {
+            return List.copyOf(records.values());
+        }
+
+        @Override
+        public void delete(String actorId, String provider, String tenancyId) {
+            records.remove(provider);
+        }
+    }
+}

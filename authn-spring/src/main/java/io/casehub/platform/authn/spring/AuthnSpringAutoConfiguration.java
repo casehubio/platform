@@ -306,4 +306,11 @@ public class AuthnSpringAutoConfiguration {
         return new io.casehub.platform.authn.IdentityEndpointCore(currentPrincipal, connectionProvider, webAuthnStore, credentialStore);
     }
 
+    @Bean
+    @ConditionalOnMissingBean
+    public io.casehub.platform.authn.StaticCredentialEndpointCore staticCredentialEndpointCore(
+            io.casehub.platform.api.authn.StaticCredentialStore credentialStore) {
+        return new io.casehub.platform.authn.StaticCredentialEndpointCore(credentialStore);
+    }
+
 }

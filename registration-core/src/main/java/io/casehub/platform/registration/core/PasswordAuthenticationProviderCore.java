@@ -24,21 +24,28 @@ public class PasswordAuthenticationProviderCore implements AuthenticationProvide
     private static final String METHOD = "password";
 
     private final PasswordCredentialStore credentialStore;
-    private final UserStore userStore;
-    private final PasswordHasher passwordHasher;
+    private final UserStore               userStore;
+    private final PasswordHasher          passwordHasher;
 
     public PasswordAuthenticationProviderCore(PasswordCredentialStore credentialStore,
                                               UserStore userStore,
                                               PasswordHasher passwordHasher) {
         this.credentialStore = Objects.requireNonNull(credentialStore);
-        this.userStore = Objects.requireNonNull(userStore);
-        this.passwordHasher = Objects.requireNonNull(passwordHasher);
+        this.userStore       = Objects.requireNonNull(userStore);
+        this.passwordHasher  = Objects.requireNonNull(passwordHasher);
     }
 
     @Override
     public String method() {
         return METHOD;
     }
+
+    @Override
+    public io.casehub.platform.api.authn.AuthenticationProviderDescriptor descriptor() {
+        return new io.casehub.platform.api.authn.AuthenticationProviderDescriptor(
+                METHOD, "Password", io.casehub.platform.api.authn.AuthenticationMethodType.PASSWORD, Set.of());
+    }
+
 
     @Override
     public ChallengeResponse initiate(AuthenticationContext context) {
@@ -49,8 +56,8 @@ public class PasswordAuthenticationProviderCore implements AuthenticationProvide
 
     @Override
     public AuthenticationResult verify(ChallengeRecord challenge, Map<String, Object> data) {
-        String email = (String) data.get("email");
-        String password = (String) data.get("password");
+        String email     = (String) data.get("email");
+        String password  = (String) data.get("password");
         String tenancyId = challenge.tenancyId();
 
         var userOpt = userStore.findByEmail(email, tenancyId);
@@ -65,7 +72,7 @@ public class PasswordAuthenticationProviderCore implements AuthenticationProvide
         }
 
         var credential = credentialStore.findByActorId(user.id(), tenancyId)
-                .orElseThrow(() -> new InvalidCredentialException(METHOD, "Invalid credentials"));
+                                        .orElseThrow(() -> new InvalidCredentialException(METHOD, "Invalid credentials"));
 
         if (!passwordHasher.verify(password, credential.hashedPassword())) {
             throw new InvalidCredentialException(METHOD, "Invalid credentials");

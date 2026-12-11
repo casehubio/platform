@@ -12,11 +12,11 @@ import java.util.Set;
 
 public class GitHubAuthenticationProvider extends AbstractOAuthAuthenticationProvider {
 
-    private static final String METHOD = "github";
-    private static final String AUTHORIZATION_ENDPOINT = "https://github.com/login/oauth/authorize";
-    private static final String TOKEN_ENDPOINT = "https://github.com/login/oauth/access_token";
-    private static final String USER_API_ENDPOINT = "https://api.github.com/user";
-    private static final Set<String> DEFAULT_SCOPES = Set.of("user:email");
+    private static final String      METHOD                 = "github";
+    private static final String      AUTHORIZATION_ENDPOINT = "https://github.com/login/oauth/authorize";
+    private static final String      TOKEN_ENDPOINT         = "https://github.com/login/oauth/access_token";
+    private static final String      USER_API_ENDPOINT      = "https://api.github.com/user";
+    private static final Set<String> DEFAULT_SCOPES         = Set.of("user:email");
 
     private final OAuthHttpClient httpClient;
 
@@ -76,7 +76,7 @@ public class GitHubAuthenticationProvider extends AbstractOAuthAuthenticationPro
         String externalId = String.valueOf(idObj);
 
         String email = (String) user.get("email");
-        String name = (String) user.get("name");
+        String name  = (String) user.get("name");
         if (name == null) {
             name = (String) user.get("login");
         }
@@ -85,9 +85,9 @@ public class GitHubAuthenticationProvider extends AbstractOAuthAuthenticationPro
     }
 
     public record GitHubConfig(
-        String clientId,
-        String clientSecret,
-        String redirectUri
+            String clientId,
+            String clientSecret,
+            String redirectUri
     ) implements OAuthConfig {
         @Override
         public Set<String> scopes() {

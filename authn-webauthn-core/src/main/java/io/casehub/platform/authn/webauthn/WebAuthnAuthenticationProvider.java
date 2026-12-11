@@ -35,24 +35,48 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class WebAuthnAuthenticationProvider implements AuthenticationProvider {
 
-    private static final String METHOD = "webauthn";
-    private static final String FLOW_REGISTER = "register";
-    private static final CBORFactory CBOR_FACTORY = new CBORFactory();
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final String       METHOD        = "webauthn";
+    private static final String       FLOW_REGISTER = "register";
+    private static final CBORFactory  CBOR_FACTORY  = new CBORFactory();
+    private static final ObjectMapper JSON          = new ObjectMapper();
 
-    private final WebAuthnConfig config;
-    private final WebAuthnCredentialStore credentialStore;
-    private final UserResolver userResolver;
+    private final WebAuthnConfig                               config;
+    private final WebAuthnCredentialStore                      credentialStore;
+    private final UserResolver                                 userResolver;
     private final ConcurrentHashMap<String, InitiationContext> pendingChallenges = new ConcurrentHashMap<>();
-
-    private record InitiationContext(byte[] nonce, String actorId) {}
 
     public WebAuthnAuthenticationProvider(WebAuthnConfig config,
                                           WebAuthnCredentialStore credentialStore,
                                           UserResolver userResolver) {
-        this.config = Objects.requireNonNull(config, "config");
+        this.config          = Objects.requireNonNull(config, "config");
         this.credentialStore = Objects.requireNonNull(credentialStore, "credentialStore");
-        this.userResolver = Objects.requireNonNull(userResolver, "userResolver");
+        this.userResolver    = Objects.requireNonNull(userResolver, "userResolver");
+    }
+
+    private static String base64UrlEncode(byte[] data) {
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(data);
+    }
+
+    private static byte[] base64UrlDecode(String data) {
+        return Base64.getUrlDecoder().decode(data);
+    }
+
+    private static byte[] sha256(byte[] input) {
+        try {
+            return MessageDigest.getInstance("SHA-256").digest(input);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 not available", e);
+        }
+    }
+
+    private static String formatAaguid(byte[] aaguid) {
+        if (aaguid == null || aaguid.length != 16) {return null;}
+        var sb = new StringBuilder(36);
+        for (int i = 0; i < 16; i++) {
+            sb.append(String.format("%02x", aaguid[i]));
+            if (i == 3 || i == 5 || i == 7 || i == 9) {sb.append('-');}
+        }
+        return sb.toString();
     }
 
     @Override
@@ -66,18 +90,17 @@ public class WebAuthnAuthenticationProvider implements AuthenticationProvider {
                 METHOD, "Passkey", io.casehub.platform.api.authn.AuthenticationMethodType.WEBAUTHN, java.util.Set.of());
     }
 
-
     @Override
     public ChallengeResponse initiate(AuthenticationContext context) {
-        String flow = (String) context.hints().getOrDefault("flow", "authenticate");
-        byte[] challengeBytes = generateChallenge();
-        String challengeB64 = base64UrlEncode(challengeBytes);
-        String challengeId = UUID.randomUUID().toString();
-        Instant expiresAt = Instant.now().plusSeconds(config.challengeTimeoutSeconds());
+        String  flow           = (String) context.hints().getOrDefault("flow", "authenticate");
+        byte[]  challengeBytes = generateChallenge();
+        String  challengeB64   = base64UrlEncode(challengeBytes);
+        String  challengeId    = UUID.randomUUID().toString();
+        Instant expiresAt      = Instant.now().plusSeconds(config.challengeTimeoutSeconds());
 
         String actorId = context.existingPrincipal()
-                .map(PrincipalId::id)
-                .orElse(null);
+                                .map(PrincipalId::id)
+                                .orElse(null);
         pendingChallenges.put(challengeId, new InitiationContext(challengeBytes, actorId));
 
         Map<String, Object> options;
@@ -92,7 +115,7 @@ public class WebAuthnAuthenticationProvider implements AuthenticationProvider {
 
     @Override
     public AuthenticationResult verify(ChallengeRecord challenge, Map<String, Object> data) {
-        var ctx = pendingChallenges.remove(challenge.challengeId());
+        var    ctx           = pendingChallenges.remove(challenge.challengeId());
         byte[] expectedNonce = ctx != null ? ctx.nonce() : null;
 
         if (data.containsKey("attestationObject")) {
@@ -108,8 +131,8 @@ public class WebAuthnAuthenticationProvider implements AuthenticationProvider {
         options.put("rp", Map.of("id", config.rpId(), "name", config.rpName()));
 
         String actorId = context.existingPrincipal()
-                .map(PrincipalId::id)
-                .orElse("anonymous");
+                                .map(PrincipalId::id)
+                                .orElse("anonymous");
         options.put("user", Map.of(
                 "id", base64UrlEncode(actorId.getBytes(StandardCharsets.UTF_8)),
                 "name", actorId,
@@ -124,20 +147,20 @@ public class WebAuthnAuthenticationProvider implements AuthenticationProvider {
                 "userVerification", "preferred"));
 
         var existing = context.existingPrincipal()
-                .map(p -> credentialStore.findByActorId(p.id(), context.tenancyId()))
-                .orElse(List.of());
+                              .map(p -> credentialStore.findByActorId(p.id(), context.tenancyId()))
+                              .orElse(List.of());
         if (!existing.isEmpty()) {
             options.put("excludeCredentials", existing.stream()
-                    .map(c -> {
-                        var m = new LinkedHashMap<String, Object>();
-                        m.put("type", "public-key");
-                        m.put("id", c.credentialId());
-                        if (!c.transports().isEmpty()) {
-                            m.put("transports", List.copyOf(c.transports()));
-                        }
-                        return m;
-                    })
-                    .toList());
+                                                      .map(c -> {
+                                                          var m = new LinkedHashMap<String, Object>();
+                                                          m.put("type", "public-key");
+                                                          m.put("id", c.credentialId());
+                                                          if (!c.transports().isEmpty()) {
+                                                              m.put("transports", List.copyOf(c.transports()));
+                                                          }
+                                                          return m;
+                                                      })
+                                                      .toList());
         }
 
         return options;
@@ -155,16 +178,16 @@ public class WebAuthnAuthenticationProvider implements AuthenticationProvider {
             var credentials = credentialStore.findByActorId(actorId, context.tenancyId());
             if (!credentials.isEmpty()) {
                 options.put("allowCredentials", credentials.stream()
-                        .map(c -> {
-                            var m = new LinkedHashMap<String, Object>();
-                            m.put("type", "public-key");
-                            m.put("id", c.credentialId());
-                            if (!c.transports().isEmpty()) {
-                                m.put("transports", List.copyOf(c.transports()));
-                            }
-                            return m;
-                        })
-                        .toList());
+                                                           .map(c -> {
+                                                               var m = new LinkedHashMap<String, Object>();
+                                                               m.put("type", "public-key");
+                                                               m.put("id", c.credentialId());
+                                                               if (!c.transports().isEmpty()) {
+                                                                   m.put("transports", List.copyOf(c.transports()));
+                                                               }
+                                                               return m;
+                                                           })
+                                                           .toList());
             }
         }
 
@@ -172,14 +195,14 @@ public class WebAuthnAuthenticationProvider implements AuthenticationProvider {
     }
 
     private AuthenticationResult verifyRegistration(ChallengeRecord challenge, Map<String, Object> data,
-                                                     byte[] expectedNonce, InitiationContext ctx) {
+                                                    byte[] expectedNonce, InitiationContext ctx) {
         byte[] clientDataJson = base64UrlDecode((String) data.get("clientDataJSON"));
         validateClientData(clientDataJson, "webauthn.create", expectedNonce);
 
         byte[] attestationObjectBytes = base64UrlDecode((String) data.get("attestationObject"));
-        var attestation = parseAttestationObject(attestationObjectBytes);
-        byte[] authDataBytes = (byte[]) attestation.get("authData");
-        var authData = AuthenticatorDataParser.parse(authDataBytes);
+        var    attestation            = parseAttestationObject(attestationObjectBytes);
+        byte[] authDataBytes          = (byte[]) attestation.get("authData");
+        var    authData               = AuthenticatorDataParser.parse(authDataBytes);
 
         validateRpIdHash(authData.rpIdHash());
         validateUserPresent(authData);
@@ -188,8 +211,8 @@ public class WebAuthnAuthenticationProvider implements AuthenticationProvider {
             throw new InvalidChallengeException(METHOD, "No attested credential data in registration response");
         }
 
-        var attested = authData.attestedCredentialData();
-        String actorId = ctx != null && ctx.actorId() != null ? ctx.actorId() : "anonymous";
+        var    attested = authData.attestedCredentialData();
+        String actorId  = ctx != null && ctx.actorId() != null ? ctx.actorId() : "anonymous";
 
         String aaguidStr = formatAaguid(attested.aaguid());
         var credential = new WebAuthnCredential(
@@ -215,33 +238,33 @@ public class WebAuthnAuthenticationProvider implements AuthenticationProvider {
     }
 
     private AuthenticationResult verifyAuthentication(ChallengeRecord challenge, Map<String, Object> data,
-                                                       byte[] expectedNonce) {
+                                                      byte[] expectedNonce) {
         byte[] clientDataJson = base64UrlDecode((String) data.get("clientDataJSON"));
         validateClientData(clientDataJson, "webauthn.get", expectedNonce);
 
-        byte[] authDataBytes = base64UrlDecode((String) data.get("authenticatorData"));
+        byte[] authDataBytes  = base64UrlDecode((String) data.get("authenticatorData"));
         byte[] signatureBytes = base64UrlDecode((String) data.get("signature"));
-        String credentialId = (String) data.get("credentialId");
+        String credentialId   = (String) data.get("credentialId");
 
         var authData = AuthenticatorDataParser.parse(authDataBytes);
         validateRpIdHash(authData.rpIdHash());
         validateUserPresent(authData);
 
         var credential = credentialStore.findByCredentialId(credentialId)
-                .orElseThrow(() -> new InvalidCredentialException(METHOD,
-                        "Credential not found: " + credentialId));
+                                        .orElseThrow(() -> new InvalidCredentialException(METHOD,
+                                                                                          "Credential not found: " + credentialId));
 
         if (credential.signCount() > 0 && authData.signCount() <= credential.signCount()) {
             throw new InvalidCredentialException(METHOD,
-                    "Possible cloned authenticator — sign count regressed: " +
-                            authData.signCount() + " <= " + credential.signCount());
+                                                 "Possible cloned authenticator — sign count regressed: " +
+                                                 authData.signCount() + " <= " + credential.signCount());
         }
 
         PublicKey publicKey = CoseKeyParser.parse(credential.publicKeyCose());
-        String algorithm = CoseKeyParser.algorithmName(credential.publicKeyCose());
+        String    algorithm = CoseKeyParser.algorithmName(credential.publicKeyCose());
 
         byte[] clientDataHash = sha256(clientDataJson);
-        byte[] signedData = new byte[authDataBytes.length + clientDataHash.length];
+        byte[] signedData     = new byte[authDataBytes.length + clientDataHash.length];
         System.arraycopy(authDataBytes, 0, signedData, 0, authDataBytes.length);
         System.arraycopy(clientDataHash, 0, signedData, authDataBytes.length, clientDataHash.length);
 
@@ -262,13 +285,13 @@ public class WebAuthnAuthenticationProvider implements AuthenticationProvider {
     private void validateClientData(byte[] clientDataJson, String expectedType, byte[] expectedNonce) {
         try {
             JsonNode node = JSON.readTree(clientDataJson);
-            String type = node.path("type").asText();
+            String   type = node.path("type").asText();
             if (!expectedType.equals(type)) {
                 throw new InvalidChallengeException(METHOD,
-                        "Unexpected client data type: " + type + ", expected " + expectedType);
+                                                    "Unexpected client data type: " + type + ", expected " + expectedType);
             }
 
-            String challengeB64 = node.path("challenge").asText();
+            String challengeB64   = node.path("challenge").asText();
             byte[] challengeBytes = base64UrlDecode(challengeB64);
             if (expectedNonce != null && !MessageDigest.isEqual(challengeBytes, expectedNonce)) {
                 throw new InvalidChallengeException(METHOD, "challenge mismatch in client data");
@@ -277,7 +300,7 @@ public class WebAuthnAuthenticationProvider implements AuthenticationProvider {
             String origin = node.path("origin").asText();
             if (!config.allowedOrigins().contains(origin)) {
                 throw new InvalidChallengeException(METHOD,
-                        "Unexpected origin: " + origin);
+                                                    "Unexpected origin: " + origin);
             }
         } catch (IOException e) {
             throw new InvalidChallengeException(METHOD, "Invalid client data JSON: " + e.getMessage());
@@ -337,29 +360,5 @@ public class WebAuthnAuthenticationProvider implements AuthenticationProvider {
         return challenge;
     }
 
-    private static String base64UrlEncode(byte[] data) {
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(data);
-    }
-
-    private static byte[] base64UrlDecode(String data) {
-        return Base64.getUrlDecoder().decode(data);
-    }
-
-    private static byte[] sha256(byte[] input) {
-        try {
-            return MessageDigest.getInstance("SHA-256").digest(input);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 not available", e);
-        }
-    }
-
-    private static String formatAaguid(byte[] aaguid) {
-        if (aaguid == null || aaguid.length != 16) return null;
-        var sb = new StringBuilder(36);
-        for (int i = 0; i < 16; i++) {
-            sb.append(String.format("%02x", aaguid[i]));
-            if (i == 3 || i == 5 || i == 7 || i == 9) sb.append('-');
-        }
-        return sb.toString();
-    }
+    private record InitiationContext(byte[] nonce, String actorId) {}
 }

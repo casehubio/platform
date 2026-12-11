@@ -13,11 +13,11 @@ import java.util.Set;
 
 public class GoogleAuthenticationProvider extends AbstractOAuthAuthenticationProvider {
 
-    private static final String METHOD = "google";
-    private static final String AUTHORIZATION_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";
-    private static final String TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
-    private static final String USERINFO_ENDPOINT = "https://openidconnect.googleapis.com/v1/userinfo";
-    private static final Set<String> DEFAULT_SCOPES = Set.of("openid", "email", "profile");
+    private static final String      METHOD                 = "google";
+    private static final String      AUTHORIZATION_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";
+    private static final String      TOKEN_ENDPOINT         = "https://oauth2.googleapis.com/token";
+    private static final String      USERINFO_ENDPOINT      = "https://openidconnect.googleapis.com/v1/userinfo";
+    private static final Set<String> DEFAULT_SCOPES         = Set.of("openid", "email", "profile");
 
     private final OAuthHttpClient httpClient;
 
@@ -90,7 +90,7 @@ public class GoogleAuthenticationProvider extends AbstractOAuthAuthenticationPro
             throw new OAuthException("Google ID token missing 'sub' claim");
         }
 
-        String email = (String) claims.get("email");
+        String  email    = (String) claims.get("email");
         boolean verified = Boolean.TRUE.equals(claims.get("email_verified"));
         if (email != null && !verified) {
             throw new OAuthException("Google email not verified for: " + email);
@@ -108,7 +108,7 @@ public class GoogleAuthenticationProvider extends AbstractOAuthAuthenticationPro
             throw new OAuthException("Google userinfo missing 'sub' field");
         }
 
-        String email = (String) userInfo.get("email");
+        String  email    = (String) userInfo.get("email");
         boolean verified = Boolean.TRUE.equals(userInfo.get("email_verified"));
         if (email != null && !verified) {
             throw new OAuthException("Google email not verified for: " + email);
@@ -119,11 +119,10 @@ public class GoogleAuthenticationProvider extends AbstractOAuthAuthenticationPro
     }
 
 
-
     public record GoogleConfig(
-        String clientId,
-        String clientSecret,
-        String redirectUri
+            String clientId,
+            String clientSecret,
+            String redirectUri
     ) implements OAuthConfig {
         @Override
         public Set<String> scopes() {

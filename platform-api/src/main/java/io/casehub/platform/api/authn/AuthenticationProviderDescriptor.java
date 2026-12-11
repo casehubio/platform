@@ -7,4 +7,8 @@ public record AuthenticationProviderDescriptor(
         String displayName,
         AuthenticationMethodType type,
         Set<String> defaultScopes) {
+
+    public AuthenticationProviderDescriptor {
+        defaultScopes = defaultScopes != null ? Set.copyOf(defaultScopes) : Set.of();
+    }
 }

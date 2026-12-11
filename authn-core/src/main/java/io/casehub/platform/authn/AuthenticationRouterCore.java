@@ -40,19 +40,27 @@ public class AuthenticationRouterCore implements AuthenticationRouter {
                                     ChallengeStore challengeStore,
                                     AuthenticationEventListener eventListener,
                                     ScopeMergingLoginCustomizer scopeMergingCustomizer) {
-        this.providers      = providers.stream()
-                                       .collect(Collectors.toUnmodifiableMap(AuthenticationProvider::method, p -> p));
-        this.challengeStore = challengeStore;
-        this.eventListener  = eventListener;
+        this.providers              = providers.stream()
+                                               .collect(Collectors.toUnmodifiableMap(AuthenticationProvider::method, p -> p));
+        this.challengeStore         = challengeStore;
+        this.eventListener          = eventListener;
         this.scopeMergingCustomizer = scopeMergingCustomizer;
+    }
+
+    private static void fireEvent(Runnable action) {
+        try {
+            action.run();
+        } catch (Exception ex) {
+            LOG.log(Level.WARNING, "Authentication event listener failed", ex);
+        }
     }
 
     @Override
     public ChallengeResponse initiate(AuthenticationContext context) {
         var provider = resolveProvider(context.method());
         var effectiveContext = scopeMergingCustomizer != null
-            ? scopeMergingCustomizer.customize(context, context.method())
-            : context;
+                               ? scopeMergingCustomizer.customize(context, context.method())
+                               : context;
         var response = provider.initiate(effectiveContext);
         var record = new ChallengeRecord(
                 response.challengeId(), context.method(), context.tenancyId(),
@@ -95,15 +103,6 @@ public class AuthenticationRouterCore implements AuthenticationRouter {
         return providers.values().stream()
                         .map(io.casehub.platform.api.authn.AuthenticationProvider::descriptor)
                         .toList();
-    }
-
-
-    private static void fireEvent(Runnable action) {
-        try {
-            action.run();
-        } catch (Exception ex) {
-            LOG.log(Level.WARNING, "Authentication event listener failed", ex);
-        }
     }
 
     private AuthenticationProvider resolveProvider(String method) {

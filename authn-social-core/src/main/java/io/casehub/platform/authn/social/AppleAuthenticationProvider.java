@@ -13,10 +13,10 @@ import java.util.Set;
 
 public class AppleAuthenticationProvider extends AbstractOAuthAuthenticationProvider {
 
-    private static final String METHOD = "apple";
-    private static final String AUTHORIZATION_ENDPOINT = "https://appleid.apple.com/auth/authorize";
-    private static final String TOKEN_ENDPOINT = "https://appleid.apple.com/auth/token";
-    private static final Set<String> DEFAULT_SCOPES = Set.of("openid", "email", "name");
+    private static final String      METHOD                 = "apple";
+    private static final String      AUTHORIZATION_ENDPOINT = "https://appleid.apple.com/auth/authorize";
+    private static final String      TOKEN_ENDPOINT         = "https://appleid.apple.com/auth/token";
+    private static final Set<String> DEFAULT_SCOPES         = Set.of("openid", "email", "name");
 
     private final AppleConfig appleConfig;
 
@@ -82,19 +82,18 @@ public class AppleAuthenticationProvider extends AbstractOAuthAuthenticationProv
             throw new OAuthException("Apple ID token missing 'sub' claim");
         }
 
-        String email = (String) claims.get("email");
+        String  email    = (String) claims.get("email");
         boolean verified = Boolean.TRUE.equals(claims.get("email_verified"));
         return new OAuthIdentity(sub, email, null, verified);
     }
 
 
-
     public record AppleConfig(
-        String clientId,
-        String teamId,
-        String keyId,
-        String privateKey,
-        String redirectUri
+            String clientId,
+            String teamId,
+            String keyId,
+            String privateKey,
+            String redirectUri
     ) implements OAuthConfig {
         // Apple uses a signed JWT as the client secret, generated from the team's private key
         @Override

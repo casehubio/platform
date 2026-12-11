@@ -1,0 +1,192 @@
+package io.casehub.platform.authn;
+
+import io.casehub.platform.api.authn.ServiceAccessToken;
+import io.casehub.platform.api.authn.ServiceConnection;
+import io.casehub.platform.api.authn.ServiceConnectionProvider;
+import io.casehub.platform.api.authn.ServiceConnectionStatus;
+import io.casehub.platform.api.authn.StaticCredentialRecord;
+import io.casehub.platform.api.authn.StaticCredentialStore;
+import io.casehub.platform.api.authn.WebAuthnCredential;
+import io.casehub.platform.api.authn.WebAuthnCredentialStore;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class IdentityEndpointCoreTest {
+
+    private IdentityEndpointCore endpoint;
+    private StubConnectionProvider connectionProvider;
+    private StubWebAuthnStore webAuthnStore;
+    private StubCredentialStore credentialStore;
+
+    @BeforeEach
+    void setUp() {
+        connectionProvider = new StubConnectionProvider();
+        webAuthnStore = new StubWebAuthnStore();
+        credentialStore = new StubCredentialStore();
+        endpoint = new IdentityEndpointCore(connectionProvider, webAuthnStore, credentialStore);
+    }
+
+    @Test
+    void meReturnsCurrentPrincipalData() {
+        var profile = endpoint.me("human:user-1", "tenant-1", Set.of("admin", "users"));
+
+        assertThat(profile.actorId()).isEqualTo("human:user-1");
+        assertThat(profile.tenancyId()).isEqualTo("tenant-1");
+        assertThat(profile.groups()).containsExactlyInAnyOrder("admin", "users");
+    }
+
+    @Test
+    void meReturnsConnectedProviders() {
+        connectionProvider.connections = List.of(
+                connection("google"),
+                connection("github"));
+
+        var profile = endpoint.me("human:user-1", "tenant-1", Set.of());
+
+        assertThat(profile.connectedProviders()).containsExactly("google", "github");
+    }
+
+    @Test
+    void meReturnsPasskeyCount() {
+        webAuthnStore.credentials = List.of(
+                credential("cred-1"),
+                credential("cred-2"));
+
+        var profile = endpoint.me("human:user-1", "tenant-1", Set.of());
+
+        assertThat(profile.passkeyCount()).isEqualTo(2);
+    }
+
+    @Test
+    void meReturnsStaticCredentialCount() {
+        credentialStore.records = List.of(
+                staticCredential("slack"),
+                staticCredential("jira"));
+
+        var profile = endpoint.me("human:user-1", "tenant-1", Set.of());
+
+        assertThat(profile.staticCredentialCount()).isEqualTo(2);
+    }
+
+    @Test
+    void meHandlesEmptyEnrichment() {
+        var profile = endpoint.me("human:user-1", "tenant-1", Set.of());
+
+        assertThat(profile.connectedProviders()).isEmpty();
+        assertThat(profile.passkeyCount()).isZero();
+        assertThat(profile.staticCredentialCount()).isZero();
+        assertThat(profile.userStatus()).isNull();
+    }
+
+    @Test
+    void meHandlesFailingProviders() {
+        connectionProvider.shouldThrow = true;
+        webAuthnStore.shouldThrow = true;
+        credentialStore.shouldThrow = true;
+
+        var profile = endpoint.me("human:user-1", "tenant-1", Set.of("users"));
+
+        assertThat(profile.actorId()).isEqualTo("human:user-1");
+        assertThat(profile.connectedProviders()).isEmpty();
+        assertThat(profile.passkeyCount()).isZero();
+        assertThat(profile.staticCredentialCount()).isZero();
+    }
+
+    private static ServiceConnection connection(String provider) {
+        return new ServiceConnection("human:user-1", provider, "tenant-1",
+                ServiceConnectionStatus.CONNECTED, Set.of(), Set.of(), Instant.now());
+    }
+
+    private static WebAuthnCredential credential(String id) {
+        return new WebAuthnCredential(id, "human:user-1", "tenant-1",
+                new byte[0], 0, Set.of(), null, "My Passkey",
+                Instant.now(), null, false);
+    }
+
+    private static StaticCredentialRecord staticCredential(String provider) {
+        return new StaticCredentialRecord("human:user-1", "tenant-1", provider,
+                "hash", io.casehub.platform.api.authn.CredentialType.API_KEY,
+                Instant.now(), null, io.casehub.platform.api.authn.CredentialState.ACTIVE,
+                null);
+    }
+
+    private static class StubConnectionProvider implements ServiceConnectionProvider {
+        List<ServiceConnection> connections = List.of();
+        boolean shouldThrow;
+
+        @Override
+        public ServiceConnection getConnection(String actorId, String provider, String tenancyId) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<ServiceConnection> listConnections(String actorId, String tenancyId) {
+            if (shouldThrow) throw new RuntimeException("unavailable");
+            return connections;
+        }
+
+        @Override
+        public ServiceAccessToken getAccessToken(String actorId, String provider, String tenancyId) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Set<String> missingScopes(String actorId, String provider, String tenancyId) {
+            return Set.of();
+        }
+    }
+
+    private static class StubWebAuthnStore implements WebAuthnCredentialStore {
+        List<WebAuthnCredential> credentials = List.of();
+        boolean shouldThrow;
+
+        @Override
+        public void store(WebAuthnCredential credential) {}
+
+        @Override
+        public Optional<WebAuthnCredential> findByCredentialId(String credentialId) {
+            return Optional.empty();
+        }
+
+        @Override
+        public List<WebAuthnCredential> findByActorId(String actorId, String tenancyId) {
+            if (shouldThrow) throw new RuntimeException("unavailable");
+            return credentials;
+        }
+
+        @Override
+        public void updateAfterAuthentication(String credentialId, long newSignCount, Instant lastUsedAt) {}
+
+        @Override
+        public void delete(String credentialId) {}
+    }
+
+    private static class StubCredentialStore implements StaticCredentialStore {
+        List<StaticCredentialRecord> records = List.of();
+        boolean shouldThrow;
+
+        @Override
+        public void store(StaticCredentialRecord record) {}
+
+        @Override
+        public Optional<StaticCredentialRecord> find(String actorId, String provider, String tenancyId) {
+            return Optional.empty();
+        }
+
+        @Override
+        public List<StaticCredentialRecord> findAll(String actorId, String tenancyId) {
+            if (shouldThrow) throw new RuntimeException("unavailable");
+            return records;
+        }
+
+        @Override
+        public void delete(String actorId, String provider, String tenancyId) {}
+    }
+}

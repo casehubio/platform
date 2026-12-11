@@ -1,8 +1,13 @@
 package io.casehub.platform.authn;
 
+import io.casehub.platform.api.authn.AuthenticationContext;
+import io.casehub.platform.api.authn.AuthenticationMethodType;
+import io.casehub.platform.api.authn.AuthenticationProviderDescriptor;
+import io.casehub.platform.api.authn.AuthenticationResult;
+import io.casehub.platform.api.authn.AuthenticationRouter;
+import io.casehub.platform.api.authn.ChallengeResponse;
 import io.casehub.platform.api.authn.ConsentRequest;
 import io.casehub.platform.api.authn.IncrementalConsentHandler;
-import io.casehub.platform.api.authn.ScopeRegistry;
 import io.casehub.platform.api.authn.ServiceAccessToken;
 import io.casehub.platform.api.authn.ServiceConnection;
 import io.casehub.platform.api.authn.ServiceConnectionProvider;
@@ -18,25 +23,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ConnectionEndpointCoreTest {
 
-    private ConnectionEndpointCore endpoint;
-    private StubConnectionProvider connectionProvider;
-    private StubConsentHandler consentHandler;
-    private StubScopeRegistry scopeRegistry;
+    private ConnectionEndpointCore   endpoint;
+    private StubConnectionProvider   connectionProvider;
+    private StubConsentHandler       consentHandler;
+    private StubAuthenticationRouter authenticationRouter;
 
     @BeforeEach
     void setUp() {
-        connectionProvider = new StubConnectionProvider();
-        consentHandler = new StubConsentHandler();
-        scopeRegistry = new StubScopeRegistry();
-        endpoint = new ConnectionEndpointCore(connectionProvider, consentHandler, scopeRegistry);
+        connectionProvider   = new StubConnectionProvider();
+        consentHandler       = new StubConsentHandler();
+        authenticationRouter = new StubAuthenticationRouter();
+        endpoint             = new ConnectionEndpointCore(connectionProvider, consentHandler, authenticationRouter);
     }
 
     @Test
     void listConnectionsDelegatesToProvider() {
         connectionProvider.connections = List.of(
                 new ServiceConnection("user-1", "google", "tenant-1",
-                        ServiceConnectionStatus.CONNECTED,
-                        Set.of("email", "calendar"), Set.of(), Instant.now()));
+                                      ServiceConnectionStatus.CONNECTED,
+                                      Set.of("email", "calendar"), Set.of(), Instant.now()));
 
         var result = endpoint.listConnections("user-1", "tenant-1");
 
@@ -82,40 +87,68 @@ class ConnectionEndpointCoreTest {
     }
 
     @Test
-    void listProvidersDelegatesToScopeRegistry() {
-        scopeRegistry.providers = Set.of("google", "github", "apple");
+    void listProvidersDelegatesToRouter() {
+        authenticationRouter.descriptors = List.of(
+                new AuthenticationProviderDescriptor("google", "Google",
+                                                     AuthenticationMethodType.OAUTH, Set.of("openid", "email", "profile")),
+                new AuthenticationProviderDescriptor("webauthn", "Passkey",
+                                                     AuthenticationMethodType.WEBAUTHN, Set.of()));
 
         var result = endpoint.listProviders();
 
-        assertThat(result).containsExactlyInAnyOrder("google", "github", "apple");
+        assertThat(result).hasSize(2);
+        assertThat(result).extracting(AuthenticationProviderDescriptor::providerId)
+                          .containsExactlyInAnyOrder("google", "webauthn");
+        assertThat(result).extracting(AuthenticationProviderDescriptor::displayName)
+                          .containsExactlyInAnyOrder("Google", "Passkey");
     }
 
     private static class StubConnectionProvider implements ServiceConnectionProvider {
         List<ServiceConnection> connections = List.of();
-        ServiceConnection singleConnection;
-        String disconnectedProvider;
-        String disconnectedActor;
-        String disconnectedTenant;
+        ServiceConnection       singleConnection;
+        String                  disconnectedProvider;
+        String                  disconnectedActor;
+        String                  disconnectedTenant;
 
-        @Override public ServiceConnection getConnection(String actorId, String provider, String tenancyId) { return singleConnection; }
-        @Override public List<ServiceConnection> listConnections(String actorId, String tenancyId) { return connections; }
-        @Override public ServiceAccessToken getAccessToken(String actorId, String provider, String tenancyId) { throw new UnsupportedOperationException(); }
-        @Override public void disconnect(String actorId, String provider, String tenancyId) { disconnectedActor = actorId; disconnectedProvider = provider; disconnectedTenant = tenancyId; }
-        @Override public Set<String> missingScopes(String actorId, String provider, String tenancyId) { return Set.of(); }
+        @Override
+        public ServiceConnection getConnection(String actorId, String provider, String tenancyId)   {return singleConnection;}
+
+        @Override
+        public List<ServiceConnection> listConnections(String actorId, String tenancyId)            {return connections;}
+
+        @Override
+        public ServiceAccessToken getAccessToken(String actorId, String provider, String tenancyId) {throw new UnsupportedOperationException();}
+
+        @Override
+        public void disconnect(String actorId, String provider, String tenancyId)                   {disconnectedActor    = actorId;
+                                                                                                     disconnectedProvider = provider;
+                                                                                                     disconnectedTenant   = tenancyId;
+                                                                                                    }
+
+        @Override
+        public Set<String> missingScopes(String actorId, String provider, String tenancyId)         {return Set.of();}
     }
 
     private static class StubConsentHandler implements IncrementalConsentHandler {
         ConsentRequest response;
-        @Override public ConsentRequest requestAdditionalScopes(String actorId, String provider, String tenancyId, Set<String> missingScopes) { return response; }
+
+        @Override
+        public ConsentRequest requestAdditionalScopes(String actorId, String provider, String tenancyId, Set<String> missingScopes) {return response;}
     }
 
-    private static class StubScopeRegistry implements ScopeRegistry {
-        Set<String> providers = Set.of();
-        @Override public void register(String provider, Set<String> scopes, Class<?> consumer) {}
-        @Override public Set<String> requiredScopes(String provider) { return Set.of(); }
-        @Override public Set<String> requiredScopes(String provider, Class<?> consumer) { return Set.of(); }
-        @Override public boolean satisfies(String provider, Set<String> grantedScopes) { return true; }
-        @Override public Set<String> missingScopes(String provider, Set<String> grantedScopes) { return Set.of(); }
-        @Override public Set<String> registeredProviders() { return providers; }
+    private static class StubAuthenticationRouter implements AuthenticationRouter {
+        List<AuthenticationProviderDescriptor> descriptors = List.of();
+
+        @Override
+        public ChallengeResponse initiate(AuthenticationContext ctx)                                              {return null;}
+
+        @Override
+        public AuthenticationResult verify(String method, String challengeId, java.util.Map<String, Object> data) {return null;}
+
+        @Override
+        public Set<String> availableMethods()                                                                     {return Set.of();}
+
+        @Override
+        public List<AuthenticationProviderDescriptor> providerDescriptors()                                       {return descriptors;}
     }
 }

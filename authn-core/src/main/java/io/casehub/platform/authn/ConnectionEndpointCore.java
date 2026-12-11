@@ -1,8 +1,9 @@
 package io.casehub.platform.authn;
 
+import io.casehub.platform.api.authn.AuthenticationProviderDescriptor;
+import io.casehub.platform.api.authn.AuthenticationRouter;
 import io.casehub.platform.api.authn.ConsentRequest;
 import io.casehub.platform.api.authn.IncrementalConsentHandler;
-import io.casehub.platform.api.authn.ScopeRegistry;
 import io.casehub.platform.api.authn.ServiceConnection;
 import io.casehub.platform.api.authn.ServiceConnectionProvider;
 import io.casehub.platform.api.mcp.ContextParam;
@@ -21,14 +22,14 @@ public class ConnectionEndpointCore {
 
     private final ServiceConnectionProvider connectionProvider;
     private final IncrementalConsentHandler consentHandler;
-    private final ScopeRegistry scopeRegistry;
+    private final AuthenticationRouter      authenticationRouter;
 
     public ConnectionEndpointCore(ServiceConnectionProvider connectionProvider,
                                   IncrementalConsentHandler consentHandler,
-                                  ScopeRegistry scopeRegistry) {
-        this.connectionProvider = connectionProvider;
-        this.consentHandler = consentHandler;
-        this.scopeRegistry = scopeRegistry;
+                                  AuthenticationRouter authenticationRouter) {
+        this.connectionProvider   = connectionProvider;
+        this.consentHandler       = consentHandler;
+        this.authenticationRouter = authenticationRouter;
     }
 
     @PlatformQuery("List all service connections for the current user")
@@ -64,8 +65,8 @@ public class ConnectionEndpointCore {
         connectionProvider.disconnect(actorId, provider, tenancyId);
     }
 
-    @PlatformQuery("List all registered OAuth providers")
-    public Set<String> listProviders() {
-        return scopeRegistry.registeredProviders();
+    @PlatformQuery("List all registered authentication providers")
+    public List<AuthenticationProviderDescriptor> listProviders() {
+        return authenticationRouter.providerDescriptors();
     }
 }

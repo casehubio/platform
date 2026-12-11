@@ -13,8 +13,8 @@ import io.casehub.platform.api.authn.UserStatusResolver;
 import io.casehub.platform.api.authn.WebAuthnCredentialStore;
 import io.casehub.platform.authn.AuthenticationRouterCore;
 import io.casehub.platform.authn.ConnectionEndpointCore;
-import io.casehub.platform.authn.JwtIssuerCore;
 import io.casehub.platform.authn.IdentityEndpointCore;
+import io.casehub.platform.authn.JwtIssuerCore;
 import io.casehub.platform.authn.SessionEndpointCore;
 import io.casehub.platform.authn.SessionManagerCore;
 import io.casehub.platform.authn.SocialAuthEndpointCore;
@@ -225,8 +225,8 @@ public class AuthnBeans {
     public ConnectionEndpointCore connectionEndpointCore(
             io.casehub.platform.authn.social.ServiceConnectionProviderCore connectionProvider,
             io.casehub.platform.authn.social.IncrementalConsentHandlerCore consentHandler,
-            io.casehub.platform.authn.ScopeRegistryCore scopeRegistry) {
-        return new ConnectionEndpointCore(connectionProvider, consentHandler, scopeRegistry);
+            io.casehub.platform.authn.AuthenticationRouterCore authenticationRouter) {
+        return new ConnectionEndpointCore(connectionProvider, consentHandler, authenticationRouter);
     }
 
     @Produces

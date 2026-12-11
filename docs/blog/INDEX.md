@@ -34,3 +34,4 @@
 | [2026-12-09-mdp02-nli-prefilter.md](2026-12-09-mdp02-nli-prefilter.md) | 2026-12-09 | Replacing keyword affinity pre-filter with NLI entailment scoring in AdaptiveTemplateRegistry |
 | [2026-12-09-mdp03-closing-the-foundation.md](2026-12-09-mdp03-closing-the-foundation.md) | 2026-12-09 | Final Phase 1-2 migrations: ConfidenceScore band checks replace hardcoded thresholds, VariationCorpus SPI replaces internal VariationStore |
 | [2026-12-09-mdp04-teaching-the-tools-to-infer.md](2026-12-09-mdp04-teaching-the-tools-to-infer.md) | 2026-12-09 | Three platform features that teach the tools to infer: normalised test assertions, schema truthfulness, codegen routing param detection |
+| [2026-12-11-mdp01-gap-between-auth-and-jwt.md](2026-12-11-mdp01-gap-between-auth-and-jwt.md) | 2026-12-11 | Browser auth can't use AuthenticationResult — a composition endpoint bridges auth to JWT without leaking server-side identity types |

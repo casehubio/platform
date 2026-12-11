@@ -59,6 +59,12 @@ public class AuthnSpringProperties {
         private String teamId;
         private String keyId;
         private String privateKey;
+        private String authorizationEndpoint;
+        private String tokenEndpoint;
+        private String identityEndpoint;
+        private String displayName;
+        private Boolean requireVerifiedEmail;
+        private IdentityMappingProperties identity;
 
         public String getClientId() { return clientId; }
         public void setClientId(String clientId) { this.clientId = clientId; }
@@ -77,5 +83,46 @@ public class AuthnSpringProperties {
 
         public String getPrivateKey() { return privateKey; }
         public void setPrivateKey(String privateKey) { this.privateKey = privateKey; }
+
+        public String getAuthorizationEndpoint() { return authorizationEndpoint; }
+        public void setAuthorizationEndpoint(String authorizationEndpoint) { this.authorizationEndpoint = authorizationEndpoint; }
+
+        public String getTokenEndpoint() { return tokenEndpoint; }
+        public void setTokenEndpoint(String tokenEndpoint) { this.tokenEndpoint = tokenEndpoint; }
+
+        public String getIdentityEndpoint() { return identityEndpoint; }
+        public void setIdentityEndpoint(String identityEndpoint) { this.identityEndpoint = identityEndpoint; }
+
+        public String getDisplayName() { return displayName; }
+        public void setDisplayName(String displayName) { this.displayName = displayName; }
+
+        public Boolean getRequireVerifiedEmail() { return requireVerifiedEmail; }
+        public void setRequireVerifiedEmail(Boolean requireVerifiedEmail) { this.requireVerifiedEmail = requireVerifiedEmail; }
+
+        public IdentityMappingProperties getIdentity() { return identity; }
+        public void setIdentity(IdentityMappingProperties identity) { this.identity = identity; }
+    }
+
+    public static class IdentityMappingProperties {
+        private String externalId;
+        private String email;
+        private String name;
+        private String nameFallback;
+        private String emailVerified;
+
+        public String getExternalId() { return externalId; }
+        public void setExternalId(String externalId) { this.externalId = externalId; }
+
+        public String getEmail() { return email; }
+        public void setEmail(String email) { this.email = email; }
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+
+        public String getNameFallback() { return nameFallback; }
+        public void setNameFallback(String nameFallback) { this.nameFallback = nameFallback; }
+
+        public String getEmailVerified() { return emailVerified; }
+        public void setEmailVerified(String emailVerified) { this.emailVerified = emailVerified; }
     }
 }

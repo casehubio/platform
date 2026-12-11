@@ -14,9 +14,9 @@ import io.casehub.platform.authn.AuthenticationRouterCore;
 import io.casehub.platform.authn.JwtIssuerCore;
 import io.casehub.platform.authn.SessionManagerCore;
 import io.casehub.platform.authn.social.AppleAuthenticationProvider;
-import io.casehub.platform.authn.social.GitHubAuthenticationProvider;
-import io.casehub.platform.authn.social.GoogleAuthenticationProvider;
-import io.casehub.platform.authn.social.SlackAuthenticationProvider;
+import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider;
+import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.IdentityMapping;
+import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.ProviderDefinition;
 import io.casehub.platform.authn.social.HttpTokenRefreshClient;
 import io.casehub.platform.authn.social.JdkOAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthHttpClient;
@@ -144,37 +144,29 @@ public class AuthnSpringAutoConfiguration {
         }
 
         var social = props.getSocial();
-        if (social.containsKey("google")) {
-            var sc = social.get("google");
-            providers.add(new GoogleAuthenticationProvider(
-                    new GoogleAuthenticationProvider.GoogleConfig(
-                            sc.getClientId(), sc.getClientSecret(), sc.getRedirectUri()),
-                    httpClient, tokenStore, bindingStore, userResolver, eventListener));
-        }
-        if (social.containsKey("github")) {
-            var sc = social.get("github");
-            providers.add(new GitHubAuthenticationProvider(
-                    new GitHubAuthenticationProvider.GitHubConfig(
-                            sc.getClientId(), sc.getClientSecret(), sc.getRedirectUri()),
-                    httpClient, tokenStore, bindingStore, userResolver, eventListener));
-        }
-        if (social.containsKey("apple")) {
-            var sc = social.get("apple");
-            providers.add(new AppleAuthenticationProvider(
-                    new AppleAuthenticationProvider.AppleConfig(
-                            sc.getClientId(),
-                            sc.getTeamId() != null ? sc.getTeamId() : "",
-                            sc.getKeyId() != null ? sc.getKeyId() : "",
-                            sc.getPrivateKey() != null ? sc.getPrivateKey() : "",
-                            sc.getRedirectUri()),
-                    httpClient, tokenStore, bindingStore, userResolver, eventListener));
-        }
-        if (social.containsKey("slack")) {
-            var sc = social.get("slack");
-            providers.add(new SlackAuthenticationProvider(
-                    new SlackAuthenticationProvider.SlackConfig(
-                            sc.getClientId(), sc.getClientSecret(), sc.getRedirectUri()),
-                    httpClient, tokenStore, bindingStore, userResolver, eventListener));
+        for (var entry : social.entrySet()) {
+            var name = entry.getKey();
+            var sc = entry.getValue();
+            if (sc.getIdentity() != null) {
+                var im = sc.getIdentity();
+                var definition = new ProviderDefinition(
+                        name, sc.getDisplayName() != null ? sc.getDisplayName() : name,
+                        sc.getClientId(), sc.getClientSecret(), sc.getRedirectUri(),
+                        sc.getAuthorizationEndpoint(), sc.getTokenEndpoint(), sc.getIdentityEndpoint(),
+                        java.util.Set.of(),
+                        new IdentityMapping(im.getExternalId(), im.getEmail(), im.getName(), im.getNameFallback(), im.getEmailVerified()),
+                        sc.getRequireVerifiedEmail() != null && sc.getRequireVerifiedEmail());
+                providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener));
+            } else if ("apple".equals(name)) {
+                providers.add(new AppleAuthenticationProvider(
+                        new AppleAuthenticationProvider.AppleConfig(
+                                sc.getClientId(),
+                                sc.getTeamId() != null ? sc.getTeamId() : "",
+                                sc.getKeyId() != null ? sc.getKeyId() : "",
+                                sc.getPrivateKey() != null ? sc.getPrivateKey() : "",
+                                sc.getRedirectUri()),
+                        httpClient, tokenStore, bindingStore, userResolver, eventListener));
+            }
         }
 
         return List.copyOf(providers);
@@ -198,25 +190,12 @@ public class AuthnSpringAutoConfiguration {
                                                        AuthenticationEventListener eventListener) {
         var refreshConfigs = new java.util.LinkedHashMap<String, HttpTokenRefreshClient.ProviderRefreshConfig>();
         var social         = props.getSocial();
-        if (social.containsKey("google")) {
-            var sc = social.get("google");
-            refreshConfigs.put("google", new HttpTokenRefreshClient.ProviderRefreshConfig(
-                    "https://oauth2.googleapis.com/token", sc.getClientId(), sc.getClientSecret()));
-        }
-        if (social.containsKey("github")) {
-            var sc = social.get("github");
-            refreshConfigs.put("github", new HttpTokenRefreshClient.ProviderRefreshConfig(
-                    "https://github.com/login/oauth/access_token", sc.getClientId(), sc.getClientSecret()));
-        }
-        if (social.containsKey("apple")) {
-            var sc = social.get("apple");
-            refreshConfigs.put("apple", new HttpTokenRefreshClient.ProviderRefreshConfig(
-                    "https://appleid.apple.com/auth/token", sc.getClientId(), sc.getClientSecret()));
-        }
-        if (social.containsKey("slack")) {
-            var sc = social.get("slack");
-            refreshConfigs.put("slack", new HttpTokenRefreshClient.ProviderRefreshConfig(
-                    "https://slack.com/api/oauth.v2.access", sc.getClientId(), sc.getClientSecret()));
+        for (var entry : social.entrySet()) {
+            var sc = entry.getValue();
+            if (sc.getTokenEndpoint() != null) {
+                refreshConfigs.put(entry.getKey(), new HttpTokenRefreshClient.ProviderRefreshConfig(
+                        sc.getTokenEndpoint(), sc.getClientId(), sc.getClientSecret()));
+            }
         }
 
         var refreshClient = refreshConfigs.isEmpty()

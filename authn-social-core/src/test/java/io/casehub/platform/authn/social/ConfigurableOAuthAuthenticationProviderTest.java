@@ -1,0 +1,244 @@
+package io.casehub.platform.authn.social;
+
+import io.casehub.platform.api.authn.AuthenticationContext;
+import io.casehub.platform.api.authn.AuthenticationMethodType;
+import io.casehub.platform.api.authn.ChallengeRecord;
+import io.casehub.platform.api.identity.PrincipalId;
+import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.IdentityMapping;
+import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.ProviderDefinition;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class ConfigurableOAuthAuthenticationProviderTest {
+
+    private static final String TENANT = "tenant-1";
+    private static final String ORIGIN = "https://example.com";
+
+    private OAuthTestFixtures.InMemOAuthTokenStore tokenStore;
+    private OAuthTestFixtures.InMemIdentityBindingStore bindingStore;
+    private OAuthTestFixtures.StubOAuthHttpClient httpClient;
+    private OAuthTestFixtures.StubUserResolver userResolver;
+
+    @BeforeEach
+    void setUp() {
+        tokenStore = new OAuthTestFixtures.InMemOAuthTokenStore();
+        bindingStore = new OAuthTestFixtures.InMemIdentityBindingStore();
+        httpClient = new OAuthTestFixtures.StubOAuthHttpClient();
+        userResolver = new OAuthTestFixtures.StubUserResolver();
+    }
+
+    private ConfigurableOAuthAuthenticationProvider createProvider(ProviderDefinition definition) {
+        return new ConfigurableOAuthAuthenticationProvider(
+                definition, httpClient, tokenStore, bindingStore, userResolver,
+                OAuthTestFixtures.NO_OP_LISTENER);
+    }
+
+    @Test
+    void methodReturnsDefined() {
+        var provider = createProvider(slackDefinition());
+        assertThat(provider.method()).isEqualTo("slack");
+    }
+
+    @Test
+    void descriptorReturnsDefinedMetadata() {
+        var provider = createProvider(slackDefinition());
+        var descriptor = provider.descriptor();
+
+        assertThat(descriptor.providerId()).isEqualTo("slack");
+        assertThat(descriptor.displayName()).isEqualTo("Slack");
+        assertThat(descriptor.type()).isEqualTo(AuthenticationMethodType.OAUTH);
+        assertThat(descriptor.defaultScopes()).containsExactlyInAnyOrder("identity.basic", "identity.email");
+    }
+
+    @Test
+    void initiateUrlUsesDefinedEndpoint() {
+        var provider = createProvider(slackDefinition());
+        var context = new AuthenticationContext("slack", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+
+        assertThat(response.authorizationUrl()).contains("slack.com/oauth/v2/authorize");
+        assertThat(response.authorizationUrl()).contains("client_id=slack-client-id");
+    }
+
+    @Test
+    void verifyExtractsNestedIdentity() {
+        var provider = createProvider(slackDefinition());
+        userResolver.resolvedPrincipal = PrincipalId.human("U12345");
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "xoxp-token", null, null, 0, "bearer", "identity.basic");
+        httpClient.nextUserInfo = Map.of(
+                "ok", true,
+                "user", Map.of("id", "U12345", "name", "Jane", "email", "jane@example.com"));
+
+        var context = new AuthenticationContext("slack", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "slack", TENANT, null, Instant.now(), response.expiresAt());
+
+        var result = provider.verify(challenge, Map.of("code", "code", "state", response.challengeId()));
+
+        assertThat(result.principal()).isEqualTo(PrincipalId.human("U12345"));
+        assertThat(result.method()).isEqualTo("slack");
+    }
+
+    @Test
+    void verifyExtractsFlatIdentity() {
+        var definition = githubDefinition();
+        var provider = createProvider(definition);
+        userResolver.resolvedPrincipal = PrincipalId.human("12345");
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "gho_token", null, null, 0, "bearer", "user:email");
+        httpClient.nextUserInfo = Map.of(
+                "id", 12345, "login", "octocat", "name", "The Octocat", "email", "octocat@github.com");
+
+        var context = new AuthenticationContext("github", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "github", TENANT, null, Instant.now(), response.expiresAt());
+
+        var result = provider.verify(challenge, Map.of("code", "code", "state", response.challengeId()));
+
+        assertThat(result.principal()).isEqualTo(PrincipalId.human("12345"));
+    }
+
+    @Test
+    void verifyUsesNameFallback() {
+        var definition = githubDefinition();
+        var provider = createProvider(definition);
+        userResolver.resolvedPrincipal = PrincipalId.human("99");
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "gho_token", null, null, 0, "bearer", "user");
+        httpClient.nextUserInfo = Map.of("id", 99, "login", "devuser", "email", "dev@example.com");
+
+        var context = new AuthenticationContext("github", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "github", TENANT, null, Instant.now(), response.expiresAt());
+
+        provider.verify(challenge, Map.of("code", "code", "state", response.challengeId()));
+
+        assertThat(bindingStore.stored).hasSize(1);
+    }
+
+    @Test
+    void verifyConvertsNumericIdToString() {
+        var definition = githubDefinition();
+        var provider = createProvider(definition);
+        userResolver.resolvedPrincipal = PrincipalId.human("42");
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "token", null, null, 0, "bearer", "user");
+        httpClient.nextUserInfo = Map.of("id", 42, "login", "user42", "email", "u@test.com");
+
+        var context = new AuthenticationContext("github", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "github", TENANT, null, Instant.now(), response.expiresAt());
+
+        var result = provider.verify(challenge, Map.of("code", "code", "state", response.challengeId()));
+
+        assertThat(result.principal().id()).isEqualTo("42");
+        assertThat(bindingStore.stored.values().iterator().next().externalId()).isEqualTo("42");
+    }
+
+    @Test
+    void verifyEnforcesEmailVerification() {
+        var definition = googleDefinition();
+        var provider = createProvider(definition);
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "ya29.token", null, null, 0, "bearer", "openid email");
+        httpClient.nextUserInfo = Map.of(
+                "sub", "google-123", "email", "user@gmail.com",
+                "email_verified", false, "name", "User");
+
+        var context = new AuthenticationContext("google", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "google", TENANT, null, Instant.now(), response.expiresAt());
+
+        assertThatThrownBy(() -> provider.verify(challenge,
+                Map.of("code", "code", "state", response.challengeId())))
+                .isInstanceOf(OAuthException.class)
+                .hasMessageContaining("email not verified");
+    }
+
+    @Test
+    void verifyThrowsWhenExternalIdMissing() {
+        var provider = createProvider(slackDefinition());
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "token", null, null, 0, "bearer", "identity.basic");
+        httpClient.nextUserInfo = Map.of("ok", true, "user", Map.of("name", "No ID"));
+
+        var context = new AuthenticationContext("slack", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "slack", TENANT, null, Instant.now(), response.expiresAt());
+
+        assertThatThrownBy(() -> provider.verify(challenge,
+                Map.of("code", "code", "state", response.challengeId())))
+                .isInstanceOf(OAuthException.class)
+                .hasMessageContaining("user.id");
+    }
+
+    @Test
+    void resolveFieldHandlesDotPath() {
+        var data = Map.<String, Object>of("user", Map.of("profile", Map.of("id", "deep-123")));
+        assertThat(ConfigurableOAuthAuthenticationProvider.resolveField(data, "user.profile.id"))
+                .isEqualTo("deep-123");
+    }
+
+    @Test
+    void resolveFieldHandlesFlatPath() {
+        var data = Map.<String, Object>of("id", 42);
+        assertThat(ConfigurableOAuthAuthenticationProvider.resolveField(data, "id")).isEqualTo("42");
+    }
+
+    @Test
+    void resolveFieldReturnsNullForMissingPath() {
+        var data = Map.<String, Object>of("id", 42);
+        assertThat(ConfigurableOAuthAuthenticationProvider.resolveField(data, "user.id")).isNull();
+    }
+
+    private static ProviderDefinition slackDefinition() {
+        return new ProviderDefinition(
+                "slack", "Slack",
+                "slack-client-id", "slack-client-secret", "https://example.com/callback",
+                "https://slack.com/oauth/v2/authorize",
+                "https://slack.com/api/oauth.v2.access",
+                "https://slack.com/api/users.identity",
+                Set.of("identity.basic", "identity.email"),
+                new IdentityMapping("user.id", "user.email", "user.name"),
+                false);
+    }
+
+    private static ProviderDefinition githubDefinition() {
+        return new ProviderDefinition(
+                "github", "GitHub",
+                "github-client-id", "github-client-secret", "https://example.com/callback",
+                "https://github.com/login/oauth/authorize",
+                "https://github.com/login/oauth/access_token",
+                "https://api.github.com/user",
+                Set.of("user:email"),
+                new IdentityMapping("id", "email", "name", "login", null),
+                false);
+    }
+
+    private static ProviderDefinition googleDefinition() {
+        return new ProviderDefinition(
+                "google", "Google",
+                "google-client-id", "google-client-secret", "https://example.com/callback",
+                "https://accounts.google.com/o/oauth2/v2/auth",
+                "https://oauth2.googleapis.com/token",
+                "https://openidconnect.googleapis.com/v1/userinfo",
+                Set.of("openid", "email", "profile"),
+                new IdentityMapping("sub", "email", "name", null, "email_verified"),
+                true);
+    }
+}

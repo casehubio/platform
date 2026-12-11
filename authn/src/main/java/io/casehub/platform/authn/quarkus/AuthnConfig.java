@@ -44,5 +44,19 @@ public interface AuthnConfig {
         Optional<String> teamId();
         Optional<String> keyId();
         Optional<String> privateKey();
+        Optional<String> authorizationEndpoint();
+        Optional<String> tokenEndpoint();
+        Optional<String> identityEndpoint();
+        Optional<String> displayName();
+        Optional<Boolean> requireVerifiedEmail();
+        Optional<IdentityMapping> identity();
+    }
+
+    interface IdentityMapping {
+        String externalId();
+        String email();
+        Optional<String> name();
+        Optional<String> nameFallback();
+        Optional<String> emailVerified();
     }
 }

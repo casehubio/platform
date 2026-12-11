@@ -21,9 +21,9 @@ import io.casehub.platform.authn.SessionManagerCore;
 import io.casehub.platform.authn.SocialAuthEndpointCore;
 import io.casehub.platform.authn.WebAuthnEndpointCore;
 import io.casehub.platform.authn.social.AppleAuthenticationProvider;
-import io.casehub.platform.authn.social.GitHubAuthenticationProvider;
-import io.casehub.platform.authn.social.GoogleAuthenticationProvider;
-import io.casehub.platform.authn.social.SlackAuthenticationProvider;
+import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider;
+import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.IdentityMapping;
+import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.ProviderDefinition;
 import io.casehub.platform.authn.social.HttpTokenRefreshClient;
 import io.casehub.platform.authn.social.JdkOAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthHttpClient;
@@ -106,37 +106,31 @@ public class AuthnBeans {
         });
 
         var social = config.social();
-        if (social.containsKey("google")) {
-            var sc = social.get("google");
-            providers.add(new GoogleAuthenticationProvider(
-                    new GoogleAuthenticationProvider.GoogleConfig(
-                            sc.clientId(), sc.clientSecret(), sc.redirectUri()),
-                    httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
-        }
-        if (social.containsKey("github")) {
-            var sc = social.get("github");
-            providers.add(new GitHubAuthenticationProvider(
-                    new GitHubAuthenticationProvider.GitHubConfig(
-                            sc.clientId(), sc.clientSecret(), sc.redirectUri()),
-                    httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
-        }
-        if (social.containsKey("apple")) {
-            var sc = social.get("apple");
-            providers.add(new AppleAuthenticationProvider(
-                    new AppleAuthenticationProvider.AppleConfig(
-                            sc.clientId(),
-                            sc.teamId().orElse(""),
-                            sc.keyId().orElse(""),
-                            sc.privateKey().orElse(""),
-                            sc.redirectUri()),
-                    httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
-        }
-        if (social.containsKey("slack")) {
-            var sc = social.get("slack");
-            providers.add(new SlackAuthenticationProvider(
-                    new SlackAuthenticationProvider.SlackConfig(
-                            sc.clientId(), sc.clientSecret(), sc.redirectUri()),
-                    httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
+        for (var entry : social.entrySet()) {
+            var name = entry.getKey();
+            var sc = entry.getValue();
+            if (sc.identity().isPresent()) {
+                var im = sc.identity().get();
+                var definition = new ProviderDefinition(
+                        name, sc.displayName().orElse(name),
+                        sc.clientId(), sc.clientSecret(), sc.redirectUri(),
+                        sc.authorizationEndpoint().orElseThrow(() -> new IllegalStateException("Missing authorization-endpoint for provider: " + name)),
+                        sc.tokenEndpoint().orElseThrow(() -> new IllegalStateException("Missing token-endpoint for provider: " + name)),
+                        sc.identityEndpoint().orElseThrow(() -> new IllegalStateException("Missing identity-endpoint for provider: " + name)),
+                        sc.scopes().orElse(Set.of()),
+                        new IdentityMapping(im.externalId(), im.email(), im.name().orElse(null), im.nameFallback().orElse(null), im.emailVerified().orElse(null)),
+                        sc.requireVerifiedEmail().orElse(false));
+                providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
+            } else if ("apple".equals(name)) {
+                providers.add(new AppleAuthenticationProvider(
+                        new AppleAuthenticationProvider.AppleConfig(
+                                sc.clientId(),
+                                sc.teamId().orElse(""),
+                                sc.keyId().orElse(""),
+                                sc.privateKey().orElse(""),
+                                sc.redirectUri()),
+                        httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
+            }
         }
 
         return List.copyOf(providers);
@@ -160,25 +154,12 @@ public class AuthnBeans {
                                                        AuthenticationEventListener eventListener) {
         var refreshConfigs = new java.util.LinkedHashMap<String, HttpTokenRefreshClient.ProviderRefreshConfig>();
         var social         = config.social();
-        if (social.containsKey("google")) {
-            var sc = social.get("google");
-            refreshConfigs.put("google", new HttpTokenRefreshClient.ProviderRefreshConfig(
-                    "https://oauth2.googleapis.com/token", sc.clientId(), sc.clientSecret()));
-        }
-        if (social.containsKey("github")) {
-            var sc = social.get("github");
-            refreshConfigs.put("github", new HttpTokenRefreshClient.ProviderRefreshConfig(
-                    "https://github.com/login/oauth/access_token", sc.clientId(), sc.clientSecret()));
-        }
-        if (social.containsKey("apple")) {
-            var sc = social.get("apple");
-            refreshConfigs.put("apple", new HttpTokenRefreshClient.ProviderRefreshConfig(
-                    "https://appleid.apple.com/auth/token", sc.clientId(), sc.clientSecret()));
-        }
-        if (social.containsKey("slack")) {
-            var sc = social.get("slack");
-            refreshConfigs.put("slack", new HttpTokenRefreshClient.ProviderRefreshConfig(
-                    "https://slack.com/api/oauth.v2.access", sc.clientId(), sc.clientSecret()));
+        for (var entry : social.entrySet()) {
+            var sc = entry.getValue();
+            if (sc.tokenEndpoint().isPresent()) {
+                refreshConfigs.put(entry.getKey(), new HttpTokenRefreshClient.ProviderRefreshConfig(
+                        sc.tokenEndpoint().get(), sc.clientId(), sc.clientSecret()));
+            }
         }
 
         var refreshClient = refreshConfigs.isEmpty()

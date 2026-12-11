@@ -13,12 +13,13 @@ import io.casehub.platform.api.authn.UserStatusResolver;
 import io.casehub.platform.api.authn.WebAuthnCredentialStore;
 import io.casehub.platform.authn.AuthenticationRouterCore;
 import io.casehub.platform.authn.ConnectionEndpointCore;
+import io.casehub.platform.authn.CredentialResolutionEndpointCore;
 import io.casehub.platform.authn.IdentityEndpointCore;
-import io.casehub.platform.authn.StaticCredentialEndpointCore;
 import io.casehub.platform.authn.JwtIssuerCore;
 import io.casehub.platform.authn.SessionEndpointCore;
 import io.casehub.platform.authn.SessionManagerCore;
 import io.casehub.platform.authn.SocialAuthEndpointCore;
+import io.casehub.platform.authn.StaticCredentialEndpointCore;
 import io.casehub.platform.authn.WebAuthnEndpointCore;
 import io.casehub.platform.authn.social.AppleAuthenticationProvider;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider;
@@ -26,9 +27,9 @@ import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.ProviderDefinition;
 import io.casehub.platform.authn.social.GoogleAuthenticationProvider;
 import io.casehub.platform.authn.social.HttpTokenRefreshClient;
-import io.casehub.platform.authn.social.OAuthProviderDefinitionLoader;
 import io.casehub.platform.authn.social.JdkOAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthHttpClient;
+import io.casehub.platform.authn.social.OAuthProviderDefinitionLoader;
 import io.casehub.platform.authn.social.OAuthTokenManagerCore;
 import io.casehub.platform.authn.webauthn.WebAuthnAuthenticationProvider;
 import io.casehub.platform.authn.webauthn.WebAuthnConfig;
@@ -288,5 +289,13 @@ public class AuthnBeans {
             io.casehub.platform.api.authn.StaticCredentialStore credentialStore) {
         return new StaticCredentialEndpointCore(credentialStore);
     }
+
+    @Produces
+    @ApplicationScoped
+    public CredentialResolutionEndpointCore credentialResolutionEndpointCore(
+            io.casehub.platform.api.credentials.AgentCredentialResolver resolver) {
+        return new CredentialResolutionEndpointCore(resolver);
+    }
+
 
 }

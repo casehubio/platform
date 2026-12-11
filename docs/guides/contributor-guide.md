@@ -110,6 +110,55 @@ testing/                    <- companion: @Alternative @Priority(200) test fixtu
 | `callback-client-core/` | `casehub-platform-callback-client-core` | (none) | Framework-neutral `CallbackDispatcher` -- routes invocations to local SPI beans |
 | `callback-core/` | `casehub-platform-callback-core` | (none) | Framework-neutral callback invoker POJOs |
 | `callback-spring/` | `casehub-platform-callback-spring` | Spring `@AutoConfiguration` | Spring callback infrastructure -- `CallbackDecoratorBeanPostProcessor` wraps `@CallbackEligible` beans |
+| **Registration subsystem** | | | |
+| `registration-api/` | `casehub-platform-registration-api` | (none) | Pure Java SPIs -- `UserStore`, `PasswordCredentialStore`, `InvitationStore`, `EmailVerificationStore`, `RegistrationService` |
+| `registration-core/` | `casehub-platform-registration-core` | (none) | Framework-neutral `RegistrationServiceCore` -- email/password ceremony, verification, approval, invitation |
+| `registration/` | `casehub-platform-registration` | `@ApplicationScoped` | Quarkus wiring + `@McpDomain("registration")` + `@McpDomain("invitations")` REST endpoints |
+| `registration-spring/` | `casehub-platform-registration-spring` | Spring `@AutoConfiguration` | Spring Boot registration auto-config |
+| `user-inmem/` | `casehub-platform-user-inmem` | `@Alternative @Priority(100)` | In-memory user stores -- test scope |
+| `user-jpa/` | `casehub-platform-user-jpa` | `@ApplicationScoped` | JPA user stores -- Flyway V9000-V9003 |
+| `user-spring-jpa/` | `casehub-platform-user-spring-jpa` | Spring `@AutoConfiguration` | Spring Data JPA user stores |
+| **Authentication** | | | |
+| `authn/` | `casehub-platform-authn` | `@ApplicationScoped` | Pluggable authentication -- WebAuthn, social login, session mgmt, OAuth token management |
+| `authn-spring/` | `casehub-platform-authn-spring` | Spring `@AutoConfiguration` | Spring Boot authentication auto-config |
+| `session-jpa/` | `casehub-platform-session-jpa` | `@ApplicationScoped` | JPA session + refresh token stores |
+| `authn-webauthn-jpa/` | `casehub-platform-authn-webauthn-jpa` | `@ApplicationScoped` | JPA WebAuthn credential store |
+| `authn-social-jpa/` | `casehub-platform-authn-social-jpa` | `@ApplicationScoped` | JPA identity binding + OAuth token + static credential stores |
+| `spring-boot-starter-authn/` | `casehub-spring-boot-starter-authn` | (POM) | Authentication starter -- aggregates all authn Spring modules |
+| **Template registry** | | | |
+| `template-registry-api/` | `casehub-platform-template-registry-api` | (none) | Zero-dep template registry SPI -- `InMemoryTemplateRegistry`, `TemplateNamespace`, `TemplatePattern` |
+| `template-registry/` | `casehub-platform-template-registry` | `@ApplicationScoped` | Structural matcher -- `NearestShapeFinder`, `AdaptiveTemplateRegistry` with confidence-based auto-learning |
+| `template-registry-nlp-svo/` | `casehub-platform-template-registry-nlp-svo` | (none) | NLP SVO analysis -- subject-verb-object extraction, complete-match mode for rule language |
+| `template-registry-llm/` | `casehub-platform-template-registry-llm` | `@ApplicationScoped` | LLM-backed classification tier -- fallback when structural matching is inconclusive |
+| `template-registry-mf2/` | `casehub-platform-template-registry-mf2` | (none) | MessageFormat 2.0 template rendering |
+| **Intent normaliser** | | | |
+| `intent-normaliser/` | `casehub-platform-intent-normaliser` | `@ApplicationScoped` | NLP reflex dispatch -- mechanical + LLM + NLI backends, confirmation loops, composition detection, confidence calibration. In-progress (slot 236) |
+| `variation-corpus/` | `casehub-platform-variation-corpus` | `@ApplicationScoped` | Canonical↔variation mapping for intent resolution |
+| **Playbook system** | | | |
+| `playbook-compiler/` | `casehub-platform-playbook-compiler` | (none) | YAML playbook → SWF Workflow compiler -- 12 step compilers, decorator chain |
+| `playbook-runner/` | `casehub-platform-playbook-runner` | `@ApplicationScoped` | Playbook execution runtime -- `PlaybookRunnerCore`, variable resolution |
+| `playbook-runner-spring/` | `casehub-platform-playbook-runner-spring` | Spring `@AutoConfiguration` | Spring Boot playbook runner |
+| `playbooks/` | `casehub-platform-playbooks` | (test resources) | Central playbook examples + `@Suite` YAML test engine |
+| **Coordination** | | | |
+| `coordination-core/` | `casehub-coordination-core` | (none) | Durable coordination primitives -- `DurableBarrier`, `DurableSemaphore`, `DurableSignal`, `DurableChannel`, `DurableQuorum`, `DurableSagaTracker`. Over SWF SDK |
+| **Confirmation** | | | |
+| `confirmation/` | `casehub-platform-confirmation` | `@ApplicationScoped` | Operation confirmation gate -- `ConfirmationInterceptorCore`, generated `@Decorator` per `@RequiresConfirmation` SPI |
+| `confirmation-generator/` | `casehub-platform-confirmation-generator` | (APT) | Generates `@Decorator` classes from `@RequiresConfirmation` annotations |
+| **Rule language** | | | |
+| `rule-language/` | `casehub-platform-rule-language` | (none) | Natural language rule evaluation -- word classes, clause shapes, `ClauseChecker`, `MvelFilterCompiler` |
+| `rule-language-drl/` | `casehub-platform-rule-language-drl` | (none) | Drools DRL integration for rule language |
+| **Guardrail** | | | |
+| `guardrail/` | `casehub-platform-guardrail` | `@ApplicationScoped` | LLM output guardrail enforcement |
+| `guardrail-spring/` | `casehub-platform-guardrail-spring` | Spring `@AutoConfiguration` | Spring Boot guardrail auto-config |
+| **Agent HTTP API** | | | |
+| `agent-http-core/` | `casehub-platform-agent-http-core` | (none) | Framework-neutral `AgentHttpService` -- invoke, streaming, multi-turn sessions, introspection |
+| `agent-http/` | `casehub-platform-agent-http` | `@ApplicationScoped` | Quarkus wiring + generated REST endpoints from `@McpDomain("agent-http")` |
+| `agent-http-spring/` | `casehub-platform-agent-http-spring` | Spring `@AutoConfiguration` | Spring Boot agent HTTP auto-config |
+| `agent-react-core/` | `casehub-platform-agent-react-core` | (none) | Framework-neutral ReAct tool-use loop over ChatModel |
+| `agent-session/` | `casehub-platform-agent-session` | `@ApplicationScoped` | Multi-turn agent session management |
+| **Plugin catalog** | | | |
+| `plugin-catalog-api/` | `casehub-platform-plugin-catalog-api` | (none) | Zero-dep plugin catalog SPI |
+| `plugin-catalog-core/` | `casehub-platform-plugin-catalog-core` | (none) | Framework-neutral plugin catalog implementation |
 | `agent-ollama/` | `casehub-platform-agent-ollama` | `@ApplicationScoped` | AgentBackend "ollama" -- local model invocation via Ollama's OpenAI-compatible API |
 | `agent-runtime-core/` | `casehub-platform-agent-runtime-core` | (none) | Framework-neutral agent runtime POJOs |
 | `agent-claude-core/` | `casehub-platform-agent-claude-core` | (none) | Framework-neutral Claude agent POJOs |

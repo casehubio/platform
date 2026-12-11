@@ -9,7 +9,7 @@
 
 ## Purpose
 
-casehub-platform defines the domain abstractions that every casehub module shares: identity, preferences, paths, memory, data sources, endpoints, notifications, subscriptions, expressions, access control, credentials, governance, labels, subject views, agent infrastructure, and simulation. These are pure Java SPIs with zero external dependencies in `platform-api/`. Quarkus-specific implementations live in companion modules that activate by classpath presence via CDI `@DefaultBean` displacement.
+casehub-platform (260 modules) defines the domain abstractions that every casehub module shares: identity, preferences, paths, data sources, endpoints, notifications, subscriptions, expressions, access control, credentials, governance, labels, subject views, agent infrastructure (7 LLM backends), simulation, authentication (WebAuthn + social login + OAuth), user registration, template registry (structural + LLM matching), intent normalisation (NLP reflex dispatch), playbook compilation, coordination primitives, confirmation gates, rule language, guardrails, MCP hierarchical model, PDF generation, and document signing (EU DSS 6.2). These are pure Java SPIs with zero external dependencies in `platform-api/`. Every Quarkus CDI module has a framework-neutral `-core` counterpart and a Spring Boot `-spring` auto-configuration, enabling dual-framework deployment.
 
 This repo is not a parallel framework to Quarkus -- it is a thin domain layer that Quarkus-specific code implements. `CurrentPrincipal` wraps `SecurityIdentity`, `PreferenceProvider` complements `@ConfigMapping`, and `Path` replaces `java.nio.file.Path` with domain semantics. They solve different problems and belong together.
 

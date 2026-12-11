@@ -4,6 +4,7 @@ import io.casehub.platform.api.authn.AuthenticationProviderDescriptor;
 import io.casehub.platform.api.authn.AuthenticationRouter;
 import io.casehub.platform.api.authn.ConsentRequest;
 import io.casehub.platform.api.authn.IncrementalConsentHandler;
+import io.casehub.platform.api.authn.ServiceAccessToken;
 import io.casehub.platform.api.authn.ServiceConnection;
 import io.casehub.platform.api.authn.ServiceConnectionProvider;
 import io.casehub.platform.api.mcp.ContextParam;
@@ -46,6 +47,15 @@ public class ConnectionEndpointCore {
             @ContextParam("tenancyId") String tenancyId) {
         return connectionProvider.getConnection(actorId, provider, tenancyId);
     }
+
+    @PlatformQuery("Get the OAuth access token for a connected provider")
+    public ServiceAccessToken getAccessToken(
+            @PathParam String provider,
+            @ContextParam("actorId") String actorId,
+            @ContextParam("tenancyId") String tenancyId) {
+        return connectionProvider.getAccessToken(actorId, provider, tenancyId);
+    }
+
 
     @PlatformMutation("Request additional OAuth scopes for a provider")
     public ConsentRequest requestConsent(

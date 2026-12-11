@@ -65,6 +65,21 @@ class ConnectionEndpointCoreTest {
     }
 
     @Test
+    void getAccessTokenDelegatesToProvider() {
+        connectionProvider.accessToken = new ServiceAccessToken(
+                "ya29.access-token-value",
+                Instant.now().plusSeconds(3600),
+                Set.of("email", "calendar"));
+
+        var result = endpoint.getAccessToken("google", "user-1", "tenant-1");
+
+        assertThat(result.accessToken()).isEqualTo("ya29.access-token-value");
+        assertThat(result.grantedScopes()).containsExactlyInAnyOrder("email", "calendar");
+        assertThat(result.expiresAt()).isAfter(Instant.now());
+    }
+
+
+    @Test
     void requestConsentDelegatesToHandler() {
         consentHandler.response = new ConsentRequest(
                 "https://accounts.google.com/o/oauth2/auth?scope=calendar",
@@ -106,6 +121,8 @@ class ConnectionEndpointCoreTest {
     private static class StubConnectionProvider implements ServiceConnectionProvider {
         List<ServiceConnection> connections = List.of();
         ServiceConnection       singleConnection;
+        ServiceAccessToken      accessToken;
+
         String                  disconnectedProvider;
         String                  disconnectedActor;
         String                  disconnectedTenant;
@@ -117,7 +134,7 @@ class ConnectionEndpointCoreTest {
         public List<ServiceConnection> listConnections(String actorId, String tenancyId)            {return connections;}
 
         @Override
-        public ServiceAccessToken getAccessToken(String actorId, String provider, String tenancyId) {throw new UnsupportedOperationException();}
+        public ServiceAccessToken getAccessToken(String actorId, String provider, String tenancyId) {return accessToken;}
 
         @Override
         public void disconnect(String actorId, String provider, String tenancyId)                   {disconnectedActor    = actorId;

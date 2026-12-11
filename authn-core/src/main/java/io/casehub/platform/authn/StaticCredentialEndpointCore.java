@@ -66,7 +66,8 @@ public class StaticCredentialEndpointCore {
             @ContextParam("tenancyId") String tenancyId) {
         var rawCredential = generateCredential();
         var rotated = credentialStore.rotate(actorId, provider, tenancyId, rawCredential);
-        return CredentialResponse.fromRecord(rotated);
+        return new CredentialResponse(rotated.provider(), rotated.type(), rotated.state(),
+                rawCredential, rotated.createdAt(), rotated.expiresAt());
     }
 
     @PlatformMutation("Revoke a static credential immediately")

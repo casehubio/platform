@@ -17,6 +17,7 @@ import io.casehub.platform.authn.social.AppleAuthenticationProvider;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.IdentityMapping;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.ProviderDefinition;
+import io.casehub.platform.authn.social.GoogleAuthenticationProvider;
 import io.casehub.platform.authn.social.OAuthProviderDefinitionLoader;
 import io.casehub.platform.authn.social.HttpTokenRefreshClient;
 import io.casehub.platform.authn.social.JdkOAuthHttpClient;
@@ -150,7 +151,11 @@ public class AuthnSpringAutoConfiguration {
             var sc = social.get(descriptor.method());
             if (sc != null) {
                 var definition = OAuthProviderDefinitionLoader.merge(descriptor, sc.getClientId(), sc.getClientSecret(), sc.getRedirectUri());
-                providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener));
+                if ("google".equals(descriptor.method())) {
+                    providers.add(new GoogleAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener));
+                } else {
+                    providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener));
+                }
             }
         }
         var discoveredNames = discovered.stream().map(OAuthProviderDefinitionLoader.ProviderDescriptor::method).collect(java.util.stream.Collectors.toSet());
@@ -160,11 +165,14 @@ public class AuthnSpringAutoConfiguration {
             var sc = entry.getValue();
             if (sc.getIdentity() != null) {
                 var im = sc.getIdentity();
+                java.util.Objects.requireNonNull(sc.getAuthorizationEndpoint(), "Missing authorization-endpoint for provider: " + name);
+                java.util.Objects.requireNonNull(sc.getTokenEndpoint(), "Missing token-endpoint for provider: " + name);
+                java.util.Objects.requireNonNull(sc.getIdentityEndpoint(), "Missing identity-endpoint for provider: " + name);
                 var definition = new ProviderDefinition(
                         name, sc.getDisplayName() != null ? sc.getDisplayName() : name,
                         sc.getClientId(), sc.getClientSecret(), sc.getRedirectUri(),
                         sc.getAuthorizationEndpoint(), sc.getTokenEndpoint(), sc.getIdentityEndpoint(),
-                        java.util.Set.of(),
+                        sc.getScopes() != null ? sc.getScopes() : java.util.Set.of(),
                         new IdentityMapping(im.getExternalId(), im.getEmail(), im.getName(), im.getNameFallback(), im.getEmailVerified()),
                         sc.getRequireVerifiedEmail() != null && sc.getRequireVerifiedEmail());
                 providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener));

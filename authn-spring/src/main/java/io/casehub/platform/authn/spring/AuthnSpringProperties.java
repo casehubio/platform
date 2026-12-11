@@ -59,6 +59,7 @@ public class AuthnSpringProperties {
         private String teamId;
         private String keyId;
         private String privateKey;
+        private Set<String> scopes;
         private String authorizationEndpoint;
         private String tokenEndpoint;
         private String identityEndpoint;
@@ -83,6 +84,9 @@ public class AuthnSpringProperties {
 
         public String getPrivateKey() { return privateKey; }
         public void setPrivateKey(String privateKey) { this.privateKey = privateKey; }
+
+        public Set<String> getScopes() { return scopes; }
+        public void setScopes(Set<String> scopes) { this.scopes = scopes; }
 
         public String getAuthorizationEndpoint() { return authorizationEndpoint; }
         public void setAuthorizationEndpoint(String authorizationEndpoint) { this.authorizationEndpoint = authorizationEndpoint; }

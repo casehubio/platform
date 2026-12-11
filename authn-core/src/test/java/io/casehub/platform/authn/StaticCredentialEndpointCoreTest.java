@@ -81,14 +81,15 @@ class StaticCredentialEndpointCoreTest {
     }
 
     @Test
-    void rotateCredentialReturnsNewRawValue() {
+    void rotateCredentialReturnsGeneratedRawValue() {
         store.rotateResult = new StaticCredentialRecord("user-1", "tenant-1", "my-api",
-                "new-raw-credential", CredentialType.API_KEY,
+                null, CredentialType.API_KEY,
                 Instant.now(), Instant.now(), CredentialState.ACTIVE, null);
 
         var result = endpoint.rotateCredential("my-api", "user-1", "tenant-1");
 
-        assertThat(result.credential()).isEqualTo("new-raw-credential");
+        assertThat(result.credential()).isNotNull().hasSize(64);
+        assertThat(result.credential()).isEqualTo(store.rotatedNewCredential);
         assertThat(result.provider()).isEqualTo("my-api");
         assertThat(result.state()).isEqualTo(CredentialState.ACTIVE);
     }

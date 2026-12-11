@@ -14,7 +14,7 @@ class OAuthProviderDefinitionLoaderTest {
                 Thread.currentThread().getContextClassLoader());
 
         assertThat(descriptors).extracting(OAuthProviderDefinitionLoader.ProviderDescriptor::method)
-                .containsExactlyInAnyOrder("google", "github", "slack");
+                .containsExactlyInAnyOrder("google", "github", "slack", "discord");
     }
 
     @Test

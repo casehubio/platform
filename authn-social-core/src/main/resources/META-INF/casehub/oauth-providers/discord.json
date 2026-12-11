@@ -1,0 +1,14 @@
+{
+  "method": "discord",
+  "displayName": "Discord",
+  "authorizationEndpoint": "https://discord.com/oauth2/authorize",
+  "tokenEndpoint": "https://discord.com/api/oauth2/token",
+  "identityEndpoint": "https://discord.com/api/users/@me",
+  "scopes": ["identify", "email"],
+  "identity": {
+    "externalId": "id",
+    "email": "email",
+    "name": "global_name",
+    "nameFallback": "username"
+  }
+}

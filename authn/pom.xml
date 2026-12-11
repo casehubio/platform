@@ -116,7 +116,7 @@
                     </annotationProcessorPaths>
                     <compilerArgs>
                         <arg>-AgenerateGraphQL=false</arg>
-                        <arg>-AdomainFilter=connections,webauthn,social-auth,session,identity,credentials</arg>
+                        <arg>-AdomainFilter=connections,webauthn,social-auth,session,identity,credentials,credential-resolution</arg>
                     </compilerArgs>
                 </configuration>
             </plugin>

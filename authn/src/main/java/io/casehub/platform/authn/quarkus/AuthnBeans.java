@@ -14,9 +14,10 @@ import io.casehub.platform.api.authn.WebAuthnCredentialStore;
 import io.casehub.platform.authn.AuthenticationRouterCore;
 import io.casehub.platform.authn.ConnectionEndpointCore;
 import io.casehub.platform.authn.JwtIssuerCore;
+import io.casehub.platform.authn.SessionEndpointCore;
+import io.casehub.platform.authn.SessionManagerCore;
 import io.casehub.platform.authn.SocialAuthEndpointCore;
 import io.casehub.platform.authn.WebAuthnEndpointCore;
-import io.casehub.platform.authn.SessionManagerCore;
 import io.casehub.platform.authn.social.AppleAuthenticationProvider;
 import io.casehub.platform.authn.social.GitHubAuthenticationProvider;
 import io.casehub.platform.authn.social.GoogleAuthenticationProvider;
@@ -240,6 +241,14 @@ public class AuthnBeans {
     public SocialAuthEndpointCore socialAuthEndpointCore(
             AuthenticationRouterCore authenticationRouter) {
         return new SocialAuthEndpointCore(authenticationRouter);
+    }
+
+    @Produces
+    @ApplicationScoped
+    public SessionEndpointCore sessionEndpointCore(
+            AuthenticationRouterCore authenticationRouter,
+            SessionManagerCore sessionManager) {
+        return new SessionEndpointCore(authenticationRouter, sessionManager);
     }
 
 

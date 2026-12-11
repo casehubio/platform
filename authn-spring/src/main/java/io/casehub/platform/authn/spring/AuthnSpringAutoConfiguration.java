@@ -288,5 +288,13 @@ public class AuthnSpringAutoConfiguration {
         return new io.casehub.platform.authn.SocialAuthEndpointCore(authenticationRouter);
     }
 
+    @Bean
+    @ConditionalOnMissingBean
+    public io.casehub.platform.authn.SessionEndpointCore sessionEndpointCore(
+            AuthenticationRouterCore authenticationRouter,
+            SessionManagerCore sessionManager) {
+        return new io.casehub.platform.authn.SessionEndpointCore(authenticationRouter, sessionManager);
+    }
+
 
 }

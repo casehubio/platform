@@ -23,6 +23,7 @@ import io.casehub.platform.authn.WebAuthnEndpointCore;
 import io.casehub.platform.authn.social.AppleAuthenticationProvider;
 import io.casehub.platform.authn.social.GitHubAuthenticationProvider;
 import io.casehub.platform.authn.social.GoogleAuthenticationProvider;
+import io.casehub.platform.authn.social.SlackAuthenticationProvider;
 import io.casehub.platform.authn.social.HttpTokenRefreshClient;
 import io.casehub.platform.authn.social.JdkOAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthHttpClient;
@@ -130,6 +131,13 @@ public class AuthnBeans {
                             sc.redirectUri()),
                     httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
         }
+        if (social.containsKey("slack")) {
+            var sc = social.get("slack");
+            providers.add(new SlackAuthenticationProvider(
+                    new SlackAuthenticationProvider.SlackConfig(
+                            sc.clientId(), sc.clientSecret(), sc.redirectUri()),
+                    httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
+        }
 
         return List.copyOf(providers);
     }
@@ -166,6 +174,11 @@ public class AuthnBeans {
             var sc = social.get("apple");
             refreshConfigs.put("apple", new HttpTokenRefreshClient.ProviderRefreshConfig(
                     "https://appleid.apple.com/auth/token", sc.clientId(), sc.clientSecret()));
+        }
+        if (social.containsKey("slack")) {
+            var sc = social.get("slack");
+            refreshConfigs.put("slack", new HttpTokenRefreshClient.ProviderRefreshConfig(
+                    "https://slack.com/api/oauth.v2.access", sc.clientId(), sc.clientSecret()));
         }
 
         var refreshClient = refreshConfigs.isEmpty()

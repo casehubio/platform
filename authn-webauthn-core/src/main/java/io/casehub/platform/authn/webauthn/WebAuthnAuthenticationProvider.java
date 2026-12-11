@@ -9,7 +9,6 @@ import io.casehub.platform.api.authn.AuthenticationProvider;
 import io.casehub.platform.api.authn.AuthenticationResult;
 import io.casehub.platform.api.authn.ChallengeRecord;
 import io.casehub.platform.api.authn.ChallengeResponse;
-
 import io.casehub.platform.api.authn.InvalidChallengeException;
 import io.casehub.platform.api.authn.InvalidCredentialException;
 import io.casehub.platform.api.authn.UserResolver;
@@ -24,7 +23,6 @@ import java.security.NoSuchAlgorithmException;
 import java.security.PublicKey;
 import java.security.Signature;
 import java.time.Instant;
-
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -61,6 +59,13 @@ public class WebAuthnAuthenticationProvider implements AuthenticationProvider {
     public String method() {
         return METHOD;
     }
+
+    @Override
+    public io.casehub.platform.api.authn.AuthenticationProviderDescriptor descriptor() {
+        return new io.casehub.platform.api.authn.AuthenticationProviderDescriptor(
+                METHOD, "Passkey", io.casehub.platform.api.authn.AuthenticationMethodType.WEBAUTHN, java.util.Set.of());
+    }
+
 
     @Override
     public ChallengeResponse initiate(AuthenticationContext context) {

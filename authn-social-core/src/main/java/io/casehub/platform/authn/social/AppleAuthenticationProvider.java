@@ -49,6 +49,13 @@ public class AppleAuthenticationProvider extends AbstractOAuthAuthenticationProv
     }
 
     @Override
+    public io.casehub.platform.api.authn.AuthenticationProviderDescriptor descriptor() {
+        return new io.casehub.platform.api.authn.AuthenticationProviderDescriptor(
+                METHOD, "Apple", io.casehub.platform.api.authn.AuthenticationMethodType.OAUTH, DEFAULT_SCOPES);
+    }
+
+
+    @Override
     protected String authorizationEndpoint() {
         return AUTHORIZATION_ENDPOINT;
     }

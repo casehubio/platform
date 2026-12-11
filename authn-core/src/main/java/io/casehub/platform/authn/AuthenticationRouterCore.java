@@ -90,6 +90,13 @@ public class AuthenticationRouterCore implements AuthenticationRouter {
         return providers.keySet();
     }
 
+    @Override
+    public java.util.List<io.casehub.platform.api.authn.AuthenticationProviderDescriptor> providerDescriptors() {
+        return providers.values().stream()
+                        .map(io.casehub.platform.api.authn.AuthenticationProvider::descriptor)
+                        .toList();
+    }
+
 
     private static void fireEvent(Runnable action) {
         try {

@@ -18,10 +18,10 @@ import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.IdentityMapping;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.ProviderDefinition;
 import io.casehub.platform.authn.social.GoogleAuthenticationProvider;
-import io.casehub.platform.authn.social.OAuthProviderDefinitionLoader;
 import io.casehub.platform.authn.social.HttpTokenRefreshClient;
 import io.casehub.platform.authn.social.JdkOAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthHttpClient;
+import io.casehub.platform.authn.social.OAuthProviderDefinitionLoader;
 import io.casehub.platform.authn.social.OAuthTokenManagerCore;
 import io.casehub.platform.authn.webauthn.WebAuthnAuthenticationProvider;
 import io.casehub.platform.authn.webauthn.WebAuthnConfig;
@@ -322,8 +322,9 @@ public class AuthnSpringAutoConfiguration {
             io.casehub.platform.api.identity.CurrentPrincipal currentPrincipal,
             io.casehub.platform.api.authn.ServiceConnectionProvider connectionProvider,
             io.casehub.platform.api.authn.WebAuthnCredentialStore webAuthnStore,
-            io.casehub.platform.api.authn.StaticCredentialStore credentialStore) {
-        return new io.casehub.platform.authn.IdentityEndpointCore(currentPrincipal, connectionProvider, webAuthnStore, credentialStore);
+            io.casehub.platform.api.authn.StaticCredentialStore credentialStore,
+            io.casehub.platform.api.identity.UserProfileSource profileSource) {
+        return new io.casehub.platform.authn.IdentityEndpointCore(currentPrincipal, connectionProvider, webAuthnStore, credentialStore, profileSource);
     }
 
     @Bean

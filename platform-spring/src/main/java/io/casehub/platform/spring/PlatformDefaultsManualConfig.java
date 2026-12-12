@@ -42,6 +42,13 @@ public class PlatformDefaultsManualConfig {
     }
 
     @Bean
+    @ConditionalOnMissingBean(io.casehub.platform.api.identity.UserProfileSource.class)
+    public io.casehub.platform.mock.NoOpUserProfileSource noOpUserProfileSource() {
+        return new io.casehub.platform.mock.NoOpUserProfileSource();
+    }
+
+
+    @Bean
     @ConditionalOnMissingBean(io.casehub.platform.api.preferences.PreferenceStore.class)
     public io.casehub.platform.mock.NoOpPreferenceStore noOpPreferenceStore() {
         return new io.casehub.platform.mock.NoOpPreferenceStore();

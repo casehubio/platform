@@ -118,6 +118,14 @@ public class RegistrationSpringAutoConfiguration {
     }
 
     @Bean
+    @ConditionalOnMissingBean(io.casehub.platform.api.identity.UserProfileSource.class)
+    @ConditionalOnBean(UserStore.class)
+    public io.casehub.platform.api.identity.UserProfileSource userProfileSource(UserStore userStore) {
+        return new io.casehub.platform.registration.core.UserStoreUserProfileSource(userStore);
+    }
+
+
+    @Bean
     @ConditionalOnMissingBean
     @ConditionalOnBean({PasswordCredentialStore.class, UserStore.class})
     public PasswordAuthenticationProviderCore passwordAuthenticationProvider(

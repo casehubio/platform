@@ -3,6 +3,8 @@ package io.casehub.platform.quarkus;
 import io.casehub.platform.acl.AutoApproveWorkerAuthorizationPolicy;
 import io.casehub.platform.acl.NoOpAccessControlProvider;
 import io.casehub.platform.acl.NoOpWorkerCredentialStore;
+import io.casehub.platform.api.nlp.CaseFoldingTextNormaliser;
+import io.casehub.platform.api.nlp.TextNormaliser;
 import io.casehub.platform.datasource.NoOpDataSourceRegistry;
 import io.casehub.platform.datasource.NoOpMarshallerRegistry;
 import io.casehub.platform.delivery.NoOpDeliveryAttemptStore;
@@ -14,8 +16,6 @@ import io.casehub.platform.identity.NoOpActorDIDProvider;
 import io.casehub.platform.identity.NoOpCredentialValidator;
 import io.casehub.platform.identity.NoOpDIDResolver;
 import io.casehub.platform.label.NoOpLabelRegistry;
-import io.casehub.platform.api.nlp.CaseFoldingTextNormaliser;
-import io.casehub.platform.api.nlp.TextNormaliser;
 import io.casehub.platform.mock.MockCurrentPrincipal;
 import io.casehub.platform.mock.MockGroupMembershipProvider;
 import io.casehub.platform.mock.MockPreferenceProvider;
@@ -76,6 +76,13 @@ public class DefaultBeans {
     @DefaultBean
     @ApplicationScoped
     public NoOpCredentialValidator noOpCredentialValidator() {return new NoOpCredentialValidator();}
+
+    @Produces
+    @DefaultBean
+    @ApplicationScoped
+    public io.casehub.platform.mock.NoOpUserProfileSource noOpUserProfileSource() {
+        return new io.casehub.platform.mock.NoOpUserProfileSource();
+    }
 
 
     // --- Preferences ---

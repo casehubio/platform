@@ -279,8 +279,9 @@ public class AuthnBeans {
             io.casehub.platform.api.identity.CurrentPrincipal currentPrincipal,
             io.casehub.platform.api.authn.ServiceConnectionProvider connectionProvider,
             WebAuthnCredentialStore webAuthnStore,
-            io.casehub.platform.api.authn.StaticCredentialStore credentialStore) {
-        return new IdentityEndpointCore(currentPrincipal, connectionProvider, webAuthnStore, credentialStore);
+            io.casehub.platform.api.authn.StaticCredentialStore credentialStore,
+            io.casehub.platform.api.identity.UserProfileSource profileSource) {
+        return new IdentityEndpointCore(currentPrincipal, connectionProvider, webAuthnStore, credentialStore, profileSource);
     }
 
     @Produces

@@ -82,6 +82,15 @@ public class RegistrationBeans {
     }
 
     @Produces
+    @Alternative
+    @Priority(200)
+    @ApplicationScoped
+    public io.casehub.platform.api.identity.UserProfileSource userStoreUserProfileSource(UserStore userStore) {
+        return new io.casehub.platform.registration.core.UserStoreUserProfileSource(userStore);
+    }
+
+
+    @Produces
     @ApplicationScoped
     public PasswordHasher argon2PasswordHasher() {
         return new Argon2PasswordHasher();

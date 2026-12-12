@@ -6,7 +6,6 @@ import io.casehub.template.registry.ClassificationResult;
 import io.casehub.template.registry.LanguageFamilyRegistry;
 import io.casehub.template.registry.MatchingStrategy;
 import io.casehub.template.registry.NlpTokenizerFactory;
-import io.casehub.template.registry.TemplateCandidate;
 import io.casehub.template.registry.TemplateDefinition;
 import io.casehub.template.registry.TemplateMatch;
 import io.casehub.template.registry.TemplateNamespace;
@@ -17,7 +16,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -264,6 +262,48 @@ class AdaptiveTemplateRegistryTest {
         assertThat(result).isInstanceOf(TemplateMatch.Matched.class);
         assertThat(((TemplateMatch.Matched) result).score()).isEqualTo(0.95);
     }
+
+    @Test
+    void registerPromotedTemplate_addsToExistingNamespace() {
+        var fallback = stubFallback(new ClassificationResult.Unmatched());
+        var registry = new AdaptiveTemplateRegistry(
+                tokenizerFactory, familyRegistry, strategies, 0.5, fallback, 0.8, newCache());
+        registry.register(reviewNamespace);
+
+        var promoted = TemplateDefinition.builder("greet")
+                                         .pattern("hello ${name}")
+                                         .variable("name", VariableConstraint.string())
+                                         .build();
+
+        registry.registerPromotedTemplate("protocol:review", promoted);
+
+        var result = registry.match("protocol:review", "hello Alice");
+        assertThat(result).isInstanceOf(TemplateMatch.Matched.class);
+        var matched = (TemplateMatch.Matched) result;
+        assertThat(matched.templateName()).isEqualTo("greet");
+        assertThat(matched.fields()).containsEntry("name", "Alice");
+    }
+
+    @Test
+    void registerPromotedTemplate_createsNewNamespace() {
+        var fallback = stubFallback(new ClassificationResult.Unmatched());
+        var registry = new AdaptiveTemplateRegistry(
+                tokenizerFactory, familyRegistry, strategies, 0.5, fallback, 0.8, newCache());
+
+        var promoted = TemplateDefinition.builder("greet")
+                                         .pattern("hello ${name}")
+                                         .variable("name", VariableConstraint.string())
+                                         .build();
+
+        registry.registerPromotedTemplate("new-namespace", promoted);
+
+        var result = registry.match("new-namespace", "hello Bob");
+        assertThat(result).isInstanceOf(TemplateMatch.Matched.class);
+        var matched = (TemplateMatch.Matched) result;
+        assertThat(matched.templateName()).isEqualTo("greet");
+        assertThat(matched.fields()).containsEntry("name", "Bob");
+    }
+
 
     private static AdaptiveFallbackMatcher stubFallback(ClassificationResult result) {
         return (input, candidates, lang) -> result;

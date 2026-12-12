@@ -788,4 +788,18 @@ public class AdaptiveTemplateRegistry extends NlpTemplateRegistry {
 
         replaceOrRegister(expandedNs);
     }
+
+    public void registerPromotedTemplate(String namespaceName, TemplateDefinition template) {
+        TemplateNamespace ns = getNamespaceFromSnapshot(namespaceName);
+        if (ns != null) {
+            Map<String, TemplateDefinition> expanded = new LinkedHashMap<>(ns.templates());
+            expanded.put(template.name(), template);
+            TemplateNamespace expandedNs = new TemplateNamespace(
+                    ns.name(), expanded, ns.language(), ns.version(), ns.config());
+            replaceOrRegister(expandedNs);
+        } else {
+            register(new TemplateNamespace(namespaceName, Map.of(template.name(), template)));
+        }
+    }
+
 }

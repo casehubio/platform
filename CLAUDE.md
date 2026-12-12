@@ -332,7 +332,10 @@ io.casehub.platform.api
                    CredentialValidationResult (VALID | EXPIRED | INVALID_SIGNATURE | ISSUER_UNKNOWN | NOT_FOUND),
                    IdentityBindingStatus (VALID | UNSIGNED | DID_UNRESOLVABLE | IDENTITY_MISMATCH | KEY_MISMATCH | CREDENTIAL_EXPIRED | CREDENTIAL_INVALID),
                    AgentIdentityValidatedEvent (CDI event record: VALID binding),
-                   AgentIdentityViolationEvent (CDI event record: non-VALID binding)
+                   AgentIdentityViolationEvent (CDI event record: non-VALID binding),
+                   UserProfile (record: actorId, tenancyId, groups, userStatus, displayName, email, connectedProviders, passkeyCount, staticCredentialCount),
+                   UserProfileSource (SPI: lookup(actorId, tenancyId) → Optional<UserProfileData>),
+                   UserProfileData (record: displayName, email)
   .datasource    — DataSource (SPI: event boundary + subscribe), DataSourceRegistry (register/resolve/discover/deregister/update),
                    ObjectType (pluggable type discriminator), ClassObjectType, DataProcessor, SubscriptionHandle,
                    FilterExpression (shareable predicate), DataSourceDescriptor (marshallerKeys: eventType → marshallerKey map), DataSourceQuery,

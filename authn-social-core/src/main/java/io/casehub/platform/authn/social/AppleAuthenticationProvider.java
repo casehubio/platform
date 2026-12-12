@@ -18,6 +18,11 @@ public class AppleAuthenticationProvider extends AbstractOAuthAuthenticationProv
     private static final String      TOKEN_ENDPOINT         = "https://appleid.apple.com/auth/token";
     private static final Set<String> DEFAULT_SCOPES         = Set.of("openid", "email", "name");
 
+    public static java.util.Optional<String> wellKnownTokenEndpoint(String provider) {
+        return "apple".equals(provider) ? java.util.Optional.of(TOKEN_ENDPOINT) : java.util.Optional.empty();
+    }
+
+
     private final AppleConfig appleConfig;
 
     public AppleAuthenticationProvider(AppleConfig config,

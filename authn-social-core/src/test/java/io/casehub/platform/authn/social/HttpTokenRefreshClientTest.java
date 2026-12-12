@@ -60,4 +60,23 @@ class HttpTokenRefreshClientTest {
                 .isInstanceOf(UnsupportedOperationException.class)
                 .hasMessageContaining("unknown");
     }
+
+    @Test
+    void refreshWorksWithAppleWellKnownEndpoint() {
+        var appleClient = new HttpTokenRefreshClient(httpClient, Map.of(
+                "apple", new HttpTokenRefreshClient.ProviderRefreshConfig(
+                        AppleAuthenticationProvider.wellKnownTokenEndpoint("apple").orElseThrow(),
+                        "apple-id", "apple-private-key")));
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "apple-access", "apple-refresh", null, 3600, "Bearer", "openid");
+
+        var result = appleClient.refresh("apple", "old-refresh");
+
+        assertThat(result.accessToken()).isEqualTo("apple-access");
+        assertThat(httpClient.lastTokenEndpoint).isEqualTo("https://appleid.apple.com/auth/token");
+        assertThat(httpClient.lastTokenParams)
+                .containsEntry("client_id", "apple-id")
+                .containsEntry("client_secret", "apple-private-key");
+    }
+
 }

@@ -169,8 +169,8 @@ public class AuthnBeans {
                                                        OAuthHttpClient httpClient,
                                                        AuthnConfig config,
                                                        AuthenticationEventListener eventListener) {
-        var refreshConfigs = new java.util.LinkedHashMap<String, HttpTokenRefreshClient.ProviderRefreshConfig>();
-        var social         = config.social();
+        var refreshConfigs      = new java.util.LinkedHashMap<String, HttpTokenRefreshClient.ProviderRefreshConfig>();
+        var social              = config.social();
         var discoveredProviders = OAuthProviderDefinitionLoader.discoverAll(Thread.currentThread().getContextClassLoader());
         for (var descriptor : discoveredProviders) {
             var sc = social.get(descriptor.method());
@@ -180,11 +180,14 @@ public class AuthnBeans {
             }
         }
         for (var entry : social.entrySet()) {
-            if (refreshConfigs.containsKey(entry.getKey())) continue;
+            if (refreshConfigs.containsKey(entry.getKey())) {continue;}
             var sc = entry.getValue();
-            if (sc.tokenEndpoint().isPresent()) {
+            var tokenEndpoint = sc.tokenEndpoint()
+                                  .or(() -> AppleAuthenticationProvider.wellKnownTokenEndpoint(entry.getKey()))
+                                  .orElse(null);
+            if (tokenEndpoint != null) {
                 refreshConfigs.put(entry.getKey(), new HttpTokenRefreshClient.ProviderRefreshConfig(
-                        sc.tokenEndpoint().get(), sc.clientId(), sc.clientSecret()));
+                        tokenEndpoint, sc.clientId(), sc.privateKey().orElse(sc.clientSecret())));
             }
         }
 

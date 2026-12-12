@@ -207,8 +207,8 @@ public class AuthnSpringAutoConfiguration {
                                                        OAuthHttpClient httpClient,
                                                        AuthnSpringProperties props,
                                                        AuthenticationEventListener eventListener) {
-        var refreshConfigs = new java.util.LinkedHashMap<String, HttpTokenRefreshClient.ProviderRefreshConfig>();
-        var social         = props.getSocial();
+        var refreshConfigs      = new java.util.LinkedHashMap<String, HttpTokenRefreshClient.ProviderRefreshConfig>();
+        var social              = props.getSocial();
         var discoveredProviders = OAuthProviderDefinitionLoader.discoverAll(Thread.currentThread().getContextClassLoader());
         for (var descriptor : discoveredProviders) {
             var sc = social.get(descriptor.method());
@@ -218,11 +218,15 @@ public class AuthnSpringAutoConfiguration {
             }
         }
         for (var entry : social.entrySet()) {
-            if (refreshConfigs.containsKey(entry.getKey())) continue;
+            if (refreshConfigs.containsKey(entry.getKey())) {continue;}
             var sc = entry.getValue();
-            if (sc.getTokenEndpoint() != null) {
+            var tokenEndpoint = java.util.Optional.ofNullable(sc.getTokenEndpoint())
+                                                  .or(() -> AppleAuthenticationProvider.wellKnownTokenEndpoint(entry.getKey()))
+                                                  .orElse(null);
+            if (tokenEndpoint != null) {
+                var clientSecret = sc.getPrivateKey() != null ? sc.getPrivateKey() : sc.getClientSecret();
                 refreshConfigs.put(entry.getKey(), new HttpTokenRefreshClient.ProviderRefreshConfig(
-                        sc.getTokenEndpoint(), sc.getClientId(), sc.getClientSecret()));
+                        tokenEndpoint, sc.getClientId(), clientSecret));
             }
         }
 

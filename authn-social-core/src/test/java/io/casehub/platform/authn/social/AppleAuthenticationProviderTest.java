@@ -46,6 +46,19 @@ class AppleAuthenticationProviderTest {
     }
 
     @Test
+    void wellKnownTokenEndpointReturnsAppleUrl() {
+        assertThat(AppleAuthenticationProvider.wellKnownTokenEndpoint("apple"))
+                .hasValue("https://appleid.apple.com/auth/token");
+    }
+
+    @Test
+    void wellKnownTokenEndpointReturnsEmptyForOtherProviders() {
+        assertThat(AppleAuthenticationProvider.wellKnownTokenEndpoint("google")).isEmpty();
+        assertThat(AppleAuthenticationProvider.wellKnownTokenEndpoint("github")).isEmpty();
+    }
+
+
+    @Test
     void initiateUrlPointsToApple() {
         var context = new AuthenticationContext(
                 "apple", TENANT, ORIGIN, Optional.empty(), Map.of());

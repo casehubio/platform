@@ -161,3 +161,5 @@ rule-language-drl
 intent-normaliser
 # VariationCorpus management surface (registry, service, generated REST/MCP) — CDI beans; Spring auto-configuration deferred with the NLP stack
 variation-corpus
+# Playbook conformance fixtures (.test.yaml resources only, no code or beans); consumed by every playbook executor
+yaml-tck

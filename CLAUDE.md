@@ -78,6 +78,16 @@ check for an active issue. If none, run issue-workflow Phase 1 first.
 | Key abstractions & SPIs | `docs/guides/consumer-guide.md` | §Key Abstractions and SPIs |
 | Spring Boot quick start | `docs/guides/consumer-guide.md` | §Spring Boot |
 | Configuration reference | `docs/guides/consumer-guide.md` | §Configuration |
+| Notification data flow | `docs/guides/contributor-guide.md` | §Notification Data Flow |
+| Access control architecture | `docs/guides/contributor-guide.md` | §Access Control Architecture |
+| Preference management | `docs/guides/contributor-guide.md` | §Preference Management Architecture |
+| Subject view architecture | `docs/guides/contributor-guide.md` | §Subject View Architecture |
+| DID resolution | `docs/guides/contributor-guide.md` | §DID Resolution -- Composite Pattern |
+| Agent configuration manifest | `docs/guides/contributor-guide.md` | §Agent Configuration Manifest |
+| Authentication | `docs/guides/consumer-guide.md` | §Authentication |
+| User registration | `docs/guides/consumer-guide.md` | §User Registration |
+| Notifications & subscriptions | `docs/guides/consumer-guide.md` | §Notifications and Subscriptions |
+| REST APIs | `docs/guides/consumer-guide.md` | §REST APIs |
 
 ---
 
@@ -87,8 +97,6 @@ check for an active issue. If none, run issue-workflow Phase 1 first.
 mvn --batch-mode install                 # full build
 mvn --batch-mode deploy -DskipTests      # CI only
 ```
-
-**Versions:** Quarkus `3.39.3`, casehub `0.4-SNAPSHOT`. Bump together across all repos.
 
 **GitHub Packages:** `server-id: github` at `https://maven.pkg.github.com/casehubio/*`
 
@@ -105,7 +113,6 @@ mvn --batch-mode deploy -DskipTests      # CI only
 - `yaml-core/` depends only on yaml-plugin-api — remains transitively zero-dep.
 - Every SPI in platform-api gets a `@DefaultBean` implementation in platform.
 
----
 
 ---
 

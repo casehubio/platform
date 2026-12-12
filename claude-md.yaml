@@ -33,12 +33,41 @@ documentation_index:
 - topic: Configuration reference
   document: docs/guides/consumer-guide.md
   section: §Configuration
+- topic: Notification data flow
+  document: docs/guides/contributor-guide.md
+  section: §Notification Data Flow
+- topic: Access control architecture
+  document: docs/guides/contributor-guide.md
+  section: §Access Control Architecture
+- topic: Preference management
+  document: docs/guides/contributor-guide.md
+  section: §Preference Management Architecture
+- topic: Subject view architecture
+  document: docs/guides/contributor-guide.md
+  section: §Subject View Architecture
+- topic: DID resolution
+  document: docs/guides/contributor-guide.md
+  section: §DID Resolution -- Composite Pattern
+- topic: Agent configuration manifest
+  document: docs/guides/contributor-guide.md
+  section: §Agent Configuration Manifest
+- topic: Authentication
+  document: docs/guides/consumer-guide.md
+  section: §Authentication
+- topic: User registration
+  document: docs/guides/consumer-guide.md
+  section: §User Registration
+- topic: Notifications & subscriptions
+  document: docs/guides/consumer-guide.md
+  section: §Notifications and Subscriptions
+- topic: REST APIs
+  document: docs/guides/consumer-guide.md
+  section: §REST APIs
 build:
   commands:
   - 'mvn --batch-mode install                 # full build'
   - 'mvn --batch-mode deploy -DskipTests      # CI only'
   notes:
-  - '**Versions:** Quarkus `3.39.3`, casehub `0.4-SNAPSHOT`. Bump together across all repos.'
   - '**GitHub Packages:** `server-id: github` at `https://maven.pkg.github.com/casehubio/*`'
   - '**Use `mvn` not `./mvnw`** — wrapper not configured.'
 repo_sections:
@@ -51,8 +80,7 @@ repo_sections:
 
     - Every SPI in platform-api gets a `@DefaultBean` implementation in platform.
 
-
-    ---'
+    '
 critical_gotchas:
 - '**`NoOpPreferenceStore` is `@DefaultBean`.** Silently returns empty for all preference reads. Add `casehub-platform-config`
   or `casehub-platform-persistence-jpa` to get real preference resolution.'

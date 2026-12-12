@@ -112,6 +112,13 @@ public class AuthnSpringAutoConfiguration {
         return new JdkOAuthHttpClient();
     }
 
+
+    @Bean
+    @ConditionalOnMissingBean(name = "discoveredOAuthProviders")
+    public List<OAuthProviderDefinitionLoader.ProviderDescriptor> discoveredOAuthProviders() {
+        return OAuthProviderDefinitionLoader.discoverAll(Thread.currentThread().getContextClassLoader());
+    }
+
     @Bean
     @ConditionalOnMissingBean(name = "authenticationProviders")
     public List<AuthenticationProvider> authenticationProviders(
@@ -121,33 +128,33 @@ public class AuthnSpringAutoConfiguration {
             OAuthTokenStore tokenStore,
             IdentityBindingStore bindingStore,
             UserResolver userResolver,
-            AuthenticationEventListener eventListener) {
+            AuthenticationEventListener eventListener,
+            List<OAuthProviderDefinitionLoader.ProviderDescriptor> discoveredOAuthProviders) {
         var providers = new ArrayList<AuthenticationProvider>();
 
         var wc = props.getWebauthn();
         if (wc != null && wc.getRpId() != null) {
             WebAuthnConfig webAuthnConfig = new WebAuthnConfig() {
                 @Override
-                public String rpId()                  {return wc.getRpId();}
+                public String rpId() {return wc.getRpId();}
 
                 @Override
-                public String rpName()                {return wc.getRpName();}
+                public String rpName() {return wc.getRpName();}
 
                 @Override
-                public Set<String> allowedOrigins()   {return wc.getAllowedOrigins();}
+                public Set<String> allowedOrigins() {return wc.getAllowedOrigins();}
 
                 @Override
                 public long challengeTimeoutSeconds() {return wc.getChallengeTimeoutSeconds();}
 
                 @Override
-                public int challengeLength()          {return wc.getChallengeLength();}
+                public int challengeLength() {return wc.getChallengeLength();}
             };
             providers.add(new WebAuthnAuthenticationProvider(webAuthnConfig, credentialStore, userResolver));
         }
 
         var social = props.getSocial();
-        var discovered = OAuthProviderDefinitionLoader.discoverAll(Thread.currentThread().getContextClassLoader());
-        for (var descriptor : discovered) {
+        for (var descriptor : discoveredOAuthProviders) {
             var sc = social.get(descriptor.method());
             if (sc != null) {
                 var definition = OAuthProviderDefinitionLoader.merge(descriptor, sc.getClientId(), sc.getClientSecret(), sc.getRedirectUri());
@@ -158,10 +165,10 @@ public class AuthnSpringAutoConfiguration {
                 }
             }
         }
-        var discoveredNames = discovered.stream().map(OAuthProviderDefinitionLoader.ProviderDescriptor::method).collect(java.util.stream.Collectors.toSet());
+        var discoveredNames = discoveredOAuthProviders.stream().map(OAuthProviderDefinitionLoader.ProviderDescriptor::method).collect(java.util.stream.Collectors.toSet());
         for (var entry : social.entrySet()) {
             var name = entry.getKey();
-            if (discoveredNames.contains(name)) continue;
+            if (discoveredNames.contains(name)) {continue;}
             var sc = entry.getValue();
             if (sc.getIdentity() != null) {
                 var im = sc.getIdentity();
@@ -206,11 +213,11 @@ public class AuthnSpringAutoConfiguration {
     public OAuthTokenManagerCore oAuthTokenManagerCore(OAuthTokenStore tokenStore,
                                                        OAuthHttpClient httpClient,
                                                        AuthnSpringProperties props,
-                                                       AuthenticationEventListener eventListener) {
-        var refreshConfigs      = new java.util.LinkedHashMap<String, HttpTokenRefreshClient.ProviderRefreshConfig>();
-        var social              = props.getSocial();
-        var discoveredProviders = OAuthProviderDefinitionLoader.discoverAll(Thread.currentThread().getContextClassLoader());
-        for (var descriptor : discoveredProviders) {
+                                                       AuthenticationEventListener eventListener,
+                                                       List<OAuthProviderDefinitionLoader.ProviderDescriptor> discoveredOAuthProviders) {
+        var refreshConfigs = new java.util.LinkedHashMap<String, HttpTokenRefreshClient.ProviderRefreshConfig>();
+        var social         = props.getSocial();
+        for (var descriptor : discoveredOAuthProviders) {
             var sc = social.get(descriptor.method());
             if (sc != null && descriptor.tokenEndpoint() != null) {
                 refreshConfigs.put(descriptor.method(), new HttpTokenRefreshClient.ProviderRefreshConfig(

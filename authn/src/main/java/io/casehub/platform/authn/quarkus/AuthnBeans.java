@@ -69,6 +69,14 @@ public class AuthnBeans {
         return new JdkOAuthHttpClient();
     }
 
+
+    @Produces
+    @Singleton
+    @jakarta.inject.Named("discoveredOAuthProviders")
+    public List<OAuthProviderDefinitionLoader.ProviderDescriptor> discoveredOAuthProviders() {
+        return OAuthProviderDefinitionLoader.discoverAll(Thread.currentThread().getContextClassLoader());
+    }
+
     @Produces
     @Singleton
     public List<AuthenticationProvider> authenticationProviders(
@@ -81,7 +89,8 @@ public class AuthnBeans {
             AuthenticationEventListener eventListener,
             UserProvisioner userProvisioner,
             UserStatusResolver userStatusResolver,
-            jakarta.enterprise.inject.Instance<AuthenticationProvider> additionalProviders) {
+            jakarta.enterprise.inject.Instance<AuthenticationProvider> additionalProviders,
+            @jakarta.inject.Named("discoveredOAuthProviders") List<OAuthProviderDefinitionLoader.ProviderDescriptor> discovered) {
         var providers = new ArrayList<AuthenticationProvider>();
 
         for (var provider : additionalProviders) {
@@ -91,25 +100,24 @@ public class AuthnBeans {
         config.webauthn().ifPresent(wc -> {
             WebAuthnConfig webAuthnConfig = new WebAuthnConfig() {
                 @Override
-                public String rpId()                  {return wc.rpId();}
+                public String rpId() {return wc.rpId();}
 
                 @Override
-                public String rpName()                {return wc.rpName();}
+                public String rpName() {return wc.rpName();}
 
                 @Override
-                public Set<String> allowedOrigins()   {return wc.allowedOrigins();}
+                public Set<String> allowedOrigins() {return wc.allowedOrigins();}
 
                 @Override
                 public long challengeTimeoutSeconds() {return wc.challengeTimeoutSeconds();}
 
                 @Override
-                public int challengeLength()          {return wc.challengeLength();}
+                public int challengeLength() {return wc.challengeLength();}
             };
             providers.add(new WebAuthnAuthenticationProvider(webAuthnConfig, credentialStore, userResolver));
         });
 
         var social = config.social();
-        var discovered = OAuthProviderDefinitionLoader.discoverAll(Thread.currentThread().getContextClassLoader());
         for (var descriptor : discovered) {
             var sc = social.get(descriptor.method());
             if (sc != null) {
@@ -124,7 +132,7 @@ public class AuthnBeans {
         var discoveredNames = discovered.stream().map(OAuthProviderDefinitionLoader.ProviderDescriptor::method).collect(java.util.stream.Collectors.toSet());
         for (var entry : social.entrySet()) {
             var name = entry.getKey();
-            if (discoveredNames.contains(name)) continue;
+            if (discoveredNames.contains(name)) {continue;}
             var sc = entry.getValue();
             if (sc.identity().isPresent()) {
                 var im = sc.identity().get();
@@ -168,10 +176,10 @@ public class AuthnBeans {
     public OAuthTokenManagerCore oAuthTokenManagerCore(OAuthTokenStore tokenStore,
                                                        OAuthHttpClient httpClient,
                                                        AuthnConfig config,
-                                                       AuthenticationEventListener eventListener) {
-        var refreshConfigs      = new java.util.LinkedHashMap<String, HttpTokenRefreshClient.ProviderRefreshConfig>();
-        var social              = config.social();
-        var discoveredProviders = OAuthProviderDefinitionLoader.discoverAll(Thread.currentThread().getContextClassLoader());
+                                                       AuthenticationEventListener eventListener,
+                                                       @jakarta.inject.Named("discoveredOAuthProviders") List<OAuthProviderDefinitionLoader.ProviderDescriptor> discoveredProviders) {
+        var refreshConfigs = new java.util.LinkedHashMap<String, HttpTokenRefreshClient.ProviderRefreshConfig>();
+        var social         = config.social();
         for (var descriptor : discoveredProviders) {
             var sc = social.get(descriptor.method());
             if (sc != null && descriptor.tokenEndpoint() != null) {

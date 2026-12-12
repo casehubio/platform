@@ -1,0 +1,67 @@
+name: casehub-platform
+stack: Java 21 (on Java 26 JVM), Quarkus 3.39.3
+github: casehubio/platform
+work_tracking: true
+documentation_index:
+- topic: Module structure (260+ modules)
+  document: docs/guides/contributor-guide.md
+  section: §Module Structure
+- topic: Three-layer model
+  document: docs/guides/contributor-guide.md
+  section: §The Three-Layer Model
+- topic: '@DefaultBean displacement'
+  document: docs/guides/contributor-guide.md
+  section: §@DefaultBean Displacement Pattern
+- topic: Alpha network (Rete pattern)
+  document: docs/guides/contributor-guide.md
+  section: §Alpha Network
+- topic: Agent infrastructure
+  document: docs/guides/contributor-guide.md
+  section: §Agent Infrastructure
+- topic: Simulation framework
+  document: docs/guides/contributor-guide.md
+  section: §Simulation Framework
+- topic: Modules to depend on
+  document: docs/guides/consumer-guide.md
+  section: §Modules to Depend On
+- topic: Key abstractions & SPIs
+  document: docs/guides/consumer-guide.md
+  section: §Key Abstractions and SPIs
+- topic: Spring Boot quick start
+  document: docs/guides/consumer-guide.md
+  section: §Spring Boot
+- topic: Configuration reference
+  document: docs/guides/consumer-guide.md
+  section: §Configuration
+build:
+  commands:
+  - 'mvn --batch-mode install                 # full build'
+  - 'mvn --batch-mode deploy -DskipTests      # CI only'
+  notes:
+  - '**Versions:** Quarkus `3.39.3`, casehub `0.4-SNAPSHOT`. Bump together across all repos.'
+  - '**GitHub Packages:** `server-id: github` at `https://maven.pkg.github.com/casehubio/*`'
+  - '**Use `mvn` not `./mvnw`** — wrapper not configured.'
+repo_sections:
+- title: Zero-Dependency Constraints
+  content: '- `platform-api/` must remain zero-dependency — no Quarkus, no JPA, no casehubio imports. Pure Java only.
+
+    - `yaml-plugin-api/` must remain zero-dependency and J2CL-safe.
+
+    - `yaml-core/` depends only on yaml-plugin-api — remains transitively zero-dep.
+
+    - Every SPI in platform-api gets a `@DefaultBean` implementation in platform.
+
+
+    ---'
+critical_gotchas:
+- '**`NoOpPreferenceStore` is `@DefaultBean`.** Silently returns empty for all preference reads. Add `casehub-platform-config`
+  or `casehub-platform-persistence-jpa` to get real preference resolution.'
+- '**`NoOpCaseMemoryStore` is `@DefaultBean`.** Silently returns empty for all memory reads. Add a memory backend module to
+  activate.'
+- '**`NoOpServiceConnectionProvider` is `@DefaultBean`.** Returns DISCONNECTED and throws on `getAccessToken()`. Add `casehub-platform-oidc`
+  for real OAuth connections.'
+- '**Do NOT combine `-inmem` and `-jpa` modules in the same scope.** Both provide `@Alternative` beans — CDI ambiguity is
+  silent until a specific injection fails.'
+- '**`exec.skip` kills engine codegen.** Use `skipFrontend` instead — checked only by mosaic POM''s exec-maven-plugin executions.'
+repo_key: platform
+project_type: java

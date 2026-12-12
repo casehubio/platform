@@ -73,6 +73,53 @@ class AnnotationIntegrationTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void fullPipelineInjectionThroughExecution() {
+        String yaml = """
+                      #@Inject(AgentProvider, qualifier: "claude")
+                      claude: agent
+                      name: Injection Pipeline
+                      ---
+                      - rest-request:
+                          url: /api/${claude.endpoint}
+                      """;
+
+        var annotationMap = AnnotationExtractor.extract(yaml);
+        var doc           = PlaybookParser.parse(yaml);
+
+        var bindings = InjectionBinding.extractAll(annotationMap, doc.content());
+        assertEquals(1, bindings.size());
+
+        var steps    = (List<Map<String, Object>>) doc.content().get("steps");
+        var resolved = Walker.resolve(steps, registry, annotationMap);
+
+        var capturedParams = new java.util.concurrent.atomic.AtomicReference<Map<String, Object>>();
+        var execRegistry = new CompositePluginRegistry() {{
+            register(new io.casehub.yaml.plugin.api.Definition(
+                    "rest-request", null, Map.of(), Map.of(), io.casehub.yaml.plugin.api.Portability.JAVA,
+                    (params, services) -> {
+                        capturedParams.set(params);
+                        return Result.of(Map.of("status", 200));
+                    }, null));
+        }};
+
+        var resolver = new io.casehub.yaml.core.resolver.VariableResolver(Map.of(), java.util.Set.of());
+        var stepRunner = new io.casehub.yaml.step.eval.CatalogStepRunner(execRegistry,
+                                                                         new io.casehub.yaml.plugin.api.MapServiceRegistry());
+
+        var evaluator = new io.casehub.yaml.step.eval.StructuralStepEvaluator(
+                new io.casehub.yaml.core.condition.ConditionEvaluator(null),
+                new io.casehub.yaml.core.orchestration.DefaultExecutionScope())
+                                .withInjections(bindings, (type, quals) -> Map.of("endpoint", "chat"));
+
+        Result result = evaluator.evaluate(resolved.get(0), resolver, stepRunner);
+
+        assertTrue(result.isSuccess());
+        assertEquals("/api/chat", capturedParams.get().get("url"));
+    }
+
+
+    @Test
     void annotationsWithNoStepsExtractCorrectly() {
         String yaml = """
                 #@description("Simple playbook")

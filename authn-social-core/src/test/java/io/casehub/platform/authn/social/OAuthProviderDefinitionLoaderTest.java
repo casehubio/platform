@@ -72,4 +72,43 @@ class OAuthProviderDefinitionLoaderTest {
         assertThat(definition.authorizationEndpoint()).isEqualTo("https://test.com/authorize");
         assertThat(definition.identityMapping().externalId()).isEqualTo("id");
     }
+
+    @Test
+    void mergeUsesDescriptorScopesWhenConfigScopesNull() {
+        var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
+                "test", "Test", "https://test.com/auth", "https://test.com/token",
+                "https://test.com/userinfo", Set.of("openid", "email"),
+                null, false);
+
+        var definition = OAuthProviderDefinitionLoader.merge(descriptor,
+                "id", "secret", "https://app.com/cb", null);
+
+        assertThat(definition.scopes()).containsExactlyInAnyOrder("openid", "email");
+    }
+
+    @Test
+    void mergeUsesConfigScopesWhenProvided() {
+        var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
+                "test", "Test", "https://test.com/auth", "https://test.com/token",
+                "https://test.com/userinfo", Set.of("openid", "email"),
+                null, false);
+
+        var definition = OAuthProviderDefinitionLoader.merge(descriptor,
+                "id", "secret", "https://app.com/cb", Set.of("openid", "email", "drive"));
+
+        assertThat(definition.scopes()).containsExactlyInAnyOrder("openid", "email", "drive");
+    }
+
+    @Test
+    void mergeIgnoresEmptyConfigScopes() {
+        var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
+                "test", "Test", "https://test.com/auth", "https://test.com/token",
+                "https://test.com/userinfo", Set.of("profile"),
+                null, false);
+
+        var definition = OAuthProviderDefinitionLoader.merge(descriptor,
+                "id", "secret", "https://app.com/cb", Set.of());
+
+        assertThat(definition.scopes()).containsExactly("profile");
+    }
 }

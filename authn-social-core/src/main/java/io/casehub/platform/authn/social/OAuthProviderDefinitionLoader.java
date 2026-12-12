@@ -72,10 +72,19 @@ public final class OAuthProviderDefinitionLoader {
 
     public static ProviderDefinition merge(ProviderDescriptor descriptor,
                                             String clientId, String clientSecret, String redirectUri) {
+        return merge(descriptor, clientId, clientSecret, redirectUri, null);
+    }
+
+    public static ProviderDefinition merge(ProviderDescriptor descriptor,
+                                            String clientId, String clientSecret, String redirectUri,
+                                            Set<String> configScopes) {
         var id = descriptor.identity();
         var identityMapping = id != null
                 ? new IdentityMapping(id.externalId(), id.email(), id.name(), id.nameFallback(), id.emailVerified())
                 : null;
+        var scopes = configScopes != null && !configScopes.isEmpty()
+                ? configScopes
+                : (descriptor.scopes() != null ? descriptor.scopes() : Set.<String>of());
         return new ProviderDefinition(
                 descriptor.method(),
                 descriptor.displayName() != null ? descriptor.displayName() : descriptor.method(),
@@ -83,7 +92,7 @@ public final class OAuthProviderDefinitionLoader {
                 descriptor.authorizationEndpoint(),
                 descriptor.tokenEndpoint(),
                 descriptor.identityEndpoint(),
-                descriptor.scopes() != null ? descriptor.scopes() : Set.of(),
+                scopes,
                 identityMapping,
                 descriptor.requireVerifiedEmail() != null && descriptor.requireVerifiedEmail());
     }

@@ -121,7 +121,7 @@ public class AuthnBeans {
         for (var descriptor : discovered) {
             var sc = social.get(descriptor.method());
             if (sc != null) {
-                var definition = OAuthProviderDefinitionLoader.merge(descriptor, sc.clientId(), sc.clientSecret(), sc.redirectUri());
+                var definition = OAuthProviderDefinitionLoader.merge(descriptor, sc.clientId(), sc.clientSecret(), sc.redirectUri(), sc.scopes().orElse(null));
                 if ("google".equals(descriptor.method())) {
                     providers.add(new GoogleAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
                 } else {

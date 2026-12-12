@@ -157,7 +157,7 @@ public class AuthnSpringAutoConfiguration {
         for (var descriptor : discoveredOAuthProviders) {
             var sc = social.get(descriptor.method());
             if (sc != null) {
-                var definition = OAuthProviderDefinitionLoader.merge(descriptor, sc.getClientId(), sc.getClientSecret(), sc.getRedirectUri());
+                var definition = OAuthProviderDefinitionLoader.merge(descriptor, sc.getClientId(), sc.getClientSecret(), sc.getRedirectUri(), sc.getScopes());
                 if ("google".equals(descriptor.method())) {
                     providers.add(new GoogleAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener));
                 } else {

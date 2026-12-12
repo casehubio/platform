@@ -622,6 +622,10 @@
             "port": {
               "type": "integer"
             },
+            "socket": {
+              "type": "string",
+              "description": "Unix domain socket path (mutually exclusive with host/port)"
+            },
             "method": {
               "type": "string"
             },
@@ -633,9 +637,17 @@
             }
           },
           "required": [
-            "host",
-            "port",
             "method"
+          ],
+          "oneOf": [
+            {
+              "required": ["host", "port"],
+              "not": { "required": ["socket"] }
+            },
+            {
+              "required": ["socket"],
+              "not": { "required": ["host"] }
+            }
           ],
           "additionalProperties": false
         },

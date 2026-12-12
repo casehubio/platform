@@ -12,15 +12,25 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.StandardProtocolFamily;
+import java.net.UnixDomainSocketAddress;
+import java.nio.channels.Channels;
+import java.nio.channels.ServerSocketChannel;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class JsonRpcPluginTest {
 
     private ServerSocket server;
     private int port;
     private final MapServiceRegistry services = new MapServiceRegistry();
+    private       Path               socketPath;
+    private       ServerSocketChannel unixServer;
+
 
     @BeforeEach
     void startServer() throws Exception {
@@ -30,7 +40,9 @@ class JsonRpcPluginTest {
 
     @AfterEach
     void stopServer() throws Exception {
-        if (server != null) server.close();
+        if (server != null) {server.close();}
+        if (unixServer != null) {unixServer.close();}
+        if (socketPath != null) {Files.deleteIfExists(socketPath);}
     }
 
     @Test
@@ -81,6 +93,66 @@ class JsonRpcPluginTest {
         assertThat(received[0]).contains("\"method\":\"doThing\"");
     }
 
+    @Test
+    void rejectsSocketAndHostTogether() {
+        Action action = loadAction();
+        var params = Map.<String, Object>of(
+                "host", "localhost", "port", 1234,
+                "socket", "/tmp/test.sock", "method", "test");
+        assertThatThrownBy(() -> action.execute(params, services))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("mutually exclusive");
+    }
+
+    @Test
+    void rejectsMissingSocketAndHost() {
+        Action action = loadAction();
+        var    params = Map.<String, Object>of("method", "test");
+        assertThatThrownBy(() -> action.execute(params, services))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("either");
+    }
+
+    @Test
+    void satisfiedOnSuccessResponseViaUnixSocket() throws Exception {
+        socketPath = Files.createTempFile("jsonrpc-test", ".sock");
+        Files.delete(socketPath);
+        unixServer = ServerSocketChannel.open(StandardProtocolFamily.UNIX);
+        unixServer.bind(UnixDomainSocketAddress.of(socketPath));
+
+        startUnixJsonRpcServer("{\"jsonrpc\":\"2.0\",\"result\":\"ok\",\"id\":1}");
+
+        Action action = loadAction();
+        Result result = action.execute(
+                Map.of("socket", socketPath.toString(), "method", "getStatus"), services);
+        assertThat(result.isSuccess()).isTrue();
+        assertThat(result.output()).containsEntry("satisfied", true);
+    }
+
+    @Test
+    void failsOnErrorResponseViaUnixSocket() throws Exception {
+        socketPath = Files.createTempFile("jsonrpc-test", ".sock");
+        Files.delete(socketPath);
+        unixServer = ServerSocketChannel.open(StandardProtocolFamily.UNIX);
+        unixServer.bind(UnixDomainSocketAddress.of(socketPath));
+
+        startUnixJsonRpcServer("{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-1,\"message\":\"fail\"},\"id\":1}");
+
+        Action action = loadAction();
+        Result result = action.execute(
+                Map.of("socket", socketPath.toString(), "method", "getStatus"), services);
+        assertThat(result.isSuccess()).isFalse();
+    }
+
+    @Test
+    void failsOnUnixSocketConnectionRefused() throws Exception {
+        Action action = loadAction();
+        Result result = action.execute(
+                Map.of("socket", "/tmp/nonexistent-jsonrpc-test.sock", "method", "test", "timeout", 500), services);
+        assertThat(result.isSuccess()).isFalse();
+    }
+
+
     private void startJsonRpcServer(String response) {
         Thread serverThread = new Thread(() -> {
             try (Socket client = server.accept();
@@ -93,6 +165,20 @@ class JsonRpcPluginTest {
         serverThread.setDaemon(true);
         serverThread.start();
     }
+
+    private void startUnixJsonRpcServer(String response) {
+        Thread serverThread = new Thread(() -> {
+            try (var client = unixServer.accept();
+                 var reader = new BufferedReader(new InputStreamReader(Channels.newInputStream(client)));
+                 var writer = new PrintWriter(Channels.newOutputStream(client), true)) {
+                reader.readLine();
+                writer.println(response);
+            } catch (Exception ignored) {}
+        });
+        serverThread.setDaemon(true);
+        serverThread.start();
+    }
+
 
     private static Action loadAction() {
         try {

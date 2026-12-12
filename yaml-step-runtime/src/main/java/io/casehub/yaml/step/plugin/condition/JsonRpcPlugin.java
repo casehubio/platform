@@ -11,46 +11,87 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.StandardProtocolFamily;
+import java.net.UnixDomainSocketAddress;
+import java.nio.channels.Channels;
+import java.nio.channels.SocketChannel;
 import java.util.Map;
 
-@Plugin(value = "json-rpc", description = "Performs a JSON-RPC 2.0 call over TCP and checks for a valid response",
+@Plugin(value = "json-rpc", description = "Performs a JSON-RPC 2.0 call over TCP or Unix domain socket and checks for a valid response",
         capability = "condition-probes")
 public record JsonRpcPlugin(
-        @Required String host,
-        @Required Integer port,
+        @Optional String host,
+        @Optional Integer port,
+        @Optional String socket,
         @Required String method,
         @Optional Object params,
         @Optional Integer timeout) {
 
     public JsonRpcPlugin {
         if (timeout == null) timeout = 5000;
+        boolean hasTcp = host != null || port != null;
+        boolean hasSocket = socket != null;
+        if (hasTcp && hasSocket) {
+            throw new IllegalArgumentException(
+                    "json-rpc: 'host'/'port' and 'socket' are mutually exclusive");
+        }
+        if (!hasTcp && !hasSocket) {
+            throw new IllegalArgumentException(
+                    "json-rpc: either 'host'/'port' or 'socket' must be specified");
+        }
+        if (hasTcp && (host == null || port == null)) {
+            throw new IllegalArgumentException(
+                    "json-rpc: both 'host' and 'port' are required for TCP connections");
+        }
     }
 
     @Execute
     public Result run() {
-        try (Socket socket = new Socket()) {
-            socket.connect(new InetSocketAddress(host, port), timeout);
-            socket.setSoTimeout(timeout);
-            var writer = new PrintWriter(socket.getOutputStream(), true);
-            var reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        if (socket != null) {
+            return runUnixSocket();
+        }
+        return runTcp();
+    }
 
-            String paramsJson = params != null ? toJson(params) : "null";
-            String request = "{\"jsonrpc\":\"2.0\",\"method\":\"" + method
-                             + "\",\"params\":" + paramsJson + ",\"id\":1}";
-            writer.println(request);
-
-            String response = reader.readLine();
-            if (response == null) {
-                return Result.failed("No response from JSON-RPC server");
-            }
-            if (response.contains("\"error\"")) {
-                return Result.failed("JSON-RPC error: " + response);
-            }
-            return Result.of(Map.of("satisfied", true, "response", response));
+    private Result runTcp() {
+        try (Socket sock = new Socket()) {
+            sock.connect(new InetSocketAddress(host, port), timeout);
+            sock.setSoTimeout(timeout);
+            var writer = new PrintWriter(sock.getOutputStream(), true);
+            var reader = new BufferedReader(new InputStreamReader(sock.getInputStream()));
+            return sendAndReceive(writer, reader);
         } catch (Exception e) {
             return Result.failed("JSON-RPC call failed: " + e.getMessage());
         }
     }
+
+    private Result runUnixSocket() {
+        try (SocketChannel channel = SocketChannel.open(StandardProtocolFamily.UNIX)) {
+            channel.connect(UnixDomainSocketAddress.of(socket));
+            var writer = new PrintWriter(Channels.newOutputStream(channel), true);
+            var reader = new BufferedReader(new InputStreamReader(Channels.newInputStream(channel)));
+            return sendAndReceive(writer, reader);
+        } catch (Exception e) {
+            return Result.failed("JSON-RPC call failed: " + e.getMessage());
+        }
+    }
+
+    private Result sendAndReceive(PrintWriter writer, BufferedReader reader) throws java.io.IOException {
+        String paramsJson = params != null ? toJson(params) : "null";
+        String request = "{\"jsonrpc\":\"2.0\",\"method\":\"" + method
+                         + "\",\"params\":" + paramsJson + ",\"id\":1}";
+        writer.println(request);
+
+        String response = reader.readLine();
+        if (response == null) {
+            return Result.failed("No response from JSON-RPC server");
+        }
+        if (response.contains("\"error\"")) {
+            return Result.failed("JSON-RPC error: " + response);
+        }
+        return Result.of(Map.of("satisfied", true, "response", response));
+    }
+
 
     private String toJson(Object value) {
         if (value instanceof Map<?, ?> map) {

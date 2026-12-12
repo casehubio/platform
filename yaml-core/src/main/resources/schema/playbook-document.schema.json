@@ -710,10 +710,14 @@
           "description": "Error handling strategy."
         },
         "on-failure": {
-          "description": "Failure handler."
+          "description": "Failure handler.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/step" }
         },
         "on-success": {
-          "description": "Success handler."
+          "description": "Success handler.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/step" }
         },
         "parallel": {
           "$ref": "#/$defs/stepList"
@@ -972,7 +976,18 @@
           }
         },
         "semaphore": {
-          "description": "Semaphore constraint."
+          "description": "Semaphore constraint.",
+          "oneOf": [
+            { "type": "string" },
+            {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "permits": { "type": "integer" }
+              },
+              "required": ["name"]
+            }
+          ]
         },
         "signal": {
           "type": "string",
@@ -993,13 +1008,28 @@
           "description": "Max execution time (e.g. 5s, 200ms)."
         },
         "transform": {
-          "description": "Data transform."
+          "description": "Data transform.",
+          "type": "string"
         },
         "transition": {
-          "description": "State transition."
+          "description": "State transition.",
+          "type": "object",
+          "properties": {
+            "machine": { "type": "string" },
+            "event": { "type": "string" },
+            "to": { "type": "string" }
+          },
+          "required": ["machine", "event"]
         },
         "trigger": {
-          "description": "Event trigger."
+          "description": "Event trigger.",
+          "type": "object",
+          "properties": {
+            "type": { "type": "string" },
+            "channel": { "type": "string" },
+            "delay": { "type": "string" }
+          },
+          "required": ["type"]
         },
         "try": {
           "$ref": "#/$defs/stepList"

@@ -1399,7 +1399,7 @@ No additional configuration needed — add `spring-boot-starter-actuator` and me
     <version>1.0-SNAPSHOT</version>
 
     <properties>
-        <casehub.version>0.2-SNAPSHOT</casehub.version>
+        <casehub.version>0.4-SNAPSHOT</casehub.version>
     </properties>
 
     <dependencies>

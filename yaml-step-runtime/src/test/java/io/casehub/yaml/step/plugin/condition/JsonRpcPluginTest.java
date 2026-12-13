@@ -152,6 +152,34 @@ class JsonRpcPluginTest {
         assertThat(result.isSuccess()).isFalse();
     }
 
+    @Test
+    void unix_socket_times_out_when_server_accepts_but_does_not_respond() throws Exception {
+        socketPath = Files.createTempFile("jsonrpc-timeout-test", ".sock");
+        Files.delete(socketPath);
+        unixServer = ServerSocketChannel.open(StandardProtocolFamily.UNIX);
+        unixServer.bind(UnixDomainSocketAddress.of(socketPath));
+
+        // Server accepts connection but never writes a response
+        Thread serverThread = new Thread(() -> {
+            try {
+                var client = unixServer.accept();
+                Thread.sleep(5000); // hold connection open — longer than test timeout
+                client.close();
+            } catch (Exception ignored) {}
+        });
+        serverThread.setDaemon(true);
+        serverThread.start();
+
+        Action action = loadAction();
+        long   start  = System.currentTimeMillis();
+        Result result = action.execute(
+                Map.of("socket", socketPath.toString(), "method", "test", "timeout", 300), services);
+        long elapsed = System.currentTimeMillis() - start;
+
+        assertThat(result.isSuccess()).isFalse();
+        assertThat(elapsed).isLessThan(2000); // must time out well before server's 5s hold
+    }
+
 
     private void startJsonRpcServer(String response) {
         Thread serverThread = new Thread(() -> {

@@ -66,6 +66,23 @@ public record JsonRpcPlugin(
     }
 
     private Result runUnixSocket() {
+        var executor = java.util.concurrent.Executors.newSingleThreadExecutor();
+        var future   = executor.submit(this::runUnixSocketBlocking);
+        try {
+            return future.get(timeout, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (java.util.concurrent.TimeoutException e) {
+            future.cancel(true);
+            return Result.failed("JSON-RPC call failed: timed out after " + timeout + "ms");
+        } catch (java.util.concurrent.ExecutionException e) {
+            return Result.failed("JSON-RPC call failed: " + e.getCause().getMessage());
+        } catch (Exception e) {
+            return Result.failed("JSON-RPC call failed: " + e.getMessage());
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    private Result runUnixSocketBlocking() {
         try (SocketChannel channel = SocketChannel.open(StandardProtocolFamily.UNIX)) {
             channel.connect(UnixDomainSocketAddress.of(socket));
             var writer = new PrintWriter(Channels.newOutputStream(channel), true);
@@ -75,6 +92,7 @@ public record JsonRpcPlugin(
             return Result.failed("JSON-RPC call failed: " + e.getMessage());
         }
     }
+
 
     private Result sendAndReceive(PrintWriter writer, BufferedReader reader) throws java.io.IOException {
         String paramsJson = params != null ? toJson(params) : "null";

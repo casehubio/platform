@@ -2,6 +2,9 @@ package io.casehub.platform.nlp.intent;
 
 import io.casehub.platform.api.nlp.AtomicIntent;
 import io.casehub.platform.api.nlp.BandAdjuster;
+import io.casehub.platform.api.nlp.CalibrationState;
+import io.casehub.platform.api.nlp.CalibrationStore;
+import io.casehub.platform.api.nlp.ConfidenceScore;
 import io.casehub.platform.api.nlp.ConfidenceScore.ConfidenceBand;
 import io.casehub.platform.api.nlp.IntentNormaliser;
 import io.casehub.platform.api.nlp.IntentRegistry;
@@ -27,6 +30,8 @@ public class ReflexEvaluator {
     private final IntentRegistry      intentRegistry;
     private final ParameterResolver   parameterResolver;
     private final BandAdjuster        bandAdjuster;
+    private final CalibrationStore    calibrationStore;
+
 
     public ReflexEvaluator(IntentNormaliser normaliser,
                            ToolMappingRegistry toolMappingRegistry,
@@ -46,12 +51,23 @@ public class ReflexEvaluator {
                            IntentRegistry intentRegistry,
                            ParameterResolver parameterResolver,
                            BandAdjuster bandAdjuster) {
+        this(normaliser, toolMappingRegistry, intentRegistry, parameterResolver, bandAdjuster, null);
+    }
+
+    public ReflexEvaluator(IntentNormaliser normaliser,
+                           ToolMappingRegistry toolMappingRegistry,
+                           IntentRegistry intentRegistry,
+                           ParameterResolver parameterResolver,
+                           BandAdjuster bandAdjuster,
+                           CalibrationStore calibrationStore) {
         this.normaliser          = Objects.requireNonNull(normaliser, "normaliser");
         this.toolMappingRegistry = Objects.requireNonNull(toolMappingRegistry, "toolMappingRegistry");
         this.intentRegistry      = Objects.requireNonNull(intentRegistry, "intentRegistry");
         this.parameterResolver   = Objects.requireNonNull(parameterResolver, "parameterResolver");
         this.bandAdjuster        = Objects.requireNonNull(bandAdjuster, "bandAdjuster");
+        this.calibrationStore    = calibrationStore;
     }
+
 
     public ReflexDecision evaluate(String text, List<String> namespaces) {
         return evaluate(text, namespaces, List.of());
@@ -100,6 +116,14 @@ public class ReflexEvaluator {
                                             String principalId) {
         ConfidenceBand effectiveBand = resolved.confidence().band();
         if (principalId != null) {
+            if (calibrationStore != null) {
+                CalibrationState perPrincipalState = calibrationStore.current(namespace, principalId);
+                ConfidenceScore rescored = ConfidenceScore.of(
+                        resolved.confidence().score(),
+                        perPrincipalState.autoThreshold(),
+                        perPrincipalState.confirmThreshold());
+                effectiveBand = rescored.band();
+            }
             effectiveBand = bandAdjuster.adjust(
                     effectiveBand, principalId, resolved.intent().name(), namespace);
         }

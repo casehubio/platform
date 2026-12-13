@@ -123,4 +123,73 @@ class AdaptiveCalibrationStoreTest {
         CalibrationState state = store.current("banking");
         assertThat(state.autoThreshold()).isEqualTo(0.95);
     }
+
+    @Test
+    void perPrincipalReturnsNamespaceDefaultWhenNoPrincipalData() {
+        for (int i = 0; i < 50; i++) {
+            store.recordOutcome("banking", ConfidenceBand.AUTO_EXECUTE, false);
+        }
+        for (int i = 0; i < 50; i++) {
+            store.recordOutcome("banking", ConfidenceBand.AUTO_EXECUTE, true);
+        }
+
+        CalibrationState nsState        = store.current("banking");
+        CalibrationState principalState = store.current("banking", "user-1");
+
+        assertThat(principalState).isEqualTo(nsState);
+    }
+
+    @Test
+    void perPrincipalThresholdsAdjustIndependently() {
+        for (int i = 0; i < 60; i++) {
+            store.recordOutcome("banking", "user-1", ConfidenceBand.AUTO_EXECUTE, false);
+        }
+        for (int i = 0; i < 40; i++) {
+            store.recordOutcome("banking", "user-1", ConfidenceBand.AUTO_EXECUTE, true);
+        }
+
+        CalibrationState nsState    = store.current("banking");
+        CalibrationState user1State = store.current("banking", "user-1");
+
+        assertThat(nsState).isEqualTo(CalibrationState.defaults());
+        assertThat(user1State.autoThreshold()).isGreaterThan(0.95);
+    }
+
+    @Test
+    void perPrincipalRecordOutcomeDoesNotAffectNamespace() {
+        for (int i = 0; i < 100; i++) {
+            store.recordOutcome("banking", "user-1", ConfidenceBand.AUTO_EXECUTE, false);
+        }
+
+        CalibrationState nsState = store.current("banking");
+        assertThat(nsState).isEqualTo(CalibrationState.defaults());
+    }
+
+    @Test
+    void differentPrincipalsAreIsolated() {
+        for (int i = 0; i < 100; i++) {
+            store.recordOutcome("banking", "user-1", ConfidenceBand.AUTO_EXECUTE, false);
+        }
+        for (int i = 0; i < 100; i++) {
+            store.recordOutcome("banking", "user-2", ConfidenceBand.AUTO_EXECUTE, true);
+        }
+
+        CalibrationState user1 = store.current("banking", "user-1");
+        CalibrationState user2 = store.current("banking", "user-2");
+
+        assertThat(user1.autoThreshold()).isGreaterThan(0.95);
+        assertThat(user2).isEqualTo(CalibrationState.defaults());
+    }
+
+    @Test
+    void perPrincipalEscalateOutcomesAreIgnored() {
+        for (int i = 0; i < 100; i++) {
+            store.recordOutcome("banking", "user-1", ConfidenceBand.ESCALATE, false);
+        }
+
+        CalibrationState state = store.current("banking", "user-1");
+        assertThat(state).isEqualTo(CalibrationState.defaults());
+    }
+
+
 }

@@ -154,6 +154,64 @@ class ReflexEvaluatorBandAdjusterTest {
         evaluator.evaluate("do transfer", NAMESPACES, List.of(), PRINCIPAL);
     }
 
+    @Test
+    void perPrincipalCalibrationRescoredBeforeBandAdjuster() {
+        var intent = new AtomicIntent("transfer", NS, Set.of("amount"));
+        intentRegistry.register(intent);
+        toolMappings.register(new ToolMapping("transfer", NS, "do_transfer", Map.of()));
+        normaliser.stub(NS, resolved(intent, 0.92, Map.of("amount", "500")));
+
+        var calibrationStore = new AdaptiveCalibrationStore(
+                new io.casehub.platform.nlp.InMemoryCalibrationCounterStore());
+        for (int i = 0; i < 100; i++) {
+            calibrationStore.recordOutcome(NS, PRINCIPAL, AUTO_EXECUTE, false);
+        }
+
+        var evaluator = new ReflexEvaluator(normaliser, toolMappings, intentRegistry,
+                                            (fields, ctx) -> fields, BandAdjuster.identity(), calibrationStore);
+
+        ReflexDecision decision = evaluator.evaluate("transfer 500", NAMESPACES, List.of(), PRINCIPAL);
+
+        assertInstanceOf(ReflexDecision.Confirm.class, decision);
+    }
+
+    @Test
+    void noCalibrationStoreUsesNamespaceDefaultBand() {
+        var intent = new AtomicIntent("greet", NS, Set.of());
+        intentRegistry.register(intent);
+        toolMappings.register(new ToolMapping("greet", NS, "say_hello", Map.of()));
+        normaliser.stub(NS, resolved(intent, 0.98, Map.of()));
+
+        var evaluator = new ReflexEvaluator(normaliser, toolMappings, intentRegistry,
+                                            (fields, ctx) -> fields, BandAdjuster.identity(), null);
+
+        ReflexDecision decision = evaluator.evaluate("hello", NAMESPACES, List.of(), PRINCIPAL);
+
+        assertInstanceOf(ReflexDecision.Execute.class, decision);
+    }
+
+    @Test
+    void perPrincipalCalibrationDoesNotAffectOtherPrincipals() {
+        var intent = new AtomicIntent("greet", NS, Set.of());
+        intentRegistry.register(intent);
+        toolMappings.register(new ToolMapping("greet", NS, "say_hello", Map.of()));
+        normaliser.stub(NS, resolved(intent, 0.98, Map.of()));
+
+        var calibrationStore = new AdaptiveCalibrationStore(
+                new io.casehub.platform.nlp.InMemoryCalibrationCounterStore());
+        for (int i = 0; i < 100; i++) {
+            calibrationStore.recordOutcome(NS, "other-user", AUTO_EXECUTE, false);
+        }
+
+        var evaluator = new ReflexEvaluator(normaliser, toolMappings, intentRegistry,
+                                            (fields, ctx) -> fields, BandAdjuster.identity(), calibrationStore);
+
+        ReflexDecision decision = evaluator.evaluate("hello", NAMESPACES, List.of(), PRINCIPAL);
+
+        assertInstanceOf(ReflexDecision.Execute.class, decision);
+    }
+
+
     private static IntentResolution.Resolved resolved(AtomicIntent intent, double score,
                                                        Map<String, String> fields) {
         return new IntentResolution.Resolved(intent, ConfidenceScore.of(score), fields);

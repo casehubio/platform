@@ -41,6 +41,22 @@ public class AdaptiveCalibrationStore implements CalibrationStore {
     }
 
     @Override
+    public void recordOutcome(String namespace, String principalId,
+                              ConfidenceBand band, boolean correct) {
+        Objects.requireNonNull(namespace, "namespace");
+        Objects.requireNonNull(principalId, "principalId");
+        Objects.requireNonNull(band, "band");
+
+        if (band == ConfidenceBand.ESCALATE) {
+            return;
+        }
+
+        counterStore.compute(namespace, principalId,
+                             current -> increment(current, band, correct));
+    }
+
+
+    @Override
     public CalibrationState current(String namespace) {
         Objects.requireNonNull(namespace, "namespace");
 
@@ -64,6 +80,33 @@ public class AdaptiveCalibrationStore implements CalibrationStore {
 
         return new CalibrationState(autoThreshold, confirmThreshold);
     }
+
+    @Override
+    public CalibrationState current(String namespace, String principalId) {
+        Objects.requireNonNull(namespace, "namespace");
+        Objects.requireNonNull(principalId, "principalId");
+
+        CalibrationCounters counters = counterStore.load(namespace, principalId)
+                                                   .orElse(null);
+        if (counters == null) {
+            return current(namespace);
+        }
+
+        double autoThreshold = adjustThreshold(
+                DEFAULT_AUTO, IMPLIED_AUTO_PRECISION,
+                counters.autoCorrect(), counters.autoIncorrect());
+
+        double confirmThreshold = adjustThreshold(
+                DEFAULT_CONFIRM, IMPLIED_CONFIRM_PRECISION,
+                counters.confirmCorrect(), counters.confirmIncorrect());
+
+        if (autoThreshold < confirmThreshold) {
+            autoThreshold = confirmThreshold;
+        }
+
+        return new CalibrationState(autoThreshold, confirmThreshold);
+    }
+
 
     private static CalibrationCounters increment(CalibrationCounters c,
                                                   ConfidenceBand band, boolean correct) {

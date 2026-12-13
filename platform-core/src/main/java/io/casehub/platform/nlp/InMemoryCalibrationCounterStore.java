@@ -11,6 +11,8 @@ import java.util.function.UnaryOperator;
 public class InMemoryCalibrationCounterStore implements CalibrationCounterStore {
 
     private final ConcurrentHashMap<String, CalibrationCounters> store = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, CalibrationCounters> principalStore = new ConcurrentHashMap<>();
+
 
     @Override
     public void save(String namespace, CalibrationCounters counters) {
@@ -31,5 +33,22 @@ public class InMemoryCalibrationCounterStore implements CalibrationCounterStore 
     public void compute(String namespace, UnaryOperator<CalibrationCounters> updater) {
         store.compute(namespace, (k, v) -> updater.apply(v != null ? v : CalibrationCounters.empty()));
     }
+
+    @Override
+    public void save(String namespace, String principalId, CalibrationCounters counters) {
+        principalStore.put(namespace + "/" + principalId, counters);
+    }
+
+    @Override
+    public Optional<CalibrationCounters> load(String namespace, String principalId) {
+        return Optional.ofNullable(principalStore.get(namespace + "/" + principalId));
+    }
+
+    @Override
+    public void compute(String namespace, String principalId, UnaryOperator<CalibrationCounters> updater) {
+        String key = namespace + "/" + principalId;
+        principalStore.compute(key, (k, v) -> updater.apply(v != null ? v : CalibrationCounters.empty()));
+    }
+
 
 }

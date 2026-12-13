@@ -85,17 +85,27 @@ public final class BoundaryExampleGenerator {
     private TypeId subjectTypeOf(Clause clause) {
         return switch (clause) {
             case Clause.Compare c -> propMemberOwner(c.left());
-            case Clause.State s -> s.property().owner();
-            case Clause.Exists e -> e.relation().owner();
+            case Clause.State s -> rootThingType(s.thing(), s.property().owner());
+            case Clause.Exists e -> rootThingType(e.owner(), e.relation().owner());
             case Clause.Not n -> subjectTypeOf(n.clause());
             default -> null;
         };
     }
 
     private TypeId propMemberOwner(Value value) {
-        if (!(value instanceof Value.Prop p)) return null;
-        return p.property().owner();
+        if (!(value instanceof Value.Prop p)) {return null;}
+        return rootThingType(p.thing(), p.property().owner());
     }
+
+    private TypeId rootThingType(Thing thing, TypeId directOwner) {
+        return switch (thing) {
+            case Thing.Bound b -> directOwner;
+            case Thing.Nav n -> rootThingType(n.from(), n.relation().owner());
+            case Thing.Select s -> rootThingType(s.owner(), directOwner);
+            case Thing.Named nm -> directOwner;
+        };
+    }
+
 
     private void collectLeaves(ConditionGroup group, List<LeafClause> out, String prefix) {
         int idx = 0;
@@ -117,84 +127,223 @@ public final class BoundaryExampleGenerator {
 
     private void assignTypicalValues(ConditionGroup group,
                                      Map<BindingId, FactObject.Builder> builders,
-                                     Map<BindingId, TypeId> types) {
+                                     Map<BindingId, TypeId> types) {        // Accumulate Nav property assignments so that multiple clauses targeting
+        // the same (root, relation) don't overwrite each other.
+        // Key: (rootBindingId, RelationId); Value: type + accumulated props
+        Map<NavKey, java.util.AbstractMap.SimpleEntry<TypeId, Map<MemberId, Object>>> navAccum =
+                new java.util.LinkedHashMap<>();
         for (var item : group.items()) {
             switch (item) {
                 case ConditionItem.Intro ignored -> {}
-                case ConditionItem.Line l -> assignClauseValues(l.clause(), builders, types, true);
-                case ConditionItem.Nested n -> assignTypicalValues(n.group(), builders, types);
+                case ConditionItem.Line l -> accumulateClause(l.clause(), builders, types, navAccum, true);
+                case ConditionItem.Nested n -> {
+                    for (var ni : n.group().items()) {
+                        if (ni instanceof ConditionItem.Line nl) {
+                            accumulateClause(nl.clause(), builders, types, navAccum, true);
+                        }
+                    }
+                }
                 case ConditionItem.Sequence ignored -> {}
             }
         }
+        // Wire accumulated nav objects into root builders
+        navAccum.forEach((key, typeAndProps) -> {
+            var rootBuilder = builders.get(key.root());
+            if (rootBuilder != null) {
+                var relFact = FactObject.builder(typeAndProps.getKey());
+                typeAndProps.getValue().forEach(relFact::prop);
+                rootBuilder.relation(key.rel(), relFact.build());
+            }
+        });
     }
 
-    private void assignClauseValues(Clause clause, Map<BindingId, FactObject.Builder> builders,
-                                     Map<BindingId, TypeId> types, boolean mustFire) {
+    private record NavKey(BindingId root, RelationId rel) {}
+
+    private void accumulateClause(Clause clause,
+                                  Map<BindingId, FactObject.Builder> builders,
+                                  Map<BindingId, TypeId> types,
+                                  Map<NavKey, java.util.AbstractMap.SimpleEntry<TypeId, Map<MemberId, Object>>> navAccum,
+                                  boolean mustFire) {
         switch (clause) {
             case Clause.Compare c -> {
                 if (c.left() instanceof Value.Prop p && c.right() instanceof Value.Literal lit) {
-                    var binding = resolveBinding(p.thing());
-                    if (binding != null && builders.containsKey(binding)) {
-                        var ownerType = types.get(binding);
-                        var val = firingValue(lit.value(), c.op(), stepFor(p.property(), ownerType));
-                        builders.get(binding).prop(p.property(), val);
+                    if (p.thing() instanceof Thing.Nav n) {
+                        var rootBinding = resolveBinding(n.from());
+                        if (rootBinding != null && builders.containsKey(rootBinding)) {
+                            var rootType   = types.get(rootBinding);
+                            var targetType = relatedTypeOf(rootType, n.relation());
+                            if (targetType != null) {
+                                var step = stepFor(p.property(), targetType);
+                                var val  = firingValue(lit.value(), c.op(), step);
+                                navAccum.computeIfAbsent(new NavKey(rootBinding, n.relation()),
+                                                         k -> new java.util.AbstractMap.SimpleEntry<>(targetType, new java.util.LinkedHashMap<>()))
+                                        .getValue().put(p.property(), val);
+                            }
+                        }
+                    } else {
+                        var binding = resolveBinding(p.thing());
+                        if (binding != null && builders.containsKey(binding)) {
+                            var ownerType = types.get(binding);
+                            var val       = firingValue(lit.value(), c.op(), stepFor(p.property(), ownerType));
+                            builders.get(binding).prop(p.property(), val);
+                        }
                     }
                 }
             }
             case Clause.State s -> {
-                var binding = resolveBinding(s.thing());
-                if (binding != null && builders.containsKey(binding)) {
-                    Object target = mustFire != s.negated() ? s.value()
-                            : alternateEnum(s.value(), types.get(binding));
-                    builders.get(binding).prop(s.property(), target);
+                if (s.thing() instanceof Thing.Nav n) {
+                    var rootBinding = resolveBinding(n.from());
+                    if (rootBinding != null && builders.containsKey(rootBinding)) {
+                        var rootType   = types.get(rootBinding);
+                        var targetType = relatedTypeOf(rootType, n.relation());
+                        if (targetType != null) {
+                            Object target = mustFire != s.negated() ? s.value()
+                                                                    : alternateEnum(s.value(), targetType);
+                            navAccum.computeIfAbsent(new NavKey(rootBinding, n.relation()),
+                                                     k -> new java.util.AbstractMap.SimpleEntry<>(targetType, new java.util.LinkedHashMap<>()))
+                                    .getValue().put(s.property(), target);
+                        }
+                    }
+                } else {
+                    var binding = resolveBinding(s.thing());
+                    if (binding != null && builders.containsKey(binding)) {
+                        Object target = mustFire != s.negated() ? s.value()
+                                                                : alternateEnum(s.value(), types.get(binding));
+                        builders.get(binding).prop(s.property(), target);
+                    }
                 }
             }
             case Clause.Exists e -> {
                 var ownerBinding = resolveBinding(e.owner());
                 if (ownerBinding != null && builders.containsKey(ownerBinding)) {
-                    var ownerType = types.get(ownerBinding);
+                    var ownerType   = types.get(ownerBinding);
+                    var relatedType = relatedTypeOf(ownerType, e.relation());
+                    if (relatedType != null) {
+                        var key = new NavKey(ownerBinding, e.relation());
+                        var entry = navAccum.computeIfAbsent(key,
+                                                             k -> new java.util.AbstractMap.SimpleEntry<>(relatedType, new java.util.LinkedHashMap<>()));
+                        if (!e.filter().isEmpty()) {
+                            var propId = firstEnumPropOf(relatedType);
+                            if (propId != null) {entry.getValue().put(propId, e.filter().values().get(0));}
+                        }
+                    }
+                }
+            }
+            case Clause.Not n -> accumulateClause(n.clause(), builders, types, navAccum, !mustFire);
+            default -> {}
+        }
+    }
+
+
+    private void assignClauseValues(Clause clause, Map<BindingId, FactObject.Builder> builders,
+                                    Map<BindingId, TypeId> types, boolean mustFire) {
+        switch (clause) {
+            case Clause.Compare c -> {
+                if (c.left() instanceof Value.Prop p && c.right() instanceof Value.Literal lit) {
+                    if (p.thing() instanceof Thing.Nav n) {
+                        var rootBinding = resolveBinding(n.from());
+                        if (rootBinding != null && builders.containsKey(rootBinding)) {
+                            var rootType   = types.get(rootBinding);
+                            var targetType = relatedTypeOf(rootType, n.relation());
+                            if (targetType != null) {
+                                var step = stepFor(p.property(), targetType);
+                                var val  = firingValue(lit.value(), c.op(), step);
+                                builders.get(rootBinding).relation(
+                                        n.relation(),
+                                        FactObject.builder(targetType).prop(p.property(), val).build());
+                            }
+                        }
+                    } else {
+                        var binding = resolveBinding(p.thing());
+                        if (binding != null && builders.containsKey(binding)) {
+                            var ownerType = types.get(binding);
+                            var val       = firingValue(lit.value(), c.op(), stepFor(p.property(), ownerType));
+                            builders.get(binding).prop(p.property(), val);
+                        }
+                    }
+                }
+            }
+            case Clause.State s -> {
+                if (s.thing() instanceof Thing.Nav n) {
+                    var rootBinding = resolveBinding(n.from());
+                    if (rootBinding != null && builders.containsKey(rootBinding)) {
+                        var rootType   = types.get(rootBinding);
+                        var targetType = relatedTypeOf(rootType, n.relation());
+                        if (targetType != null) {
+                            Object target = mustFire != s.negated() ? s.value()
+                                                                    : alternateEnum(s.value(), targetType);
+                            builders.get(rootBinding).relation(
+                                    n.relation(),
+                                    FactObject.builder(targetType).prop(s.property(), target).build());
+                        }
+                    }
+                } else {
+                    var binding = resolveBinding(s.thing());
+                    if (binding != null && builders.containsKey(binding)) {
+                        Object target = mustFire != s.negated() ? s.value()
+                                                                : alternateEnum(s.value(), types.get(binding));
+                        builders.get(binding).prop(s.property(), target);
+                    }
+                }
+            }
+            case Clause.Exists e -> {
+                var ownerBinding = resolveBinding(e.owner());
+                if (ownerBinding != null && builders.containsKey(ownerBinding)) {
+                    var ownerType   = types.get(ownerBinding);
                     var relatedType = relatedTypeOf(ownerType, e.relation());
                     if (relatedType != null) {
                         var relFact = FactObject.builder(relatedType);
                         if (!e.filter().isEmpty()) {
                             var propId = firstEnumPropOf(relatedType);
-                            if (propId != null) relFact.prop(propId, e.filter().values().get(0));
+                            if (propId != null) {relFact.prop(propId, e.filter().values().get(0));}
                         }
                         builders.get(ownerBinding).relation(e.relation(), relFact.build());
                     }
                 }
             }
             case Clause.Not n -> assignClauseValues(n.clause(), builders, types, !mustFire);
-            default -> {} // unsupported clause types — leave properties unset
+            default -> {}
         }
     }
 
     private BoundaryRow buildBoundaryRow(LeafClause leaf, EvalWorld typicalWorld, RuleTree rule,
-                                          Map<BindingId, TypeId> types) {
-        if (!(leaf.clause() instanceof Clause.Compare c)) return null;
-        if (!(c.left() instanceof Value.Prop p) || !(c.right() instanceof Value.Literal lit)) return null;
-        if (!(lit.value() instanceof BigDecimal threshold)) return null;
+                                         Map<BindingId, TypeId> types) {
+        if (!(leaf.clause() instanceof Clause.Compare c)) {return null;}
+        if (!(c.left() instanceof Value.Prop p) || !(c.right() instanceof Value.Literal lit)) {return null;}
+        if (!(lit.value() instanceof BigDecimal threshold)) {return null;}
 
-        var binding = resolveBinding(p.thing());
-        if (binding == null) return null;
+        Map<BindingId, FactObject> nonFiringBindings;
+        Map<BindingId, FactObject> firingBindings;
+        Object                     boundaryVal;
+        Object                     firingVal;
 
-        var ownerType = types.get(binding);
-        var step = stepFor(p.property(), ownerType);
-
-        var boundaryVal = boundaryNonFiring(threshold, c.op(), step);
-        var firingVal = boundaryFiring(threshold, c.op(), step);
-
-        // Build non-firing world
-        var nonFiringBindings = rebuildWith(typicalWorld, binding, p.property(), boundaryVal);
-        // Build firing world
-        var firingBindings = rebuildWith(typicalWorld, binding, p.property(), firingVal);
+        if (p.thing() instanceof Thing.Nav n) {
+            var rootBinding = resolveBinding(n.from());
+            if (rootBinding == null) {return null;}
+            var rootType   = types.get(rootBinding);
+            var targetType = relatedTypeOf(rootType, n.relation());
+            if (targetType == null) {return null;}
+            var step = stepFor(p.property(), targetType);
+            boundaryVal       = boundaryNonFiring(threshold, c.op(), step);
+            firingVal         = boundaryFiring(threshold, c.op(), step);
+            nonFiringBindings = rebuildNavWith(typicalWorld, rootBinding, n.relation(), p.property(), boundaryVal);
+            firingBindings    = rebuildNavWith(typicalWorld, rootBinding, n.relation(), p.property(), firingVal);
+        } else {
+            var binding = resolveBinding(p.thing());
+            if (binding == null) {return null;}
+            var ownerType = types.get(binding);
+            var step      = stepFor(p.property(), ownerType);
+            boundaryVal       = boundaryNonFiring(threshold, c.op(), step);
+            firingVal         = boundaryFiring(threshold, c.op(), step);
+            nonFiringBindings = rebuildWith(typicalWorld, binding, p.property(), boundaryVal);
+            firingBindings    = rebuildWith(typicalWorld, binding, p.property(), firingVal);
+        }
 
         var nonFiringWorld = new EvalWorld(nonFiringBindings);
-        var firingWorld = new EvalWorld(firingBindings);
+        var firingWorld    = new EvalWorld(firingBindings);
 
-        // Keep row only if this condition decides the outcome at both cells
         if (evaluator.evaluate(rule, nonFiringWorld).fires() ||
-                !evaluator.evaluate(rule, firingWorld).fires()) return null;
+            !evaluator.evaluate(rule, firingWorld).fires()) {return null;}
 
         return new BoundaryRow(
                 leaf.label(),
@@ -217,6 +366,32 @@ public final class BoundaryExampleGenerator {
         });
         return result;
     }
+
+    private Map<BindingId, FactObject> rebuildNavWith(EvalWorld base, BindingId rootBinding,
+                                                      RelationId relation, MemberId targetProp,
+                                                      Object newValue) {
+        var result = new java.util.LinkedHashMap<BindingId, FactObject>();
+        base.bindings().forEach((id, fact) -> {
+            if (id.equals(rootBinding)) {
+                var related = fact.relations().getOrDefault(relation, List.of());
+                if (related.isEmpty()) {
+                    result.put(id, fact);
+                    return;
+                }
+                var old      = related.get(0);
+                var newProps = new java.util.LinkedHashMap<>(old.props());
+                newProps.put(targetProp, newValue);
+                var updatedObj = new FactObject(old.type(), newProps, old.relations());
+                var newRels    = new java.util.LinkedHashMap<>(fact.relations());
+                newRels.put(relation, List.of(updatedObj));
+                result.put(id, new FactObject(fact.type(), fact.props(), newRels));
+            } else {
+                result.put(id, fact);
+            }
+        });
+        return result;
+    }
+
 
     private Object firingValue(Object threshold, Op op, BigDecimal step) {
         if (!(threshold instanceof BigDecimal bd)) return threshold;

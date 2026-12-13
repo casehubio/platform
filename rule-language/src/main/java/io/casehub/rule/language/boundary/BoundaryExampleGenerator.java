@@ -173,7 +173,7 @@ public final class BoundaryExampleGenerator {
         var ownerType = types.get(binding);
         var step = stepFor(p.property(), ownerType);
 
-        var boundaryVal = boundaryNonFiring(threshold, c.op());
+        var boundaryVal = boundaryNonFiring(threshold, c.op(), step);
         var firingVal = boundaryFiring(threshold, c.op(), step);
 
         // Build non-firing world
@@ -188,11 +188,10 @@ public final class BoundaryExampleGenerator {
         if (evaluator.evaluate(rule, nonFiringWorld).fires() ||
                 !evaluator.evaluate(rule, firingWorld).fires()) return null;
 
-        var propName = p.property().name();
         return new BoundaryRow(
                 leaf.label(),
-                nonFiringWorld, formatValue(boundaryVal, propName) + ": does not fire",
-                firingWorld, formatValue(firingVal, propName) + ": fires"
+                nonFiringWorld, formatValue(boundaryVal) + ": does not fire",
+                firingWorld, formatValue(firingVal) + ": fires"
         );
     }
 
@@ -220,13 +219,13 @@ public final class BoundaryExampleGenerator {
         };
     }
 
-    private Object boundaryNonFiring(BigDecimal threshold, Op op) {
+    private Object boundaryNonFiring(BigDecimal threshold, Op op, BigDecimal step) {
         return switch (op) {
             case GT -> threshold;                       // at exact threshold: doesn't fire for GT
-            case GE -> threshold.subtract(BigDecimal.ONE);
+            case GE -> threshold.subtract(step);
             case LT -> threshold;
-            case LE -> threshold.add(BigDecimal.ONE);
-            case EQ -> threshold.add(BigDecimal.ONE);
+            case LE -> threshold.add(step);
+            case EQ -> threshold.add(step);
             case NE -> threshold;
         };
     }
@@ -303,7 +302,7 @@ public final class BoundaryExampleGenerator {
         return new EvalWorld(map);
     }
 
-    private String formatValue(Object value, String propName) {
+    private String formatValue(Object value) {
         if (value instanceof BigDecimal bd) return bd.stripTrailingZeros().toPlainString();
         return String.valueOf(value);
     }

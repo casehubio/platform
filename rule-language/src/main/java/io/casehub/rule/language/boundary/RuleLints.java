@@ -39,9 +39,10 @@ public final class RuleLints {
             final int branchIdx = i;
             boolean neverDecides = !examples.rows().isEmpty() && examples.rows().stream().allMatch(row -> {
                 var reduced = withoutItem(rule, branchIdx);
-                var withBranch = evaluator.evaluate(rule, row.firingWorld()).fires();
-                var withoutBranch = evaluator.evaluate(reduced, row.firingWorld()).fires();
-                return withBranch == withoutBranch;
+                if (evaluator.evaluate(rule, row.firingWorld()).fires() !=
+                        evaluator.evaluate(reduced, row.firingWorld()).fires()) return false;
+                return evaluator.evaluate(rule, row.nonFiringWorld()).fires() ==
+                        evaluator.evaluate(reduced, row.nonFiringWorld()).fires();
             });
             if (neverDecides) {
                 out.add(new LintWarning(LintKind.DEAD_ALTERNATIVE, "Branch " + (i + 1) + " never decides the outcome"));
@@ -64,7 +65,10 @@ public final class RuleLints {
             boolean killed = !examples.rows().isEmpty() && examples.rows().stream().anyMatch(row -> {
                 var originalFires = evaluator.evaluate(rule, row.firingWorld()).fires();
                 var mutatedFires = evaluator.evaluate(mutant.mutatedTree(), row.firingWorld()).fires();
-                return originalFires != mutatedFires;
+                if (originalFires != mutatedFires) return true;
+                var originalNonFires = evaluator.evaluate(rule, row.nonFiringWorld()).fires();
+                var mutatedNonFires = evaluator.evaluate(mutant.mutatedTree(), row.nonFiringWorld()).fires();
+                return originalNonFires != mutatedNonFires;
             });
             if (!killed && !examples.rows().isEmpty()) {
                 out.add(new LintWarning(LintKind.REDUNDANT_CONDITION,

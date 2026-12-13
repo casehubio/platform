@@ -161,8 +161,9 @@ public final class RuleEvaluator {
             case Value.Literal l -> l.value();
             case Value.Prop p -> {
                 var thing = resolveThing(p.thing(), world);
-                yield thing != null ? thing.props().get(p.property())
-                        : new EvalOutcome.Unsupported("prop thing null");
+                if (thing == null) yield new EvalOutcome.Unsupported("prop thing null");
+                var val = thing.props().get(p.property());
+                yield val != null ? val : new EvalOutcome.Unsupported("property not set: " + p.property());
             }
             case Value.Times t -> {
                 var operand = resolveValue(t.operand(), world);
@@ -175,7 +176,7 @@ public final class RuleEvaluator {
 
     private FactObject resolveThing(Thing thing, EvalWorld world) {
         return switch (thing) {
-            case Thing.Bound b -> world.resolve(b.binding());
+            case Thing.Bound b -> world.bindings().get(b.binding());
             case Thing.Nav n -> {
                 var from = resolveThing(n.from(), world);
                 yield from == null ? null : from.relations().getOrDefault(n.relation(), List.of())

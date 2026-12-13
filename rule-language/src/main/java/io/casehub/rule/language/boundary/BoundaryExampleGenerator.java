@@ -6,8 +6,14 @@ import io.casehub.rule.language.api.ModelDescriptor;
 import io.casehub.rule.language.api.RelationId;
 import io.casehub.rule.language.api.TypeId;
 import io.casehub.rule.language.api.ValueKind;
-import io.casehub.rule.language.api.tree.*;
-import io.casehub.rule.language.evaluation.EvalOutcome;
+import io.casehub.rule.language.api.tree.BindingId;
+import io.casehub.rule.language.api.tree.Clause;
+import io.casehub.rule.language.api.tree.ConditionGroup;
+import io.casehub.rule.language.api.tree.ConditionItem;
+import io.casehub.rule.language.api.tree.Op;
+import io.casehub.rule.language.api.tree.RuleTree;
+import io.casehub.rule.language.api.tree.Thing;
+import io.casehub.rule.language.api.tree.Value;
 import io.casehub.rule.language.evaluation.EvalWorld;
 import io.casehub.rule.language.evaluation.FactObject;
 import io.casehub.rule.language.evaluation.RuleEvaluator;
@@ -58,9 +64,8 @@ public final class BoundaryExampleGenerator {
     private record LeafClause(String label, Clause clause) {}
 
     private void collectRootBinding(ConditionGroup group,
-                                     Map<BindingId, FactObject.Builder> builders,
-                                     Map<BindingId, TypeId> types) {
-        // The implicit subject is always BindingId(0). Find the first clause that tells us its type.
+                                    Map<BindingId, FactObject.Builder> builders,
+                                    Map<BindingId, TypeId> types) {
         for (var item : group.items()) {
             switch (item) {
                 case ConditionItem.Line l -> {
@@ -72,6 +77,7 @@ public final class BoundaryExampleGenerator {
                 }
                 case ConditionItem.Nested n -> collectRootBinding(n.group(), builders, types);
                 case ConditionItem.Intro ignored -> {}
+                case ConditionItem.Sequence ignored -> {}
             }
         }
     }
@@ -104,18 +110,20 @@ public final class BoundaryExampleGenerator {
                     idx++;
                     collectLeaves(n.group(), out, prefix.isEmpty() ? String.valueOf(idx) : prefix + "." + idx);
                 }
+                case ConditionItem.Sequence ignored -> {}
             }
         }
     }
 
     private void assignTypicalValues(ConditionGroup group,
-                                      Map<BindingId, FactObject.Builder> builders,
-                                      Map<BindingId, TypeId> types) {
+                                     Map<BindingId, FactObject.Builder> builders,
+                                     Map<BindingId, TypeId> types) {
         for (var item : group.items()) {
             switch (item) {
                 case ConditionItem.Intro ignored -> {}
                 case ConditionItem.Line l -> assignClauseValues(l.clause(), builders, types, true);
                 case ConditionItem.Nested n -> assignTypicalValues(n.group(), builders, types);
+                case ConditionItem.Sequence ignored -> {}
             }
         }
     }

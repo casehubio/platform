@@ -122,6 +122,7 @@ public final class ConstructionRules {
             case Clause.DateRelation d -> {}
             case Clause.Change ch -> checkChange(ch, model, rootType, failures);
             case Clause.NameType nt -> {}
+            case Clause.DefinitionRef dr -> {}
         }
     }
 

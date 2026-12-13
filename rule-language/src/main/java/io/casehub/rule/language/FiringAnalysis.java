@@ -1,8 +1,14 @@
 package io.casehub.rule.language;
 
-import io.casehub.rule.language.api.tree.*;
+import io.casehub.rule.language.api.tree.ActionArg;
+import io.casehub.rule.language.api.tree.BindingId;
+import io.casehub.rule.language.api.tree.ConditionGroup;
+import io.casehub.rule.language.api.tree.ConditionItem;
+import io.casehub.rule.language.api.tree.RuleTree;
+import io.casehub.rule.language.api.tree.Thing;
 
-import java.util.*;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 public final class FiringAnalysis {
 
@@ -38,6 +44,7 @@ public final class FiringAnalysis {
                 case ConditionItem.Intro intro -> bindings.add(intro.introduction().id());
                 case ConditionItem.Nested nested -> collectBindings(nested.group(), bindings);
                 case ConditionItem.Line ignored -> {}
+                case ConditionItem.Sequence ignored -> {}
             }
         }
     }

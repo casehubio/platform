@@ -1,6 +1,14 @@
 package io.casehub.rule.language.evaluation;
 
-import io.casehub.rule.language.api.tree.*;
+import io.casehub.rule.language.api.tree.Clause;
+import io.casehub.rule.language.api.tree.ConditionGroup;
+import io.casehub.rule.language.api.tree.ConditionItem;
+import io.casehub.rule.language.api.tree.GroupKind;
+import io.casehub.rule.language.api.tree.Op;
+import io.casehub.rule.language.api.tree.Quantity;
+import io.casehub.rule.language.api.tree.RuleTree;
+import io.casehub.rule.language.api.tree.Thing;
+import io.casehub.rule.language.api.tree.Value;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -74,6 +82,7 @@ public final class RuleEvaluator {
             case ConditionItem.Intro ignored -> EvalOutcome.Fires.INSTANCE;
             case ConditionItem.Line l -> evaluateClause(l.clause(), world);
             case ConditionItem.Nested n -> evaluateGroup(n.group(), world);
+            case ConditionItem.Sequence ignored -> new EvalOutcome.Unsupported("event sequences are runtime-only, not evaluable in-process");
         };
     }
 

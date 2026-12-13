@@ -196,11 +196,12 @@ public final class TypeSubstitutionProbe {
             }
             case Clause.DateRelation d -> {
                 collectRelationsFromValue(d.date(), relations);
-                if (d.other() != null) collectRelationsFromValue(d.other(), relations);
+                if (d.other() != null) {collectRelationsFromValue(d.other(), relations);}
             }
             case Clause.Change c -> collectRelationsFromThing(c.thing(), relations);
             case Clause.Not n -> collectRelationsFromClause(n.clause(), relations);
             case Clause.NameType ignored -> {}
+            case Clause.DefinitionRef ignored -> {}
         }
     }
 
@@ -244,6 +245,7 @@ public final class TypeSubstitutionProbe {
             case Clause.Change c -> extractTypeFromThing(c.thing());
             case Clause.Not n -> extractRootType(n.clause());
             case Clause.NameType nt -> nt.type();
+            case Clause.DefinitionRef ignored -> null;
         };
     }
 

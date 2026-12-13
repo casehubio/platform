@@ -1,12 +1,12 @@
 package io.casehub.rule.language.admission;
 
-import io.casehub.rule.language.api.variation.AdmissionCheckResult;
-import io.casehub.rule.language.api.variation.SlotType;
-import io.casehub.rule.language.api.variation.Variation;
 import io.casehub.rule.language.api.tree.BindingId;
 import io.casehub.rule.language.api.tree.Clause;
 import io.casehub.rule.language.api.tree.Thing;
 import io.casehub.rule.language.api.tree.Value;
+import io.casehub.rule.language.api.variation.AdmissionCheckResult;
+import io.casehub.rule.language.api.variation.SlotType;
+import io.casehub.rule.language.api.variation.Variation;
 
 import java.util.HashSet;
 import java.util.List;
@@ -76,11 +76,12 @@ public final class ThingCountCheck {
             }
             case Clause.DateRelation d -> {
                 collectFromValue(d.date(), bindings, names);
-                if (d.other() != null) collectFromValue(d.other(), bindings, names);
+                if (d.other() != null) {collectFromValue(d.other(), bindings, names);}
             }
             case Clause.Change c -> collectFromThing(c.thing(), bindings, names);
             case Clause.Not n -> collectThings(n.clause(), bindings, names, implicitCount);
             case Clause.NameType nt -> names.add(nt.name());
+            case Clause.DefinitionRef dr -> {}
         }
     }
 

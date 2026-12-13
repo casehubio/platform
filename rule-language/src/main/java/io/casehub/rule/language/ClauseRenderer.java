@@ -84,6 +84,7 @@ public final class ClauseRenderer {
             case Clause.Change ch -> renderChange(ch);
             case Clause.Not n -> "not: " + renderClause(n.clause());
             case Clause.NameType nt -> nt.name() + " is a " + singularWordForType(nt.type());
+            case Clause.DefinitionRef dr -> "is " + dr.definitionId().id();
         };
     }
 

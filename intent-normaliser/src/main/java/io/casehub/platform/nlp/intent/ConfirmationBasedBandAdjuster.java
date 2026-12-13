@@ -15,26 +15,46 @@ public class ConfirmationBasedBandAdjuster implements BandAdjuster {
 
     private final ConfirmationHistoryStore historyStore;
     private final Function<String, BandAdjustmentConfig> configByNamespace;
+    private final java.time.Clock                        clock;
+
 
     public ConfirmationBasedBandAdjuster(ConfirmationHistoryStore historyStore,
                                          Function<String, BandAdjustmentConfig> configByNamespace) {
-        this.historyStore = Objects.requireNonNull(historyStore, "historyStore");
-        this.configByNamespace = Objects.requireNonNull(configByNamespace, "configByNamespace");
+        this(historyStore, configByNamespace, java.time.Clock.systemUTC());
     }
+
+    public ConfirmationBasedBandAdjuster(ConfirmationHistoryStore historyStore,
+                                         Function<String, BandAdjustmentConfig> configByNamespace,
+                                         java.time.Clock clock) {
+        this.historyStore      = Objects.requireNonNull(historyStore, "historyStore");
+        this.configByNamespace = Objects.requireNonNull(configByNamespace, "configByNamespace");
+        this.clock             = Objects.requireNonNull(clock, "clock");
+    }
+
 
     @Override
     public ConfidenceBand adjust(ConfidenceBand baseBand, String principalId,
-                                  String intentName, String namespace) {
-        var config = configByNamespace.apply(namespace);
+                                 String intentName, String namespace) {
+        var config     = configByNamespace.apply(namespace);
         int windowSize = Math.max(config.promotionThreshold(), config.escalationThreshold());
         List<ConfirmationRecord> decisions = historyStore.lastDecisions(
                 principalId, intentName, namespace, windowSize);
 
-        if (decisions.isEmpty()) return baseBand;
+        if (decisions.isEmpty()) {return baseBand;}
+
+        ConfirmationRecord mostRecent = decisions.getLast();
+        if (config.inactivityDays() > 0) {
+            java.time.Instant cutoff = clock.instant().minus(
+                    java.time.Duration.ofDays(config.inactivityDays()));
+            if (mostRecent.timestamp().isBefore(cutoff)
+                && baseBand == ConfidenceBand.AUTO_EXECUTE) {
+                return ConfidenceBand.CONFIRM;
+            }
+        }
 
         long totalRejections = decisions.stream()
-                .filter(d -> d.decision() == ConfirmationDecision.REJECTED)
-                .count();
+                                        .filter(d -> d.decision() == ConfirmationDecision.REJECTED)
+                                        .count();
 
         if (totalRejections >= config.escalationThreshold()) {
             return ConfidenceBand.ESCALATE;
@@ -44,7 +64,7 @@ public class ConfirmationBasedBandAdjuster implements BandAdjuster {
 
         if (consecutiveConfirmations >= config.promotionThreshold()) {
             return baseBand.ordinal() <= ConfidenceBand.CONFIRM.ordinal()
-                    ? ConfidenceBand.AUTO_EXECUTE : baseBand;
+                   ? ConfidenceBand.AUTO_EXECUTE : baseBand;
         }
 
         if (totalRejections > 0 && baseBand == ConfidenceBand.AUTO_EXECUTE) {

@@ -46,8 +46,13 @@ final class ScopeWalker {
                     var nested = walk(sub.group());
                     items.add(new ConditionItem.Nested(nested));
                 }
-                case StructuralItem.Sequence ignored -> {
-                    // SequenceParser wiring added in Task 3
+                case StructuralItem.Sequence seqItem -> {
+                    var seqDiags = new ArrayList<RuleDiagnostic>();
+                    var seq      = SequenceParser.parse(seqItem, descriptor, seqDiags);
+                    diagnostics.addAll(seqDiags);
+                    if (seqDiags.stream().noneMatch(d -> d.reason() == RuleDiagnosticReason.CLAUSE_REJECTED)) {
+                        items.add(new ConditionItem.Sequence(seq));
+                    }
                 }
             }
         }

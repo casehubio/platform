@@ -46,14 +46,22 @@ compiled once at construction).
 
 **normalise(String text)**
 
+Null input throws `NullPointerException` — consistent with the behaviour of
+all other `TextNormaliser` implementations in this package.
+
 ```
 canonical  = stripped direct-request form
-variants   = { text.toLowerCase() }  when stripping changed the text,
+variants   = { text.toLowerCase() }  when stripping changed the text
+                                      AND text.toLowerCase() != canonical,
              Set.of()                 when degree is DIRECT
 ```
 
 The original lowercased phrasing is included as a variant so corpus matchers
 can still hit on the hedged form if needed.
+
+**`normalise()` / `analyse()` consistency:** `normalise(text).canonical()` must
+equal `analyse(text).canonical()` for all inputs — the two paths share one
+internal implementation.
 
 **analyse(String text)**
 
@@ -71,13 +79,18 @@ The normaliser accepts a `List<HedgePattern>` at construction:
 
 ```java
 // static nested record — referenced as PolitenessTextNormaliser.HedgePattern
+// equals/hashCode are identity-based (Pattern has no value equality)
 record HedgePattern(Pattern regex, PolitenesDegree degree) {}
 ```
 
-Patterns are tried in order; the first match wins. A static factory
-`PolitenessTextNormaliser.withDefaultPatterns()` returns an instance with
-the built-in English hedging patterns. Callers with cultural-variation needs
-construct directly with a custom pattern list.
+Patterns are tried in order; the first match wins. Each DEFERENTIAL pattern
+must require its qualifier word to be present — not just the base verb phrase
+— so that `"could you approve"` does not accidentally match a
+`"could you possibly …"` pattern.
+
+`withDefaultPatterns()` returns a cached singleton instance (not a new
+allocation per call). Callers with cultural-variation needs construct directly
+with a custom pattern list.
 
 ---
 
@@ -95,7 +108,7 @@ named group `core`.
 | DEFERENTIAL | "it would be nice if you could …" |
 | DEFERENTIAL | "I'd be grateful if you could …" |
 | DEFERENTIAL | "I'd appreciate it if you could …" |
-| DEFERENTIAL | "would you mind …ing" (gerund → imperative conversion) |
+| DEFERENTIAL | "would you mind …" |
 | POLITE | "could you possibly …" |
 | POLITE | "would you …" |
 | POLITE | "could you …" |
@@ -170,6 +183,8 @@ platform-api/src/test/java/io/casehub/platform/api/nlp/
 | case insensitive matching | "Could You Approve This" | "approve this" | POLITE |
 | custom patterns | constructor with custom HedgePattern | custom canonical | custom degree |
 | empty input | "" | "" | DIRECT |
+| null input | null | NullPointerException | — |
+| already lowercase input | "please approve this" | variants contains "please approve this" (not empty) | POLITE |
 
 ---
 

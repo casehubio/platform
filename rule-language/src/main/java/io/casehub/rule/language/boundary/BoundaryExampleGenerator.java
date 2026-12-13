@@ -248,18 +248,20 @@ public final class BoundaryExampleGenerator {
         Object                     boundaryVal;
         Object                     firingVal;
 
-        if (p.thing() instanceof Thing.Nav n) {
-            var rootBinding = resolveBinding(n.from());
+        if (p.thing() instanceof Thing.Nav) {
+            // Nav path of any depth: extract the full relation chain and use path-based rebuild
+            var rootBinding = rootBindingOf(p.thing());
             if (rootBinding == null) {return null;}
-            var rootType   = types.get(rootBinding);
-            var targetType = relatedTypeOf(rootType, n.relation());
+            var path       = navPathFrom(p.thing());
+            var targetType = resolveNavTargetType(rootBinding, path, types);
             if (targetType == null) {return null;}
             var step = stepFor(p.property(), targetType);
             boundaryVal       = boundaryNonFiring(threshold, c.op(), step);
             firingVal         = boundaryFiring(threshold, c.op(), step);
-            nonFiringBindings = rebuildNavWith(typicalWorld, rootBinding, n.relation(), p.property(), boundaryVal);
-            firingBindings    = rebuildNavWith(typicalWorld, rootBinding, n.relation(), p.property(), firingVal);
+            nonFiringBindings = rebuildAlongPath(typicalWorld, rootBinding, path, p.property(), boundaryVal);
+            firingBindings    = rebuildAlongPath(typicalWorld, rootBinding, path, p.property(), firingVal);
         } else {
+            // Direct: property on the directly bound object
             var binding = resolveBinding(p.thing());
             if (binding == null) {return null;}
             var ownerType = types.get(binding);
@@ -301,26 +303,71 @@ public final class BoundaryExampleGenerator {
     private Map<BindingId, FactObject> rebuildNavWith(EvalWorld base, BindingId rootBinding,
                                                       RelationId relation, MemberId targetProp,
                                                       Object newValue) {
-        var result = new java.util.LinkedHashMap<BindingId, FactObject>();
-        base.bindings().forEach((id, fact) -> {
-            if (id.equals(rootBinding)) {
-                var related = fact.relations().getOrDefault(relation, List.of());
-                if (related.isEmpty()) {
-                    result.put(id, fact);
-                    return;
-                }
-                var old      = related.get(0);
-                var newProps = new java.util.LinkedHashMap<>(old.props());
-                newProps.put(targetProp, newValue);
-                var updatedObj = new FactObject(old.type(), newProps, old.relations());
-                var newRels    = new java.util.LinkedHashMap<>(fact.relations());
-                newRels.put(relation, List.of(updatedObj));
-                result.put(id, new FactObject(fact.type(), fact.props(), newRels));
-            } else {
-                result.put(id, fact);
-            }
-        });
+        return rebuildAlongPath(base, rootBinding, List.of(relation), targetProp, newValue);
+    }
+
+    Map<BindingId, FactObject> rebuildAlongPath(EvalWorld base, BindingId rootBinding,
+                                                List<RelationId> path, MemberId targetProp,
+                                                Object newValue) {
+        var result = new LinkedHashMap<BindingId, FactObject>();
+        base.bindings().forEach((id, fact) ->
+                                        result.put(id, id.equals(rootBinding)
+                                                       ? rebuildFactAlongPath(fact, path, 0, targetProp, newValue)
+                                                       : fact));
         return result;
+    }
+
+    private FactObject rebuildFactAlongPath(FactObject fact, List<RelationId> path, int depth,
+                                            MemberId targetProp, Object newValue) {
+        if (depth == path.size()) {
+            var newProps = new java.util.LinkedHashMap<>(fact.props());
+            newProps.put(targetProp, newValue);
+            return new FactObject(fact.type(), newProps, fact.relations());
+        }
+        var rel     = path.get(depth);
+        var related = fact.relations().getOrDefault(rel, List.of());
+        if (related.isEmpty()) {return fact;}
+        var updated = rebuildFactAlongPath(related.get(0), path, depth + 1, targetProp, newValue);
+        var newRels = new java.util.LinkedHashMap<>(fact.relations());
+        newRels.put(rel, List.of(updated));
+        return new FactObject(fact.type(), fact.props(), newRels);
+    }
+
+    /**
+     * Extracts the full relation path from a Nav chain in root-first order.
+     */
+    private static List<RelationId> navPathFrom(Thing thing) {
+        var path = new java.util.ArrayList<RelationId>();
+        while (thing instanceof Thing.Nav n) {
+            path.add(0, n.relation());
+            thing = n.from();
+        }
+        return path;
+    }
+
+    /**
+     * Returns the innermost Bound's BindingId from any depth of Nav chain.
+     */
+    private static BindingId rootBindingOf(Thing thing) {
+        return switch (thing) {
+            case Thing.Bound b -> b.binding();
+            case Thing.Nav n -> rootBindingOf(n.from());
+            case Thing.Select s -> rootBindingOf(s.owner());
+            case Thing.Named nm -> null;
+        };
+    }
+
+    /**
+     * Follows a path of RelationIds from a root type, returning the terminal type.
+     */
+    private TypeId resolveNavTargetType(BindingId rootBinding, List<RelationId> path,
+                                        Map<BindingId, TypeId> types) {
+        var current = types.get(rootBinding);
+        for (var rel : path) {
+            current = relatedTypeOf(current, rel);
+            if (current == null) {return null;}
+        }
+        return current;
     }
 
 

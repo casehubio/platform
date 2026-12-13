@@ -233,5 +233,20 @@ class PolitenessTextNormaliserTest {
         assertSame(PolitenessTextNormaliser.withDefaultPatterns(),
                    PolitenessTextNormaliser.withDefaultPatterns());
     }
+// --- HedgePattern null contract ---
+
+    @Test
+    void hedgePatternNullRegexRejected() {
+        assertThrows(NullPointerException.class,
+                     () -> new PolitenessTextNormaliser.HedgePattern(null, PolitenesDegree.POLITE));
+    }
+
+    @Test
+    void hedgePatternNullDegreeRejected() {
+        assertThrows(NullPointerException.class,
+                     () -> new PolitenessTextNormaliser.HedgePattern(
+                             Pattern.compile("test"), null));
+    }
+
 
 }

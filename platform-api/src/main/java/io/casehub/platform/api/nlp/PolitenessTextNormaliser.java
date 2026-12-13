@@ -18,13 +18,12 @@ import java.util.regex.Pattern;
  */
 public final class PolitenessTextNormaliser implements TextNormaliser {
 
-    /**
-     * A hedging pattern paired with the politeness degree it signals.
-     * The regex must include a named capturing group {@code (?<core>...)}
-     * that captures the essential request after the hedge is stripped.
-     * Patterns are matched case-insensitively against the full input.
-     */
-    public record HedgePattern(Pattern regex, PolitenesDegree degree) {}
+    public record HedgePattern(Pattern regex, PolitenesDegree degree) {
+        public HedgePattern {
+            Objects.requireNonNull(regex, "regex");
+            Objects.requireNonNull(degree, "degree");
+        }
+    }
 
     private static final PolitenessTextNormaliser DEFAULT =
             new PolitenessTextNormaliser(buildDefaultPatterns());

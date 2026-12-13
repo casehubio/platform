@@ -28,6 +28,10 @@ public final class DrlEmitter {
             }
         }
 
+        for (var rawLine : plan.sequencePatterns()) {
+            sb.append(rawLine).append("\n");
+        }
+
         for (var acc : plan.accumulates()) {
             sb.append("    accumulate(\n");
             sb.append("        ").append(acc.sourceType()).append("( ");

@@ -24,7 +24,19 @@ This sub-project adds two extensions to the rule language:
 
 ---
 
-## 2. Module and Package Layout
+## 2. New Diagnostics
+
+Two new `RuleDiagnosticReason` enum values:
+
+- `SEQUENCE_STEP_NOT_COMPILED` — a sequence step (e.g. `Repetition`, `AbsenceTimeout`) has no
+  DRL compile path in the current approximation. The rule is still emitted with the remaining patterns.
+- `CYCLIC_DEFINITION` — a definition chain contains a cycle. Expansion is halted.
+
+The existing `CYCLE_DETECTED` reason remains for rule-level scope cycles (unchanged).
+
+---
+
+## 3. Module and Package Layout
 
 All new code goes in the existing `rule-language` and `rule-language-api` modules. No new module,
 no new compile-time dependency edge.
@@ -49,9 +61,9 @@ Changes to existing types:
 
 ---
 
-## 3. Structural Tree Extension
+## 4. Structural Tree Extension
 
-### 3.1 New StructuralItem.Sequence
+### 8.1 New StructuralItem.Sequence
 
 ```java
 // StructuralTree.java (additional permit)
@@ -66,7 +78,7 @@ sealed interface StructuralItem {
 }
 ```
 
-### 3.2 SequenceStep (structural)
+### 8.2 SequenceStep (structural)
 
 ```java
 // StructuralTree.java (inner)
@@ -81,7 +93,7 @@ sealed interface SequenceStep {
 }
 ```
 
-### 3.3 OutlineParser changes
+### 8.3 OutlineParser changes
 
 New patterns added to `OutlineParser`:
 
@@ -105,9 +117,9 @@ Un-recognised content defaults to `SequenceStep.EventLine` (resolved later by `R
 
 ---
 
-## 4. Typed Tree (API)
+## 5. Typed Tree (API)
 
-### 4.1 EventSequence
+### 8.1 EventSequence
 
 ```java
 // rule-language-api/api/tree/EventSequence.java
@@ -121,14 +133,14 @@ public record EventSequence(
 }
 ```
 
-### 4.2 EventSequenceStep
+### 8.2 EventSequenceStep
 
 ```java
 // rule-language-api/api/tree/EventSequenceStep.java
 public sealed interface EventSequenceStep {
 
-    /** A single event occurrence, optionally with a binding label (A, B, ...). */
-    record EventStep(TypeId eventType, BindingId binding) implements EventSequenceStep {}
+    /** A single event occurrence, optionally with a binding label (A, B, ...). Binding is null when no letter is given. */
+    record EventStep(TypeId eventType, @Nullable BindingId binding) implements EventSequenceStep {}
 
     /** A logic circuit of event steps (all of / any of / exactly one of / at least N). */
     record Circuit(GroupKind kind, List<EventSequenceStep> members) implements EventSequenceStep {
@@ -146,7 +158,7 @@ public sealed interface EventSequenceStep {
 }
 ```
 
-### 4.3 RepeatSpec
+### 8.3 RepeatSpec
 
 ```java
 // rule-language-api/api/tree/RepeatSpec.java
@@ -158,7 +170,7 @@ public sealed interface RepeatSpec {
 }
 ```
 
-### 4.4 ConditionItem extension
+### 8.4 ConditionItem extension
 
 ```java
 // ConditionItem.java
@@ -170,7 +182,7 @@ public sealed interface ConditionItem {
 }
 ```
 
-### 4.5 RuleParser changes
+### 8.5 RuleParser changes
 
 `RuleParser.buildConditionItem` gains a branch for `StructuralItem.Sequence`. It calls a new
 `SequenceParser.parse(StructuralItem.Sequence, ModelDescriptor)` which:
@@ -186,9 +198,9 @@ after the sequence item, as the schema specifies. `RuleParser` groups them by bi
 
 ---
 
-## 5. DRL Compilation
+## 6. DRL Compilation
 
-### 5.1 SequenceCompiler
+### 8.1 SequenceCompiler
 
 ```java
 // rule-language/SequenceCompiler.java
@@ -203,7 +215,7 @@ public final class SequenceCompiler {
 }
 ```
 
-### 5.2 Compilation rules
+### 8.2 Compilation rules
 
 **Two-step sequence (A then B within T):**
 ```drl
@@ -244,7 +256,7 @@ each anchored to the previous named step.
 reason `SEQUENCE_STEP_NOT_COMPILED` and omit the step. The rule is still emitted with
 the remaining patterns.
 
-### 5.3 Semantic decisions (documented)
+### 8.3 Semantic decisions (documented)
 
 | Question | Stage 1 answer |
 |----------|---------------|
@@ -258,9 +270,9 @@ These are documented open semantics to be re-evaluated when the Drools sequencin
 
 ---
 
-## 6. Layered Definitions
+## 7. Layered Definitions
 
-### 6.1 Inline expansion
+### 8.1 Inline expansion
 
 `DefinitionRegistry.expand(DefinitionId id, BindingId argument)` is extended to recursively
 inline any definition references found in the conditions of the named definition.
@@ -272,14 +284,14 @@ A definition reference in a clause is a `Clause` whose shape matches a known def
 The existing `hasCycle()` guard is called before expansion; a cycle emits a
 `RuleDiagnostic(CYCLIC_DEFINITION)` and halts expansion.
 
-### 6.2 Evaluator support
+### 8.2 Evaluator support
 
 `RuleEvaluator` already evaluates `ConditionGroup` trees recursively. Layered definitions
 work automatically once `expand()` is called before evaluation: the evaluator sees the
 fully-inlined condition tree and evaluates it from scratch. Withdrawal is therefore automatic —
 a premise that becomes false withdraws its conclusion because nothing is cached.
 
-### 6.3 DRL compilation
+### 8.3 DRL compilation
 
 At DRL compile time, `DefinitionRegistry.expand()` is called for any rule clause that references
 a definition. The expanded conditions are inlined into the rule's LHS. Deep chains inflate
@@ -289,9 +301,9 @@ DRL-level truth maintenance (live withdrawal in the running engine) is deferred 
 
 ---
 
-## 7. Tests
+## 8. Tests
 
-### 7.1 Sequence parsing
+### 8.1 Sequence parsing
 
 Unit tests in `OutlineParserTest` and `SequenceParserTest`:
 - `in order:` with two event steps parses correctly
@@ -300,7 +312,7 @@ Unit tests in `OutlineParserTest` and `SequenceParserTest`:
 - Repetition and absence-timeout steps parse to their structural forms
 - Unknown event name in a step produces a diagnostic
 
-### 7.2 DRL compilation
+### 8.2 DRL compilation
 
 `SequenceCompilerTest`:
 - Two-step sequence compiles to `after[0ms,T]`
@@ -309,7 +321,7 @@ Unit tests in `OutlineParserTest` and `SequenceParserTest`:
 - `for the same account` emits equality guards
 - Uncompilable step produces `SEQUENCE_STEP_NOT_COMPILED` diagnostic
 
-### 7.3 Corpus firing tests
+### 8.3 Corpus firing tests
 
 End-to-end tests against hand-built event streams, covering the corpus examples that fall
 within the approximation:
@@ -324,7 +336,7 @@ within the approximation:
 
 Each test uses a long-lived Drools session with `PseudoClock` for clock-advance tests.
 
-### 7.4 Layered definition tests
+### 8.4 Layered definition tests
 
 - Definition D references definition E; E's conditions are expanded into D's LHS
 - Cycle detection: circular reference produces `CYCLIC_DEFINITION` diagnostic
@@ -332,7 +344,7 @@ Each test uses a long-lived Drools session with `PseudoClock` for clock-advance 
 
 ---
 
-## 8. Semantic decisions to document in research/decisions.md
+## 9. Semantic decisions to document in research/decisions.md
 
 The following open items from D17 are decided here and must be recorded:
 
@@ -346,7 +358,7 @@ The following open items from D17 are decided here and must be recorded:
 
 ---
 
-## 9. Out of Scope
+## 10. Out of Scope
 
 - DRL compile rules for the Drools sequencing feature (deferred; D17)
 - Stage 2 inference: truth maintenance against on-demand queries, persistence and expiry of
@@ -356,7 +368,7 @@ The following open items from D17 are decided here and must be recorded:
 
 ---
 
-## References
+## 11. References
 
 - `docs/specs/issue-1015-nl-compositional-layer/research/decisions.md` — D16 (time/window), D17 (sequencing approximation)
 - `docs/specs/issue-1015-nl-compositional-layer/research/exp3/schema-v2.1.md` — §Events and sequences

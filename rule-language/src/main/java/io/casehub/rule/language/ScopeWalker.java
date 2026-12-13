@@ -33,18 +33,21 @@ final class ScopeWalker {
     }
 
     ConditionGroup walk(StructuralGroup group) {
-        GroupKind kind = parseGroupKind(group.keyword());
-        var items = new ArrayList<ConditionItem>();
+        GroupKind kind  = parseGroupKind(group.keyword());
+        var       items = new ArrayList<ConditionItem>();
 
         for (var item : group.items()) {
             switch (item) {
                 case StructuralItem.Line line -> {
                     var clauseItem = checkLine(line.text(), line.lineNumber());
-                    if (clauseItem != null) items.add(clauseItem);
+                    if (clauseItem != null) {items.add(clauseItem);}
                 }
                 case StructuralItem.Group sub -> {
                     var nested = walk(sub.group());
                     items.add(new ConditionItem.Nested(nested));
+                }
+                case StructuralItem.Sequence ignored -> {
+                    // SequenceParser wiring added in Task 3
                 }
             }
         }

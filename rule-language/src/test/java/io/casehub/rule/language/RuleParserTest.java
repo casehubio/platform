@@ -1,7 +1,9 @@
 package io.casehub.rule.language;
 
-import io.casehub.rule.language.api.*;
-import io.casehub.rule.language.api.tree.*;
+import io.casehub.rule.language.api.ClauseResult;
+import io.casehub.rule.language.api.tree.ConditionGroup;
+import io.casehub.rule.language.api.tree.ConditionItem;
+import io.casehub.rule.language.api.tree.Introduction;
 import io.casehub.rule.language.testmodel.Customer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -9,7 +11,10 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.fail;
 
 class RuleParserTest {
 
@@ -120,6 +125,7 @@ class RuleParserTest {
                 case ConditionItem.Intro intro -> result.add(intro.introduction());
                 case ConditionItem.Nested nested -> result.addAll(collectIntroductions(nested.group()));
                 case ConditionItem.Line ignored -> {}
+                case ConditionItem.Sequence ignored -> {}
             }
         }
         return result;

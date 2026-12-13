@@ -1,20 +1,26 @@
 package io.casehub.platform.agent.claude.quarkus;
 
 import io.casehub.platform.agent.AgentConcurrencyGate;
+import io.casehub.platform.agent.CachePolicy;
+import io.casehub.platform.agent.claude.AnthropicChatModelProperties;
 import io.casehub.platform.agent.claude.AnthropicNativeChatModel;
 import io.casehub.platform.agent.claude.ClaudeAgentClient;
 import io.casehub.platform.agent.claude.ClaudeAgentProperties;
 import io.casehub.platform.agent.claude.ClaudeAgentProvider;
 import io.casehub.platform.agent.claude.config.AnthropicChatModelConfig;
 import io.casehub.platform.agent.claude.config.ClaudeAgentConfig;
+import io.casehub.platform.agent.config.AgentManifestResult;
 import io.casehub.platform.agent.router.ChatModelBackend;
+import io.casehub.platform.agent.router.SimpleChatModelBackend;
 import io.quarkus.runtime.Startup;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.enterprise.inject.Produces;
 
 import java.time.Duration;
+import java.util.Map;
 import java.util.Optional;
 
 @Startup
@@ -23,14 +29,64 @@ public class ClaudeBeans {
 
     private ClaudeAgentClient client;
 
+
+    static Map<String, String> manifestProps(Instance<AgentManifestResult> manifest, String vendor) {
+        return manifest.isResolvable()
+               ? manifest.get().providers().getOrDefault(vendor, Map.of())
+               : Map.of();
+    }
+
+
+    static ClaudeAgentProperties resolveClaudeCliProperties(Map<String, String> mp,
+                                                            ClaudeAgentConfig config,
+                                                            AgentConcurrencyGate gate) {
+        return new ClaudeAgentProperties() {
+            public Optional<String> binaryPath() {return config.binaryPath();}
+
+            public Duration defaultTimeout() {
+                String val = mp.get("default-timeout");
+                return val != null ? Duration.parse(val) : config.defaultTimeout();
+            }
+
+            public int maxConcurrentSessions() {
+                if (gate.isActive()) {return 0;}
+                String val = mp.get("max-concurrent-sessions");
+                return val != null ? Integer.parseInt(val) : config.maxConcurrentSessions();
+            }
+        };
+    }
+
+
+    static AnthropicChatModelProperties resolveAnthropicProperties(Map<String, String> mp,
+                                                                   AnthropicChatModelConfig config) {
+        return new AnthropicChatModelProperties() {
+            public Optional<String> apiKey() {return config.apiKey();}
+
+            public String defaultModel()     {return mp.getOrDefault("default-model", config.defaultModel());}
+
+            public Duration defaultTimeout() {
+                String val = mp.get("default-timeout");
+                return val != null ? Duration.parse(val) : config.defaultTimeout();
+            }
+
+            public int maxTokens() {
+                String val = mp.get("max-tokens");
+                return val != null ? Integer.parseInt(val) : config.maxTokens();
+            }
+
+            public CachePolicy cachePolicy() {
+                String val = mp.get("cache-policy");
+                return val != null ? CachePolicy.valueOf(val) : config.cachePolicy();
+            }
+        };
+    }
+
     @Produces
     @ApplicationScoped
-    public ClaudeAgentClient claudeAgentClient(ClaudeAgentConfig config, AgentConcurrencyGate gate) {
-        ClaudeAgentProperties props = gate.isActive() ? new ClaudeAgentProperties() {
-            public Optional<String> binaryPath() { return config.binaryPath(); }
-            public Duration defaultTimeout() { return config.defaultTimeout(); }
-            public int maxConcurrentSessions() { return 0; }
-        } : config;
+    public ClaudeAgentClient claudeAgentClient(ClaudeAgentConfig config, AgentConcurrencyGate gate,
+                                               Instance<AgentManifestResult> manifest) {
+        Map<String, String>   mp    = manifestProps(manifest, "claude");
+        ClaudeAgentProperties props = resolveClaudeCliProperties(mp, config, gate);
         client = new ClaudeAgentClient(props);
         return client;
     }
@@ -43,13 +99,16 @@ public class ClaudeBeans {
 
     @Produces
     @ApplicationScoped
-    public ChatModelBackend anthropicChatModelBackend(AnthropicChatModelConfig config) {
-        var clientBuilder = com.anthropic.client.okhttp.AnthropicOkHttpClient.builder();
-        config.apiKey().ifPresent(clientBuilder::apiKey);
+    public ChatModelBackend anthropicChatModelBackend(AnthropicChatModelConfig config,
+                                                      Instance<AgentManifestResult> manifest) {
+        Map<String, String>          mp            = manifestProps(manifest, "anthropic");
+        AnthropicChatModelProperties props         = resolveAnthropicProperties(mp, config);
+        var                          clientBuilder = com.anthropic.client.okhttp.AnthropicOkHttpClient.builder();
+        props.apiKey().ifPresent(clientBuilder::apiKey);
         AnthropicNativeChatModel chatModel = new AnthropicNativeChatModel(
-                clientBuilder.build(), config.defaultModel(), config.defaultTimeout(),
-                config.maxTokens(), config.cachePolicy());
-        return new io.casehub.platform.agent.router.SimpleChatModelBackend("claude", chatModel);
+                clientBuilder.build(), props.defaultModel(), props.defaultTimeout(),
+                props.maxTokens(), props.cachePolicy());
+        return new SimpleChatModelBackend("claude", chatModel);
     }
 
 

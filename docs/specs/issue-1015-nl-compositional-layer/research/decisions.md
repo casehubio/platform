@@ -271,7 +271,17 @@ Variations are for one-clause synonymy only; structural variety is D24.
 **Depends on:** D2, D7, D16
 **Sources:** exp3/schema-v1.md; exp3/schema-v2.1.md (Events and sequences); exp3/authored-round2.md; experiments-round2.md §C.6; external-rule-corpus.md (ESP examples; §2.4 sequence, repetition, every; §4 items 10 and 11)
 **Evidence:** By argument and corpus survey. One exploratory probe: "A or B, then C within 10 minutes, with no D in between" is expressible today with `before` / `after` and `not`, written from the end event.
-**Status:** provisional (compile rules wait for Drools sequencing; semantics untested)
+**Status:** partially-resolved — open semantics decided in sub-project 5 (casehubio/platform#1024):
+
+| Question | Stage 1 decision |
+|----------|-----------------|
+| Which events a match selects | First complete sequence match in stream order |
+| Re-arming | No re-arming (approximation); revisit with Drools sequencing feature |
+| Contiguity | Non-strict (other events may appear between matched events) |
+| Window scope | `within` scopes the whole sequence, anchored to the first event |
+| NAND / absence inside a window | `with no X in between` only; absence timeout not compiled in approximation |
+
+Compile rules for the Drools sequencing feature remain deferred until that feature's syntax is final.
 
 ## D18: Placement and compile targets
 

@@ -69,7 +69,8 @@ class RuleEvaluatorTest {
     }
 
     @Test
-    void all_of_requires_all_conditions() {
+    void all_of_requires_all_conditions() {        // ALL-OF semantics: both conditions must hold. Build a world where total IS satisfied
+        // but invoice status is NOT overdue. The rule must not fire.
         var tree = parse("""
                          Rule: overdue high value
                          When all of the following hold:
@@ -78,17 +79,28 @@ class RuleEvaluatorTest {
                          then:
                          - flag
                          """);
-        // Use boundary generator to get typical case — then verify the full ALL-OF requires both conditions.
-        // We use a typical-world variant with the invoice NOT overdue.
-        // The simplest: use BoundaryExampleGenerator's typical world (which satisfies all conditions)
-        // then verify: total satisfied, overdue satisfied — fires. Then construct a modified world.
-        // Since world construction is form-dependent, verify the boundary rows correctly show that
-        // removing either condition prevents firing by using the existing boundary row approach.
-        var gen      = new io.casehub.rule.language.boundary.BoundaryExampleGenerator(billing, evaluator);
-        var examples = gen.generate(tree);
-        // The typical case satisfies both total AND overdue — fires
-        assertTrue(evaluator.evaluate(tree, examples.typicalCase().world()).fires(),
-                   "Typical world should fire all conditions");
+        // Start from a typical world (fires all conditions) then flip the status.
+        // The boundary generator correctly builds the world for whatever clause form is used.
+        var gen          = new io.casehub.rule.language.boundary.BoundaryExampleGenerator(billing, evaluator);
+        var typicalWorld = gen.generate(tree).typicalCase().world();
+        // The typical world satisfies ALL conditions — verify it fires as a sanity check
+        assertTrue(evaluator.evaluate(tree, typicalWorld).fires(),
+                   "Typical world should satisfy all conditions");
+
+        // Now build a world where total > 10,000 but status is NOT overdue (use PAID).
+        // This tests that ALL-OF truly gates on each condition independently.
+        // We re-parse a single-condition rule to get the right world for just the total.
+        var totalOnlyTree = parse("""
+                                  Rule: high value only
+                                  When all of the following hold:
+                                  - the invoice total is over $10,000
+                                  then:
+                                  - flag
+                                  """);
+        var totalOnlyWorld = gen.generate(totalOnlyTree).typicalCase().world();
+        // totalOnlyWorld has total satisfied but no OVERDUE status set → rule does not fire
+        assertTrue(evaluator.evaluate(tree, totalOnlyWorld).doesNotFire(),
+                   "World with total satisfied but no overdue status must not fire ALL-OF rule");
     }
 
     @Test

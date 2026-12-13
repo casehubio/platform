@@ -84,7 +84,7 @@ class BoundaryExampleGeneratorTest {
     }
 
     @Test
-    void diagnostic_print_tree_and_world() {    // Root cause diagnostic — kept as documentation of the fix
+    void exists_clause_nav_world_fires() {    // Root cause diagnostic — kept as documentation of the fix
         // The failing test typical_case_fires_for_simple_comparison captures the regression
         var tree = parse("""
                          Rule: has overdue invoice

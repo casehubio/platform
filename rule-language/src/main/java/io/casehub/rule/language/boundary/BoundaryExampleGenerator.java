@@ -127,26 +127,12 @@ public final class BoundaryExampleGenerator {
 
     private void assignTypicalValues(ConditionGroup group,
                                      Map<BindingId, FactObject.Builder> builders,
-                                     Map<BindingId, TypeId> types) {        // Accumulate Nav property assignments so that multiple clauses targeting
-        // the same (root, relation) don't overwrite each other.
-        // Key: (rootBindingId, RelationId); Value: type + accumulated props
+                                     Map<BindingId, TypeId> types) {        // navAccum accumulates properties for Nav-accessed related objects so that
+        // multiple clauses targeting the same (root, relation) don't overwrite each other.
         Map<NavKey, java.util.AbstractMap.SimpleEntry<TypeId, Map<MemberId, Object>>> navAccum =
                 new java.util.LinkedHashMap<>();
-        for (var item : group.items()) {
-            switch (item) {
-                case ConditionItem.Intro ignored -> {}
-                case ConditionItem.Line l -> accumulateClause(l.clause(), builders, types, navAccum, true);
-                case ConditionItem.Nested n -> {
-                    for (var ni : n.group().items()) {
-                        if (ni instanceof ConditionItem.Line nl) {
-                            accumulateClause(nl.clause(), builders, types, navAccum, true);
-                        }
-                    }
-                }
-                case ConditionItem.Sequence ignored -> {}
-            }
-        }
-        // Wire accumulated nav objects into root builders
+        accumulateGroup(group, builders, types, navAccum, true);
+        // Wire all accumulated nav objects into root builders
         navAccum.forEach((key, typeAndProps) -> {
             var rootBuilder = builders.get(key.root());
             if (rootBuilder != null) {
@@ -158,6 +144,22 @@ public final class BoundaryExampleGenerator {
     }
 
     private record NavKey(BindingId root, RelationId rel) {}
+
+    private void accumulateGroup(ConditionGroup group,
+                                 Map<BindingId, FactObject.Builder> builders,
+                                 Map<BindingId, TypeId> types,
+                                 Map<NavKey, java.util.AbstractMap.SimpleEntry<TypeId, Map<MemberId, Object>>> navAccum,
+                                 boolean mustFire) {
+        for (var item : group.items()) {
+            switch (item) {
+                case ConditionItem.Intro ignored -> {}
+                case ConditionItem.Line l -> accumulateClause(l.clause(), builders, types, navAccum, mustFire);
+                case ConditionItem.Nested n -> accumulateGroup(n.group(), builders, types, navAccum, mustFire);
+                case ConditionItem.Sequence ignored -> {}
+            }
+        }
+    }
+
 
     private void accumulateClause(Clause clause,
                                   Map<BindingId, FactObject.Builder> builders,
@@ -234,77 +236,6 @@ public final class BoundaryExampleGenerator {
         }
     }
 
-
-    private void assignClauseValues(Clause clause, Map<BindingId, FactObject.Builder> builders,
-                                    Map<BindingId, TypeId> types, boolean mustFire) {
-        switch (clause) {
-            case Clause.Compare c -> {
-                if (c.left() instanceof Value.Prop p && c.right() instanceof Value.Literal lit) {
-                    if (p.thing() instanceof Thing.Nav n) {
-                        var rootBinding = resolveBinding(n.from());
-                        if (rootBinding != null && builders.containsKey(rootBinding)) {
-                            var rootType   = types.get(rootBinding);
-                            var targetType = relatedTypeOf(rootType, n.relation());
-                            if (targetType != null) {
-                                var step = stepFor(p.property(), targetType);
-                                var val  = firingValue(lit.value(), c.op(), step);
-                                builders.get(rootBinding).relation(
-                                        n.relation(),
-                                        FactObject.builder(targetType).prop(p.property(), val).build());
-                            }
-                        }
-                    } else {
-                        var binding = resolveBinding(p.thing());
-                        if (binding != null && builders.containsKey(binding)) {
-                            var ownerType = types.get(binding);
-                            var val       = firingValue(lit.value(), c.op(), stepFor(p.property(), ownerType));
-                            builders.get(binding).prop(p.property(), val);
-                        }
-                    }
-                }
-            }
-            case Clause.State s -> {
-                if (s.thing() instanceof Thing.Nav n) {
-                    var rootBinding = resolveBinding(n.from());
-                    if (rootBinding != null && builders.containsKey(rootBinding)) {
-                        var rootType   = types.get(rootBinding);
-                        var targetType = relatedTypeOf(rootType, n.relation());
-                        if (targetType != null) {
-                            Object target = mustFire != s.negated() ? s.value()
-                                                                    : alternateEnum(s.value(), targetType);
-                            builders.get(rootBinding).relation(
-                                    n.relation(),
-                                    FactObject.builder(targetType).prop(s.property(), target).build());
-                        }
-                    }
-                } else {
-                    var binding = resolveBinding(s.thing());
-                    if (binding != null && builders.containsKey(binding)) {
-                        Object target = mustFire != s.negated() ? s.value()
-                                                                : alternateEnum(s.value(), types.get(binding));
-                        builders.get(binding).prop(s.property(), target);
-                    }
-                }
-            }
-            case Clause.Exists e -> {
-                var ownerBinding = resolveBinding(e.owner());
-                if (ownerBinding != null && builders.containsKey(ownerBinding)) {
-                    var ownerType   = types.get(ownerBinding);
-                    var relatedType = relatedTypeOf(ownerType, e.relation());
-                    if (relatedType != null) {
-                        var relFact = FactObject.builder(relatedType);
-                        if (!e.filter().isEmpty()) {
-                            var propId = firstEnumPropOf(relatedType);
-                            if (propId != null) {relFact.prop(propId, e.filter().values().get(0));}
-                        }
-                        builders.get(ownerBinding).relation(e.relation(), relFact.build());
-                    }
-                }
-            }
-            case Clause.Not n -> assignClauseValues(n.clause(), builders, types, !mustFire);
-            default -> {}
-        }
-    }
 
     private BoundaryRow buildBoundaryRow(LeafClause leaf, EvalWorld typicalWorld, RuleTree rule,
                                          Map<BindingId, TypeId> types) {

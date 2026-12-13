@@ -23,55 +23,75 @@ public final class SequenceParser {
     private SequenceParser() {}
 
     public static EventSequence parse(StructuralItem.Sequence structural,
-                                       ModelDescriptor model,
-                                       List<RuleDiagnostic> diagnosticsOut) {
+                                      ModelDescriptor model,
+                                      List<RuleDiagnostic> diagnosticsOut) {
         var steps = new ArrayList<EventSequenceStep>();
         for (var step : structural.steps()) {
             var resolved = resolveStep(step, model, diagnosticsOut);
-            if (resolved != null) steps.add(resolved);
+            if (resolved != null) {steps.add(resolved);}
         }
 
         Duration within = parseDuration(structural.within());
-        TypeId noEventBetween = structural.noEventBetween() != null
-                ? resolveEventByWord(structural.noEventBetween(), model) : null;
+
+        TypeId noEventBetween = null;
+        if (structural.noEventBetween() != null) {
+            noEventBetween = resolveEventByWord(structural.noEventBetween(), model);
+            if (noEventBetween == null) {
+                diagnosticsOut.add(new RuleDiagnostic(RuleDiagnosticReason.CLAUSE_REJECTED, 0,
+                                                      "Unknown event type for 'with no ... in between': '"
+                                                      + structural.noEventBetween() + "'"));
+            }
+        }
+
+        // "_" is a sentinel namespace: correlation member has no specific owner type at this stage
         MemberId correlation = structural.forTheSame() != null
-                ? new MemberId(new TypeId(model.name(), "_"), structural.forTheSame())
-                : null;
+                               ? new MemberId(new TypeId(model.name(), "_"), structural.forTheSame())
+                               : null;
 
         return new EventSequence(steps, within, noEventBetween, correlation);
     }
 
     private static EventSequenceStep resolveStep(SequenceStep step, ModelDescriptor model,
-                                                  List<RuleDiagnostic> diags) {
+                                                 List<RuleDiagnostic> diags) {
         return switch (step) {
             case SequenceStep.EventLine line -> {
                 var typeId = resolveEventClause(line.text(), model);
                 if (typeId == null) {
                     diags.add(new RuleDiagnostic(RuleDiagnosticReason.CLAUSE_REJECTED,
-                            line.lineNumber(), "Unknown event clause: '" + line.text() + "'"));
+                                                 line.lineNumber(), "Unknown event clause: '" + line.text() + "'"));
                     yield null;
                 }
                 yield new EventSequenceStep.EventStep(typeId, null);
             }
             case SequenceStep.Repetition rep -> {
                 var typeId = resolveEventClause(rep.eventText(), model);
+                if (typeId == null) {
+                    diags.add(new RuleDiagnostic(RuleDiagnosticReason.CLAUSE_REJECTED,
+                                                 rep.lineNumber(), "Unknown event clause in repetition: '" + rep.eventText() + "'"));
+                    yield null;
+                }
                 yield new EventSequenceStep.Repetition(parseRepeatSpec(rep.repeatSpec()), typeId);
             }
             case SequenceStep.AbsenceTimeout abs -> {
                 var typeId = resolveEventByWord(abs.eventName(), model);
+                if (typeId == null) {
+                    diags.add(new RuleDiagnostic(RuleDiagnosticReason.CLAUSE_REJECTED,
+                                                 abs.lineNumber(), "Unknown event type in absence timeout: '" + abs.eventName() + "'"));
+                    yield null;
+                }
                 yield new EventSequenceStep.AbsenceTimeout(typeId, parseDuration(abs.duration()));
             }
             case SequenceStep.EventGroup group -> {
                 var members = new ArrayList<EventSequenceStep>();
                 for (var m : group.members()) {
                     var r = resolveStep(m, model, diags);
-                    if (r != null) members.add(r);
+                    if (r != null) {members.add(r);}
                 }
                 yield new EventSequenceStep.Circuit(resolveGroupKind(group.keyword()), members);
             }
             case SequenceStep.NestedSequence nested -> {
                 var inner = new StructuralItem.Sequence(nested.steps(), nested.within(),
-                        nested.noEventBetween(), nested.forTheSame(), 0);
+                                                        nested.noEventBetween(), nested.forTheSame(), 0);
                 yield new EventSequenceStep.Nested(parse(inner, model, diags));
             }
         };

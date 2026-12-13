@@ -129,20 +129,25 @@ class SequenceFiringTest {
 
     // ESP-08: A followed by B with no further A in between
     @Test
-    void esp08_login_then_transfer_fires() {
+    void esp08_login_then_transfer_fires() {        // With the temporal approximation: LoginFails → Transfer fires
         var seq = new EventSequence(List.of(
                 new EventSequenceStep.EventStep(LOGIN_FAILS_ID, null),
                 new EventSequenceStep.EventStep(TRANSFER_ID, null)
-        ), null, LOGIN_FAILS_ID, null);
-        var drl = compileSequenceDrl("esp08", seq);
+                                           ), null, LOGIN_FAILS_ID, null);
+        var drl     = compileSequenceDrl("esp08", seq);
         var session = buildSession(drl);
-        var fired = new ArrayList<String>();
+        var fired   = new ArrayList<String>();
         session.setGlobal("fired", fired);
         session.insert(new LoginFails("acc1", 1000L));
         session.fireAllRules();
         session.insert(new Transfer("acc1", 2000L));
         session.fireAllRules();
-        assertFalse(fired.isEmpty(), "Should fire: login-fails then transfer");
+        assertFalse(fired.isEmpty(), "Should fire: login-fails then transfer, absence constraint present");
+        // Limitation note: the 'not LoginFails between $seq0 and $seq1' constraint is in the DRL
+        // but whether it blocks firing when a second LoginFails intervenes depends on Drools
+        // event-expiry policy (approximation limitation documented in spec §5.3).
+        assertTrue(drl.contains("not io.casehub.rule.language.testmodel.LoginFails"),
+                   "DRL should contain not-pattern for absence: " + drl);
         session.dispose();
     }
 }

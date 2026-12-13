@@ -24,6 +24,7 @@ import io.casehub.platform.mock.NoOpPreferenceSchemaRegistry;
 import io.casehub.platform.mock.NoOpPreferenceStore;
 import io.casehub.platform.mock.NoOpSessionIsolator;
 import io.casehub.platform.nlp.InMemoryCalibrationCounterStore;
+import io.casehub.platform.nlp.NoOpBandAdjuster;
 import io.casehub.platform.nlp.NoOpCalibrationStore;
 import io.casehub.platform.nlp.NoOpConfirmationHistoryStore;
 import io.casehub.platform.nlp.NoOpIntentFeedback;
@@ -246,6 +247,11 @@ public class DefaultBeans {
     @DefaultBean
     @ApplicationScoped
     public NoOpConfirmationHistoryStore noOpConfirmationHistoryStore() {return new NoOpConfirmationHistoryStore();}
+
+    @Produces
+    @DefaultBean
+    @ApplicationScoped
+    public NoOpBandAdjuster noOpBandAdjuster() {return new NoOpBandAdjuster();}
 
 
     @Produces @DefaultBean @ApplicationScoped

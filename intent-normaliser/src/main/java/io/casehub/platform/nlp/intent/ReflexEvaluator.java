@@ -1,6 +1,8 @@
 package io.casehub.platform.nlp.intent;
 
 import io.casehub.platform.api.nlp.AtomicIntent;
+import io.casehub.platform.api.nlp.BandAdjuster;
+import io.casehub.platform.api.nlp.ConfidenceScore.ConfidenceBand;
 import io.casehub.platform.api.nlp.IntentNormaliser;
 import io.casehub.platform.api.nlp.IntentRegistry;
 import io.casehub.platform.api.nlp.IntentResolution;
@@ -20,10 +22,11 @@ import java.util.Optional;
 public class ReflexEvaluator {
     private static final double DECAY = 0.5;
 
-    private final IntentNormaliser normaliser;
+    private final IntentNormaliser    normaliser;
     private final ToolMappingRegistry toolMappingRegistry;
-    private final IntentRegistry intentRegistry;
-    private final ParameterResolver parameterResolver;
+    private final IntentRegistry      intentRegistry;
+    private final ParameterResolver   parameterResolver;
+    private final BandAdjuster        bandAdjuster;
 
     public ReflexEvaluator(IntentNormaliser normaliser,
                            ToolMappingRegistry toolMappingRegistry,
@@ -35,10 +38,19 @@ public class ReflexEvaluator {
                            ToolMappingRegistry toolMappingRegistry,
                            IntentRegistry intentRegistry,
                            ParameterResolver parameterResolver) {
-        this.normaliser = Objects.requireNonNull(normaliser, "normaliser");
+        this(normaliser, toolMappingRegistry, intentRegistry, parameterResolver, BandAdjuster.identity());
+    }
+
+    public ReflexEvaluator(IntentNormaliser normaliser,
+                           ToolMappingRegistry toolMappingRegistry,
+                           IntentRegistry intentRegistry,
+                           ParameterResolver parameterResolver,
+                           BandAdjuster bandAdjuster) {
+        this.normaliser          = Objects.requireNonNull(normaliser, "normaliser");
         this.toolMappingRegistry = Objects.requireNonNull(toolMappingRegistry, "toolMappingRegistry");
-        this.intentRegistry = Objects.requireNonNull(intentRegistry, "intentRegistry");
-        this.parameterResolver = Objects.requireNonNull(parameterResolver, "parameterResolver");
+        this.intentRegistry      = Objects.requireNonNull(intentRegistry, "intentRegistry");
+        this.parameterResolver   = Objects.requireNonNull(parameterResolver, "parameterResolver");
+        this.bandAdjuster        = Objects.requireNonNull(bandAdjuster, "bandAdjuster");
     }
 
     public ReflexDecision evaluate(String text, List<String> namespaces) {
@@ -47,34 +59,52 @@ public class ReflexEvaluator {
 
     public ReflexDecision evaluate(String text, List<String> namespaces,
                                    List<ResolutionTrace> context) {
+        return evaluateInternal(text, namespaces, context, null);
+    }
+
+    public ReflexDecision evaluate(String text, List<String> namespaces,
+                                   List<ResolutionTrace> context, String principalId) {
+        Objects.requireNonNull(principalId, "principalId");
+        return evaluateInternal(text, namespaces, context, principalId);
+    }
+
+    private ReflexDecision evaluateInternal(String text, List<String> namespaces,
+                                            List<ResolutionTrace> context, String principalId) {
         Objects.requireNonNull(text, "text");
         Objects.requireNonNull(namespaces, "namespaces");
         Objects.requireNonNull(context, "context");
 
         for (String namespace : prioritiseByFrequency(namespaces, context)) {
             IntentResolution resolution = normaliser.resolve(text, namespace);
-            ReflexDecision   decision   = evaluateResolution(resolution, namespace, context);
+            ReflexDecision   decision   = evaluateResolution(resolution, namespace, context, principalId);
             if (decision != null) {return decision;}
         }
         return new ReflexDecision.Fallthrough();
     }
 
     private ReflexDecision evaluateResolution(IntentResolution resolution,
-                                               String namespace,
-                                               List<ResolutionTrace> context) {
+                                              String namespace,
+                                              List<ResolutionTrace> context,
+                                              String principalId) {
         return switch (resolution) {
-            case IntentResolution.Resolved resolved -> evaluateResolved(resolved, namespace, context);
-            case IntentResolution.Ambiguous ambiguous ->
-                    new ReflexDecision.Ambiguous(ambiguous.candidates());
+            case IntentResolution.Resolved resolved -> evaluateResolved(resolved, namespace, context, principalId);
+            case IntentResolution.Ambiguous ambiguous -> new ReflexDecision.Ambiguous(ambiguous.candidates());
             case IntentResolution.Unresolved u -> null;
             case IntentResolution.OutOfScope o -> null;
         };
     }
 
     private ReflexDecision evaluateResolved(IntentResolution.Resolved resolved,
-                                             String namespace,
-                                             List<ResolutionTrace> context) {
-        return switch (resolved.confidence().band()) {
+                                            String namespace,
+                                            List<ResolutionTrace> context,
+                                            String principalId) {
+        ConfidenceBand effectiveBand = resolved.confidence().band();
+        if (principalId != null) {
+            effectiveBand = bandAdjuster.adjust(
+                    effectiveBand, principalId, resolved.intent().name(), namespace);
+        }
+
+        return switch (effectiveBand) {
             case AUTO_EXECUTE -> evaluateAutoExecute(resolved, namespace, context);
             case CONFIRM -> new ReflexDecision.Confirm(resolved);
             case ESCALATE -> null;
@@ -82,11 +112,11 @@ public class ReflexEvaluator {
     }
 
     private ReflexDecision evaluateAutoExecute(IntentResolution.Resolved resolved,
-                                                String namespace,
-                                                List<ResolutionTrace> context) {
+                                               String namespace,
+                                               List<ResolutionTrace> context) {
         Optional<ToolMapping> mapping = toolMappingRegistry.resolve(
                 resolved.intent().name(), namespace);
-        if (mapping.isEmpty()) return null;
+        if (mapping.isEmpty()) {return null;}
 
         Map<String, String> enrichedFields = parameterResolver.resolve(
                 resolved.extractedFields(), context);
@@ -104,7 +134,7 @@ public class ReflexEvaluator {
     private boolean parametersComplete(IntentResolution.Resolved resolved, String namespace) {
         Optional<AtomicIntent> registered = intentRegistry.resolve(
                 resolved.intent().name(), namespace);
-        if (registered.isEmpty()) return true;
+        if (registered.isEmpty()) {return true;}
         return resolved.extractedFields().keySet().containsAll(registered.get().parameters());
     }
 

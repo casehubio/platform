@@ -189,4 +189,62 @@ class TemplateBackedIntentNormaliserTest {
                                                   final CandidateOutcome outcome) {
         return new CandidateTrace(namespace, templateName, 0, 0.0, 0.0, outcome, List.of(), score);
     }
+
+    @Test
+    void polite_input_reduces_score_by_polite_multiplier() {
+        // score 0.97 * 0.97 = 0.9409 — below 0.95 AUTO threshold → CONFIRM
+        var matched = new TemplateMatch.Matched(
+                "banking", "check-balance", 0, Map.of(), 0.97, 1L);
+        var candidate = candidateTrace("banking", "check-balance", 0.97, CandidateOutcome.MATCHED);
+        var trace     = new MatchTrace(List.of(candidate), "check-balance", 0.97);
+        registry.willReturn(matched, trace);
+
+        var adjusting = new TemplateBackedIntentNormaliser(
+                registry, 0.1,
+                new AdaptiveCalibrationStore(new io.casehub.platform.nlp.InMemoryCalibrationCounterStore()),
+                io.casehub.platform.api.nlp.PolitenessTextNormaliser.withDefaultPatterns(),
+                io.casehub.platform.api.nlp.PolitenessPenaltyPolicy.defaults());
+
+        IntentResolution result = adjusting.resolve("could you check my balance", "banking");
+
+        assertThat(result).isInstanceOf(IntentResolution.Resolved.class);
+        var resolved = (IntentResolution.Resolved) result;
+        assertThat(resolved.confidence().score()).isCloseTo(0.97 * 0.97, org.assertj.core.data.Offset.offset(0.0001));
+        assertThat(resolved.confidence().band()).isEqualTo(ConfidenceScore.ConfidenceBand.CONFIRM);
+    }
+
+    @Test
+    void direct_input_leaves_score_unchanged() {
+        var matched = new TemplateMatch.Matched(
+                "banking", "check-balance", 0, Map.of(), 0.97, 1L);
+        var candidate = candidateTrace("banking", "check-balance", 0.97, CandidateOutcome.MATCHED);
+        var trace     = new MatchTrace(List.of(candidate), "check-balance", 0.97);
+        registry.willReturn(matched, trace);
+
+        var adjusting = new TemplateBackedIntentNormaliser(
+                registry, 0.1,
+                new AdaptiveCalibrationStore(new io.casehub.platform.nlp.InMemoryCalibrationCounterStore()),
+                io.casehub.platform.api.nlp.PolitenessTextNormaliser.withDefaultPatterns(),
+                io.casehub.platform.api.nlp.PolitenessPenaltyPolicy.defaults());
+
+        IntentResolution result = adjusting.resolve("check my balance", "banking");
+
+        var resolved = (IntentResolution.Resolved) result;
+        assertThat(resolved.confidence().score()).isEqualTo(0.97);
+    }
+
+    @Test
+    void without_normaliser_polite_phrasing_leaves_score_unchanged() {
+        // The default setUp normaliser has no PolitenessTextNormaliser — verify no regression
+        var matched = new TemplateMatch.Matched(
+                "banking", "check-balance", 0, Map.of(), 0.95, 1L);
+        var candidate = candidateTrace("banking", "check-balance", 0.95, CandidateOutcome.MATCHED);
+        var trace     = new MatchTrace(List.of(candidate), "check-balance", 0.95);
+        registry.willReturn(matched, trace);
+
+        IntentResolution result = normaliser.resolve("could you check my balance", "banking");
+
+        var resolved = (IntentResolution.Resolved) result;
+        assertThat(resolved.confidence().score()).isEqualTo(0.95);
+    }
 }

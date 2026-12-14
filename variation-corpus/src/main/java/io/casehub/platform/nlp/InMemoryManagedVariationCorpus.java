@@ -13,6 +13,8 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
     private final ConcurrentHashMap<String, Set<String>> canonicalToVariations = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, String> surfaceToCanonical = new ConcurrentHashMap<>();
     private volatile Instant lastUpdated;
+    private final    ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<ParsedTemplate>> canonicalToTemplates = new ConcurrentHashMap<>();
+
 
     @Override
     public Optional<String> lookup(String surfaceForm) {
@@ -106,4 +108,60 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
     public Instant lastUpdated() {
         return lastUpdated;
     }
+
+    @Override
+    public void registerTemplate(String canonical, String templatePattern,
+                                 java.util.Map<String, String> fieldTypes) {
+        ParsedTemplate parsed = TemplatePatternParser.parse(canonical, templatePattern, fieldTypes);
+        canonicalToTemplates.computeIfAbsent(canonical,
+                                             k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(parsed);
+        lastUpdated = java.time.Instant.now();
+    }
+
+    @Override
+    public java.util.Optional<io.casehub.platform.api.nlp.VariationLookupResult> lookupWithTemplates(String input) {
+        java.util.Optional<String> literal = lookup(input);
+        if (literal.isPresent()) {
+            return java.util.Optional.of(new io.casehub.platform.api.nlp.VariationLookupResult.LiteralMatch(literal.get()));
+        }
+        ParsedTemplate                bestTemplate     = null;
+        java.util.Map<String, String> bestFields       = null;
+        int                           bestLiteralCount = -1;
+
+        for (var entry : canonicalToTemplates.entrySet()) {
+            for (ParsedTemplate template : entry.getValue()) {
+                java.util.Optional<java.util.Map<String, String>> result = TemplateMatcher.match(input, template);
+                if (result.isPresent()) {
+                    int literalCount = TemplatePatternParser.countFixedWords(template.elements());
+                    if (literalCount > bestLiteralCount) {
+                        bestTemplate     = template;
+                        bestFields       = result.get();
+                        bestLiteralCount = literalCount;
+                    }
+                }
+            }
+        }
+        if (bestTemplate != null) {
+            return java.util.Optional.of(new io.casehub.platform.api.nlp.VariationLookupResult.TemplateMatch(
+                    bestTemplate.canonical(), bestFields));
+        }
+        return java.util.Optional.empty();
+    }
+
+    @Override
+    public java.util.Set<String> allTemplates(String canonical) {
+        var templates = canonicalToTemplates.get(canonical);
+        if (templates == null) {return java.util.Set.of();}
+        return templates.stream().map(ParsedTemplate::rawPattern).collect(java.util.stream.Collectors.toSet());
+    }
+
+    @Override
+    public boolean removeTemplate(String canonical, String templatePattern) {
+        var templates = canonicalToTemplates.get(canonical);
+        if (templates == null) {return false;}
+        boolean removed = templates.removeIf(t -> t.rawPattern().equals(templatePattern));
+        if (removed) {lastUpdated = java.time.Instant.now();}
+        return removed;
+    }
+
 }

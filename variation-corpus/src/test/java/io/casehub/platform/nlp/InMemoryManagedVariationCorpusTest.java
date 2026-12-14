@@ -126,4 +126,78 @@ class InMemoryManagedVariationCorpusTest {
         corpus.remove("hello", "hi");
         assertThat(corpus.lastUpdated()).isAfterOrEqualTo(afterRegister);
     }
+
+    @Test
+    void registerTemplateAndLookup() {
+        corpus.registerTemplate("transfer-funds",
+                                "Transfer {amount} from {source} to {target}",
+                                java.util.Map.of("amount", "MONEY", "source", "TEXT", "target", "TEXT"));
+
+        var result = corpus.lookupWithTemplates("Transfer £50 from savings to current");
+        assertThat(result).isPresent();
+        assertThat(result.get()).isInstanceOf(io.casehub.platform.api.nlp.VariationLookupResult.TemplateMatch.class);
+        var tmatch = (io.casehub.platform.api.nlp.VariationLookupResult.TemplateMatch) result.get();
+        assertThat(tmatch.canonical()).isEqualTo("transfer-funds");
+        assertThat(tmatch.extractedFields()).containsEntry("amount", "£50");
+        assertThat(tmatch.extractedFields()).containsEntry("source", "savings");
+        assertThat(tmatch.extractedFields()).containsEntry("target", "current");
+    }
+
+    @Test
+    void literalMatchTakesPrecedenceOverTemplate() {
+        corpus.register("transfer-funds", Set.of("Transfer £100 from A to B"));
+        corpus.registerTemplate("transfer-funds",
+                                "Transfer {amount} from {source} to {target}",
+                                java.util.Map.of("amount", "MONEY", "source", "TEXT", "target", "TEXT"));
+
+        var result = corpus.lookupWithTemplates("Transfer £100 from A to B");
+        assertThat(result).isPresent();
+        assertThat(result.get()).isInstanceOf(io.casehub.platform.api.nlp.VariationLookupResult.LiteralMatch.class);
+    }
+
+    @Test
+    void templateMatchWhenNoLiteral() {
+        corpus.register("transfer-funds", Set.of("Transfer £100 from A to B"));
+        corpus.registerTemplate("transfer-funds",
+                                "Transfer {amount} from {source} to {target}",
+                                java.util.Map.of("amount", "MONEY", "source", "TEXT", "target", "TEXT"));
+
+        var result = corpus.lookupWithTemplates("Transfer £250 from C to D");
+        assertThat(result).isPresent();
+        assertThat(result.get()).isInstanceOf(io.casehub.platform.api.nlp.VariationLookupResult.TemplateMatch.class);
+    }
+
+    @Test
+    void allTemplatesReturnsRegisteredPatterns() {
+        corpus.registerTemplate("transfer-funds",
+                                "Transfer {amount} from {source} to {target}",
+                                java.util.Map.of("amount", "MONEY", "source", "TEXT", "target", "TEXT"));
+        assertThat(corpus.allTemplates("transfer-funds"))
+                .containsExactly("Transfer {amount} from {source} to {target}");
+    }
+
+    @Test
+    void removeTemplateRemovesIt() {
+        corpus.registerTemplate("transfer-funds",
+                                "Transfer {amount} from {source} to {target}",
+                                java.util.Map.of("amount", "MONEY", "source", "TEXT", "target", "TEXT"));
+        assertThat(corpus.removeTemplate("transfer-funds",
+                                         "Transfer {amount} from {source} to {target}")).isTrue();
+        assertThat(corpus.allTemplates("transfer-funds")).isEmpty();
+    }
+
+    @Test
+    void prefersMoreSpecificTemplate() {
+        corpus.registerTemplate("transfer-funds",
+                                "Transfer {amount} to {target}",
+                                java.util.Map.of("amount", "MONEY", "target", "TEXT"));
+        corpus.registerTemplate("transfer-funds",
+                                "Transfer {amount} from {source} to {target}",
+                                java.util.Map.of("amount", "MONEY", "source", "TEXT", "target", "TEXT"));
+
+        var result = corpus.lookupWithTemplates("Transfer £100 from savings to current");
+        assertThat(result).isPresent();
+        var tmatch = (io.casehub.platform.api.nlp.VariationLookupResult.TemplateMatch) result.get();
+        assertThat(tmatch.extractedFields()).hasSize(3);
+    }
 }

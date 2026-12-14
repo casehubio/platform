@@ -1,6 +1,7 @@
 package io.casehub.platform.api.nlp;
 
 import io.casehub.platform.api.nlp.IntentResolution.Ambiguous;
+import io.casehub.platform.api.nlp.IntentResolution.Composed;
 import io.casehub.platform.api.nlp.IntentResolution.OutOfScope;
 import io.casehub.platform.api.nlp.IntentResolution.Resolved;
 import io.casehub.platform.api.nlp.IntentResolution.Unresolved;
@@ -10,7 +11,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class IntentTypesTest {
 
@@ -184,6 +189,75 @@ class IntentTypesTest {
         assertThrows(NullPointerException.class,
                 () -> new OutOfScope("text", null));
     }
+// --- IntentResolution.Composed ---
+
+    @Test
+    void composedClauses() {
+        var intent1 = new AtomicIntent("lights-on", "home", Set.of());
+        var intent2 = new AtomicIntent("lock-door", "home", Set.of());
+        var r1      = new Resolved(intent1, ConfidenceScore.of(0.95), Map.of());
+        var r2      = new Resolved(intent2, ConfidenceScore.of(0.90), Map.of());
+        var clause1 = new ClauseResolution("turn on the lights", r1);
+        var clause2 = new ClauseResolution("lock the door", r2);
+        var composed = new Composed(
+                List.of(clause1, clause2), CompositionMode.UNORDERED);
+
+        assertEquals(2, composed.clauses().size());
+        assertEquals(CompositionMode.UNORDERED, composed.mode());
+        assertEquals("turn on the lights", composed.clauses().get(0).clauseText());
+    }
+
+    @Test
+    void composedRequiresAtLeastTwoClauses() {
+        var intent = new AtomicIntent("test", "ns", Set.of());
+        var r      = new Resolved(intent, ConfidenceScore.of(0.9), Map.of());
+        var clause = new ClauseResolution("text", r);
+        assertThrows(IllegalArgumentException.class,
+                     () -> new Composed(List.of(clause), CompositionMode.UNORDERED));
+    }
+
+    @Test
+    void composedNullClausesRejected() {
+        assertThrows(NullPointerException.class,
+                     () -> new Composed(null, CompositionMode.UNORDERED));
+    }
+
+    @Test
+    void composedClausesAreImmutable() {
+        var intent1 = new AtomicIntent("a", "ns", Set.of());
+        var intent2 = new AtomicIntent("b", "ns", Set.of());
+        var r1      = new Resolved(intent1, ConfidenceScore.of(0.9), Map.of());
+        var r2      = new Resolved(intent2, ConfidenceScore.of(0.8), Map.of());
+        var clauses = new java.util.ArrayList<>(List.of(
+                new ClauseResolution("a", r1), new ClauseResolution("b", r2)));
+        var composed = new Composed(clauses, CompositionMode.UNORDERED);
+        clauses.add(new ClauseResolution("c", r1));
+        assertEquals(2, composed.clauses().size());
+    }
+
+    @Test
+    void clauseResolutionRejectsNestedComposed() {
+        var intent1 = new AtomicIntent("a", "ns", Set.of());
+        var intent2 = new AtomicIntent("b", "ns", Set.of());
+        var r1      = new Resolved(intent1, ConfidenceScore.of(0.9), Map.of());
+        var r2      = new Resolved(intent2, ConfidenceScore.of(0.8), Map.of());
+        var inner = new Composed(
+                List.of(new ClauseResolution("a", r1), new ClauseResolution("b", r2)),
+                CompositionMode.UNORDERED);
+        assertThrows(IllegalArgumentException.class,
+                     () -> new ClauseResolution("nested", inner));
+    }
+
+    @Test
+    void clauseResolutionNullsRejected() {
+        var intent = new AtomicIntent("test", "ns", Set.of());
+        var r      = new Resolved(intent, ConfidenceScore.of(0.9), Map.of());
+        assertThrows(NullPointerException.class,
+                     () -> new ClauseResolution(null, r));
+        assertThrows(NullPointerException.class,
+                     () -> new ClauseResolution("text", null));
+    }
+
 
     // --- IntentResolution sealed exhaustiveness ---
 
@@ -197,7 +271,13 @@ class IntentTypesTest {
                         new Resolved(new AtomicIntent("other", "ns", Set.of()),
                                 ConfidenceScore.of(0.75), Map.of()))),
                 new Unresolved("unknown"),
-                new OutOfScope("joke", "not applicable")
+                new OutOfScope("joke", "not applicable"),
+                new Composed(List.of(
+                        new ClauseResolution("clause a", new Resolved(intent, ConfidenceScore.of(0.9), Map.of())),
+                        new ClauseResolution("clause b", new Resolved(
+                                new AtomicIntent("other", "ns", Set.of()),
+                                ConfidenceScore.of(0.85), Map.of()))),
+                        CompositionMode.UNORDERED)
         };
 
         for (final IntentResolution resolution : resolutions) {
@@ -206,6 +286,7 @@ class IntentTypesTest {
                 case Ambiguous a -> "ambiguous:" + a.candidates().size();
                 case Unresolved u -> "unresolved:" + u.originalText();
                 case OutOfScope o -> "out-of-scope:" + o.reason();
+                case Composed c -> "composed:" + c.clauses().size();
             };
             assertNotNull(label);
         }

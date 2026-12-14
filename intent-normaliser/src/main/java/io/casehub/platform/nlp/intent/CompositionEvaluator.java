@@ -1,6 +1,7 @@
 package io.casehub.platform.nlp.intent;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.casehub.platform.api.nlp.LlmInvoker;
 import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
@@ -11,11 +12,6 @@ public class CompositionEvaluator {
 
     private static final Logger LOG = Logger.getLogger(CompositionEvaluator.class.getName());
     private static final ObjectMapper MAPPER = new ObjectMapper();
-
-    @FunctionalInterface
-    public interface LlmInvoker {
-        String invoke(String systemPrompt, String userPrompt, Duration timeout);
-    }
 
     private final LlmInvoker llmInvoker;
 

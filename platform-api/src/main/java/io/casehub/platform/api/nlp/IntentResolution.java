@@ -60,4 +60,15 @@ public sealed interface IntentResolution {
             Objects.requireNonNull(reason, "reason");
         }
     }
+
+    record Composed(List<ClauseResolution> clauses,
+                    CompositionMode mode) implements IntentResolution {
+        public Composed {
+            Objects.requireNonNull(clauses, "clauses");
+            if (clauses.size() < 2) {throw new IllegalArgumentException("Composed requires at least 2 clauses");}
+            clauses = List.copyOf(clauses);
+            Objects.requireNonNull(mode, "mode");
+        }
+    }
+
 }

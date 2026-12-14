@@ -337,6 +337,73 @@ class ReflexEvaluatorTest {
     }
 
 
+    @Test
+    void composedAllAutoExecuteProducesComposedExecute() {
+        var intent1 = new AtomicIntent("lights-on", NS, Set.of());
+        var intent2 = new AtomicIntent("lock-door", NS, Set.of());
+        intentRegistry.register(intent1);
+        intentRegistry.register(intent2);
+        toolMappings.register(new ToolMapping("lights-on", NS, "lightsOn", Map.of()));
+        toolMappings.register(new ToolMapping("lock-door", NS, "lockDoor", Map.of()));
+
+        var r1 = resolved(intent1, 0.99, Map.of());
+        var r2 = resolved(intent2, 0.98, Map.of());
+        var composed = new IntentResolution.Composed(
+                List.of(new io.casehub.platform.api.nlp.ClauseResolution("turn on lights", r1),
+                        new io.casehub.platform.api.nlp.ClauseResolution("lock the door", r2)),
+                io.casehub.platform.api.nlp.CompositionMode.UNORDERED);
+
+        normaliser.stub(NS, composed);
+
+        ReflexDecision decision = evaluator.evaluate("turn on lights and lock the door", NAMESPACES);
+        assertInstanceOf(ReflexDecision.ComposedExecute.class, decision);
+        var ce = (ReflexDecision.ComposedExecute) decision;
+        assertEquals(2, ce.clauses().size());
+        assertEquals(io.casehub.platform.api.nlp.CompositionMode.UNORDERED, ce.mode());
+    }
+
+    @Test
+    void composedWithAmbiguousClauseFallsThrough() {
+        var intent1 = new AtomicIntent("lights-on", NS, Set.of());
+        intentRegistry.register(intent1);
+
+        var r1 = resolved(intent1, 0.99, Map.of());
+        var ambig = new IntentResolution.Ambiguous(List.of(
+                resolved(new AtomicIntent("a", NS, Set.of()), 0.8, Map.of()),
+                resolved(new AtomicIntent("b", NS, Set.of()), 0.75, Map.of())));
+        var composed = new IntentResolution.Composed(
+                List.of(new io.casehub.platform.api.nlp.ClauseResolution("turn on lights", r1),
+                        new io.casehub.platform.api.nlp.ClauseResolution("do something", ambig)),
+                io.casehub.platform.api.nlp.CompositionMode.UNORDERED);
+
+        normaliser.stub(NS, composed);
+
+        ReflexDecision decision = evaluator.evaluate("turn on lights and do something", NAMESPACES);
+        assertInstanceOf(ReflexDecision.Fallthrough.class, decision);
+    }
+
+    @Test
+    void composedWithEscalateClauseFallsThrough() {
+        var intent1 = new AtomicIntent("lights-on", NS, Set.of());
+        var intent2 = new AtomicIntent("vague", NS, Set.of());
+        intentRegistry.register(intent1);
+        intentRegistry.register(intent2);
+        toolMappings.register(new ToolMapping("lights-on", NS, "lightsOn", Map.of()));
+
+        var r1 = resolved(intent1, 0.99, Map.of());
+        var r2 = resolved(intent2, 0.5, Map.of());
+        var composed = new IntentResolution.Composed(
+                List.of(new io.casehub.platform.api.nlp.ClauseResolution("turn on lights", r1),
+                        new io.casehub.platform.api.nlp.ClauseResolution("do vague thing", r2)),
+                io.casehub.platform.api.nlp.CompositionMode.SEQUENTIAL);
+
+        normaliser.stub(NS, composed);
+
+        ReflexDecision decision = evaluator.evaluate("turn on lights then do vague thing", NAMESPACES);
+        assertInstanceOf(ReflexDecision.Fallthrough.class, decision);
+    }
+
+
     private static IntentResolution.Resolved resolved(AtomicIntent intent, double score,
                                                        Map<String, String> fields) {
         return new IntentResolution.Resolved(intent, ConfidenceScore.of(score), fields);

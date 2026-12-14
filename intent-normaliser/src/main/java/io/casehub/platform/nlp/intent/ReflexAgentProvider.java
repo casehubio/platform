@@ -70,6 +70,7 @@ public class ReflexAgentProvider implements AgentProvider {
             case ReflexDecision.Fallthrough f -> delegate.invoke(sessionConfig);
             case ReflexDecision.Confirm c -> delegate.invoke(sessionConfig);
             case ReflexDecision.Ambiguous a -> delegate.invoke(sessionConfig);
+            case ReflexDecision.ComposedExecute ce -> delegate.invoke(sessionConfig);
         };
     }
 

@@ -46,6 +46,7 @@ class ReflexAgentSession implements AgentSession {
             case ReflexDecision.Fallthrough f -> delegate.query(prompt);
             case ReflexDecision.Confirm c -> delegate.query(prompt);
             case ReflexDecision.Ambiguous a -> delegate.query(prompt);
+            case ReflexDecision.ComposedExecute ce -> delegate.query(prompt);
         };
     }
 
@@ -62,6 +63,7 @@ class ReflexAgentSession implements AgentSession {
             case ReflexDecision.Fallthrough f -> delegate.query(prompt, responseFormat);
             case ReflexDecision.Confirm c -> delegate.query(prompt, responseFormat);
             case ReflexDecision.Ambiguous a -> delegate.query(prompt, responseFormat);
+            case ReflexDecision.ComposedExecute ce -> delegate.query(prompt, responseFormat);
         };
     }
 

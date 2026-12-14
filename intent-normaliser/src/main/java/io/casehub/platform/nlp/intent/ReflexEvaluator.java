@@ -1,8 +1,8 @@
 package io.casehub.platform.nlp.intent;
 
 import io.casehub.platform.api.nlp.AtomicIntent;
-import io.casehub.platform.api.nlp.BandAdjustmentContext;
 import io.casehub.platform.api.nlp.BandAdjuster;
+import io.casehub.platform.api.nlp.BandAdjustmentContext;
 import io.casehub.platform.api.nlp.CalibrationState;
 import io.casehub.platform.api.nlp.CalibrationStore;
 import io.casehub.platform.api.nlp.ConfidenceScore;
@@ -108,7 +108,7 @@ public class ReflexEvaluator {
             case IntentResolution.Ambiguous ambiguous -> new ReflexDecision.Ambiguous(ambiguous.candidates());
             case IntentResolution.Unresolved u -> null;
             case IntentResolution.OutOfScope o -> null;
-            case IntentResolution.Composed c -> null;
+            case IntentResolution.Composed c -> evaluateComposed(c, context, principalId);
         };
     }
 
@@ -157,6 +157,44 @@ public class ReflexEvaluator {
 
         return new ReflexDecision.Execute(enriched, mapping.get());
     }
+
+    private ReflexDecision evaluateComposed(IntentResolution.Composed composed,
+                                            List<ResolutionTrace> context,
+                                            String principalId) {
+        List<ReflexDecision.ClauseDecision> clauseDecisions = new ArrayList<>();
+        boolean                             anyAmbiguous    = false;
+        boolean                             anyEscalate     = false;
+
+        for (io.casehub.platform.api.nlp.ClauseResolution clause : composed.clauses()) {
+            ReflexDecision clauseDecision;
+            if (clause.resolution() instanceof IntentResolution.Resolved resolved) {
+                String clauseNamespace = resolved.intent().namespace();
+                clauseDecision = evaluateResolution(clause.resolution(), clauseNamespace, context, principalId);
+                if (clauseDecision == null) {clauseDecision = new ReflexDecision.Fallthrough();}
+            } else if (clause.resolution() instanceof IntentResolution.Ambiguous) {
+                anyAmbiguous   = true;
+                clauseDecision = new ReflexDecision.Fallthrough();
+            } else {
+                clauseDecision = new ReflexDecision.Fallthrough();
+            }
+
+            if (clauseDecision instanceof ReflexDecision.Ambiguous) {anyAmbiguous = true;}
+            if (clauseDecision instanceof ReflexDecision.Fallthrough
+                && clause.resolution() instanceof IntentResolution.Resolved r
+                && r.confidence().band() == ConfidenceBand.ESCALATE) {
+                anyEscalate = true;
+            }
+
+            clauseDecisions.add(new ReflexDecision.ClauseDecision(
+                    clause.clauseText(), clauseDecision));
+        }
+
+        if (anyAmbiguous || anyEscalate) {return new ReflexDecision.Fallthrough();}
+        if (clauseDecisions.size() < 2) {return new ReflexDecision.Fallthrough();}
+
+        return new ReflexDecision.ComposedExecute(clauseDecisions, composed.mode());
+    }
+
 
     private boolean parametersComplete(IntentResolution.Resolved resolved, String namespace) {
         Optional<AtomicIntent> registered = intentRegistry.resolve(

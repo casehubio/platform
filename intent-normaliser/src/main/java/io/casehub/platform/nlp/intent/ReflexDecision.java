@@ -1,5 +1,6 @@
 package io.casehub.platform.nlp.intent;
 
+import io.casehub.platform.api.nlp.CompositionMode;
 import io.casehub.platform.api.nlp.IntentResolution;
 import io.casehub.platform.api.nlp.ToolMapping;
 
@@ -28,6 +29,25 @@ public sealed interface ReflexDecision {
             if (candidates.size() < 2)
                 throw new IllegalArgumentException("Ambiguous requires at least 2 candidates");
             candidates = List.copyOf(candidates);
+        }
+    }
+
+
+    record ClauseDecision(String clauseText, ReflexDecision decision) {
+        public ClauseDecision {
+            Objects.requireNonNull(clauseText, "clauseText");
+            Objects.requireNonNull(decision, "decision");
+        }
+    }
+
+
+    record ComposedExecute(List<ClauseDecision> clauses,
+                           CompositionMode mode) implements ReflexDecision {
+        public ComposedExecute {
+            Objects.requireNonNull(clauses, "clauses");
+            if (clauses.size() < 2) {throw new IllegalArgumentException("ComposedExecute requires at least 2 clauses");}
+            clauses = List.copyOf(clauses);
+            Objects.requireNonNull(mode, "mode");
         }
     }
 

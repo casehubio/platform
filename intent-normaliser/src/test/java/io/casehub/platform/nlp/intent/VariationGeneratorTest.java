@@ -16,7 +16,7 @@ class VariationGeneratorTest {
 
     @Test
     void llmGenerateReturnsVariations() {
-        CompositionEvaluator.LlmInvoker stubLlm = (sys, usr, timeout) ->
+        io.casehub.platform.api.nlp.LlmInvoker stubLlm = (sys, usr, timeout) ->
                                                           "[\"check my balance and transfer\", \"balance check then transfer\"]";
         var gen = new VariationGenerator(stubLlm);
 
@@ -35,7 +35,7 @@ class VariationGeneratorTest {
 
     @Test
     void llmGenerateReturnsEmptyOnMalformedResponse() {
-        CompositionEvaluator.LlmInvoker broken    = (sys, usr, timeout) -> "not json";
+        io.casehub.platform.api.nlp.LlmInvoker broken    = (sys, usr, timeout) -> "not json";
         var                             gen       = new VariationGenerator(broken);
         var                             candidate = testCandidate("a", "b");
         assertThat(gen.llmGenerate(candidate, "ab")).isEmpty();

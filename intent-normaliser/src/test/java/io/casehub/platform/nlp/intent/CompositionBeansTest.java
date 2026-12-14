@@ -16,7 +16,7 @@ class CompositionBeansTest {
 
     @Test
     void producesValidatorWithAllDependencies() {
-        CompositionEvaluator.LlmInvoker llmInvoker = (sys, usr, t) -> "{}";
+        io.casehub.platform.api.nlp.LlmInvoker llmInvoker = (sys, usr, t) -> "{}";
 
         var validator = CompositionBeans.createValidator(
             STUB_REGISTRY, new StubTemplateRegistry(), 0.7, llmInvoker);

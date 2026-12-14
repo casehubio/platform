@@ -108,6 +108,7 @@ public class ReflexEvaluator {
             case IntentResolution.Ambiguous ambiguous -> new ReflexDecision.Ambiguous(ambiguous.candidates());
             case IntentResolution.Unresolved u -> null;
             case IntentResolution.OutOfScope o -> null;
+            case IntentResolution.Composed c -> null;
         };
     }
 

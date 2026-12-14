@@ -21,7 +21,7 @@ class CompositionPromotionServiceTest {
         registry.register(new AtomicIntent("a", "ns", Set.of()));
         registry.register(new AtomicIntent("b", "ns", Set.of()));
 
-        CompositionEvaluator.LlmInvoker llm = (sys, usr, t) -> {
+        io.casehub.platform.api.nlp.LlmInvoker llm = (sys, usr, t) -> {
             if (sys.contains("phrasings")) return "[\"a and b\"]";
             if (sys.contains("parameter")) return "{\"safe\": true, \"reason\": \"ok\"}";
             if (sys.contains("unbounded")) return "{\"bounded\": true, \"reason\": \"ok\"}";

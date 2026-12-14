@@ -9,11 +9,11 @@ import java.util.Set;
 public class VariationGenerator {
     private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER = new com.fasterxml.jackson.databind.ObjectMapper();
     private static final java.util.logging.Logger                    LOG    = java.util.logging.Logger.getLogger(VariationGenerator.class.getName());
-    private final        CompositionEvaluator.LlmInvoker             llmInvoker;
+    private final        io.casehub.platform.api.nlp.LlmInvoker             llmInvoker;
 
     public VariationGenerator() {this(null);}
 
-    public VariationGenerator(CompositionEvaluator.LlmInvoker llmInvoker) {
+    public VariationGenerator(io.casehub.platform.api.nlp.LlmInvoker llmInvoker) {
         this.llmInvoker = llmInvoker;
     }
 

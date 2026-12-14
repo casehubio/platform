@@ -35,7 +35,7 @@ public class CompositionBeans {
     @Produces
     @ApplicationScoped
     CompositionEvaluator compositionEvaluator(Instance<AgentProvider> agentProviderInstance) {
-        CompositionEvaluator.LlmInvoker llmInvoker = resolveLlmInvoker(agentProviderInstance);
+        io.casehub.platform.api.nlp.LlmInvoker llmInvoker = resolveLlmInvoker(agentProviderInstance);
         return new CompositionEvaluator(llmInvoker != null ? llmInvoker : (s, u, t) -> null);
     }
 
@@ -128,11 +128,11 @@ public class CompositionBeans {
     static CompositionValidator createValidator(IntentRegistry intentRegistry,
                                                  UnifiedTemplateRegistry templateRegistry,
                                                  double minCoherence,
-                                                 CompositionEvaluator.LlmInvoker llmInvoker) {
+                                                 io.casehub.platform.api.nlp.LlmInvoker llmInvoker) {
         return new CompositionValidator(intentRegistry, templateRegistry, minCoherence, llmInvoker);
     }
 
-    private static CompositionEvaluator.LlmInvoker resolveLlmInvoker(
+    private static io.casehub.platform.api.nlp.LlmInvoker resolveLlmInvoker(
             Instance<AgentProvider> agentProviderInstance) {
         if (agentProviderInstance.isUnsatisfied()) return null;
         AgentProvider provider = agentProviderInstance.get();

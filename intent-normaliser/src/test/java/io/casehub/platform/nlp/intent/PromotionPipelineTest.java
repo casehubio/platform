@@ -16,7 +16,7 @@ class PromotionPipelineTest {
     private IntentRegistry intentRegistry;
     private PromotedIntentSourceRegistry sourceRegistry;
 
-    private static final CompositionEvaluator.LlmInvoker LLM = (sys, usr, timeout) -> {
+    private static final io.casehub.platform.api.nlp.LlmInvoker LLM = (sys, usr, timeout) -> {
         if (sys.contains("phrasings"))
             return "[\"check balance and transfer\", \"balance check then transfer\"]";
         if (sys.contains("parameter"))

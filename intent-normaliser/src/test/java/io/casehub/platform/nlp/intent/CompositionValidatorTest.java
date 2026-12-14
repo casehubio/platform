@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.*;
 
 class CompositionValidatorTest {
 
-    private static final CompositionEvaluator.LlmInvoker SAFE_LLM = (sys, usr, timeout) -> {
+    private static final io.casehub.platform.api.nlp.LlmInvoker SAFE_LLM = (sys, usr, timeout) -> {
         if (sys.contains("parameter")) return "{\"safe\": true, \"reason\": \"compatible\"}";
         return "{\"bounded\": true, \"reason\": \"bounded\"}";
     };
@@ -102,7 +102,7 @@ class CompositionValidatorTest {
 
     @Test
     void conflictingParametersFailsParameterSafety() {
-        CompositionEvaluator.LlmInvoker stubLlm = (sys, usr, timeout) -> {
+        io.casehub.platform.api.nlp.LlmInvoker stubLlm = (sys, usr, timeout) -> {
             if (sys.contains("parameter"))
                 return "{\"safe\": false, \"reason\": \"parameter 'amount' has conflicting semantics\"}";
             return "{\"bounded\": true, \"reason\": \"bounded\"}";
@@ -122,7 +122,7 @@ class CompositionValidatorTest {
 
     @Test
     void unboundedCompositionFailsBoundednessCheck() {
-        CompositionEvaluator.LlmInvoker stubLlm = (sys, usr, timeout) -> {
+        io.casehub.platform.api.nlp.LlmInvoker stubLlm = (sys, usr, timeout) -> {
             if (sys.contains("parameter"))
                 return "{\"safe\": true, \"reason\": \"ok\"}";
             return "{\"bounded\": false, \"reason\": \"transfers all funds with no limit\"}";
@@ -153,7 +153,7 @@ class CompositionValidatorTest {
 
     @Test
     void malformedLlmResponseProducesFailure() {
-        CompositionEvaluator.LlmInvoker brokenLlm = (sys, usr, timeout) -> "not json at all";
+        io.casehub.platform.api.nlp.LlmInvoker brokenLlm = (sys, usr, timeout) -> "not json at all";
         var validator = new CompositionValidator(
             registryWith("a", "b"),
             new StubTemplateRegistry(), 0.0, brokenLlm);

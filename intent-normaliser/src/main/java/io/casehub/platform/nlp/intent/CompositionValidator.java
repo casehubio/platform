@@ -22,12 +22,12 @@ public class CompositionValidator {
     private final IntentRegistry intentRegistry;
     private final UnifiedTemplateRegistry templateRegistry;
     private final double minCoherence;
-    private final CompositionEvaluator.LlmInvoker llmInvoker;
+    private final io.casehub.platform.api.nlp.LlmInvoker llmInvoker;
 
     public CompositionValidator(IntentRegistry intentRegistry,
                                  UnifiedTemplateRegistry templateRegistry,
                                  double minCoherence,
-                                 CompositionEvaluator.LlmInvoker llmInvoker) {
+                                 io.casehub.platform.api.nlp.LlmInvoker llmInvoker) {
         this.intentRegistry = Objects.requireNonNull(intentRegistry);
         this.templateRegistry = Objects.requireNonNull(templateRegistry);
         this.minCoherence = minCoherence;

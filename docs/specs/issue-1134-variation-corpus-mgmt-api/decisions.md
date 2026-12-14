@@ -55,3 +55,27 @@
 **Exploration:** quick
 **Depends on:** D1
 **Status:** captured
+
+## D6: Variation source enum — five values in platform-api
+
+**Choice:** `VariationSource` enum in platform-api with values: MANUAL, CONFIRMED, GENERATED, TRANSFERRED, IMPORTED
+**Alternatives:**
+- String-based source — loses type safety, allows typos
+- Extensible interface — over-engineering for a closed set of known origins
+**Rationale:** Each source maps to a distinct code path that creates variations. The set is closed and known. Enum in platform-api keeps it zero-dependency.
+**Trade-offs:** Adding a new source requires a platform-api change
+**Sources:** TemplateBackedIntentFeedback.confirm(), CrossNamespaceTransferObserver, VariationSeedingService, VariationCorpusApi.registerVariation()
+**Exploration:** quick
+**Status:** captured
+
+## D7: Management API returns richer type, core SPI stays lean
+
+**Choice:** New `VariationDetail` record for the management API. Core `VariationCorpus` SPI keeps `Set<String>` — no metadata on the hot path.
+**Alternatives:**
+- Enrich `VariationEntry` for all consumers — forces metadata handling on lookup-path consumers that don't need it
+**Rationale:** Separation of concerns. The lookup SPI is a hot path where only canonical↔surfaceForm matters. Management consumers need provenance; resolution consumers don't.
+**Trade-offs:** Two representation levels for the same data — internal storage tracks metadata, SPI strips it
+**Sources:** VariationCorpus.lookup(), VariationCorpusApi, InMemoryManagedVariationCorpus
+**Exploration:** quick
+**Depends on:** D2, D6
+**Status:** captured

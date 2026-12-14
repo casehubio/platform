@@ -80,7 +80,8 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
                        .map(v -> {
                            var base = surfaceToDetail.getOrDefault(v,
                                                                    new io.casehub.platform.api.nlp.VariationDetail(v, io.casehub.platform.api.nlp.VariationSource.MANUAL, Instant.EPOCH, null));
-                           long    hits    = surfaceHitCount.containsKey(v) ? surfaceHitCount.get(v).get() : 0;
+                           var counter = surfaceHitCount.get(v);
+                           long    hits    = counter != null ? counter.get() : 0;
                            Instant lastHit = surfaceLastHit.get(v);
                            return new io.casehub.platform.api.nlp.VariationDetail(v, base.source(), base.createdAt(),
                                                                                   base.origin(), hits, lastHit);

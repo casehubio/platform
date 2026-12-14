@@ -172,7 +172,7 @@ public class VariationCorpusService implements VariationCorpusApi {
         for (VariationEntry entry : entries) {
             for (String surfaceForm : entry.variations()) {
                 total++;
-                if (c.lookup(surfaceForm).isPresent()) {
+                if (c.variationsOf(entry.canonical()).contains(surfaceForm)) {
                     duplicates++;
                     continue;
                 }

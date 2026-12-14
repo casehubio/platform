@@ -56,7 +56,8 @@ public final class OAuthProviderDefinitionLoader {
                         descriptor = new ProviderDescriptor(name, descriptor.displayName(),
                                 descriptor.authorizationEndpoint(), descriptor.tokenEndpoint(),
                                 descriptor.identityEndpoint(), descriptor.scopes(),
-                                descriptor.identity(), descriptor.requireVerifiedEmail());
+                                descriptor.identity(), descriptor.requireVerifiedEmail(),
+                                descriptor.scopeParameterName());
                     }
                     descriptors.add(descriptor);
                     LOG.fine(() -> "Discovered OAuth provider definition: " + name);
@@ -85,6 +86,8 @@ public final class OAuthProviderDefinitionLoader {
         var scopes = configScopes != null && !configScopes.isEmpty()
                 ? configScopes
                 : (descriptor.scopes() != null ? descriptor.scopes() : Set.<String>of());
+        var scopeParam = descriptor.scopeParameterName() != null
+                ? descriptor.scopeParameterName() : "scope";
         return new ProviderDefinition(
                 descriptor.method(),
                 descriptor.displayName() != null ? descriptor.displayName() : descriptor.method(),
@@ -94,7 +97,8 @@ public final class OAuthProviderDefinitionLoader {
                 descriptor.identityEndpoint(),
                 scopes,
                 identityMapping,
-                descriptor.requireVerifiedEmail() != null && descriptor.requireVerifiedEmail());
+                descriptor.requireVerifiedEmail() != null && descriptor.requireVerifiedEmail(),
+                scopeParam);
     }
 
     public record ProviderDescriptor(
@@ -105,7 +109,8 @@ public final class OAuthProviderDefinitionLoader {
             String identityEndpoint,
             Set<String> scopes,
             IdentityDescriptor identity,
-            Boolean requireVerifiedEmail
+            Boolean requireVerifiedEmail,
+            String scopeParameterName
     ) {}
 
     public record IdentityDescriptor(

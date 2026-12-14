@@ -136,7 +136,18 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
             String identityEndpoint,
             Set<String> scopes,
             IdentityMapping identityMapping,
-            boolean requireVerifiedEmail
-    ) implements OAuthConfig {}
+            boolean requireVerifiedEmail,
+            String scopeParameterName
+    ) implements OAuthConfig {
+        public ProviderDefinition(String method, String displayName,
+                                  String clientId, String clientSecret, String redirectUri,
+                                  String authorizationEndpoint, String tokenEndpoint,
+                                  String identityEndpoint, Set<String> scopes,
+                                  IdentityMapping identityMapping, boolean requireVerifiedEmail) {
+            this(method, displayName, clientId, clientSecret, redirectUri,
+                 authorizationEndpoint, tokenEndpoint, identityEndpoint,
+                 scopes, identityMapping, requireVerifiedEmail, "scope");
+        }
+    }
 
 }

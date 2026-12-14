@@ -199,7 +199,7 @@ public abstract class AbstractOAuthAuthenticationProvider implements Authenticat
         params.put("client_id", config.clientId());
         params.put("redirect_uri", config.redirectUri());
         params.put("response_type", "code");
-        params.put("scope", String.join(" ", scopes));
+        params.put(config.scopeParameterName(), String.join(" ", scopes));
         params.put("state", state);
         params.putAll(extraParams);
 

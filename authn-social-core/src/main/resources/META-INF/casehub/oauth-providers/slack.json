@@ -4,6 +4,7 @@
   "authorizationEndpoint": "https://slack.com/oauth/v2/authorize",
   "tokenEndpoint": "https://slack.com/api/oauth.v2.access",
   "identityEndpoint": "https://slack.com/api/users.identity",
+  "scopeParameterName": "user_scope",
   "scopes": ["identity.basic", "identity.email"],
   "identity": {
     "externalId": "user.id",

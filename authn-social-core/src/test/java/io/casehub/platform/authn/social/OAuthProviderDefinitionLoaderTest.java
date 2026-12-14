@@ -42,6 +42,7 @@ class OAuthProviderDefinitionLoaderTest {
         assertThat(slack.identity().externalId()).isEqualTo("user.id");
         assertThat(slack.identity().email()).isEqualTo("user.email");
         assertThat(slack.identity().name()).isEqualTo("user.name");
+        assertThat(slack.scopeParameterName()).isEqualTo("user_scope");
     }
 
     @Test
@@ -60,7 +61,7 @@ class OAuthProviderDefinitionLoaderTest {
                 "https://test.com/authorize", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
                 new OAuthProviderDefinitionLoader.IdentityDescriptor("id", "email", "name", null, null),
-                false);
+                false, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "client-123", "secret-456", "https://app.com/callback");
@@ -78,7 +79,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("openid", "email"),
-                null, false);
+                null, false, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", null);
@@ -91,7 +92,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("openid", "email"),
-                null, false);
+                null, false, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", Set.of("openid", "email", "drive"));
@@ -104,7 +105,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
-                null, false);
+                null, false, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", Set.of());

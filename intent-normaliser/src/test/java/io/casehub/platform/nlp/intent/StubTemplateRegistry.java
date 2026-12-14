@@ -20,6 +20,17 @@ final class StubTemplateRegistry implements UnifiedTemplateRegistry {
     private MatchTraceResult nextTraceResult;
     private TemplateMatch nextStructuralResult;
     private final Map<String, List<TemplateSchema>> schemasByNamespace = new LinkedHashMap<>();
+    private final Map<String, io.casehub.template.registry.NamespaceMatchConfig> namespaceConfigs = new LinkedHashMap<>();
+
+    void setNamespaceConfig(String namespace, io.casehub.template.registry.NamespaceMatchConfig config) {
+        namespaceConfigs.put(namespace, config);
+    }
+
+    @Override
+    public Optional<io.casehub.template.registry.NamespaceMatchConfig> namespaceConfig(String namespaceName) {
+        return Optional.ofNullable(namespaceConfigs.get(namespaceName));
+    }
+
 
     void willReturn(final TemplateMatch result, final MatchTrace trace) {
         this.nextTraceResult = new MatchTraceResult(result, trace);

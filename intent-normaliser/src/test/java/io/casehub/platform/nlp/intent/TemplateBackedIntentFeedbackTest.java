@@ -175,6 +175,36 @@ class TemplateBackedIntentFeedbackTest {
         assertThat(rejectedEvents.fired).isEmpty();
     }
 
+
+    @Test
+    void confirmRoutesToPendingHandlerWhenApprovalRequired() {
+        templateRegistry.setNamespaceConfig("banking",
+                                            new io.casehub.template.registry.NamespaceMatchConfig(false, false,
+                                                                                                  io.casehub.template.registry.NamespaceMatchConfig.LiteralMode.LEMMA, true));
+
+        List<io.casehub.platform.api.nlp.PendingVariation> submitted = new ArrayList<>();
+        var approvalFeedback = new TemplateBackedIntentFeedback(corpusRegistry, templateRegistry,
+                                                                new IntentMetrics(), confirmedEvents, rejectedEvents,
+                                                                new RecordingEvent<>(),
+                                                                (ns, steps, mode) -> {},
+                                                                submitted::add);
+
+        var resolved = new IntentResolution.Resolved(
+                new AtomicIntent("check-balance", "banking", Set.of()),
+                ConfidenceScore.of(0.92),
+                Map.of());
+
+        approvalFeedback.confirm(resolved, "show me my balance");
+
+        assertThat(submitted).hasSize(1);
+        assertThat(submitted.get(0).corpus()).isEqualTo("banking");
+        assertThat(submitted.get(0).canonical()).isEqualTo("check-balance");
+        assertThat(submitted.get(0).surfaceForm()).isEqualTo("show me my balance");
+        assertThat(submitted.get(0).source()).isEqualTo(io.casehub.platform.api.nlp.VariationSource.CONFIRMED);
+
+        assertThat(bankingCorpus.variationsOf("check-balance")).isEmpty();
+    }
+
     static class RecordingEvent<T> implements Event<T> {
         final List<T> fired = new ArrayList<>();
 

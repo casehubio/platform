@@ -65,4 +65,11 @@ public interface VariationCorpusApi {
         return new BulkImportResult(0, 0, 0, 0, 0, java.util.List.of());
     }
 
+    @PlatformQuery("List dead variations with zero hits past threshold")
+    default java.util.List<VariationDetail> deadVariations(String corpus,
+                                                           java.util.Optional<Integer> thresholdDays) {
+        return java.util.List.of();
+    }
+
+
 }

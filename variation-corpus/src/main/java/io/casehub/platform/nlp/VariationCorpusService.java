@@ -183,6 +183,20 @@ public class VariationCorpusService implements VariationCorpusApi {
         return new BulkImportResult(total, registered, pending, duplicates, errors, errorDetails);
     }
 
+
+    @Override
+    public List<io.casehub.platform.api.nlp.VariationDetail> deadVariations(String corpus,
+                                                                            Optional<Integer> thresholdDays) {
+        ManagedVariationCorpus c         = resolveOrThrow(corpus);
+        int                    threshold = thresholdDays.orElse(30);
+        java.time.Instant      cutoff    = java.time.Instant.now().minus(threshold, java.time.temporal.ChronoUnit.DAYS);
+        return c.allCanonicals().stream()
+                .flatMap(can -> c.variationDetailsOf(can).stream())
+                .filter(d -> d.hitCount() == 0 && d.createdAt().isBefore(cutoff))
+                .sorted(java.util.Comparator.comparing(io.casehub.platform.api.nlp.VariationDetail::createdAt))
+                .toList();
+    }
+
     private ManagedVariationCorpus resolveOrThrow(String corpus) {
         return registry.resolve(corpus)
                 .orElseThrow(() -> new IllegalArgumentException(

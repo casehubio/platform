@@ -198,6 +198,24 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
     }
 
     @Override
+    public java.util.List<io.casehub.platform.api.nlp.TemplateDetail> templateDetailsOf(String canonical) {
+        var templates = canonicalToTemplates.get(canonical);
+        if (templates == null) {return java.util.List.of();}
+        return templates.stream()
+                        .map(t -> {
+                            var fieldTypes = t.elements().stream()
+                                              .filter(e -> e instanceof io.casehub.rule.language.api.variation.PatternElement.Slot)
+                                              .map(e -> (io.casehub.rule.language.api.variation.PatternElement.Slot) e)
+                                              .collect(java.util.stream.Collectors.toMap(
+                                                      io.casehub.rule.language.api.variation.PatternElement.Slot::name,
+                                                      s -> s.type().name()));
+                            return new io.casehub.platform.api.nlp.TemplateDetail(canonical, t.rawPattern(), fieldTypes);
+                        })
+                        .toList();
+    }
+
+
+    @Override
     public boolean removeTemplate(String canonical, String templatePattern) {
         var templates = canonicalToTemplates.get(canonical);
         if (templates == null) {return false;}

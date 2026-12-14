@@ -19,6 +19,11 @@ public interface ManagedVariationCorpus extends VariationCorpus {
 
     default boolean removeTemplate(String canonical, String templatePattern) {return false;}
 
+    default java.util.List<TemplateDetail> templateDetailsOf(String canonical) {
+        return java.util.List.of();
+    }
+
+
     default java.util.List<VariationDetail> variationDetailsOf(String canonical) {
         return java.util.List.of();
     }

@@ -26,7 +26,7 @@ class VariationCorpusServiceTest {
         registry.register("test", corpus);
 
         List<TextNormaliser> normalisers = List.of(new CaseFoldingTextNormaliser());
-        service = new VariationCorpusService(registry, normalisers);
+        service = new VariationCorpusService(registry, normalisers, v -> {});
     }
 
     @Test

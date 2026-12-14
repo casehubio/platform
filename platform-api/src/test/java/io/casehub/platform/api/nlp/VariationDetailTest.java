@@ -4,7 +4,10 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class VariationDetailTest {
 
@@ -43,4 +46,22 @@ class VariationDetailTest {
         assertNotNull(VariationSource.valueOf("TRANSFERRED"));
         assertNotNull(VariationSource.valueOf("IMPORTED"));
     }
+
+    @Test
+    void usageFields() {
+        var detail = new VariationDetail("hello", VariationSource.MANUAL,
+                                         Instant.parse("2026-01-01T00:00:00Z"), null, 42,
+                                         Instant.parse("2026-06-15T10:00:00Z"));
+        assertEquals(42, detail.hitCount());
+        assertEquals(Instant.parse("2026-06-15T10:00:00Z"), detail.lastHitAt());
+    }
+
+    @Test
+    void lastHitAtNullable() {
+        var detail = new VariationDetail("hello", VariationSource.MANUAL,
+                                         Instant.now(), null, 0, null);
+        assertNull(detail.lastHitAt());
+        assertEquals(0, detail.hitCount());
+    }
+
 }

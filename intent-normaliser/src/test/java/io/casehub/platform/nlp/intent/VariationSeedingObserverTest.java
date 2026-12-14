@@ -95,4 +95,16 @@ class VariationSeedingObserverTest {
 
         assertEquals(1, seeder.callCount, "Seeder must be called only once (idempotent)");
     }
+
+    @Test
+    void missing_corpus_skips_seeding() {
+        var seeder = new StubSeeder();
+        java.util.function.Supplier<Optional<VariationCorpus>> noCorpus = Optional::empty;
+        var observer = new VariationSeedingObserver(noCorpus, () -> Optional.of(seeder));
+
+        observer.onIntentRegistered(new IntentRegisteredEvent(
+                new AtomicIntent("book-flight", "travel", Set.of())));
+
+        assertEquals(0, seeder.callCount);
+    }
 }

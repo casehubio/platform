@@ -19,9 +19,9 @@ Stats operate at three granularity levels, each serving different operator decis
 
 | Level | What it tracks | Operator decision |
 |-------|---------------|-------------------|
-| **Per surface form** | hitCount, lastHitAt, registeredAt | Dead variation detection — prune entries with zero hits after N days |
+| **Per surface form** | hitCount, lastHitAt, registeredAt | Stale variation detection — prune entries unused after N days |
 | **Per canonical** | Aggregate of its surface forms | Dead intent detection — canonical with zero hits across all variations |
-| **Per namespace** | corpusHits, structuralHits, unresolved | Miss rate, mechanical coverage, corpus coverage |
+| **Per namespace** | corpusHits, structuralHits, ambiguous, unresolved | Miss rate, ambiguity rate, corpus coverage |
 
 ### Corpus as fast-path resolver
 
@@ -34,24 +34,47 @@ Resolution path:
 ```
 resolve(text, namespace)
   │
-  ├─ corpus.lookup(text) → hit?
-  │   YES → Resolved(canonical, confidence=1.0, params={})
-  │          record corpusHit(namespace)
-  │   NO  → fall through
+  ├─ corpusRegistry.resolve(namespace) → present?
+  │   NO  → skip corpus lookup, fall through to structural
+  │   YES → corpus.lookup(text) → hit?
+  │          YES → Resolved(canonical, confidence=1.0, params={})
+  │                record corpusHit(namespace)
+  │          NO  → fall through
   │
   ├─ registry.matchWithTrace(namespace, text) → result?
-  │   Matched → Resolved (existing logic, with politeness adjustment)
-  │             record structuralHit(namespace)
+  │   Matched → resolveMatched() → result type?
+  │     Resolved  → record structuralHit(namespace)
+  │     Ambiguous → record ambiguous(namespace)
   │   NearMiss → Unresolved
   │              record unresolved(namespace)
   │   Unmatched → OutOfScope
   │               record unresolved(namespace)
 ```
 
+When no corpus is registered for the namespace (`Optional.empty()` from
+`VariationCorpusRegistry.resolve()`), the corpus step is skipped entirely —
+the normaliser degrades to its current structural-only behaviour. This is the
+default when running with `NoOpVariationCorpusRegistry`.
+
 Corpus hits produce `IntentResolution.Resolved` with:
 - Intent name = canonical form from corpus
 - Confidence = 1.0 (exact match is definitionally certain)
 - Parameters = empty (corpus maps whole surface forms, not templates with slots)
+
+**Updated constructor:**
+
+```java
+@Inject
+public TemplateBackedIntentNormaliser(
+        UnifiedTemplateRegistry registry,
+        CalibrationStore calibrationStore,
+        VariationCorpusRegistry corpusRegistry,
+        IntentMetrics metrics,
+        Instance<PolitenessTextNormaliser> politeness) { ... }
+```
+
+Package-private test constructors omit `corpusRegistry` and `metrics` —
+defaulting to `NoOpVariationCorpusRegistry` and a fresh `IntentMetrics()`.
 
 ### Per-entry stats in the corpus
 
@@ -71,13 +94,22 @@ public record VariationHitStats(
 ) {}
 ```
 
-**New method on `ManagedVariationCorpus`:**
+**New default method on `ManagedVariationCorpus`:**
 
 ```java
-List<VariationHitStats> hitStats(String canonical);
+default List<VariationHitStats> hitStats(String canonical) {
+    return List.of();
+}
 ```
 
+The `default` return of `List.of()` avoids forcing implementations that don't
+track stats (test fixtures, future JPA implementations before stats columns
+are added) to provide a stub.
+
 **Implementation in `InMemoryManagedVariationCorpus`:**
+
+Constructor takes `java.time.Clock` (defaults to `Clock.systemUTC()` in
+production) for deterministic testing of time-based queries.
 
 Each surface form entry gains a `HitRecord`:
 
@@ -86,20 +118,28 @@ private record HitRecord(AtomicLong hitCount, AtomicReference<Instant> lastHitAt
                           Instant registeredAt) {}
 ```
 
-- `lookup()` atomically increments hitCount and updates lastHitAt on hit
-- `register()` sets registeredAt to `Instant.now()` for new entries, preserves
-  existing registeredAt on merge
-- `remove()` / `removeCanonical()` removes stats with the entry — no orphaned stats
+A maintained `AtomicLong totalHits` counter on the corpus is incremented in
+`lookup()` alongside the per-entry count, avoiding O(n) aggregation in
+`corpusStats()`.
+
+- `lookup()` increments hitCount and updates lastHitAt on hit. These are
+  individually atomic operations; under concurrent load, lastHitAt may
+  not reflect the absolute last hit (acceptable for analytics)
+- `register()` sets registeredAt to `clock.instant()` for new entries,
+  preserves existing registeredAt on merge
+- `remove()` / `removeCanonical()` removes stats with the entry and
+  decrements totalHits by the removed entry's hitCount — no orphaned stats
 
 ### IntentMetrics rework
 
 Replace unused `mechanicalResolves` and `llmFallthroughs` counters with
-three-outcome model:
+four-outcome model:
 
 ```java
 // Resolution outcomes (mutually exclusive per query)
 void recordCorpusHit(String namespace);
 void recordStructuralHit(String namespace);
+void recordAmbiguous(String namespace);
 void recordUnresolved(String namespace);
 
 // Feedback loop (unchanged)
@@ -111,10 +151,12 @@ void recordRejection(String namespace);
 
 | Metric | Formula | Meaning |
 |--------|---------|---------|
-| totalQueries | corpusHits + structuralHits + unresolved | Total queries for namespace |
+| totalQueries | corpusHits + structuralHits + ambiguous + unresolved | Total queries for namespace |
 | missRate | unresolved / totalQueries | Fraction that nothing could resolve |
-| mechanicalCoverage | (corpusHits + structuralHits) / totalQueries | Fraction resolved without LLM |
+| ambiguousRate | ambiguous / totalQueries | Fraction with multiple candidates (deferred decision) |
 | corpusCoverage | corpusHits / (corpusHits + structuralHits) | Learning-loop effectiveness — trends toward 1.0 as corpus learns |
+
+When the denominator is zero (idle namespace), derived rates return 0.0.
 
 ### Surfacing
 
@@ -128,11 +170,12 @@ snapshot shape changes to reflect the new counters plus derived metrics:
   "banking": {
     "corpusHits": 142,
     "structuralHits": 38,
+    "ambiguous": 4,
     "unresolved": 12,
     "promotions": 5,
     "rejections": 1,
-    "missRate": 0.0625,
-    "mechanicalCoverage": 0.9375,
+    "missRate": 0.0612,
+    "ambiguousRate": 0.0204,
     "corpusCoverage": 0.7889
   }
 }
@@ -154,20 +197,34 @@ New methods:
 @PlatformQuery("Per-variation hit statistics for a canonical entry")
 List<VariationHitStats> hitStats(String corpus, String canonical);
 
-@PlatformQuery("List variations with zero hits after threshold")
-List<VariationHitStats> deadVariations(String corpus, int thresholdDays);
+@PlatformQuery("List variations unused after threshold days")
+List<VariationHitStats> staleVariations(String corpus, int thresholdDays);
 ```
 
-The dead variation threshold is a query parameter — the caller decides what
-"dead" means. No config property needed.
+`staleVariations()` returns entries where:
+- `lastHitAt == null && registeredAt + threshold < now` (never hit since
+  registration), OR
+- `lastHitAt != null && lastHitAt + threshold < now` (used then abandoned)
+
+This covers both "dead" (never matched) and "stale" (matched historically
+but no longer). The threshold is a query parameter — the caller decides
+what "stale" means.
+
+## Known limitations
+
+**Stats are volatile.** Hit counts and timestamps live in JVM heap and
+reset on restart. Stale variation detection is reliable within a process
+run but resets on deploy. This is consistent with `IntentMetrics` (also
+volatile). Persistence lands with #1010 — stats become durable as
+additional columns on the same table.
 
 ## Module changes
 
 | Module | Changes |
 |--------|---------|
-| `platform-api` | New `VariationHitStats` record. `ManagedVariationCorpus` gains `hitStats()`. `CorpusStats` gains `totalHits`, `deadVariationCount`. |
-| `variation-corpus` | `InMemoryManagedVariationCorpus` stores `HitRecord` per entry, records hits in `lookup()`. `VariationCorpusService` implements new API methods. |
-| `intent-normaliser` | `TemplateBackedIntentNormaliser` gains corpus fast-path. `IntentMetrics` reworked to three-outcome model. `IntentNormaliserReportProvider` snapshot includes derived metrics. |
+| `platform-api` | New `VariationHitStats` record. `ManagedVariationCorpus` gains `hitStats()` as `default` method. `CorpusStats` gains `totalHits`. |
+| `variation-corpus` | `InMemoryManagedVariationCorpus` gains `Clock` parameter, stores `HitRecord` per entry, maintains `totalHits` counter, records hits in `lookup()`, implements `hitStats()` and `staleVariations()` logic. `VariationCorpusService` implements new API methods. |
+| `intent-normaliser` | `TemplateBackedIntentNormaliser` gains `VariationCorpusRegistry` and `IntentMetrics` injection, corpus fast-path in `resolve()`. `IntentMetrics` reworked to four-outcome model. `IntentNormaliserReportProvider` snapshot includes derived metrics. |
 
 ## Acceptance criteria mapping
 
@@ -176,15 +233,16 @@ The dead variation threshold is a query parameter — the caller decides what
 | Per-variation hit counter incremented on match | `InMemoryManagedVariationCorpus.lookup()` increments `HitRecord.hitCount` |
 | Last-hit timestamp recorded | `InMemoryManagedVariationCorpus.lookup()` updates `HitRecord.lastHitAt` |
 | Per-intent miss rate tracked | `IntentMetrics.recordUnresolved()` + derived `missRate` in snapshot |
-| Dead variation report | `VariationCorpusApi.deadVariations(corpus, thresholdDays)` |
-| Per-intent coverage score | Derived `mechanicalCoverage` and `corpusCoverage` in snapshot |
+| Dead variation report | `VariationCorpusApi.staleVariations(corpus, thresholdDays)` — covers both never-hit and abandoned entries |
+| Per-intent coverage score | Derived `corpusCoverage` in snapshot |
 | Stats surfaced via domain report and management API | `IntentNormaliserReportProvider` + `VariationCorpusApi` extensions |
 
 ## Zero-dependency constraints
 
 `VariationHitStats` goes in `platform-api` — it's a pure Java record with no
 external dependencies. `ManagedVariationCorpus.hitStats()` returns
-`List<VariationHitStats>` — also pure Java. No constraint violations.
+`List<VariationHitStats>` — also pure Java. `java.time.Clock` is JDK standard.
+No constraint violations.
 
 ## References
 

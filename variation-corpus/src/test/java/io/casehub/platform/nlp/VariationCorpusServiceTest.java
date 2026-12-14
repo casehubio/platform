@@ -141,4 +141,12 @@ class VariationCorpusServiceTest {
         var stats = service.corpusStats("test");
         assertThat(stats.totalHits()).isEqualTo(3);
     }
+
+    @Test
+    void registerVariationUsesManualSource() {
+        service.registerVariation("test", "hello", "howdy");
+        var stats     = service.hitStats("test", "hello");
+        var howdyStat = stats.stream().filter(s -> s.surfaceForm().equals("howdy")).findFirst().orElseThrow();
+        assertThat(howdyStat.source()).isEqualTo("MANUAL");
+    }
 }

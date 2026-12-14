@@ -70,7 +70,7 @@ public class VariationCorpusService implements VariationCorpusApi {
     @Override
     public VariationEntry registerVariation(String corpus, String canonical, String surfaceForm) {
         ManagedVariationCorpus c = resolveOrThrow(corpus);
-        c.register(canonical, Set.of(surfaceForm));
+        c.register(canonical, Set.of(surfaceForm), "MANUAL");
         return new VariationEntry(canonical, c.variationsOf(canonical));
     }
 

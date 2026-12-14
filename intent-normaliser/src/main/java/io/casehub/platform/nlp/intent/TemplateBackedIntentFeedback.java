@@ -56,7 +56,7 @@ public class TemplateBackedIntentFeedback implements IntentFeedback {
         corpusRegistry.resolve(namespace)
                 .ifPresentOrElse(
                         corpus -> {
-                            corpus.register(intentName, Set.of(originalText));
+                            corpus.register(intentName, Set.of(originalText), "CONFIRMED");
                             metrics.recordPromotion(namespace);
                         },
                         () -> LOG.warning("No variation corpus for namespace '"

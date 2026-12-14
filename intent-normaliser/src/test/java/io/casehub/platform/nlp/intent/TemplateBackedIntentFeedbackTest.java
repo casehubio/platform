@@ -100,4 +100,23 @@ class TemplateBackedIntentFeedbackTest {
         assertThat(bankingCorpus.variationsOf("check-balance"))
                 .contains("show me my balance");
     }
+
+    @Test
+    void confirmRegistersWithConfirmedSource() {
+        var realCorpus   = new io.casehub.platform.nlp.InMemoryManagedVariationCorpus();
+        var realRegistry = new StubVariationCorpusRegistry();
+        realRegistry.register("banking", realCorpus);
+        var realFeedback = new TemplateBackedIntentFeedback(realRegistry, templateRegistry, new IntentMetrics());
+
+        var resolved = new IntentResolution.Resolved(
+                new AtomicIntent("check-balance", "banking", Set.of()),
+                ConfidenceScore.of(0.95), Map.of());
+
+        realFeedback.confirm(resolved, "show balance");
+
+        var stats      = realCorpus.hitStats("check-balance");
+        var phraseStat = stats.stream().filter(s -> s.surfaceForm().equals("show balance")).findFirst();
+        assertThat(phraseStat).isPresent();
+        assertThat(phraseStat.get().source()).isEqualTo("CONFIRMED");
+    }
 }

@@ -24,6 +24,9 @@ import java.util.logging.Logger;
 public class TemplateBackedIntentFeedback implements IntentFeedback {
 
     private static final Logger LOG = Logger.getLogger(TemplateBackedIntentFeedback.class.getName());
+    private static final java.util.Set<String> UNCONSTRAINED_TYPES = java.util.Set.of(
+            "TEXT", "ANY", "NAME", "STATE", "THING", "PROPERTY", "VALUE");
+
 
     private final VariationCorpusRegistry                                              corpusRegistry;
     private final UnifiedTemplateRegistry                                              templateRegistry;
@@ -101,19 +104,22 @@ public class TemplateBackedIntentFeedback implements IntentFeedback {
                                              String namespace, String intentName) {
         if (resolved.extractedFields().isEmpty()) {return;}
 
+        Map<String, String> fieldTypes = resolveFieldTypes(namespace, intentName, resolved.extractedFields());
+        if (fieldTypes == null) {return;}
+
         String templatePattern = deriveTemplate(originalText, resolved.extractedFields());
         int    fixedWordCount  = countFixedWords(templatePattern, resolved.extractedFields().keySet());
-
         if (fixedWordCount < 2) {return;}
 
-        Map<String, String> fieldTypes = resolveFieldTypes(namespace, intentName, resolved.extractedFields());
+        if (hasAdjacentUnconstrainedSlots(templatePattern, fieldTypes)) {return;}
 
         corpusRegistry.resolve(namespace).ifPresent(corpus -> {
+            if (hasTemplateCollision(namespace, intentName, templatePattern, corpus)) {return;}
             corpus.registerTemplate(intentName, templatePattern, fieldTypes);
             metrics.recordTemplateRegistration(namespace);
+            templateRegisteredEvent.fireAsync(new io.casehub.template.registry.VariationTemplateRegisteredEvent(
+                    namespace, intentName, templatePattern, fieldTypes));
         });
-        templateRegisteredEvent.fireAsync(new io.casehub.template.registry.VariationTemplateRegisteredEvent(
-                namespace, intentName, templatePattern, fieldTypes));
     }
 
     private String deriveTemplate(String originalText, Map<String, String> fields) {
@@ -130,18 +136,16 @@ public class TemplateBackedIntentFeedback implements IntentFeedback {
     private Map<String, String> resolveFieldTypes(String namespace, String intentName,
                                                   Map<String, String> extractedFields) {
         java.util.LinkedHashMap<String, String> fieldTypes = new java.util.LinkedHashMap<>();
-        templateRegistry.schema(namespace, intentName).ifPresent(schema -> {
-            for (String fieldName : extractedFields.keySet()) {
-                io.casehub.yaml.core.resolver.VariableConstraint constraint = schema.variables().get(fieldName);
-                if (constraint != null) {
-                    fieldTypes.put(fieldName, VariableConstraintMapper.toSlotTypeName(constraint));
-                } else {
-                    fieldTypes.put(fieldName, "ANY");
-                }
+        var                                     schemaOpt  = templateRegistry.schema(namespace, intentName);
+        if (schemaOpt.isEmpty()) {return null;}
+        var schema = schemaOpt.get();
+        for (String fieldName : extractedFields.keySet()) {
+            io.casehub.yaml.core.resolver.VariableConstraint constraint = schema.variables().get(fieldName);
+            if (constraint != null) {
+                fieldTypes.put(fieldName, VariableConstraintMapper.toSlotTypeName(constraint));
+            } else {
+                fieldTypes.put(fieldName, "ANY");
             }
-        });
-        if (fieldTypes.isEmpty()) {
-            extractedFields.keySet().forEach(k -> fieldTypes.put(k, "ANY"));
         }
         return fieldTypes;
     }
@@ -154,6 +158,69 @@ public class TemplateBackedIntentFeedback implements IntentFeedback {
         return (int) java.util.Arrays.stream(stripped.trim().split("\\s+"))
                                      .filter(w -> !w.isBlank())
                                      .count();
+    }
+
+    private static boolean hasAdjacentUnconstrainedSlots(String templatePattern, Map<String, String> fieldTypes) {
+        java.util.regex.Matcher m          = java.util.regex.Pattern.compile("\\{(\\w+)\\}").matcher(templatePattern);
+        java.util.List<String>  slotNames  = new java.util.ArrayList<>();
+        java.util.List<Integer> slotEnds   = new java.util.ArrayList<>();
+        java.util.List<Integer> slotStarts = new java.util.ArrayList<>();
+        while (m.find()) {
+            slotNames.add(m.group(1));
+            slotStarts.add(m.start());
+            slotEnds.add(m.end());
+        }
+        for (int i = 0; i < slotNames.size() - 1; i++) {
+            String between = templatePattern.substring(slotEnds.get(i), slotStarts.get(i + 1)).trim();
+            if (between.isEmpty()) {
+                String type1 = fieldTypes.getOrDefault(slotNames.get(i), "ANY");
+                String type2 = fieldTypes.getOrDefault(slotNames.get(i + 1), "ANY");
+                if (UNCONSTRAINED_TYPES.contains(type1) && UNCONSTRAINED_TYPES.contains(type2)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean hasTemplateCollision(String namespace, String intentName, String templatePattern,
+                                         io.casehub.platform.api.nlp.ManagedVariationCorpus corpus) {
+        java.util.List<String> candidateSkeleton = extractSkeleton(templatePattern);
+        for (String canonical : corpus.allCanonicals()) {
+            if (canonical.equals(intentName)) {continue;}
+            for (String existing : corpus.allTemplates(canonical)) {
+                if (candidateSkeleton.equals(extractSkeleton(existing))) {
+                    LOG.warning("Template collision — '" + templatePattern
+                                + "' for '" + intentName + "' collides with '"
+                                + canonical + "'");
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static java.util.List<String> extractSkeleton(String templatePattern) {
+        java.util.List<String>  skeleton = new java.util.ArrayList<>();
+        java.util.regex.Matcher m        = java.util.regex.Pattern.compile("\\{\\w+\\}").matcher(templatePattern);
+        int                     lastEnd  = 0;
+        while (m.find()) {
+            String before = templatePattern.substring(lastEnd, m.start()).trim();
+            if (!before.isEmpty()) {
+                for (String word : before.split("\\s+")) {
+                    skeleton.add("L:" + word.toLowerCase());
+                }
+            }
+            skeleton.add("S");
+            lastEnd = m.end();
+        }
+        String trailing = templatePattern.substring(lastEnd).trim();
+        if (!trailing.isEmpty()) {
+            for (String word : trailing.split("\\s+")) {
+                skeleton.add("L:" + word.toLowerCase());
+            }
+        }
+        return skeleton;
     }
 
 

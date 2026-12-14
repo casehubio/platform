@@ -34,22 +34,26 @@ public class TemplateBackedIntentNormaliser implements IntentNormaliser {
     private final double                                              ambiguityMargin;
     private final CalibrationStore                                    calibrationStore;
     private final io.casehub.platform.api.nlp.VariationCorpusRegistry corpusRegistry;
+    private final IntentMetrics                                       metrics;
 
     @Inject
     public TemplateBackedIntentNormaliser(final UnifiedTemplateRegistry registry,
                                           final CalibrationStore calibrationStore,
-                                          final io.casehub.platform.api.nlp.VariationCorpusRegistry corpusRegistry) {
-        this(registry, DEFAULT_AMBIGUITY_MARGIN, calibrationStore, corpusRegistry);
+                                          final io.casehub.platform.api.nlp.VariationCorpusRegistry corpusRegistry,
+                                          final IntentMetrics metrics) {
+        this(registry, DEFAULT_AMBIGUITY_MARGIN, calibrationStore, corpusRegistry, metrics);
     }
 
     TemplateBackedIntentNormaliser(final UnifiedTemplateRegistry registry,
                                    final double ambiguityMargin,
                                    final CalibrationStore calibrationStore,
-                                   final io.casehub.platform.api.nlp.VariationCorpusRegistry corpusRegistry) {
+                                   final io.casehub.platform.api.nlp.VariationCorpusRegistry corpusRegistry,
+                                   final IntentMetrics metrics) {
         this.registry         = Objects.requireNonNull(registry, "registry");
         this.ambiguityMargin  = ambiguityMargin;
         this.calibrationStore = Objects.requireNonNull(calibrationStore, "calibrationStore");
         this.corpusRegistry   = Objects.requireNonNull(corpusRegistry, "corpusRegistry");
+        this.metrics          = Objects.requireNonNull(metrics, "metrics");
     }
 
     @Override
@@ -80,6 +84,7 @@ public class TemplateBackedIntentNormaliser implements IntentNormaliser {
                              .filter(r -> r instanceof io.casehub.platform.api.nlp.VariationLookupResult.TemplateMatch)
                              .map(r -> {
                                  var tmatch = (io.casehub.platform.api.nlp.VariationLookupResult.TemplateMatch) r;
+                                 metrics.recordTemplateMatch(namespace);
                                  return (IntentResolution) new IntentResolution.Resolved(
                                          toIntent(tmatch.canonical(), namespace, tmatch.extractedFields().keySet()),
                                          ConfidenceScore.of(TEMPLATE_VARIATION_SCORE, state.autoThreshold(), state.confirmThreshold()),

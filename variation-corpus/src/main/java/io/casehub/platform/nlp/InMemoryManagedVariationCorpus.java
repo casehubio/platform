@@ -112,9 +112,12 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
     @Override
     public void registerTemplate(String canonical, String templatePattern,
                                  java.util.Map<String, String> fieldTypes) {
+        var templates = canonicalToTemplates.computeIfAbsent(canonical,
+                                                             k -> new java.util.concurrent.CopyOnWriteArrayList<>());
+        boolean exists = templates.stream().anyMatch(t -> t.rawPattern().equals(templatePattern));
+        if (exists) {return;}
         ParsedTemplate parsed = TemplatePatternParser.parse(canonical, templatePattern, fieldTypes);
-        canonicalToTemplates.computeIfAbsent(canonical,
-                                             k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(parsed);
+        templates.add(parsed);
         canonicalToVariations.computeIfAbsent(canonical, k -> new java.util.HashSet<>());
         lastUpdated = java.time.Instant.now();
     }

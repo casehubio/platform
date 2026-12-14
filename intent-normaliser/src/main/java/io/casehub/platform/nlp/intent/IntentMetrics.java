@@ -32,16 +32,21 @@ public class IntentMetrics {
         countersFor(namespace).templateRegistrations.incrementAndGet();
     }
 
+    public void recordTemplateMatch(String namespace) {
+        countersFor(namespace).templateMatches.incrementAndGet();
+    }
+
 
     public Map<String, Object> snapshot(String namespace) {
         NamespaceCounters nc = counters.get(namespace);
         if (nc == null) {return Map.of();}
-        return Map.of(
-                "mechanicalResolves", nc.mechanicalResolves.get(),
-                "llmFallthroughs", nc.llmFallthroughs.get(),
-                "promotions", nc.promotions.get(),
-                "rejections", nc.rejections.get(),
-                "templateRegistrations", nc.templateRegistrations.get());
+        return java.util.Map.ofEntries(
+                java.util.Map.entry("mechanicalResolves", nc.mechanicalResolves.get()),
+                java.util.Map.entry("llmFallthroughs", nc.llmFallthroughs.get()),
+                java.util.Map.entry("promotions", nc.promotions.get()),
+                java.util.Map.entry("rejections", nc.rejections.get()),
+                java.util.Map.entry("templateRegistrations", nc.templateRegistrations.get()),
+                java.util.Map.entry("templateMatches", nc.templateMatches.get()));
     }
 
     public Set<String> namespaces() {
@@ -58,5 +63,6 @@ public class IntentMetrics {
         final AtomicLong promotions            = new AtomicLong();
         final AtomicLong rejections            = new AtomicLong();
         final AtomicLong templateRegistrations = new AtomicLong();
+        final AtomicLong templateMatches       = new AtomicLong();
     }
 }

@@ -30,12 +30,16 @@ public class CrossNamespaceTransferObserver {
 
     private final UnifiedTemplateRegistry registry;
     private final VariationCorpusRegistry corpusRegistry;
+    private final io.casehub.platform.api.nlp.PendingVariationHandler pendingHandler;
+
 
     @Inject
     public CrossNamespaceTransferObserver(UnifiedTemplateRegistry registry,
-                                          VariationCorpusRegistry corpusRegistry) {
+                                          VariationCorpusRegistry corpusRegistry,
+                                          io.casehub.platform.api.nlp.PendingVariationHandler pendingHandler) {
         this.registry = Objects.requireNonNull(registry, "registry");
         this.corpusRegistry = Objects.requireNonNull(corpusRegistry, "corpusRegistry");
+        this.pendingHandler = Objects.requireNonNull(pendingHandler, "pendingHandler");
     }
 
     private ManagedVariationCorpus createVolatileCorpus() {
@@ -117,6 +121,17 @@ public class CrossNamespaceTransferObserver {
                     List.of(remapped), targetSchema.variables(),
                     targetNs, targetSchema.templateName(), registry);
             if (!collisions.isEmpty()) continue;
+
+            java.util.Optional<NamespaceMatchConfig> targetConfig = registry.namespaceConfig(targetNs);
+            if (targetConfig.isPresent() && targetConfig.get().approvalRequired()) {
+                pendingHandler.submit(new io.casehub.platform.api.nlp.PendingVariation(
+                        targetNs, targetSchema.templateName(), remapped,
+                        io.casehub.platform.api.nlp.VariationSource.TRANSFERRED,
+                        event.namespace(), java.time.Instant.now()));
+                LOG.fine("Submitted transferred pattern '" + remapped + "' for approval in "
+                        + targetNs + ":" + targetSchema.templateName());
+                break;
+            }
 
             if (!(registry instanceof AdaptiveTemplateRegistry adaptive)) continue;
             adaptive.registerLearnedVariationAndPersist(targetNs, targetSchema.templateName(), remapped);

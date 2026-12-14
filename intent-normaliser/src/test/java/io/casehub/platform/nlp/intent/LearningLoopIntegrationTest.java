@@ -36,7 +36,8 @@ class LearningLoopIntegrationTest {
         feedback = new TemplateBackedIntentFeedback(corpusRegistry, templateRegistry, new IntentMetrics(),
                 new TemplateBackedIntentFeedbackTest.RecordingEvent<>(), new TemplateBackedIntentFeedbackTest.RecordingEvent<>(),
                 new TemplateBackedIntentFeedbackTest.RecordingEvent<>(),
-                (ns, steps, mode) -> {});
+                (ns, steps, mode) -> {},
+                v -> corpusRegistry.resolve(v.corpus()).ifPresent(c -> c.register(v.canonical(), java.util.Set.of(v.surfaceForm()))));
     }
 
     @Test
@@ -78,7 +79,8 @@ class LearningLoopIntegrationTest {
                 emptyRegistry, noCollisionRegistry, new IntentMetrics(),
                 new TemplateBackedIntentFeedbackTest.RecordingEvent<>(), new TemplateBackedIntentFeedbackTest.RecordingEvent<>(),
                 new TemplateBackedIntentFeedbackTest.RecordingEvent<>(),
-                (ns, steps, mode) -> {});
+                (ns, steps, mode) -> {},
+                v -> {});
 
         var resolved = new IntentResolution.Resolved(
                 new AtomicIntent(INTENT, NS, Set.of()),

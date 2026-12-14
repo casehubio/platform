@@ -35,6 +35,8 @@ public class TemplateBackedIntentFeedback implements IntentFeedback {
     private final Event<VariationRejectedEvent>                                        rejectedEvent;
     private final Event<io.casehub.template.registry.VariationTemplateRegisteredEvent> templateRegisteredEvent;
     private final IntentSessionReporter                                                sessionReporter;
+    private final io.casehub.platform.api.nlp.PendingVariationHandler                  pendingHandler;
+
 
     @Inject
     public TemplateBackedIntentFeedback(final VariationCorpusRegistry corpusRegistry,
@@ -43,7 +45,8 @@ public class TemplateBackedIntentFeedback implements IntentFeedback {
                                         final Event<VariationConfirmedEvent> confirmedEvent,
                                         final Event<VariationRejectedEvent> rejectedEvent,
                                         final Event<io.casehub.template.registry.VariationTemplateRegisteredEvent> templateRegisteredEvent,
-                                        final IntentSessionReporter sessionReporter) {
+                                        final IntentSessionReporter sessionReporter,
+                                        final io.casehub.platform.api.nlp.PendingVariationHandler pendingHandler) {
         this.corpusRegistry          = Objects.requireNonNull(corpusRegistry, "corpusRegistry");
         this.templateRegistry        = Objects.requireNonNull(templateRegistry, "templateRegistry");
         this.metrics                 = Objects.requireNonNull(metrics, "metrics");
@@ -51,6 +54,7 @@ public class TemplateBackedIntentFeedback implements IntentFeedback {
         this.rejectedEvent           = Objects.requireNonNull(rejectedEvent, "rejectedEvent");
         this.templateRegisteredEvent = Objects.requireNonNull(templateRegisteredEvent, "templateRegisteredEvent");
         this.sessionReporter         = Objects.requireNonNull(sessionReporter, "sessionReporter");
+        this.pendingHandler          = Objects.requireNonNull(pendingHandler, "pendingHandler");
     }
 
     @Override
@@ -74,14 +78,25 @@ public class TemplateBackedIntentFeedback implements IntentFeedback {
             return;
         }
 
-        corpusRegistry.resolve(namespace)
-                      .ifPresentOrElse(
-                              corpus -> {
-                                  corpus.register(intentName, Set.of(originalText));
-                                  metrics.recordPromotion(namespace);
-                              },
-                              () -> LOG.warning("No variation corpus for namespace '"
-                                                + namespace + "' — skipping confirmation of '" + intentName + "'"));
+        boolean approvalRequired = templateRegistry.namespaceConfig(namespace)
+                .map(io.casehub.template.registry.NamespaceMatchConfig::approvalRequired).orElse(false);
+
+        if (approvalRequired) {
+            pendingHandler.submit(new io.casehub.platform.api.nlp.PendingVariation(
+                    namespace, intentName, originalText,
+                    io.casehub.platform.api.nlp.VariationSource.CONFIRMED, null, java.time.Instant.now()));
+            metrics.recordPromotion(namespace);
+        } else {
+            corpusRegistry.resolve(namespace)
+                          .ifPresentOrElse(
+                                  corpus -> {
+                                      corpus.register(intentName, Set.of(originalText),
+                                              io.casehub.platform.api.nlp.VariationSource.CONFIRMED, null);
+                                      metrics.recordPromotion(namespace);
+                                  },
+                                  () -> LOG.warning("No variation corpus for namespace '"
+                                                    + namespace + "' — skipping confirmation of '" + intentName + "'"));
+        }
 
         if (resolved.patternIndex() >= 0) {
             confirmedEvent.fireAsync(new VariationConfirmedEvent(

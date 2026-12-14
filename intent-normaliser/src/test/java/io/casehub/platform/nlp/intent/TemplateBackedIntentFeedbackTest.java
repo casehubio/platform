@@ -41,7 +41,8 @@ class TemplateBackedIntentFeedbackTest {
         feedback = new TemplateBackedIntentFeedback(corpusRegistry, templateRegistry,
                 new IntentMetrics(), confirmedEvents, rejectedEvents,
                 new RecordingEvent<>(),
-                (ns, steps, mode) -> {});
+                (ns, steps, mode) -> {},
+                v -> corpusRegistry.resolve(v.corpus()).ifPresent(c -> c.register(v.canonical(), java.util.Set.of(v.surfaceForm()))));
     }
 
     @Test

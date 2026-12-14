@@ -158,9 +158,10 @@ Intentionally one-directional. The handler receives pending variations.
 Approval/rejection is the downstream module's concern — it calls back to
 `VariationCorpusApi.registerVariation()` when approved.
 
-The `@DefaultBean` no-op in platform-core auto-approves by calling
-`registerVariation()` immediately in `submit()`. This preserves current
-behaviour when no downstream adapter is on the classpath.
+The `@DefaultBean` no-op in platform-core auto-approves by registering
+the variation directly via `VariationCorpusRegistry`, preserving the
+source metadata. This avoids a circular CDI injection between the handler
+and `VariationCorpusService`.
 
 #### BulkImportResult
 
@@ -211,8 +212,9 @@ BulkImportResult importVariations(String corpus, List<VariationEntry> entries,
 **`listManagedVariations`** — returns `ManagedVariationEntry` with full
 provenance per variation. Supports pagination via offset/limit and filtering
 by source type. When `canonical` is provided, returns that single entry;
-when absent, returns all entries in the corpus. Ordered by canonical name,
-variations within each entry ordered by `createdAt` ascending.
+when absent, returns all entries in the corpus (default limit: 100 when
+none provided). Ordered by canonical name, variations within each entry
+ordered by `createdAt` ascending.
 
 **`listTemplates`** — delegates to `ManagedVariationCorpus.allTemplates()`.
 Returns `TemplateDetail` records with the pattern string and field type map.
@@ -301,17 +303,21 @@ When `approvalRequired = false` (default) or the `@DefaultBean` no-op
 handler is active, all paths register immediately — current behaviour
 preserved.
 
-The `@DefaultBean` no-op handler in platform-core:
+The `@DefaultBean` no-op handler in platform-core injects
+`VariationCorpusRegistry` (not `VariationCorpusApi`) to avoid a circular
+CDI dependency and to preserve source metadata:
 
 ```java
 @DefaultBean
 @ApplicationScoped
 public class NoOpPendingVariationHandler implements PendingVariationHandler {
-    @Inject VariationCorpusApi corpusApi;
+    @Inject VariationCorpusRegistry registry;
 
     @Override
     public void submit(PendingVariation v) {
-        corpusApi.registerVariation(v.corpus(), v.canonical(), v.surfaceForm());
+        registry.resolve(v.corpus()).ifPresent(corpus ->
+            corpus.register(v.canonical(), Set.of(v.surfaceForm()),
+                v.source(), v.origin()));
     }
 }
 ```

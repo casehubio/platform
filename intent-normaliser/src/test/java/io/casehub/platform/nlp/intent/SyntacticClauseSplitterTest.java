@@ -100,6 +100,13 @@ class SyntacticClauseSplitterTest {
         assertTrue(result.isEmpty());
     }
 
+    @Test
+    void nullLanguageReturnsEmpty() {
+        var result = splitter.split("turn on lights and lock the door", null);
+        assertTrue(result.isEmpty());
+    }
+
+
     @Nested
     class SpanishSplitting {
 

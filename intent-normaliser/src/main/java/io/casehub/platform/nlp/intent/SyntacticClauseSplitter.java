@@ -7,6 +7,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 
+import org.jboss.logging.Logger;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +20,7 @@ import java.util.regex.Pattern;
 @ApplicationScoped
 public class SyntacticClauseSplitter {
 
+    private static final Logger log = Logger.getLogger(SyntacticClauseSplitter.class);
     private static final int MIN_CLAUSE_TOKENS = 2;
 
     record SplitResult(List<String> clauses, CompositionMode mode) {
@@ -37,32 +40,39 @@ public class SyntacticClauseSplitter {
 
     SyntacticClauseSplitter(List<ConjunctionVocabulary> vocabs) {
         this.vocabularies = null;
-        var map = new HashMap<String, List<ConjunctionPattern>>();
-        for (ConjunctionVocabulary vocab : vocabs) {
-            map.put(vocab.language(), compilePatterns(vocab));
-        }
-        this.patternsByLanguage = Map.copyOf(map);
+        this.patternsByLanguage = Map.copyOf(buildPatternMap(vocabs));
     }
 
     @PostConstruct
     void init() {
+        var vocabs = new ArrayList<ConjunctionVocabulary>();
+        vocabularies.forEach(vocabs::add);
+        patternsByLanguage = Map.copyOf(buildPatternMap(vocabs));
+    }
+
+    private static Map<String, List<ConjunctionPattern>> buildPatternMap(
+            List<ConjunctionVocabulary> vocabs) {
         var map = new HashMap<String, List<ConjunctionPattern>>();
-        for (ConjunctionVocabulary vocab : vocabularies) {
+        for (ConjunctionVocabulary vocab : vocabs) {
+            if (map.containsKey(vocab.language())) {
+                log.warnf("Duplicate ConjunctionVocabulary for language '%s', replacing with %s",
+                        vocab.language(), vocab.getClass().getName());
+            }
             map.put(vocab.language(), compilePatterns(vocab));
         }
-        patternsByLanguage = Map.copyOf(map);
+        return map;
     }
 
     private static List<ConjunctionPattern> compilePatterns(ConjunctionVocabulary vocab) {
         return vocab.conjunctions().stream()
                 .map(e -> new ConjunctionPattern(
-                        Pattern.compile(e.pattern(), Pattern.CASE_INSENSITIVE),
+                        Pattern.compile(e.pattern(), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
                         e.mode()))
                 .toList();
     }
 
     public Optional<SplitResult> split(String text, String language) {
-        if (text == null || text.isBlank()) return Optional.empty();
+        if (text == null || text.isBlank() || language == null) return Optional.empty();
         List<ConjunctionPattern> patterns = patternsByLanguage.get(language);
         if (patterns == null || patterns.isEmpty()) return Optional.empty();
 

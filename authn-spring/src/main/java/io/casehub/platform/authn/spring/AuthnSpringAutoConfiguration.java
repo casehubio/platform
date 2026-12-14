@@ -240,6 +240,24 @@ public class AuthnSpringAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
+    public io.casehub.platform.authn.spring.ProviderConfigChangeListener providerConfigChangeListener(
+            io.casehub.platform.api.authn.ProviderConfigStore providerConfigStore,
+            OAuthHttpClient httpClient,
+            OAuthTokenStore tokenStore,
+            IdentityBindingStore bindingStore,
+            UserResolver userResolver,
+            AuthenticationEventListener eventListener,
+            AuthenticationRouterCore router,
+            List<OAuthProviderDefinitionLoader.ProviderDescriptor> discoveredOAuthProviders,
+            AuthnSpringProperties props) {
+        return new io.casehub.platform.authn.spring.ProviderConfigChangeListener(
+                providerConfigStore, httpClient, tokenStore, bindingStore, userResolver,
+                eventListener, router, discoveredOAuthProviders, props);
+    }
+
+
+    @Bean
+    @ConditionalOnMissingBean
     public OAuthTokenManagerCore oAuthTokenManagerCore(OAuthTokenStore tokenStore,
                                                        OAuthHttpClient httpClient,
                                                        AuthnSpringProperties props,

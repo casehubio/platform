@@ -190,6 +190,41 @@ public class AuthnBeans {
         return new AuthenticationRouterCore(providers, challengeStore, eventListener, scopeMergingCustomizer);
     }
 
+    public void onProviderConfigChanged(
+            @jakarta.enterprise.event.Observes io.casehub.platform.authn.ProviderConfigChangedEvent event,
+            io.casehub.platform.api.authn.ProviderConfigStore providerConfigStore,
+            OAuthHttpClient httpClient,
+            OAuthTokenStore tokenStore,
+            IdentityBindingStore bindingStore,
+            UserResolver userResolver,
+            AuthenticationEventListener eventListener,
+            UserProvisioner userProvisioner,
+            UserStatusResolver userStatusResolver,
+            AuthenticationRouterCore router,
+            @jakarta.inject.Named("discoveredOAuthProviders") List<OAuthProviderDefinitionLoader.ProviderDescriptor> discovered,
+            AuthnConfig config) {
+        var storeCredentials = providerConfigStore.all();
+        var providers        = new ArrayList<AuthenticationProvider>();
+        for (var descriptor : discovered) {
+            var creds = storeCredentials.get(descriptor.method());
+            if (creds != null) {
+                var configScopes = config.social().containsKey(descriptor.method())
+                                   ? config.social().get(descriptor.method()).scopes().orElse(null) : null;
+                var definition = OAuthProviderDefinitionLoader.merge(descriptor,
+                                                                     creds.clientId(), creds.clientSecret(), creds.redirectUri(), configScopes);
+                if ("google".equals(descriptor.method())) {
+                    providers.add(new GoogleAuthenticationProvider(definition, httpClient, tokenStore,
+                                                                   bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
+                } else {
+                    providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore,
+                                                                              bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
+                }
+            }
+        }
+        router.updateProviders(providers);
+    }
+
+
     @Produces
     @ApplicationScoped
     public OAuthTokenManagerCore oAuthTokenManagerCore(OAuthTokenStore tokenStore,

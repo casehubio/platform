@@ -14,6 +14,7 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
     private final ConcurrentHashMap<String, String> surfaceToCanonical = new ConcurrentHashMap<>();
     private volatile Instant lastUpdated;
     private final    ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<ParsedTemplate>> canonicalToTemplates = new ConcurrentHashMap<>();
+    private final    ConcurrentHashMap<String, io.casehub.platform.api.nlp.VariationDetail>               surfaceToDetail      = new ConcurrentHashMap<>();
 
 
     @Override
@@ -33,11 +34,46 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
             return existing;
         });
         surfaceToCanonical.put(canonical, canonical);
+        Instant now = Instant.now();
         for (String v : variations) {
             surfaceToCanonical.put(v, canonical);
+            surfaceToDetail.putIfAbsent(v, new io.casehub.platform.api.nlp.VariationDetail(
+                    v, io.casehub.platform.api.nlp.VariationSource.MANUAL, now, null));
         }
         lastUpdated = Instant.now();
     }
+
+    @Override
+    public void register(String canonical, java.util.Set<String> variations,
+                         io.casehub.platform.api.nlp.VariationSource source, String origin) {
+        canonicalToVariations.merge(canonical, new HashSet<>(variations), (existing, incoming) -> {
+            synchronized (existing) {
+                existing.addAll(incoming);
+            }
+            return existing;
+        });
+        surfaceToCanonical.put(canonical, canonical);
+        Instant now = Instant.now();
+        for (String v : variations) {
+            surfaceToCanonical.put(v, canonical);
+            surfaceToDetail.putIfAbsent(v, new io.casehub.platform.api.nlp.VariationDetail(v, source, now, origin));
+        }
+        lastUpdated = Instant.now();
+    }
+
+    @Override
+    public java.util.List<io.casehub.platform.api.nlp.VariationDetail> variationDetailsOf(String canonical) {
+        Set<String> vars = canonicalToVariations.get(canonical);
+        if (vars == null) {return java.util.List.of();}
+        synchronized (vars) {
+            return vars.stream()
+                       .map(v -> surfaceToDetail.getOrDefault(v,
+                                                              new io.casehub.platform.api.nlp.VariationDetail(v, io.casehub.platform.api.nlp.VariationSource.MANUAL, Instant.EPOCH, null)))
+                       .sorted(java.util.Comparator.comparing(io.casehub.platform.api.nlp.VariationDetail::createdAt))
+                       .toList();
+        }
+    }
+
 
     @Override
     public Set<String> variationsOf(String canonical) {
@@ -56,13 +92,14 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
     @Override
     public boolean remove(String canonical, String surfaceForm) {
         Set<String> vars = canonicalToVariations.get(canonical);
-        if (vars == null) return false;
+        if (vars == null) {return false;}
         boolean removed;
         synchronized (vars) {
             removed = vars.remove(surfaceForm);
         }
         if (removed) {
             surfaceToCanonical.remove(surfaceForm);
+            surfaceToDetail.remove(surfaceForm);
             lastUpdated = Instant.now();
         }
         return removed;
@@ -71,11 +108,12 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
     @Override
     public boolean removeCanonical(String canonical) {
         Set<String> vars = canonicalToVariations.remove(canonical);
-        if (vars == null) return false;
+        if (vars == null) {return false;}
         surfaceToCanonical.remove(canonical);
         synchronized (vars) {
             for (String v : vars) {
                 surfaceToCanonical.remove(v);
+                surfaceToDetail.remove(v);
             }
         }
         lastUpdated = Instant.now();

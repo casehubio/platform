@@ -236,4 +236,24 @@ class InMemoryManagedVariationCorpusTest {
         var runningStat = stats.stream().filter(s -> s.surfaceForm().equals("running")).findFirst().orElseThrow();
         assertThat(runningStat.registeredAt()).isEqualTo(java.time.Instant.parse("2026-01-01T00:00:00Z"));
     }
+
+    @Test
+    void registerWithSourceStoresSource() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running"), "CONFIRMED");
+
+        var stats       = tracked.hitStats("run");
+        var runningStat = stats.stream().filter(s -> s.surfaceForm().equals("running")).findFirst().orElseThrow();
+        assertThat(runningStat.source()).isEqualTo("CONFIRMED");
+    }
+
+    @Test
+    void registerWithoutSourceDefaultsToUnknown() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running"));
+
+        var stats       = tracked.hitStats("run");
+        var runningStat = stats.stream().filter(s -> s.surfaceForm().equals("running")).findFirst().orElseThrow();
+        assertThat(runningStat.source()).isEqualTo("UNKNOWN");
+    }
 }

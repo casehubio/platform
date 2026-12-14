@@ -4,11 +4,12 @@ import java.time.Instant;
 import java.util.Objects;
 
 public record VariationHitStats(
-    String surfaceForm,
-    String canonical,
-    long hitCount,
-    Instant lastHitAt,
-    Instant registeredAt
+        String surfaceForm,
+        String canonical,
+        long hitCount,
+        Instant lastHitAt,
+        Instant registeredAt,
+        String source
 ) {
     public VariationHitStats {
         Objects.requireNonNull(surfaceForm, "surfaceForm");

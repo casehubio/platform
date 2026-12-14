@@ -51,6 +51,11 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
 
     @Override
     public void register(String canonical, Set<String> variations) {
+        register(canonical, variations, "UNKNOWN");
+    }
+
+    @Override
+    public void register(String canonical, Set<String> variations, String source) {
         Instant now = clock.instant();
         canonicalToVariations.merge(canonical, new HashSet<>(variations), (existing, incoming) -> {
             synchronized (existing) {
@@ -58,12 +63,13 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
             }
             return existing;
         });
-        surfaceToRecord.computeIfAbsent(canonical, k -> new HitRecord(canonical, now));
+        surfaceToRecord.computeIfAbsent(canonical, k -> new HitRecord(canonical, now, source));
         for (String v : variations) {
-            surfaceToRecord.computeIfAbsent(v, k -> new HitRecord(canonical, now));
+            surfaceToRecord.computeIfAbsent(v, k -> new HitRecord(canonical, now, source));
         }
         lastUpdated = now;
     }
+
 
     @Override
     public Set<String> variationsOf(String canonical) {
@@ -176,7 +182,7 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
 
     private static VariationHitStats toStats(String surfaceForm, HitRecord record) {
         return new VariationHitStats(surfaceForm, record.canonical,
-                                     record.hitCount.get(), record.lastHitAt.get(), record.registeredAt);
+                                     record.hitCount.get(), record.lastHitAt.get(), record.registeredAt, record.source);
     }
 
     private static class HitRecord {
@@ -184,10 +190,12 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
         final AtomicLong               hitCount  = new AtomicLong();
         final AtomicReference<Instant> lastHitAt = new AtomicReference<>();
         final Instant                  registeredAt;
+        final String                   source;
 
-        HitRecord(String canonical, Instant registeredAt) {
+        HitRecord(String canonical, Instant registeredAt, String source) {
             this.canonical    = canonical;
             this.registeredAt = registeredAt;
+            this.source       = source;
         }
     }
 }

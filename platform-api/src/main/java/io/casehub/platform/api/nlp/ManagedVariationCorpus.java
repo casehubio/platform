@@ -16,6 +16,11 @@ public interface ManagedVariationCorpus extends VariationCorpus {
 
     Instant lastUpdated();
 
+
+    default void register(String canonical, Set<String> variations, String source) {
+        register(canonical, variations);
+    }
+
     default List<VariationHitStats> hitStats(String canonical) {
         return List.of();
     }

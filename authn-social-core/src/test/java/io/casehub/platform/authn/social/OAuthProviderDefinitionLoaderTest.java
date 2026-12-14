@@ -61,7 +61,7 @@ class OAuthProviderDefinitionLoaderTest {
                 "https://test.com/authorize", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
                 new OAuthProviderDefinitionLoader.IdentityDescriptor("id", "email", "name", null, null),
-                false, null);
+                false, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "client-123", "secret-456", "https://app.com/callback");
@@ -79,7 +79,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("openid", "email"),
-                null, false, null);
+                null, false, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", null);
@@ -92,7 +92,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("openid", "email"),
-                null, false, null);
+                null, false, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", Set.of("openid", "email", "drive"));
@@ -105,7 +105,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
-                null, false, null);
+                null, false, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", Set.of());

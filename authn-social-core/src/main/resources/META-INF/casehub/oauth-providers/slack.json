@@ -6,6 +6,9 @@
   "identityEndpoint": "https://slack.com/api/users.identity",
   "scopeParameterName": "user_scope",
   "scopes": ["identity.basic", "identity.email"],
+  "tokenMapping": {
+    "accessToken": "authed_user.access_token"
+  },
   "identity": {
     "externalId": "user.id",
     "email": "user.email",

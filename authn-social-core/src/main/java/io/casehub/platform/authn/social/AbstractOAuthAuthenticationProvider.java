@@ -122,7 +122,7 @@ public abstract class AbstractOAuthAuthenticationProvider implements Authenticat
         tokenParams.put("client_id", config.clientId());
         tokenParams.put("client_secret", config.clientSecret());
 
-        OAuthTokenResponse tokens   = httpClient.exchangeCode(tokenEndpoint(), tokenParams);
+        OAuthTokenResponse tokens   = exchangeToken(tokenEndpoint(), tokenParams);
         OAuthIdentity      identity = extractIdentity(tokens);
 
         String tenancyId       = challenge.tenancyId();
@@ -192,6 +192,11 @@ public abstract class AbstractOAuthAuthenticationProvider implements Authenticat
         throw new UnknownIdentityException(method(),
             "No identity resolved for provider " + method()
             + (identity.email() != null ? " (email: " + identity.email() + ")" : " (no email)"));
+    }
+
+
+    protected OAuthTokenResponse exchangeToken(String tokenEndpoint, Map<String, String> tokenParams) {
+        return httpClient.exchangeCode(tokenEndpoint, tokenParams);
     }
 
     private String buildAuthorizationUrl(String state, Set<String> scopes, Map<String, String> extraParams) {

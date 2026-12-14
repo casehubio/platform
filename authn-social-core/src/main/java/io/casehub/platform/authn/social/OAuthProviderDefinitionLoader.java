@@ -57,7 +57,7 @@ public final class OAuthProviderDefinitionLoader {
                                 descriptor.authorizationEndpoint(), descriptor.tokenEndpoint(),
                                 descriptor.identityEndpoint(), descriptor.scopes(),
                                 descriptor.identity(), descriptor.requireVerifiedEmail(),
-                                descriptor.scopeParameterName());
+                                descriptor.scopeParameterName(), descriptor.tokenMapping());
                     }
                     descriptors.add(descriptor);
                     LOG.fine(() -> "Discovered OAuth provider definition: " + name);
@@ -98,7 +98,8 @@ public final class OAuthProviderDefinitionLoader {
                 scopes,
                 identityMapping,
                 descriptor.requireVerifiedEmail() != null && descriptor.requireVerifiedEmail(),
-                scopeParam);
+                scopeParam,
+                descriptor.tokenMapping());
     }
 
     public record ProviderDescriptor(
@@ -110,7 +111,8 @@ public final class OAuthProviderDefinitionLoader {
             Set<String> scopes,
             IdentityDescriptor identity,
             Boolean requireVerifiedEmail,
-            String scopeParameterName
+            String scopeParameterName,
+            TokenMapping tokenMapping
     ) {}
 
     public record IdentityDescriptor(

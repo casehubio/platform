@@ -5,13 +5,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.net.URI;
-import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class JdkOAuthHttpClient implements OAuthHttpClient {
 
@@ -30,32 +27,37 @@ public class JdkOAuthHttpClient implements OAuthHttpClient {
 
     @Override
     public OAuthTokenResponse exchangeCode(String tokenEndpoint, Map<String, String> params) {
+        Map<String, Object> json = exchangeCodeRaw(tokenEndpoint, params);
+        return new OAuthTokenResponse(
+                (String) json.get("access_token"),
+                (String) json.get("refresh_token"),
+                (String) json.get("id_token"),
+                json.containsKey("expires_in") ? ((Number) json.get("expires_in")).longValue() : 0,
+                (String) json.get("token_type"),
+                (String) json.get("scope"));
+    }
+
+    @Override
+    public Map<String, Object> exchangeCodeRaw(String tokenEndpoint, Map<String, String> params) {
         String body = params.entrySet().stream()
-                .map(e -> URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8)
-                        + "=" + URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8))
-                .collect(Collectors.joining("&"));
+                            .map(e -> java.net.URLEncoder.encode(e.getKey(), java.nio.charset.StandardCharsets.UTF_8)
+                                      + "=" + java.net.URLEncoder.encode(e.getValue(), java.nio.charset.StandardCharsets.UTF_8))
+                            .collect(java.util.stream.Collectors.joining("&"));
 
         var request = HttpRequest.newBuilder()
-                .uri(URI.create(tokenEndpoint))
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .header("Accept", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build();
+                                 .uri(URI.create(tokenEndpoint))
+                                 .header("Content-Type", "application/x-www-form-urlencoded")
+                                 .header("Accept", "application/json")
+                                 .POST(HttpRequest.BodyPublishers.ofString(body))
+                                 .build();
 
         try {
             var response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
                 throw new OAuthException("Token exchange failed: HTTP " + response.statusCode()
-                        + " — " + response.body());
+                                         + " — " + response.body());
             }
-            Map<String, Object> json = JSON.readValue(response.body(), MAP_TYPE);
-            return new OAuthTokenResponse(
-                    (String) json.get("access_token"),
-                    (String) json.get("refresh_token"),
-                    (String) json.get("id_token"),
-                    json.containsKey("expires_in") ? ((Number) json.get("expires_in")).longValue() : 0,
-                    (String) json.get("token_type"),
-                    (String) json.get("scope"));
+            return JSON.readValue(response.body(), MAP_TYPE);
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
@@ -63,6 +65,7 @@ public class JdkOAuthHttpClient implements OAuthHttpClient {
             throw new OAuthException("Token exchange request failed: " + e.getMessage(), e);
         }
     }
+
 
     @Override
     public Map<String, Object> fetchUserInfo(String userInfoEndpoint, String accessToken) {

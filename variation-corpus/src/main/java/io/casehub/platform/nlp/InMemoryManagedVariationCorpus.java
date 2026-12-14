@@ -15,13 +15,23 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
     private volatile Instant lastUpdated;
     private final    ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<ParsedTemplate>> canonicalToTemplates = new ConcurrentHashMap<>();
     private final    ConcurrentHashMap<String, io.casehub.platform.api.nlp.VariationDetail>               surfaceToDetail      = new ConcurrentHashMap<>();
+    private final    ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicLong>                    surfaceHitCount      = new ConcurrentHashMap<>();
+    private final    ConcurrentHashMap<String, Instant>                                                   surfaceLastHit       = new ConcurrentHashMap<>();
 
 
     @Override
     public Optional<String> lookup(String surfaceForm) {
         String canonical = surfaceToCanonical.get(surfaceForm);
-        if (canonical != null) return Optional.of(canonical);
-        if (canonicalToVariations.containsKey(surfaceForm)) return Optional.of(surfaceForm);
+        if (canonical != null) {
+            surfaceHitCount.computeIfAbsent(surfaceForm, k -> new java.util.concurrent.atomic.AtomicLong()).incrementAndGet();
+            surfaceLastHit.put(surfaceForm, Instant.now());
+            return Optional.of(canonical);
+        }
+        if (canonicalToVariations.containsKey(surfaceForm)) {
+            surfaceHitCount.computeIfAbsent(surfaceForm, k -> new java.util.concurrent.atomic.AtomicLong()).incrementAndGet();
+            surfaceLastHit.put(surfaceForm, Instant.now());
+            return Optional.of(surfaceForm);
+        }
         return Optional.empty();
     }
 
@@ -67,8 +77,14 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
         if (vars == null) {return java.util.List.of();}
         synchronized (vars) {
             return vars.stream()
-                       .map(v -> surfaceToDetail.getOrDefault(v,
-                                                              new io.casehub.platform.api.nlp.VariationDetail(v, io.casehub.platform.api.nlp.VariationSource.MANUAL, Instant.EPOCH, null)))
+                       .map(v -> {
+                           var base = surfaceToDetail.getOrDefault(v,
+                                                                   new io.casehub.platform.api.nlp.VariationDetail(v, io.casehub.platform.api.nlp.VariationSource.MANUAL, Instant.EPOCH, null));
+                           long    hits    = surfaceHitCount.containsKey(v) ? surfaceHitCount.get(v).get() : 0;
+                           Instant lastHit = surfaceLastHit.get(v);
+                           return new io.casehub.platform.api.nlp.VariationDetail(v, base.source(), base.createdAt(),
+                                                                                  base.origin(), hits, lastHit);
+                       })
                        .sorted(java.util.Comparator.comparing(io.casehub.platform.api.nlp.VariationDetail::createdAt))
                        .toList();
         }
@@ -100,6 +116,8 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
         if (removed) {
             surfaceToCanonical.remove(surfaceForm);
             surfaceToDetail.remove(surfaceForm);
+            surfaceHitCount.remove(surfaceForm);
+            surfaceLastHit.remove(surfaceForm);
             lastUpdated = Instant.now();
         }
         return removed;
@@ -114,6 +132,8 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
             for (String v : vars) {
                 surfaceToCanonical.remove(v);
                 surfaceToDetail.remove(v);
+                surfaceHitCount.remove(v);
+                surfaceLastHit.remove(v);
             }
         }
         lastUpdated = Instant.now();
@@ -184,6 +204,8 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
             }
         }
         if (bestTemplate != null) {
+            surfaceHitCount.computeIfAbsent(bestTemplate.rawPattern(), k -> new java.util.concurrent.atomic.AtomicLong()).incrementAndGet();
+            surfaceLastHit.put(bestTemplate.rawPattern(), Instant.now());
             return java.util.Optional.of(new io.casehub.platform.api.nlp.VariationLookupResult.TemplateMatch(
                     bestTemplate.canonical(), bestFields));
         }

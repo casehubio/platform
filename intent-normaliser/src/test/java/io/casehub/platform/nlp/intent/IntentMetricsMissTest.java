@@ -2,7 +2,9 @@ package io.casehub.platform.nlp.intent;
 
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class IntentMetricsMissTest {
 
@@ -66,5 +68,29 @@ class IntentMetricsMissTest {
         metrics.recordMiss("banking");
         var snap = metrics.snapshot("banking");
         assertEquals(1L, snap.get("misses"));
+    }
+
+    @Test
+    void namespacesIncludesMissOnlyNamespaces() {
+        var metrics = new IntentMetrics();
+        metrics.recordMechanicalResolve("banking");
+        metrics.recordMiss("retail");
+
+        var namespaces = metrics.namespaces();
+        assertTrue(namespaces.contains("banking"));
+        assertTrue(namespaces.contains("retail"),
+                   "miss-only namespace should be included");
+    }
+
+    @Test
+    void snapshotReturnsMissCountForMissOnlyNamespace() {
+        var metrics = new IntentMetrics();
+        metrics.recordMiss("retail");
+        metrics.recordMiss("retail");
+
+        var snap = metrics.snapshot("retail");
+        assertFalse(snap.isEmpty(), "snapshot should not be empty for miss-only namespace");
+        assertEquals(2L, snap.get("misses"));
+        assertEquals(0L, snap.get("mechanicalResolves"));
     }
 }

@@ -58,20 +58,23 @@ public class IntentMetrics {
 
 
     public Map<String, Object> snapshot(String namespace) {
-        NamespaceCounters nc = counters.get(namespace);
-        if (nc == null) {return Map.of();}
+        NamespaceCounters nc     = counters.get(namespace);
+        long              misses = missCount(namespace);
+        if (nc == null && misses == 0) {return Map.of();}
         return java.util.Map.ofEntries(
-                java.util.Map.entry("mechanicalResolves", nc.mechanicalResolves.get()),
-                java.util.Map.entry("llmFallthroughs", nc.llmFallthroughs.get()),
-                java.util.Map.entry("promotions", nc.promotions.get()),
-                java.util.Map.entry("rejections", nc.rejections.get()),
-                java.util.Map.entry("templateRegistrations", nc.templateRegistrations.get()),
-                java.util.Map.entry("templateMatches", nc.templateMatches.get()),
-                java.util.Map.entry("misses", missCount(namespace)));
+                java.util.Map.entry("mechanicalResolves", nc == null ? 0L : nc.mechanicalResolves.get()),
+                java.util.Map.entry("llmFallthroughs", nc == null ? 0L : nc.llmFallthroughs.get()),
+                java.util.Map.entry("promotions", nc == null ? 0L : nc.promotions.get()),
+                java.util.Map.entry("rejections", nc == null ? 0L : nc.rejections.get()),
+                java.util.Map.entry("templateRegistrations", nc == null ? 0L : nc.templateRegistrations.get()),
+                java.util.Map.entry("templateMatches", nc == null ? 0L : nc.templateMatches.get()),
+                java.util.Map.entry("misses", misses));
     }
 
     public Set<String> namespaces() {
-        return Set.copyOf(counters.keySet());
+        var all = new java.util.HashSet<>(counters.keySet());
+        all.addAll(missCounters.keySet());
+        return Set.copyOf(all);
     }
 
     private NamespaceCounters countersFor(String namespace) {

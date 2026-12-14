@@ -19,12 +19,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TemplateBackedIntentNormaliserTest {
 
     private StubTemplateRegistry registry;
+    private IntentMetrics metrics;
     private TemplateBackedIntentNormaliser normaliser;
 
     @BeforeEach
     void setUp() {
         registry = new StubTemplateRegistry();
-        normaliser = new TemplateBackedIntentNormaliser(registry, new AdaptiveCalibrationStore(new io.casehub.platform.nlp.InMemoryCalibrationCounterStore()));
+        metrics = new IntentMetrics();
+        normaliser = new TemplateBackedIntentNormaliser(registry, new AdaptiveCalibrationStore(new io.casehub.platform.nlp.InMemoryCalibrationCounterStore()), metrics);
     }
 
     @Test
@@ -166,7 +168,7 @@ class TemplateBackedIntentNormaliserTest {
                 return new CalibrationState(0.99, 0.90);
             }
         };
-        var calibratedNormaliser = new TemplateBackedIntentNormaliser(registry, store);
+        var calibratedNormaliser = new TemplateBackedIntentNormaliser(registry, store, metrics);
 
         var matched = new TemplateMatch.Matched(
                 "banking", "check-balance", 0,
@@ -246,5 +248,98 @@ class TemplateBackedIntentNormaliserTest {
 
         var resolved = (IntentResolution.Resolved) result;
         assertThat(resolved.confidence().score()).isEqualTo(0.95);
+    }
+
+    @Test
+    void corpusHitResolvesWithoutStructuralMatching() {
+        var corpusRegistry = new StubVariationCorpusRegistry();
+        var corpus         = new io.casehub.platform.nlp.InMemoryManagedVariationCorpus();
+        corpus.register("check-balance", java.util.Set.of("check my balance"));
+        corpusRegistry.register("banking", corpus);
+
+        var normaliserWithCorpus = new TemplateBackedIntentNormaliser(registry,
+                                                                      new AdaptiveCalibrationStore(new io.casehub.platform.nlp.InMemoryCalibrationCounterStore()),
+                                                                      corpusRegistry, metrics);
+
+        IntentResolution result = normaliserWithCorpus.resolve("check my balance", "banking");
+
+        assertThat(result).isInstanceOf(IntentResolution.Resolved.class);
+        var resolved = (IntentResolution.Resolved) result;
+        assertThat(resolved.intent().name()).isEqualTo("check-balance");
+        assertThat(resolved.intent().namespace()).isEqualTo("banking");
+        assertThat(resolved.confidence().score()).isEqualTo(1.0);
+        assertThat(resolved.confidence().band()).isEqualTo(ConfidenceScore.ConfidenceBand.AUTO_EXECUTE);
+        assertThat(resolved.extractedFields()).isEmpty();
+    }
+
+    @Test
+    void corpusMissFallsThroughToStructuralMatching() {
+        var corpusRegistry = new StubVariationCorpusRegistry();
+        var corpus         = new io.casehub.platform.nlp.InMemoryManagedVariationCorpus();
+        corpus.register("check-balance", java.util.Set.of("check my balance"));
+        corpusRegistry.register("banking", corpus);
+
+        var matched = new TemplateMatch.Matched(
+                "banking", "transfer", 0, Map.of(), 0.95, 1L);
+        var candidate = candidateTrace("banking", "transfer", 0.95, CandidateOutcome.MATCHED);
+        var trace     = new MatchTrace(List.of(candidate), "transfer", 0.95);
+        registry.willReturn(matched, trace);
+
+        var normaliserWithCorpus = new TemplateBackedIntentNormaliser(registry,
+                                                                      new AdaptiveCalibrationStore(new io.casehub.platform.nlp.InMemoryCalibrationCounterStore()),
+                                                                      corpusRegistry, metrics);
+
+        IntentResolution result = normaliserWithCorpus.resolve("transfer 500", "banking");
+
+        assertThat(result).isInstanceOf(IntentResolution.Resolved.class);
+        var resolved = (IntentResolution.Resolved) result;
+        assertThat(resolved.intent().name()).isEqualTo("transfer");
+    }
+
+    @Test
+    void noCorpusForNamespaceFallsThroughToStructural() {
+        var matched = new TemplateMatch.Matched(
+                "banking", "check-balance", 0, Map.of(), 0.95, 1L);
+        var candidate = candidateTrace("banking", "check-balance", 0.95, CandidateOutcome.MATCHED);
+        var trace     = new MatchTrace(List.of(candidate), "check-balance", 0.95);
+        registry.willReturn(matched, trace);
+
+        IntentResolution result = normaliser.resolve("check my balance", "banking");
+
+        assertThat(result).isInstanceOf(IntentResolution.Resolved.class);
+    }
+
+    @Test
+    void resolutionOutcomesRecordedInMetrics() {
+        var corpusRegistry = new StubVariationCorpusRegistry();
+        var corpus         = new io.casehub.platform.nlp.InMemoryManagedVariationCorpus();
+        corpus.register("check-balance", java.util.Set.of("check my balance"));
+        corpusRegistry.register("banking", corpus);
+
+        var normaliserWithCorpus = new TemplateBackedIntentNormaliser(registry,
+                                                                      new AdaptiveCalibrationStore(new io.casehub.platform.nlp.InMemoryCalibrationCounterStore()),
+                                                                      corpusRegistry, metrics);
+
+        // Corpus hit
+        normaliserWithCorpus.resolve("check my balance", "banking");
+
+        // Structural hit (corpus miss, structural match)
+        var matched = new TemplateMatch.Matched(
+                "banking", "transfer", 0, Map.of(), 0.95, 1L);
+        var candidate = candidateTrace("banking", "transfer", 0.95, CandidateOutcome.MATCHED);
+        var trace     = new MatchTrace(List.of(candidate), "transfer", 0.95);
+        registry.willReturn(matched, trace);
+        normaliserWithCorpus.resolve("transfer 500", "banking");
+
+        // Unresolved
+        var unmatched  = new TemplateMatch.Unmatched("gibberish");
+        var emptyTrace = new MatchTrace(List.of(), null, 0.0);
+        registry.willReturn(unmatched, emptyTrace);
+        normaliserWithCorpus.resolve("gibberish", "banking");
+
+        Map<String, Object> snapshot = metrics.snapshot("banking");
+        assertThat(snapshot).containsEntry("corpusHits", 1L);
+        assertThat(snapshot).containsEntry("structuralHits", 1L);
+        assertThat(snapshot).containsEntry("unresolved", 1L);
     }
 }

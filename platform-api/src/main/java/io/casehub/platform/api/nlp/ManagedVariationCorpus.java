@@ -14,4 +14,9 @@ public interface ManagedVariationCorpus extends VariationCorpus {
     Set<String> search(String query);
 
     Instant lastUpdated();
+
+    default java.util.Set<String> allTemplates(String canonical)             {return java.util.Set.of();}
+
+    default boolean removeTemplate(String canonical, String templatePattern) {return false;}
+
 }

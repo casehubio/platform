@@ -43,4 +43,12 @@ public interface VariationCorpus {
      * Returns the number of distinct canonical entries in this corpus.
      */
     int size();
+
+    default Optional<VariationLookupResult> lookupWithTemplates(String input) {
+        return lookup(input).map(VariationLookupResult.LiteralMatch::new);
+    }
+
+    default void registerTemplate(String canonical, String templatePattern,
+                                  java.util.Map<String, String> fieldTypes) {}
+
 }

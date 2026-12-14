@@ -36,6 +36,26 @@ public class IntentMetrics {
         countersFor(namespace).templateMatches.incrementAndGet();
     }
 
+    private final ConcurrentHashMap<String, AtomicLong> missCounters = new ConcurrentHashMap<>();
+
+    public void recordMiss(String namespace) {
+        missCounters.computeIfAbsent(namespace, k -> new AtomicLong()).incrementAndGet();
+    }
+
+    public long missCount(String namespace) {
+        AtomicLong counter = missCounters.get(namespace);
+        return counter == null ? 0 : counter.get();
+    }
+
+    public double coverageScore(String namespace) {
+        NamespaceCounters nc         = counters.get(namespace);
+        long              mechanical = nc == null ? 0 : nc.mechanicalResolves.get() + nc.templateMatches.get();
+        long              llm        = nc == null ? 0 : nc.llmFallthroughs.get();
+        long              misses     = missCount(namespace);
+        long              total      = mechanical + llm + misses;
+        return total == 0 ? 1.0 : (double) mechanical / total;
+    }
+
 
     public Map<String, Object> snapshot(String namespace) {
         NamespaceCounters nc = counters.get(namespace);
@@ -46,7 +66,8 @@ public class IntentMetrics {
                 java.util.Map.entry("promotions", nc.promotions.get()),
                 java.util.Map.entry("rejections", nc.rejections.get()),
                 java.util.Map.entry("templateRegistrations", nc.templateRegistrations.get()),
-                java.util.Map.entry("templateMatches", nc.templateMatches.get()));
+                java.util.Map.entry("templateMatches", nc.templateMatches.get()),
+                java.util.Map.entry("misses", missCount(namespace)));
     }
 
     public Set<String> namespaces() {

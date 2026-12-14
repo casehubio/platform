@@ -66,13 +66,16 @@ public class TemplateBackedIntentNormaliser implements IntentNormaliser {
             case TemplateMatch.Matched m -> resolveMatched(m, traceResult.trace(), namespace, state);
             case TemplateMatch.NearMiss n -> {
                 var templateResult = attemptTemplateLookup(text, namespace, state);
-                yield templateResult != null ? templateResult : new IntentResolution.Unresolved(text);
+                if (templateResult != null) {yield templateResult;}
+                metrics.recordMiss(namespace);
+                yield new IntentResolution.Unresolved(text);
             }
             case TemplateMatch.Unmatched u -> {
                 var templateResult = attemptTemplateLookup(text, namespace, state);
-                yield templateResult != null ? templateResult
-                                             : new IntentResolution.OutOfScope(text,
-                                                                               "no matching intent in namespace '" + namespace + "'");
+                if (templateResult != null) {yield templateResult;}
+                metrics.recordMiss(namespace);
+                yield new IntentResolution.OutOfScope(text,
+                                                      "no matching intent in namespace '" + namespace + "'");
             }
         };
     }

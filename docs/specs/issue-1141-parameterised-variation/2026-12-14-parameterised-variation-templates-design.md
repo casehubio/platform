@@ -35,37 +35,52 @@ parameter discovery.
 
 ## API Changes (platform-api)
 
-New types on `VariationCorpus`:
+All new methods are `default` methods with no-op bodies, preserving backward
+compatibility with existing implementations (`NoOpVariationCorpus`,
+test stubs, etc.). Implementations that support template matching override
+them.
+
+New default methods on `VariationCorpus`:
 
 ```java
-record TemplateLookupResult(String canonical, Map<String, String> extractedFields) {}
+sealed interface VariationLookupResult {
+    record LiteralMatch(String canonical) implements VariationLookupResult {}
+    record TemplateMatch(String canonical,
+                         Map<String, String> extractedFields) implements VariationLookupResult {}
+}
 
-Optional<TemplateLookupResult> lookupWithTemplates(String input);
+default Optional<VariationLookupResult> lookupWithTemplates(String input) {
+    return lookup(input).map(VariationLookupResult.LiteralMatch::new);
+}
 
-void registerTemplate(String canonical, String templatePattern,
-                      Map<String, String> fieldTypes);
+default void registerTemplate(String canonical, String templatePattern,
+                              Map<String, String> fieldTypes) {}
 ```
 
 - `lookupWithTemplates` — tries literal lookup first (O(1)), then template
-  matching (token-by-token with type validation). Returns the canonical name
-  plus extracted field values.
+  matching (token-by-token with type validation). Returns a sealed result
+  distinguishing `LiteralMatch` (no extracted fields) from `TemplateMatch`
+  (with extracted field values). The default implementation delegates to
+  `lookup()` and wraps the result as `LiteralMatch`.
 - `registerTemplate` — registers a parameterised template. `templatePattern`
   is a string like `"Transfer {amount} from {sourceAccount} to {targetAccount}"`.
   `fieldTypes` maps slot names to `SlotType` names (e.g.
-  `{amount: "MONEY", sourceAccount: "TEXT"}`).
+  `{amount: "MONEY", sourceAccount: "TEXT"}`). The default is a no-op.
 - Existing `lookup(String)` and `register(String, Set<String>)` are unchanged.
-  Full backward compatibility.
 
-New methods on `ManagedVariationCorpus`:
+New default methods on `ManagedVariationCorpus`:
 
 ```java
-Set<String> allTemplates(String canonical);
-boolean removeTemplate(String canonical, String templatePattern);
+default Set<String> allTemplates(String canonical) { return Set.of(); }
+default boolean removeTemplate(String canonical, String templatePattern) { return false; }
 ```
 
 All new API types remain zero-dependency (string-based). `SlotType` names are
 passed as strings across the platform-api boundary; the implementation maps
 them to `SlotType` enum values internally.
+
+Management API exposure (listing, searching, removing templates) is deferred
+to #1134 (Variation corpus management API).
 
 ## Internal Representation (variation-corpus module)
 
@@ -98,9 +113,21 @@ registration time.
    - `Slot` element: consume tokens until the next `Literal` matches or
      end-of-input. Validate consumed tokens against `SlotType`.
 3. All elements consumed AND all input tokens consumed = match. Extract
-   slot values from consumed token spans.
+   slot values from consumed token spans as space-joined tokens,
+   preserving ordering from the input.
 4. If multiple templates match, prefer the one with more `Literal` elements
    (more specific).
+
+### Adjacent slot guard
+
+Templates with two adjacent unconstrained slots (`TEXT`, `ANY`, `NAME`,
+etc.) and no `Literal` between them are rejected at registration time.
+The greedy scan cannot determine the boundary between adjacent
+unconstrained slots — the first slot consumes all remaining tokens,
+leaving nothing for the second.
+
+This guard complements the over-generalisation guard (minimum 2 fixed
+words). Both must pass for a template to be registered.
 
 ### SlotType validation
 
@@ -137,18 +164,24 @@ The `lookupWithTemplates` method encapsulates both passes internally.
 existing literal registration:
 
 1. Register literal variation (existing — unchanged).
-2. If `extractedFields` is non-empty AND `patternIndex >= 0`:
-   a. Derive template: replace each field value in `originalText` with
-      `{fieldName}`. Replace longest values first to avoid partial
-      replacement (e.g. "account A" before "A").
+2. If `extractedFields` is non-empty:
+   a. Derive template using position-aware substitution: for each field in
+      `extractedFields`, locate its value in `originalText` by position (not
+      by string search), and replace with `{fieldName}`. When the template
+      engine provides the match, field positions are deterministic from the
+      pattern alignment. For LLM-resolved intents (`patternIndex == -1`),
+      use longest-value-first string replacement as a fallback, which is
+      correct when field values do not repeat or overlap.
    b. Count fixed words in the template. If fewer than 2, skip template
       registration (over-generalisation guard).
-   c. Look up `TemplateSchema` for the intent via
+   c. Check for adjacent unconstrained slots. If found, skip template
+      registration (adjacent slot guard).
+   d. Look up `TemplateSchema` for the intent via
       `UnifiedTemplateRegistry.schema()`. Resolve each field's `SlotType`
-      from `variables()`.
-   d. Run structural collision detection on the template.
-   e. If no collision, register the template via `registerTemplate()`.
-   f. Fire `VariationTemplateRegisteredEvent` for observability.
+      from `variables()` (see SlotType resolution below).
+   e. Run structural collision detection on the template.
+   f. If no collision, register the template via `registerTemplate()`.
+   g. Fire `VariationTemplateRegisteredEvent` for observability.
 
 ### Over-generalisation guard
 
@@ -161,9 +194,22 @@ guard rejects a template, the literal variation (step 1) is still registered.
 
 At confirmation time, `TemplateBackedIntentFeedback` has access to
 `UnifiedTemplateRegistry.schema()`. Each field name in `extractedFields` is
-looked up in the schema's `variables()` to determine its `VariableConstraint`,
-which maps to a `SlotType`. The type is passed as a string in the
-`fieldTypes` map to `registerTemplate()`.
+looked up in the schema's `variables()` to obtain its `VariableConstraint`.
+
+`VariableConstraint` does not carry a `SlotType` directly. The mapping is:
+
+- `EnumConstraint` → `STATE` (a fixed set of allowed values)
+- `StringConstraint` with metadata key `"slotType"` → the named `SlotType`
+- `StringConstraint` without metadata → `ANY` (unconstrained)
+
+The `"slotType"` metadata convention allows template authors to declare
+typed slots (e.g. `metadata: {slotType: "MONEY"}`) without changing the
+`VariableConstraint` SPI. When no type is derivable, the slot falls back
+to `ANY`, which matches any token sequence. This weakens type validation
+for that slot but preserves positional matching from surrounding Literals.
+
+The resolved type is passed as a string in the `fieldTypes` map to
+`registerTemplate()`.
 
 If the schema is unavailable (edge case), template registration is skipped
 and the confirmation falls back to literal-only.
@@ -179,9 +225,11 @@ Structural comparison of pattern shapes. Two templates collide when:
 2. Their slot positions are compatible (slots appear at the same boundaries).
 3. They belong to different intents.
 
-A `TemplateCollisionDetector` utility extracts the structural signature from
-a `List<PatternElement>` and compares a candidate against all registered
-templates across all corpora in the namespace. Returns
+A `TemplateCollisionDetector` utility in the `variation-corpus` module
+extracts the structural signature from a `List<PatternElement>` and compares
+a candidate against all registered templates. It takes
+`VariationCorpusRegistry` to discover all corpora, filters to the target
+namespace, and scans each corpus's templates via `allTemplates()`. Returns
 `List<TemplateCollision>` with the colliding intent name and pattern.
 
 Structural comparison may be slightly over-conservative — two templates with
@@ -225,14 +273,35 @@ The resolution cascade becomes:
 1. `UnifiedTemplateRegistry.matchWithTrace()` — authored templates (highest
    priority).
 2. `VariationCorpus.lookup()` — exact literal variations (already consulted
-   by the registry).
+   by the registry internally).
 3. `VariationCorpus.lookupWithTemplates()` — parameterised template
    variations (new).
 4. LLM fallback — when nothing mechanical matches.
 
-The `TemplateLookupResult.extractedFields()` feeds directly into
-`IntentResolution.Resolved.extractedFields`, so downstream code
+**Wiring:** `TemplateBackedIntentNormaliser` gains a `VariationCorpusRegistry`
+dependency. In its `resolve()` method, when `matchWithTrace()` returns
+`NearMiss` or `Unmatched`, the normaliser resolves the namespace's corpus
+from `VariationCorpusRegistry` and calls `lookupWithTemplates(text)`. If the
+result is a `TemplateMatch`, it constructs an `IntentResolution.Resolved`
+with the extracted fields and a confidence score from the calibration store.
+If no template matches, it falls through to the existing `Unresolved` /
+`OutOfScope` return.
+
+The `VariationLookupResult.TemplateMatch.extractedFields()` feeds directly
+into `IntentResolution.Resolved.extractedFields`, so downstream code
 (ReflexEvaluator, confirmation flow, composition) works unchanged.
+
+## Persistence
+
+Learned templates are stored in-memory (`InMemoryManagedVariationCorpus`).
+They are lost on application restart. This is a known gap, consistent with
+how literal variations behave in the in-memory implementation.
+
+The JPA deployment path (`JpaVariationStore`) persists literal variations
+via `AdaptiveTemplateRegistry.asyncStore()`. Extending this to persist
+learned templates (a new column or table in the existing schema) is a
+follow-up concern outside the scope of this issue. A follow-up issue should
+be filed after this implementation lands.
 
 ## Observability
 
@@ -244,17 +313,25 @@ the existing `recordPromotion` counter.
 
 ## Testing Strategy
 
-- **Unit tests** for template derivation (extractedFields + originalText →
-  template pattern, longest-value-first replacement).
-- **Unit tests** for `ParsedTemplate` parsing (string pattern → `List<PatternElement>`).
-- **Unit tests** for template matching algorithm (tokenise + walk + SlotType
-  validation, multi-word slots, boundary cases).
+- **Unit tests** for template derivation — position-aware substitution,
+  longest-value-first fallback, repeated field values, overlapping values.
+- **Unit tests** for `ParsedTemplate` parsing (string pattern →
+  `List<PatternElement>`).
+- **Unit tests** for template matching algorithm — tokenise + walk + SlotType
+  validation, multi-word slots, boundary cases, multi-token slot value
+  reconstruction (space-joined).
 - **Unit tests** for over-generalisation guard (0, 1, 2, 3 fixed words).
-- **Unit tests** for structural collision detection (identical skeletons,
-  compatible slots, different intents).
+- **Unit tests** for adjacent slot guard — reject templates with adjacent
+  unconstrained slots, allow adjacent constrained slots.
+- **Unit tests** for structural collision detection — identical skeletons,
+  compatible slots, different intents.
+- **Unit tests** for `VariableConstraint` → `SlotType` mapping — enum
+  constraint, string with metadata, string without metadata.
 - **Integration tests** for the full confirmation → template registration →
-  template matching round-trip.
+  template matching round-trip (both template engine and LLM paths).
 - **Integration test** verifying literal-first lookup order.
+- **Integration test** verifying sealed `VariationLookupResult` distinguishes
+  `LiteralMatch` from `TemplateMatch`.
 
 ## References
 

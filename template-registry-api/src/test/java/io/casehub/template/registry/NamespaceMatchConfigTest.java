@@ -5,7 +5,10 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NamespaceMatchConfigTest {
 
@@ -24,6 +27,25 @@ class NamespaceMatchConfigTest {
         assertTrue(config.governance());
         assertEquals(NamespaceMatchConfig.LiteralMode.SURFACE, config.literalMode());
     }
+
+    @Test
+    void approvalRequiredDefaultsFalse() {
+        var config = new NamespaceMatchConfig();
+        assertFalse(config.approvalRequired());
+    }
+
+    @Test
+    void approvalRequiredExplicitViaThreeArgConstructor() {
+        var config = new NamespaceMatchConfig(false, false, NamespaceMatchConfig.LiteralMode.LEMMA);
+        assertFalse(config.approvalRequired());
+    }
+
+    @Test
+    void approvalRequiredExplicit() {
+        var config = new NamespaceMatchConfig(false, false, NamespaceMatchConfig.LiteralMode.LEMMA, true);
+        assertTrue(config.approvalRequired());
+    }
+
 
     @Test
     void matchedComplete() {

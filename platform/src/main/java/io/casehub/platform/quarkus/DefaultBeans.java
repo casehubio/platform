@@ -234,6 +234,12 @@ public class DefaultBeans {
     @Produces @DefaultBean @ApplicationScoped
     public NoOpVariationCorpusRegistry noOpVariationCorpusRegistry() { return new NoOpVariationCorpusRegistry(); }
 
+    @Produces
+    @DefaultBean
+    @ApplicationScoped
+    public NoOpPendingVariationHandler noOpPendingVariationHandler(VariationCorpusRegistry registry) {return new NoOpPendingVariationHandler(registry);}
+
+
     @Produces @DefaultBean @ApplicationScoped
     public NoOpIntentNormaliser noOpIntentNormaliser() { return new NoOpIntentNormaliser(); }
 

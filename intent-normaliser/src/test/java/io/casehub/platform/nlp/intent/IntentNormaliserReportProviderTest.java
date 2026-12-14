@@ -16,7 +16,7 @@ class IntentNormaliserReportProviderTest {
         metrics.recordPromotion("banking");
         metrics.recordPromotion("banking");
         metrics.recordRejection("banking");
-        metrics.recordMechanicalResolve("retail");
+        metrics.recordCorpusHit("retail");
 
         var provider = new IntentNormaliserReportProvider(metrics);
         DomainReport report = provider.report("intent-normaliser");
@@ -31,7 +31,7 @@ class IntentNormaliserReportProviderTest {
 
         @SuppressWarnings("unchecked")
         Map<String, Object> retail = (Map<String, Object>) report.metadata().get("retail");
-        assertThat(retail).containsEntry("mechanicalResolves", 1L);
+        assertThat(retail).containsEntry("corpusHits", 1L);
     }
 
     @Test

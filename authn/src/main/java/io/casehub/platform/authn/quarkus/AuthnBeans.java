@@ -77,6 +77,18 @@ public class AuthnBeans {
         return OAuthProviderDefinitionLoader.discoverAll(Thread.currentThread().getContextClassLoader());
     }
 
+
+    static void seedProviderConfig(java.util.Map<String, AuthnConfig.SocialProvider> social,
+                                   io.casehub.platform.api.authn.ProviderConfigStore store) {
+        for (var entry : social.entrySet()) {
+            if (!store.isConfigured(entry.getKey())) {
+                var sc = entry.getValue();
+                store.store(entry.getKey(), new io.casehub.platform.api.authn.ProviderCredentials(
+                        sc.clientId(), sc.clientSecret(), sc.redirectUri()));
+            }
+        }
+    }
+
     @Produces
     @Singleton
     public List<AuthenticationProvider> authenticationProviders(
@@ -89,8 +101,11 @@ public class AuthnBeans {
             AuthenticationEventListener eventListener,
             UserProvisioner userProvisioner,
             UserStatusResolver userStatusResolver,
+            io.casehub.platform.api.authn.ProviderConfigStore providerConfigStore,
             jakarta.enterprise.inject.Instance<AuthenticationProvider> additionalProviders,
             @jakarta.inject.Named("discoveredOAuthProviders") List<OAuthProviderDefinitionLoader.ProviderDescriptor> discovered) {
+        seedProviderConfig(config.social(), providerConfigStore);
+
         var providers = new ArrayList<AuthenticationProvider>();
 
         for (var provider : additionalProviders) {
@@ -117,11 +132,14 @@ public class AuthnBeans {
             providers.add(new WebAuthnAuthenticationProvider(webAuthnConfig, credentialStore, userResolver));
         });
 
-        var social = config.social();
+        var storeCredentials = providerConfigStore.all();
         for (var descriptor : discovered) {
-            var sc = social.get(descriptor.method());
-            if (sc != null) {
-                var definition = OAuthProviderDefinitionLoader.merge(descriptor, sc.clientId(), sc.clientSecret(), sc.redirectUri(), sc.scopes().orElse(null));
+            var creds = storeCredentials.get(descriptor.method());
+            if (creds != null) {
+                var configScopes = config.social().containsKey(descriptor.method())
+                                   ? config.social().get(descriptor.method()).scopes().orElse(null)
+                                   : null;
+                var definition = OAuthProviderDefinitionLoader.merge(descriptor, creds.clientId(), creds.clientSecret(), creds.redirectUri(), configScopes);
                 if ("google".equals(descriptor.method())) {
                     providers.add(new GoogleAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
                 } else {
@@ -130,6 +148,7 @@ public class AuthnBeans {
             }
         }
         var discoveredNames = discovered.stream().map(OAuthProviderDefinitionLoader.ProviderDescriptor::method).collect(java.util.stream.Collectors.toSet());
+        var social          = config.social();
         for (var entry : social.entrySet()) {
             var name = entry.getKey();
             if (discoveredNames.contains(name)) {continue;}

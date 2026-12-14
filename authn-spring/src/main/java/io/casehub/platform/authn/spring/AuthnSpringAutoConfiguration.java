@@ -114,6 +114,31 @@ public class AuthnSpringAutoConfiguration {
 
 
     @Bean
+    @ConditionalOnMissingBean
+    public io.casehub.platform.api.authn.ProviderConfigStore providerConfigStore() {
+        return new io.casehub.platform.api.authn.ProviderConfigStore() {
+            private final java.util.concurrent.ConcurrentHashMap<String, io.casehub.platform.api.authn.ProviderCredentials> store = new java.util.concurrent.ConcurrentHashMap<>();
+            @Override public java.util.Optional<io.casehub.platform.api.authn.ProviderCredentials> get(String provider) { return java.util.Optional.ofNullable(store.get(provider)); }
+            @Override public void store(String provider, io.casehub.platform.api.authn.ProviderCredentials credentials) { store.put(provider, credentials); }
+            @Override public void remove(String provider) { store.remove(provider); }
+            @Override public java.util.Map<String, io.casehub.platform.api.authn.ProviderCredentials> all() { return java.util.Map.copyOf(store); }
+            @Override public boolean isConfigured(String provider) { return store.containsKey(provider); }
+        };
+    }
+
+    private static void seedProviderConfigFromSpringProps(
+            java.util.Map<String, AuthnSpringProperties.SocialProvider> social,
+            io.casehub.platform.api.authn.ProviderConfigStore store) {
+        for (var entry : social.entrySet()) {
+            if (!store.isConfigured(entry.getKey())) {
+                var sc = entry.getValue();
+                store.store(entry.getKey(), new io.casehub.platform.api.authn.ProviderCredentials(
+                        sc.getClientId(), sc.getClientSecret(), sc.getRedirectUri()));
+            }
+        }
+    }
+
+    @Bean
     @ConditionalOnMissingBean(name = "discoveredOAuthProviders")
     public List<OAuthProviderDefinitionLoader.ProviderDescriptor> discoveredOAuthProviders() {
         return OAuthProviderDefinitionLoader.discoverAll(Thread.currentThread().getContextClassLoader());
@@ -129,7 +154,9 @@ public class AuthnSpringAutoConfiguration {
             IdentityBindingStore bindingStore,
             UserResolver userResolver,
             AuthenticationEventListener eventListener,
+            io.casehub.platform.api.authn.ProviderConfigStore providerConfigStore,
             List<OAuthProviderDefinitionLoader.ProviderDescriptor> discoveredOAuthProviders) {
+        seedProviderConfigFromSpringProps(props.getSocial(), providerConfigStore);
         var providers = new ArrayList<AuthenticationProvider>();
 
         var wc = props.getWebauthn();
@@ -153,11 +180,14 @@ public class AuthnSpringAutoConfiguration {
             providers.add(new WebAuthnAuthenticationProvider(webAuthnConfig, credentialStore, userResolver));
         }
 
+        var storeCredentials = providerConfigStore.all();
         var social = props.getSocial();
         for (var descriptor : discoveredOAuthProviders) {
-            var sc = social.get(descriptor.method());
-            if (sc != null) {
-                var definition = OAuthProviderDefinitionLoader.merge(descriptor, sc.getClientId(), sc.getClientSecret(), sc.getRedirectUri(), sc.getScopes());
+            var creds = storeCredentials.get(descriptor.method());
+            if (creds != null) {
+                var sc = social.get(descriptor.method());
+                var configScopes = sc != null ? sc.getScopes() : null;
+                var definition = OAuthProviderDefinitionLoader.merge(descriptor, creds.clientId(), creds.clientSecret(), creds.redirectUri(), configScopes);
                 if ("google".equals(descriptor.method())) {
                     providers.add(new GoogleAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener));
                 } else {

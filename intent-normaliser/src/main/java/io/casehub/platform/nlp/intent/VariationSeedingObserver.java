@@ -14,15 +14,23 @@ public class VariationSeedingObserver {
 
     private static final Logger LOG = Logger.getLogger(VariationSeedingObserver.class.getName());
 
-    private final VariationCorpus                                                        corpus;
+    private final java.util.function.Supplier<java.util.Optional<VariationCorpus>>       corpusSupplier;
     private final java.util.function.Supplier<java.util.Optional<IntentVariationSeeder>> seederSupplier;
 
+    /**
+     * Both the corpus and the seeder are optional: applications that include
+     * intent-normaliser without the variation-corpus module have no
+     * {@link VariationCorpus} bean, and seeding is then skipped.
+     */
     @Inject
-    public VariationSeedingObserver(VariationCorpus corpus,
+    public VariationSeedingObserver(Instance<VariationCorpus> corpusInstance,
                                     Instance<IntentVariationSeeder> seederInstance) {
-        this(corpus, () -> seederInstance.isResolvable()
-                           ? java.util.Optional.of(seederInstance.get())
-                           : java.util.Optional.empty());
+        this(() -> corpusInstance.isResolvable()
+                   ? java.util.Optional.of(corpusInstance.get())
+                   : java.util.Optional.empty(),
+             () -> seederInstance.isResolvable()
+                   ? java.util.Optional.of(seederInstance.get())
+                   : java.util.Optional.empty());
     }
 
     /**
@@ -30,12 +38,23 @@ public class VariationSeedingObserver {
      */
     VariationSeedingObserver(VariationCorpus corpus,
                              java.util.function.Supplier<java.util.Optional<IntentVariationSeeder>> seederSupplier) {
-        this.corpus         = corpus;
+        this(() -> java.util.Optional.of(corpus), seederSupplier);
+    }
+
+    /**
+     * For tests — supply the corpus and seeder lookups directly.
+     */
+    VariationSeedingObserver(java.util.function.Supplier<java.util.Optional<VariationCorpus>> corpusSupplier,
+                             java.util.function.Supplier<java.util.Optional<IntentVariationSeeder>> seederSupplier) {
+        this.corpusSupplier = corpusSupplier;
         this.seederSupplier = seederSupplier;
     }
 
     public void onIntentRegistered(@Observes IntentRegisteredEvent event) {
         var intent = event.intent();
+        var maybeCorpus = corpusSupplier.get();
+        if (maybeCorpus.isEmpty()) {return;}
+        var corpus = maybeCorpus.get();
         seederSupplier.get().ifPresent(seeder -> {
             if (!corpus.variationsOf(intent.name()).isEmpty()) {return;}
             try {

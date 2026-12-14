@@ -29,7 +29,7 @@ class CorpusHealthReportProviderTest {
         metrics = new IntentMetrics();
         var clock = Clock.fixed(Instant.parse("2026-06-01T10:00:00Z"), ZoneOffset.UTC);
         snapshotter = new CorpusHealthSnapshotter(corpusRegistry, metrics, clock);
-        provider = new CorpusHealthReportProvider(corpusRegistry, metrics, snapshotter);
+        provider = new CorpusHealthReportProvider(corpusRegistry, metrics, snapshotter, clock);
     }
 
     @Test
@@ -110,5 +110,35 @@ class CorpusHealthReportProviderTest {
 
         List<?> snapshots = (List<?>) report.metadata().get("snapshots");
         assertThat(snapshots).hasSize(1);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void reportIncludesStaleCount() {
+        var pastClock = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
+        var oldCorpus = new InMemoryManagedVariationCorpus(pastClock);
+        oldCorpus.register("hello", Set.of("hi", "hey"));
+        corpusRegistry.register("test", oldCorpus);
+
+        DomainReport report = provider.report("corpus-health");
+
+        Map<String, Object> corpora = (Map<String, Object>) report.metadata().get("corpora");
+        Map<String, Object> test    = (Map<String, Object>) corpora.get("test");
+        assertThat((long) test.get("staleCount")).isEqualTo(3);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void reportIncludesTotalVariationCount() {
+        var corpus = new InMemoryManagedVariationCorpus();
+        corpus.register("hello", Set.of("hi", "hey"));
+        corpus.register("goodbye", Set.of("bye", "farewell", "see ya"));
+        corpusRegistry.register("test", corpus);
+
+        DomainReport report = provider.report("corpus-health");
+
+        Map<String, Object> corpora = (Map<String, Object>) report.metadata().get("corpora");
+        Map<String, Object> test    = (Map<String, Object>) corpora.get("test");
+        assertThat(test).containsEntry("totalVariationCount", 5);
     }
 }

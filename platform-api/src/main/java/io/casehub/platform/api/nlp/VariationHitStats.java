@@ -16,4 +16,8 @@ public record VariationHitStats(
         Objects.requireNonNull(canonical, "canonical");
         Objects.requireNonNull(registeredAt, "registeredAt");
     }
+
+    public boolean isStaleBefore(Instant threshold) {
+        return (lastHitAt == null) ? registeredAt.isBefore(threshold) : lastHitAt.isBefore(threshold);
+    }
 }

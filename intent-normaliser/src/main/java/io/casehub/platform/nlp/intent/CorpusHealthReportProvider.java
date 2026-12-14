@@ -23,21 +23,30 @@ import java.util.stream.Collectors;
 @ApplicationScoped
 public class CorpusHealthReportProvider implements DomainReportProvider {
 
-    private static final int GAP_THRESHOLD = 3;
-    private static final int MAX_GAPS = 20;
+    private static final int GAP_THRESHOLD        = 3;
+    private static final int MAX_GAPS             = 20;
     private static final int STALE_THRESHOLD_DAYS = 30;
 
     private final VariationCorpusRegistry corpusRegistry;
-    private final IntentMetrics metrics;
+    private final IntentMetrics           metrics;
     private final CorpusHealthSnapshotter snapshotter;
+    private final java.time.Clock         clock;
 
     @Inject
     public CorpusHealthReportProvider(VariationCorpusRegistry corpusRegistry,
-                                       IntentMetrics metrics,
-                                       CorpusHealthSnapshotter snapshotter) {
+                                      IntentMetrics metrics,
+                                      CorpusHealthSnapshotter snapshotter) {
+        this(corpusRegistry, metrics, snapshotter, java.time.Clock.systemUTC());
+    }
+
+    CorpusHealthReportProvider(VariationCorpusRegistry corpusRegistry,
+                               IntentMetrics metrics,
+                               CorpusHealthSnapshotter snapshotter,
+                               java.time.Clock clock) {
         this.corpusRegistry = corpusRegistry;
-        this.metrics = metrics;
-        this.snapshotter = snapshotter;
+        this.metrics        = metrics;
+        this.snapshotter    = snapshotter;
+        this.clock          = clock;
     }
 
     @Override
@@ -62,15 +71,20 @@ public class CorpusHealthReportProvider implements DomainReportProvider {
         health.put("size", corpus.size());
         health.put("canonicalCount", corpus.allCanonicals().size());
 
-        List<VariationHitStats> allStats = corpus.allCanonicals().stream()
-                .flatMap(can -> corpus.hitStats(can).stream())
-                .toList();
+        int totalVarCount = corpus.allCanonicals().stream()
+                                  .mapToInt(can -> corpus.variationsOf(can).size()).sum();
+        health.put("totalVariationCount", totalVarCount);
 
-        health.put("totalHits", allStats.stream().mapToLong(VariationHitStats::hitCount).sum());
+        health.put("totalHits", corpus.totalHits());
+
+        List<VariationHitStats> allStats = corpus.allCanonicals().stream()
+                                                 .flatMap(can -> corpus.hitStats(can).stream())
+                                                 .toList();
+
         health.put("sourceDistribution", allStats.stream()
-                .collect(Collectors.groupingBy(
-                        s -> s.source() == null ? "UNKNOWN" : s.source(),
-                        Collectors.counting())));
+                                                 .collect(Collectors.groupingBy(
+                                                         s -> s.source() == null ? "UNKNOWN" : s.source(),
+                                                         Collectors.counting())));
 
         List<Map<String, Object>> gaps = new ArrayList<>();
         for (String canonical : corpus.allCanonicals()) {
@@ -80,16 +94,13 @@ public class CorpusHealthReportProvider implements DomainReportProvider {
             }
         }
         gaps.sort(Comparator.comparingInt(g -> (int) g.get("variationCount")));
-        if (gaps.size() > MAX_GAPS) gaps = gaps.subList(0, MAX_GAPS);
+        if (gaps.size() > MAX_GAPS) {gaps = gaps.subList(0, MAX_GAPS);}
         health.put("gaps", gaps);
 
-        Instant staleThreshold = Instant.now().minus(Duration.ofDays(STALE_THRESHOLD_DAYS));
+        Instant staleThreshold = clock.instant().minus(Duration.ofDays(STALE_THRESHOLD_DAYS));
         health.put("staleCount", allStats.stream()
-                .filter(s -> {
-                    if (s.lastHitAt() == null) return s.registeredAt().isBefore(staleThreshold);
-                    return s.lastHitAt().isBefore(staleThreshold);
-                })
-                .count());
+                                         .filter(s -> s.isStaleBefore(staleThreshold))
+                                         .count());
 
         return health;
     }

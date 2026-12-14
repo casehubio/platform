@@ -24,4 +24,8 @@ public interface ManagedVariationCorpus extends VariationCorpus {
     default List<VariationHitStats> hitStats(String canonical) {
         return List.of();
     }
+
+    default long totalHits() {
+        return 0L;
+    }
 }

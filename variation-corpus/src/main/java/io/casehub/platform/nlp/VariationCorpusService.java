@@ -104,12 +104,7 @@ public class VariationCorpusService implements VariationCorpusApi {
         java.time.Instant threshold = java.time.Instant.now().minus(java.time.Duration.ofDays(thresholdDays));
         return c.allCanonicals().stream()
                 .flatMap(can -> c.hitStats(can).stream())
-                .filter(s -> {
-                    if (s.lastHitAt() == null) {
-                        return s.registeredAt().isBefore(threshold);
-                    }
-                    return s.lastHitAt().isBefore(threshold);
-                })
+                .filter(s -> s.isStaleBefore(threshold))
                 .toList();
     }
 

@@ -50,10 +50,7 @@ public class CorpusHealthSnapshotter {
         int staleCount = corpora.values().stream()
                 .mapToInt(c -> (int) c.allCanonicals().stream()
                         .flatMap(can -> c.hitStats(can).stream())
-                        .filter(s -> {
-                            if (s.lastHitAt() == null) return s.registeredAt().isBefore(staleThreshold);
-                            return s.lastHitAt().isBefore(staleThreshold);
-                        })
+                        .filter(s -> s.isStaleBefore(staleThreshold))
                         .count())
                 .sum();
 

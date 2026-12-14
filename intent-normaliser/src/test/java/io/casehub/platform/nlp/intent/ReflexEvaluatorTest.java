@@ -403,6 +403,43 @@ class ReflexEvaluatorTest {
         assertInstanceOf(ReflexDecision.Fallthrough.class, decision);
     }
 
+    @Test
+    void crossNamespaceClauseMerging() {
+        var lightsIntent = new AtomicIntent("lights-on", NS, Set.of());
+        var musicIntent  = new AtomicIntent("play-music", NS2, Set.of());
+        intentRegistry.register(lightsIntent);
+        intentRegistry.register(musicIntent);
+        toolMappings.register(new ToolMapping("lights-on", NS, "lightsOn", Map.of()));
+        toolMappings.register(new ToolMapping("play-music", NS2, "playMusic", Map.of()));
+
+        StubNormaliser crossNs = new StubNormaliser() {
+            @Override
+            public IntentResolution resolve(String text, String namespace) {
+                if (text.equals("turn on lights and play music") && namespace.equals(NS)) {
+                    return new IntentResolution.Composed(
+                            List.of(new io.casehub.platform.api.nlp.ClauseResolution("turn on lights",
+                                                                                     resolved(lightsIntent, 0.95, Map.of())),
+                                    new io.casehub.platform.api.nlp.ClauseResolution("play music",
+                                                                                     new IntentResolution.Unresolved("play music"))),
+                            io.casehub.platform.api.nlp.CompositionMode.UNORDERED);
+                }
+                if (text.equals("play music") && namespace.equals(NS2)) {
+                    return resolved(musicIntent, 0.98, Map.of());
+                }
+                return new IntentResolution.Unresolved(text);
+            }
+        };
+
+        var crossEvaluator = new ReflexEvaluator(crossNs, toolMappings, intentRegistry);
+        ReflexDecision decision = crossEvaluator.evaluate("turn on lights and play music",
+                                                          List.of(NS, NS2));
+        assertInstanceOf(ReflexDecision.ComposedExecute.class, decision);
+        var ce = (ReflexDecision.ComposedExecute) decision;
+        assertEquals(2, ce.clauses().size());
+        assertInstanceOf(ReflexDecision.Execute.class, ce.clauses().get(0).decision());
+        assertInstanceOf(ReflexDecision.Execute.class, ce.clauses().get(1).decision());
+    }
+
 
     private static IntentResolution.Resolved resolved(AtomicIntent intent, double score,
                                                        Map<String, String> fields) {

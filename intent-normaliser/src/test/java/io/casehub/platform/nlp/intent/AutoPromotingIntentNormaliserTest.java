@@ -106,6 +106,47 @@ class AutoPromotingIntentNormaliserTest {
         assertThat(r.extractedFields()).containsEntry("accountId", "123");
     }
 
+
+    @Test
+    void autoConfirmsComposedWhenAllResolvedAndAutoExecute() {
+        var intent1 = new AtomicIntent("a", "ns", Set.of());
+        var intent2 = new AtomicIntent("b", "ns", Set.of());
+        var r1      = new IntentResolution.Resolved(intent1, ConfidenceScore.of(0.99), Map.of());
+        var r2      = new IntentResolution.Resolved(intent2, ConfidenceScore.of(0.98), Map.of());
+        var composed = new IntentResolution.Composed(
+                List.of(new io.casehub.platform.api.nlp.ClauseResolution("do a", r1),
+                        new io.casehub.platform.api.nlp.ClauseResolution("do b", r2)),
+                io.casehub.platform.api.nlp.CompositionMode.UNORDERED);
+
+        var recorder = new RecordingFeedback();
+        var decorator = decorator((text, ns) -> composed, recorder, true,
+                                  ConfidenceScore.ConfidenceBand.AUTO_EXECUTE);
+
+        decorator.resolve("do a and do b", "ns");
+        assertThat(recorder.confirmations).hasSize(2);
+        assertThat(recorder.confirmations.get(0).originalText()).isEqualTo("do a");
+        assertThat(recorder.confirmations.get(1).originalText()).isEqualTo("do b");
+    }
+
+    @Test
+    void doesNotConfirmComposedWhenClauseUnresolved() {
+        var intent = new AtomicIntent("a", "ns", Set.of());
+        var r      = new IntentResolution.Resolved(intent, ConfidenceScore.of(0.99), Map.of());
+        var composed = new IntentResolution.Composed(
+                List.of(new io.casehub.platform.api.nlp.ClauseResolution("do a", r),
+                        new io.casehub.platform.api.nlp.ClauseResolution("do x",
+                                                                         new IntentResolution.Unresolved("do x"))),
+                io.casehub.platform.api.nlp.CompositionMode.UNORDERED);
+
+        var recorder = new RecordingFeedback();
+        var decorator = decorator((text, ns) -> composed, recorder, true,
+                                  ConfidenceScore.ConfidenceBand.AUTO_EXECUTE);
+
+        decorator.resolve("do a and do x", "ns");
+        assertThat(recorder.confirmations).isEmpty();
+    }
+
+
     private static AutoPromotingIntentNormaliser decorator(
             IntentNormaliser delegate, IntentFeedback feedback,
             boolean enabled, ConfidenceScore.ConfidenceBand minBand) {

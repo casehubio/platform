@@ -1,5 +1,6 @@
 package io.casehub.platform.nlp.intent;
 
+import io.casehub.platform.api.nlp.ClauseResolution;
 import io.casehub.platform.api.nlp.AtomicIntent;
 import io.casehub.platform.api.nlp.BandAdjuster;
 import io.casehub.platform.api.nlp.BandAdjustmentContext;
@@ -91,12 +92,50 @@ public class ReflexEvaluator {
         Objects.requireNonNull(namespaces, "namespaces");
         Objects.requireNonNull(context, "context");
 
-        for (String namespace : prioritiseByFrequency(namespaces, context)) {
+        List<String> prioritised = prioritiseByFrequency(namespaces, context);
+
+        IntentResolution.Composed firstComposed = null;
+
+        for (String namespace : prioritised) {
             IntentResolution resolution = normaliser.resolve(text, namespace);
-            ReflexDecision   decision   = evaluateResolution(resolution, namespace, context, principalId);
-            if (decision != null) {return decision;}
+            switch (resolution) {
+                case IntentResolution.Resolved r -> {
+                    ReflexDecision decision = evaluateResolution(resolution, namespace, context, principalId);
+                    if (decision != null) {return decision;}
+                }
+                case IntentResolution.Ambiguous a -> {
+                    ReflexDecision decision = evaluateResolution(resolution, namespace, context, principalId);
+                    if (decision != null) {return decision;}
+                }
+                case IntentResolution.Composed composed -> {
+                    if (firstComposed == null) {firstComposed = composed;}
+                }
+                case IntentResolution.Unresolved u -> {}
+                case IntentResolution.OutOfScope o -> {}
+            }
         }
-        return new ReflexDecision.Fallthrough();
+
+        if (firstComposed == null) {return new ReflexDecision.Fallthrough();}
+
+        List<ClauseResolution> mergedClauses = new ArrayList<>(firstComposed.clauses());
+        for (int i = 0; i < mergedClauses.size(); i++) {
+            ClauseResolution clause = mergedClauses.get(i);
+            if (clause.resolution() instanceof IntentResolution.Resolved
+                || clause.resolution() instanceof IntentResolution.Ambiguous) {
+                continue;
+            }
+            for (String namespace : prioritised) {
+                IntentResolution clauseRes = normaliser.resolve(clause.clauseText(), namespace);
+                if (clauseRes instanceof IntentResolution.Resolved
+                    || clauseRes instanceof IntentResolution.Ambiguous) {
+                    mergedClauses.set(i, new ClauseResolution(clause.clauseText(), clauseRes));
+                    break;
+                }
+            }
+        }
+
+        var merged = new IntentResolution.Composed(mergedClauses, firstComposed.mode());
+        return evaluateComposed(merged, context, principalId);
     }
 
     private ReflexDecision evaluateResolution(IntentResolution resolution,
@@ -165,7 +204,7 @@ public class ReflexEvaluator {
         boolean                             anyAmbiguous    = false;
         boolean                             anyEscalate     = false;
 
-        for (io.casehub.platform.api.nlp.ClauseResolution clause : composed.clauses()) {
+        for (ClauseResolution clause : composed.clauses()) {
             ReflexDecision clauseDecision;
             if (clause.resolution() instanceof IntentResolution.Resolved resolved) {
                 String clauseNamespace = resolved.intent().namespace();

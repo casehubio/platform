@@ -1,7 +1,9 @@
 package io.casehub.platform.nlp.intent;
 
+import io.casehub.platform.api.nlp.ResolvedStep;
 import io.casehub.platform.api.nlp.IntentFeedback;
 import io.casehub.platform.api.nlp.IntentResolution;
+import io.casehub.platform.api.nlp.IntentSessionReporter;
 import io.casehub.platform.api.nlp.VariationCorpusRegistry;
 import io.casehub.template.registry.CollisionDetector;
 import io.casehub.template.registry.UnifiedTemplateRegistry;
@@ -15,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @ApplicationScoped
@@ -27,18 +30,21 @@ public class TemplateBackedIntentFeedback implements IntentFeedback {
     private final IntentMetrics metrics;
     private final Event<VariationConfirmedEvent> confirmedEvent;
     private final Event<VariationRejectedEvent> rejectedEvent;
+    private final IntentSessionReporter sessionReporter;
 
     @Inject
     public TemplateBackedIntentFeedback(final VariationCorpusRegistry corpusRegistry,
                                         final UnifiedTemplateRegistry templateRegistry,
                                         final IntentMetrics metrics,
                                         final Event<VariationConfirmedEvent> confirmedEvent,
-                                        final Event<VariationRejectedEvent> rejectedEvent) {
+                                        final Event<VariationRejectedEvent> rejectedEvent,
+                                        final IntentSessionReporter sessionReporter) {
         this.corpusRegistry = Objects.requireNonNull(corpusRegistry, "corpusRegistry");
         this.templateRegistry = Objects.requireNonNull(templateRegistry, "templateRegistry");
         this.metrics = Objects.requireNonNull(metrics, "metrics");
         this.confirmedEvent = Objects.requireNonNull(confirmedEvent, "confirmedEvent");
         this.rejectedEvent = Objects.requireNonNull(rejectedEvent, "rejectedEvent");
+        this.sessionReporter = Objects.requireNonNull(sessionReporter, "sessionReporter");
     }
 
     @Override
@@ -85,6 +91,30 @@ public class TemplateBackedIntentFeedback implements IntentFeedback {
                     }));
         }
     }
+
+    @Override
+    public void confirmComposed(IntentResolution.Composed composed, String originalText) {
+        IntentFeedback.super.confirmComposed(composed, originalText);
+
+        List<ResolvedStep> steps = composed.clauses().stream()
+                                           .filter(c -> c.resolution() instanceof IntentResolution.Resolved)
+                                           .map(c -> {
+                                               var resolved = (IntentResolution.Resolved) c.resolution();
+                                               return new ResolvedStep(
+                                                       resolved.intent(), c.clauseText(), resolved.extractedFields());
+                                           })
+                                           .toList();
+
+        if (steps.size() >= 2) {
+            String namespace = steps.get(0).intent().namespace();
+            try {
+                sessionReporter.reportSession(namespace, steps, composed.mode());
+            } catch (Exception e) {
+                LOG.log(Level.WARNING, "CompositionObserver reporting failed", e);
+            }
+        }
+    }
+
 
     @Override
     public void reject(final IntentResolution.Resolved resolved, final String originalText) {

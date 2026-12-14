@@ -50,6 +50,21 @@ public class AutoPromotingIntentNormaliser implements IntentNormaliser {
                         + resolved.intent().name() + "' — resolution returned normally", e);
             }
         }
+        if (enabled && result instanceof IntentResolution.Composed composed) {
+            boolean allResolved = composed.clauses().stream()
+                .allMatch(c -> c.resolution() instanceof IntentResolution.Resolved);
+            boolean allWithinBand = allResolved && composed.clauses().stream()
+                .map(c -> (IntentResolution.Resolved) c.resolution())
+                .allMatch(r -> r.confidence().band().ordinal() <= minBand.ordinal());
+            if (allWithinBand) {
+                try {
+                    feedback.confirmComposed(composed, text);
+                } catch (Exception e) {
+                    LOG.log(Level.WARNING, "Auto-promotion of composed intent failed — "
+                            + "resolution returned normally", e);
+                }
+            }
+        }
         return result;
     }
 }

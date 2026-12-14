@@ -50,6 +50,10 @@ public class ReflexChatModel implements ChatModel {
             }
         }
 
+        if (decision instanceof ReflexDecision.ComposedExecute) {
+            return delegate.doChat(chatRequest);
+        }
+
         return delegate.doChat(chatRequest);
     }
 

@@ -40,6 +40,7 @@ class TemplateBackedIntentFeedbackTest {
         rejectedEvents = new RecordingEvent<>();
         feedback = new TemplateBackedIntentFeedback(corpusRegistry, templateRegistry,
                 new IntentMetrics(), confirmedEvents, rejectedEvents,
+                new RecordingEvent<>(),
                 (ns, steps, mode) -> {});
     }
 

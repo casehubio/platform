@@ -28,14 +28,20 @@ public class IntentMetrics {
         countersFor(namespace).llmFallthroughs.incrementAndGet();
     }
 
+    public void recordTemplateRegistration(String namespace) {
+        countersFor(namespace).templateRegistrations.incrementAndGet();
+    }
+
+
     public Map<String, Object> snapshot(String namespace) {
         NamespaceCounters nc = counters.get(namespace);
-        if (nc == null) return Map.of();
+        if (nc == null) {return Map.of();}
         return Map.of(
                 "mechanicalResolves", nc.mechanicalResolves.get(),
                 "llmFallthroughs", nc.llmFallthroughs.get(),
                 "promotions", nc.promotions.get(),
-                "rejections", nc.rejections.get());
+                "rejections", nc.rejections.get(),
+                "templateRegistrations", nc.templateRegistrations.get());
     }
 
     public Set<String> namespaces() {
@@ -47,9 +53,10 @@ public class IntentMetrics {
     }
 
     private static class NamespaceCounters {
-        final AtomicLong mechanicalResolves = new AtomicLong();
-        final AtomicLong llmFallthroughs = new AtomicLong();
-        final AtomicLong promotions = new AtomicLong();
-        final AtomicLong rejections = new AtomicLong();
+        final AtomicLong mechanicalResolves    = new AtomicLong();
+        final AtomicLong llmFallthroughs       = new AtomicLong();
+        final AtomicLong promotions            = new AtomicLong();
+        final AtomicLong rejections            = new AtomicLong();
+        final AtomicLong templateRegistrations = new AtomicLong();
     }
 }

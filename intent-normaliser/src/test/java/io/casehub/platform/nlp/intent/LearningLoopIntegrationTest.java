@@ -35,6 +35,7 @@ class LearningLoopIntegrationTest {
         templateRegistry.willMatchStructurally(new TemplateMatch.Unmatched(""));
         feedback = new TemplateBackedIntentFeedback(corpusRegistry, templateRegistry, new IntentMetrics(),
                 new TemplateBackedIntentFeedbackTest.RecordingEvent<>(), new TemplateBackedIntentFeedbackTest.RecordingEvent<>(),
+                new TemplateBackedIntentFeedbackTest.RecordingEvent<>(),
                 (ns, steps, mode) -> {});
     }
 
@@ -76,6 +77,7 @@ class LearningLoopIntegrationTest {
         var feedbackNoCorpus = new TemplateBackedIntentFeedback(
                 emptyRegistry, noCollisionRegistry, new IntentMetrics(),
                 new TemplateBackedIntentFeedbackTest.RecordingEvent<>(), new TemplateBackedIntentFeedbackTest.RecordingEvent<>(),
+                new TemplateBackedIntentFeedbackTest.RecordingEvent<>(),
                 (ns, steps, mode) -> {});
 
         var resolved = new IntentResolution.Resolved(

@@ -115,6 +115,7 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
         ParsedTemplate parsed = TemplatePatternParser.parse(canonical, templatePattern, fieldTypes);
         canonicalToTemplates.computeIfAbsent(canonical,
                                              k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(parsed);
+        canonicalToVariations.computeIfAbsent(canonical, k -> new java.util.HashSet<>());
         lastUpdated = java.time.Instant.now();
     }
 

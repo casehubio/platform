@@ -33,4 +33,36 @@ public interface VariationCorpusApi {
 
     @PlatformQuery("Preview normalisation result for input text")
     NormalisedText normalise(String text);
+
+    @PlatformQuery("List variations with provenance metadata")
+    default java.util.List<ManagedVariationEntry> listManagedVariations(
+            String corpus, java.util.Optional<String> canonical,
+            java.util.Optional<VariationSource> sourceFilter,
+            java.util.Optional<Integer> offset, java.util.Optional<Integer> limit) {
+        return java.util.List.of();
+    }
+
+    @PlatformQuery("List parameterised templates for a canonical entry")
+    default java.util.List<TemplateDetail> listTemplates(String corpus, String canonical) {
+        return java.util.List.of();
+    }
+
+    @PlatformMutation("Register a parameterised template")
+    default TemplateDetail registerTemplate(String corpus, String canonical,
+                                            String pattern, java.util.Map<String, String> fieldTypes) {
+        return null;
+    }
+
+    @PlatformMutation("Remove a parameterised template")
+    default boolean removeTemplate(String corpus, String canonical, String pattern) {
+        return false;
+    }
+
+    @PlatformMutation("Import variations from structured data")
+    default BulkImportResult importVariations(String corpus,
+                                              java.util.List<VariationEntry> entries,
+                                              VariationSource source, java.util.Optional<Boolean> force) {
+        return new BulkImportResult(0, 0, 0, 0, 0, java.util.List.of());
+    }
+
 }

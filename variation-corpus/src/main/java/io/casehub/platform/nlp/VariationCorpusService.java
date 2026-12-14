@@ -10,6 +10,7 @@ import io.casehub.platform.api.nlp.TextNormaliserDescriptor;
 import io.casehub.platform.api.nlp.VariationCorpusApi;
 import io.casehub.platform.api.nlp.VariationCorpusRegistry;
 import io.casehub.platform.api.nlp.VariationEntry;
+import io.casehub.platform.api.nlp.VariationHitStats;
 import io.quarkus.arc.All;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -82,11 +83,36 @@ public class VariationCorpusService implements VariationCorpusApi {
     public CorpusStats corpusStats(String corpus) {
         ManagedVariationCorpus c = resolveOrThrow(corpus);
         int totalVariations = c.allCanonicals().stream()
-                .mapToInt(can -> c.variationsOf(can).size())
-                .sum();
+                               .mapToInt(can -> c.variationsOf(can).size())
+                               .sum();
+        long totalHits = c.allCanonicals().stream()
+                          .flatMap(can -> c.hitStats(can).stream())
+                          .mapToLong(VariationHitStats::hitCount)
+                          .sum();
         return new CorpusStats(corpus, c.size(), c.allCanonicals().size(),
-                totalVariations, c.lastUpdated(), 0L);
+                               totalVariations, c.lastUpdated(), totalHits);
     }
+
+    @Override
+    public List<VariationHitStats> hitStats(String corpus, String canonical) {
+        return resolveOrThrow(corpus).hitStats(canonical);
+    }
+
+    @Override
+    public List<VariationHitStats> staleVariations(String corpus, int thresholdDays) {
+        ManagedVariationCorpus c = resolveOrThrow(corpus);
+        java.time.Instant threshold = java.time.Instant.now().minus(java.time.Duration.ofDays(thresholdDays));
+        return c.allCanonicals().stream()
+                .flatMap(can -> c.hitStats(can).stream())
+                .filter(s -> {
+                    if (s.lastHitAt() == null) {
+                        return s.registeredAt().isBefore(threshold);
+                    }
+                    return s.lastHitAt().isBefore(threshold);
+                })
+                .toList();
+    }
+
 
     @Override
     public List<TextNormaliserDescriptor> listNormalisers() {

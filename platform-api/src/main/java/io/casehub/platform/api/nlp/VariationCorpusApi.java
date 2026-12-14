@@ -33,4 +33,10 @@ public interface VariationCorpusApi {
 
     @PlatformQuery("Preview normalisation result for input text")
     NormalisedText normalise(String text);
+
+    @PlatformQuery("Per-variation hit statistics for a canonical entry")
+    List<VariationHitStats> hitStats(String corpus, String canonical);
+
+    @PlatformQuery("List variations unused after threshold days")
+    List<VariationHitStats> staleVariations(String corpus, int thresholdDays);
 }

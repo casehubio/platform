@@ -24,7 +24,7 @@ class TemplateBackedIntentNormaliserTest {
     @BeforeEach
     void setUp() {
         registry = new StubTemplateRegistry();
-        normaliser = new TemplateBackedIntentNormaliser(registry, new AdaptiveCalibrationStore(new io.casehub.platform.nlp.InMemoryCalibrationCounterStore()));
+        normaliser = new TemplateBackedIntentNormaliser(registry, new AdaptiveCalibrationStore(new io.casehub.platform.nlp.InMemoryCalibrationCounterStore()), new StubVariationCorpusRegistry());
     }
 
     @Test
@@ -140,7 +140,7 @@ class TemplateBackedIntentNormaliserTest {
 
     @Test
     void customAmbiguityMarginControlsCompetingThreshold() {
-        var tightNormaliser = new TemplateBackedIntentNormaliser(registry, 0.02, new AdaptiveCalibrationStore(new io.casehub.platform.nlp.InMemoryCalibrationCounterStore()));
+        var tightNormaliser = new TemplateBackedIntentNormaliser(registry, 0.02, new AdaptiveCalibrationStore(new io.casehub.platform.nlp.InMemoryCalibrationCounterStore()), new StubVariationCorpusRegistry());
 
         var matched = new TemplateMatch.Matched(
                 "banking", "transfer-funds", 0,
@@ -166,7 +166,7 @@ class TemplateBackedIntentNormaliserTest {
                 return new CalibrationState(0.99, 0.90);
             }
         };
-        var calibratedNormaliser = new TemplateBackedIntentNormaliser(registry, store);
+        var calibratedNormaliser = new TemplateBackedIntentNormaliser(registry, store, new StubVariationCorpusRegistry());
 
         var matched = new TemplateMatch.Matched(
                 "banking", "check-balance", 0,

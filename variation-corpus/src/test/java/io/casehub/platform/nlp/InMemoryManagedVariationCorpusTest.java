@@ -126,4 +126,114 @@ class InMemoryManagedVariationCorpusTest {
         corpus.remove("hello", "hi");
         assertThat(corpus.lastUpdated()).isAfterOrEqualTo(afterRegister);
     }
+
+    @Test
+    void lookupIncrementsHitCountAndLastHitAt() {
+        var clock   = java.time.Clock.fixed(java.time.Instant.parse("2026-01-15T10:00:00Z"), java.time.ZoneOffset.UTC);
+        var tracked = new InMemoryManagedVariationCorpus(clock);
+        tracked.register("run", Set.of("running", "jog"));
+
+        tracked.lookup("running");
+        tracked.lookup("running");
+        tracked.lookup("jog");
+
+        var stats = tracked.hitStats("run");
+        assertThat(stats).hasSize(3); // "run" (canonical) + "running" + "jog"
+
+        var runningStat = stats.stream().filter(s -> s.surfaceForm().equals("running")).findFirst().orElseThrow();
+        assertThat(runningStat.hitCount()).isEqualTo(2);
+        assertThat(runningStat.lastHitAt()).isEqualTo(java.time.Instant.parse("2026-01-15T10:00:00Z"));
+        assertThat(runningStat.canonical()).isEqualTo("run");
+
+        var jogStat = stats.stream().filter(s -> s.surfaceForm().equals("jog")).findFirst().orElseThrow();
+        assertThat(jogStat.hitCount()).isEqualTo(1);
+    }
+
+    @Test
+    void lookupMissDoesNotRecordHit() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running"));
+
+        tracked.lookup("unknown");
+
+        var stats       = tracked.hitStats("run");
+        var runningStat = stats.stream().filter(s -> s.surfaceForm().equals("running")).findFirst().orElseThrow();
+        assertThat(runningStat.hitCount()).isEqualTo(0);
+        assertThat(runningStat.lastHitAt()).isNull();
+    }
+
+    @Test
+    void registerSetsRegisteredAt() {
+        var clock   = java.time.Clock.fixed(java.time.Instant.parse("2026-06-01T00:00:00Z"), java.time.ZoneOffset.UTC);
+        var tracked = new InMemoryManagedVariationCorpus(clock);
+        tracked.register("run", Set.of("running"));
+
+        var stats       = tracked.hitStats("run");
+        var runningStat = stats.stream().filter(s -> s.surfaceForm().equals("running")).findFirst().orElseThrow();
+        assertThat(runningStat.registeredAt()).isEqualTo(java.time.Instant.parse("2026-06-01T00:00:00Z"));
+    }
+
+    @Test
+    void removeVariationRemovesItsStats() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running", "jog"));
+        tracked.lookup("running");
+
+        tracked.remove("run", "running");
+
+        var stats = tracked.hitStats("run");
+        assertThat(stats.stream().map(s -> s.surfaceForm()).toList())
+                .containsExactlyInAnyOrder("run", "jog");
+    }
+
+    @Test
+    void removeCanonicalRemovesAllStats() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running", "jog"));
+
+        tracked.removeCanonical("run");
+
+        assertThat(tracked.hitStats("run")).isEmpty();
+    }
+
+    @Test
+    void totalHitsIsMaintainedAcrossLookups() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running"));
+        tracked.register("walk", Set.of("walking"));
+
+        tracked.lookup("running");
+        tracked.lookup("running");
+        tracked.lookup("walking");
+        tracked.lookup("unknown"); // miss — should not count
+
+        assertThat(tracked.totalHits()).isEqualTo(3);
+    }
+
+    @Test
+    void lookupCanonicalItselfRecordsHit() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running"));
+
+        tracked.lookup("run"); // canonical maps to itself
+
+        var stats         = tracked.hitStats("run");
+        var canonicalStat = stats.stream().filter(s -> s.surfaceForm().equals("run")).findFirst();
+        assertThat(canonicalStat).isPresent();
+        assertThat(canonicalStat.get().hitCount()).isEqualTo(1);
+    }
+
+    @Test
+    void mergePreservesExistingRegisteredAt() {
+        var clock   = java.time.Clock.fixed(java.time.Instant.parse("2026-01-01T00:00:00Z"), java.time.ZoneOffset.UTC);
+        var tracked = new InMemoryManagedVariationCorpus(clock);
+        tracked.register("run", Set.of("running"));
+
+        // Re-register with new variations — existing registeredAt should be preserved
+        tracked.register("run", Set.of("jogging"));
+
+        var stats       = tracked.hitStats("run");
+        var runningStat = stats.stream().filter(s -> s.surfaceForm().equals("running")).findFirst().orElseThrow();
+        assertThat(runningStat.registeredAt()).isEqualTo(java.time.Instant.parse("2026-01-01T00:00:00Z"));
+    }
 }

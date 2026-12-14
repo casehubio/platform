@@ -85,7 +85,7 @@ public class VariationCorpusService implements VariationCorpusApi {
                 .mapToInt(can -> c.variationsOf(can).size())
                 .sum();
         return new CorpusStats(corpus, c.size(), c.allCanonicals().size(),
-                totalVariations, c.lastUpdated());
+                totalVariations, c.lastUpdated(), 0L);
     }
 
     @Override

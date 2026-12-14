@@ -1,6 +1,7 @@
 package io.casehub.platform.api.nlp;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 
 public interface ManagedVariationCorpus extends VariationCorpus {
@@ -14,4 +15,8 @@ public interface ManagedVariationCorpus extends VariationCorpus {
     Set<String> search(String query);
 
     Instant lastUpdated();
+
+    default List<VariationHitStats> hitStats(String canonical) {
+        return List.of();
+    }
 }

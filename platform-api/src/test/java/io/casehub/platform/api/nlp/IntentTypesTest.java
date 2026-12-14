@@ -303,6 +303,43 @@ class IntentTypesTest {
         assertInstanceOf(Unresolved.class, result);
         assertEquals("hello", ((Unresolved) result).originalText());
     }
+// --- IntentFeedback.confirmComposed ---
+
+    @Test
+    void confirmComposedDelegatesPerClause() {
+        var intent1 = new AtomicIntent("lights-on", "home", Set.of());
+        var intent2 = new AtomicIntent("lock-door", "home", Set.of());
+        var r1      = new Resolved(intent1, ConfidenceScore.of(0.95), Map.of());
+        var r2      = new Resolved(intent2, ConfidenceScore.of(0.90), Map.of());
+        var composed = new Composed(
+                List.of(new ClauseResolution("turn on lights", r1),
+                        new ClauseResolution("lock the door", r2)),
+                CompositionMode.UNORDERED);
+
+        var            confirmed = new java.util.ArrayList<String>();
+        IntentFeedback feedback  = (resolved, text) -> confirmed.add(text);
+        feedback.confirmComposed(composed, "turn on lights and lock the door");
+
+        assertEquals(List.of("turn on lights", "lock the door"), confirmed);
+    }
+
+    @Test
+    void confirmComposedSkipsUnresolvedClauses() {
+        var intent = new AtomicIntent("lights-on", "home", Set.of());
+        var r      = new Resolved(intent, ConfidenceScore.of(0.95), Map.of());
+        var composed = new Composed(
+                List.of(new ClauseResolution("turn on lights", r),
+                        new ClauseResolution("do the thing",
+                                             new Unresolved("do the thing"))),
+                CompositionMode.UNORDERED);
+
+        var            confirmed = new java.util.ArrayList<String>();
+        IntentFeedback feedback  = (resolved, text) -> confirmed.add(text);
+        feedback.confirmComposed(composed, "turn on lights and do the thing");
+
+        assertEquals(List.of("turn on lights"), confirmed);
+    }
+
 
     // --- IntentRegistry interface shape ---
 

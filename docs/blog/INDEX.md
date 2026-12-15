@@ -48,3 +48,4 @@
 | [2026-12-13-mdp07-the-evaluator-that-reads-its-own-rules.md](2026-12-13-mdp07-the-evaluator-that-reads-its-own-rules.md) | 2026-12-13 | Building the RuleTree evaluator and boundary generator: BindingId(0) is always the implicit subject, TypeId takes two args, and what a code review caught |
 | [2026-12-14-mdp01-corpus-observability.md](2026-12-14-mdp01-corpus-observability.md) | 2026-12-14 | Per-variation hit tracking, four-outcome resolution metrics, and corpus health dashboard for the adaptive intent pipeline |
 | [2026-12-14-mdp02-teaching-the-splitter-new-languages.md](2026-12-14-mdp02-teaching-the-splitter-new-languages.md) | 2026-12-14 | ConjunctionVocabulary SPI makes syntactic clause splitting extensible per language |
+| [2026-12-15-mdp03-oauth-provider-management.md](2026-12-15-mdp03-oauth-provider-management.md) | 2026-12-15 | OAuth provider management — ProviderConfigStore SPI, generic Slack v2 fix, mock provider for dev/CI |

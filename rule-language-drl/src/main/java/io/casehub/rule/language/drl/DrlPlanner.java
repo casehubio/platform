@@ -5,12 +5,12 @@ import io.casehub.rule.language.api.MemberId;
 import io.casehub.rule.language.api.ModelDescriptor;
 import io.casehub.rule.language.api.PropertyDescriptor;
 import io.casehub.rule.language.api.TypeId;
+import io.casehub.rule.language.api.tree.AggregateKind;
+import io.casehub.rule.language.api.tree.Clause;
 import io.casehub.rule.language.api.tree.ConditionGroup;
 import io.casehub.rule.language.api.tree.ConditionItem;
 import io.casehub.rule.language.api.tree.Filter;
 import io.casehub.rule.language.api.tree.Introduction;
-import io.casehub.rule.language.api.tree.AggregateKind;
-import io.casehub.rule.language.api.tree.Clause;
 import io.casehub.rule.language.api.tree.Op;
 import io.casehub.rule.language.api.tree.RuleTree;
 import io.casehub.rule.language.api.tree.Thing;
@@ -25,22 +25,23 @@ public final class DrlPlanner {
 
     public static DrlPlan plan(RuleTree rule, FiringAnalysis.FiringResult firingResult,
                                DroolsTarget target, ModelDescriptor descriptor) {
-        var patterns    = new ArrayList<DrlPattern>();
-        var accumulates = new ArrayList<DrlAccumulate>();
+        var patterns         = new ArrayList<DrlPattern>();
+        var accumulates      = new ArrayList<DrlAccumulate>();
+        var sequencePatterns = new ArrayList<String>();
 
-        collectPatterns(rule.conditions(), firingResult, descriptor, patterns, accumulates);
+        collectPatterns(rule.conditions(), firingResult, descriptor, patterns, accumulates, sequencePatterns);
 
         var consequences = new ArrayList<String>();
         for (var action : rule.actions()) {
             consequences.add("channels[\"actions\"].send(\"" + action.id().id() + "\");");
         }
 
-        return new DrlPlan(rule.name(), target.packageName(), patterns, accumulates, consequences);
+        return new DrlPlan(rule.name(), target.packageName(), patterns, accumulates, consequences, sequencePatterns);
     }
 
     private static void collectPatterns(ConditionGroup group, FiringAnalysis.FiringResult firingResult,
                                         ModelDescriptor descriptor, List<DrlPattern> patterns,
-                                        List<DrlAccumulate> accumulates) {
+                                        List<DrlAccumulate> accumulates, List<String> sequencePatterns) {
         for (var item : group.items()) {
             switch (item) {
                 case ConditionItem.Intro intro -> {
@@ -64,12 +65,17 @@ public final class DrlPlanner {
                     patterns.add(new DrlPattern(id, typeId, javaType, bindVar,
                                                 existential, constraints));
                 }
-                case ConditionItem.Nested nested -> collectPatterns(nested.group(), firingResult, descriptor, patterns, accumulates);
+                case ConditionItem.Nested nested -> collectPatterns(nested.group(), firingResult, descriptor, patterns, accumulates, sequencePatterns);
                 case ConditionItem.Line line -> {
                     if (line.clause() instanceof Clause.Compare compare
                         && compare.left() instanceof Value.Aggregate agg) {
                         accumulates.add(planAccumulate(agg, compare.op(), compare.right(), descriptor));
                     }
+                }
+                case ConditionItem.Sequence seqItem -> {
+                    var typeMap = buildJavaTypeMap(descriptor);
+                    var lines   = SequenceCompiler.compile(seqItem.sequence(), typeMap);
+                    sequencePatterns.addAll(lines);
                 }
             }
         }
@@ -207,5 +213,15 @@ public final class DrlPlanner {
             if (pd.memberId().equals(memberId)) return pd;
         }
         return null;
+    }
+
+    private static java.util.Map<io.casehub.rule.language.api.TypeId, String> buildJavaTypeMap(ModelDescriptor descriptor) {
+        var map = new java.util.LinkedHashMap<io.casehub.rule.language.api.TypeId, String>();
+        for (var type : descriptor.allTypes()) {
+            var    typeId   = new io.casehub.rule.language.api.TypeId(descriptor.name(), type.name());
+            String javaType = type.javaClass() != null ? type.javaClass() : type.name();
+            map.put(typeId, javaType);
+        }
+        return map;
     }
 }

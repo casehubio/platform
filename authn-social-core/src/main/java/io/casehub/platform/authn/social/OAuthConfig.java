@@ -14,4 +14,9 @@ public interface OAuthConfig {
     default long challengeTimeoutSeconds() {
         return 600;
     }
+
+    default String scopeParameterName() {
+        return "scope";
+    }
+
 }

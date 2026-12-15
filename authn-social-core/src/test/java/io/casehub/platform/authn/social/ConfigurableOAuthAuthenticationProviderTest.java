@@ -187,6 +187,43 @@ class ConfigurableOAuthAuthenticationProviderTest {
                 .hasMessageContaining("user.id");
     }
 
+
+    @Test
+    void verify_extracts_token_from_nested_path_via_tokenMapping() {
+        var tokenMapping = new TokenMapping("authed_user.access_token", null, null, null, null, null);
+        var definition = new ProviderDefinition(
+                "slack", "Slack",
+                "slack-client-id", "slack-client-secret", "https://example.com/callback",
+                "https://slack.com/oauth/v2/authorize",
+                "https://slack.com/api/oauth.v2.access",
+                "https://slack.com/api/users.identity",
+                Set.of("identity.basic", "identity.email"),
+                new IdentityMapping("user.id", "user.email", "user.name"),
+                false, "user_scope", tokenMapping);
+        var provider = createProvider(definition);
+        userResolver.resolvedPrincipal = io.casehub.platform.api.identity.PrincipalId.human("U12345");
+
+        httpClient.nextRawResponse = Map.of(
+                "ok", true,
+                "authed_user", Map.of("access_token", "xoxp-nested-token"));
+        httpClient.nextUserInfo    = Map.of(
+                "ok", true,
+                "user", Map.of("id", "U12345", "name", "Jane", "email", "jane@example.com"));
+
+        var context = new io.casehub.platform.api.authn.AuthenticationContext(
+                "slack", "tenant-1", "https://example.com", Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+        var challenge = new io.casehub.platform.api.authn.ChallengeRecord(
+                response.challengeId(), "slack", "tenant-1", null, java.time.Instant.now(), response.expiresAt());
+
+        var result = provider.verify(challenge, Map.of("code", "code", "state", response.challengeId()));
+
+        assertThat(result.principal()).isEqualTo(io.casehub.platform.api.identity.PrincipalId.human("U12345"));
+        assertThat(tokenStore.stored).hasSize(1);
+        var token = tokenStore.stored.values().iterator().next();
+        assertThat(token.accessToken()).isEqualTo("xoxp-nested-token");
+    }
+
     @Test
     void resolveFieldHandlesDotPath() {
         var data = Map.<String, Object>of("user", Map.of("profile", Map.of("id", "deep-123")));

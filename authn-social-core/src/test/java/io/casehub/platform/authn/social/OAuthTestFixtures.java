@@ -58,6 +58,16 @@ final class OAuthTestFixtures {
         public Map<String, Object> fetchUserInfo(String userInfoEndpoint, String accessToken) {
             return nextUserInfo != null ? nextUserInfo : Map.of();
         }
+
+        Map<String, Object> nextRawResponse;
+
+        @Override
+        public Map<String, Object> exchangeCodeRaw(String tokenEndpoint, Map<String, String> params) {
+            lastTokenEndpoint = tokenEndpoint;
+            lastTokenParams   = params;
+            return nextRawResponse;
+        }
+
     }
 
     static class StubUserResolver implements UserResolver {

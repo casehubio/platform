@@ -25,7 +25,7 @@ public class AuthenticationRouterCore implements AuthenticationRouter {
     private static final Logger LOG = Logger.getLogger(AuthenticationRouterCore.class.getName());
 
 
-    private final Map<String, AuthenticationProvider> providers;
+    private volatile Map<String, AuthenticationProvider> providers;
     private final ChallengeStore                      challengeStore;
     private final AuthenticationEventListener         eventListener;
     private final ScopeMergingLoginCustomizer         scopeMergingCustomizer;
@@ -46,6 +46,13 @@ public class AuthenticationRouterCore implements AuthenticationRouter {
         this.eventListener          = eventListener;
         this.scopeMergingCustomizer = scopeMergingCustomizer;
     }
+
+    public void updateProviders(List<AuthenticationProvider> updatedProviders) {
+        this.providers = updatedProviders.stream()
+                                         .collect(Collectors.toUnmodifiableMap(AuthenticationProvider::method, p -> p));
+        LOG.info("Authentication providers updated: " + this.providers.keySet());
+    }
+
 
     private static void fireEvent(Runnable action) {
         try {

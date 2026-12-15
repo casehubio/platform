@@ -80,6 +80,8 @@ public final class MvelFilterCompiler {
             case Clause.Not n -> "!(" + compileClause(n.clause(), rootType) + ")";
             case Clause.NameType nt -> throw new NotCompilable(
                     "NameType clause: name-typing statements cannot be compiled to MVEL filters");
+            case Clause.DefinitionRef dr -> throw new NotCompilable(
+                    "DefinitionRef clause: definition references must be expanded before compiling to MVEL");
         };
     }
 

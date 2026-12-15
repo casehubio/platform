@@ -5,7 +5,14 @@ import io.casehub.rule.language.api.tree.BindingId;
 import io.casehub.rule.language.api.tree.ConditionGroup;
 import io.casehub.rule.language.api.tree.DefinitionTree;
 
-import java.util.*;
+import java.util.ArrayDeque;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
 
 public final class DefinitionRegistry {
 
@@ -28,10 +35,33 @@ public final class DefinitionRegistry {
     }
 
     public ConditionGroup expand(DefinitionId id, BindingId argument) {
-        var def = definitions.get(id);
-        if (def == null) return null;
-        return def.conditions();
+        if (hasCycle(id)) {return null;}
+        return expandInternal(id, argument, new java.util.HashSet<>());
     }
+
+    private io.casehub.rule.language.api.tree.ConditionGroup expandInternal(
+            DefinitionId id, io.casehub.rule.language.api.tree.BindingId argument,
+            Set<DefinitionId> visiting) {
+        if (!visiting.add(id)) {return null;}
+        var def = definitions.get(id);
+        if (def == null) {return null;}
+
+        var expandedItems = new java.util.ArrayList<io.casehub.rule.language.api.tree.ConditionItem>();
+        for (var item : def.conditions().items()) {
+            if (item instanceof io.casehub.rule.language.api.tree.ConditionItem.Line line
+                && line.clause() instanceof io.casehub.rule.language.api.tree.Clause.DefinitionRef ref) {
+                var inner = expandInternal(ref.definitionId(), argument, visiting);
+                if (inner != null) {
+                    expandedItems.add(new io.casehub.rule.language.api.tree.ConditionItem.Nested(inner));
+                }
+            } else {
+                expandedItems.add(item);
+            }
+        }
+        visiting.remove(id);
+        return new io.casehub.rule.language.api.tree.ConditionGroup(def.conditions().kind(), expandedItems);
+    }
+
 
     public void addDependency(DefinitionId from, DefinitionId to) {
         dependencies.computeIfAbsent(from, k -> new LinkedHashSet<>()).add(to);

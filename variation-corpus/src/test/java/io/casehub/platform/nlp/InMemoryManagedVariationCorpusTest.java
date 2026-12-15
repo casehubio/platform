@@ -128,76 +128,132 @@ class InMemoryManagedVariationCorpusTest {
     }
 
     @Test
-    void registerTemplateAndLookup() {
-        corpus.registerTemplate("transfer-funds",
-                                "Transfer {amount} from {source} to {target}",
-                                java.util.Map.of("amount", "MONEY", "source", "TEXT", "target", "TEXT"));
+    void lookupIncrementsHitCountAndLastHitAt() {
+        var clock   = java.time.Clock.fixed(java.time.Instant.parse("2026-01-15T10:00:00Z"), java.time.ZoneOffset.UTC);
+        var tracked = new InMemoryManagedVariationCorpus(clock);
+        tracked.register("run", Set.of("running", "jog"));
 
-        var result = corpus.lookupWithTemplates("Transfer £50 from savings to current");
-        assertThat(result).isPresent();
-        assertThat(result.get()).isInstanceOf(io.casehub.platform.api.nlp.VariationLookupResult.TemplateMatch.class);
-        var tmatch = (io.casehub.platform.api.nlp.VariationLookupResult.TemplateMatch) result.get();
-        assertThat(tmatch.canonical()).isEqualTo("transfer-funds");
-        assertThat(tmatch.extractedFields()).containsEntry("amount", "£50");
-        assertThat(tmatch.extractedFields()).containsEntry("source", "savings");
-        assertThat(tmatch.extractedFields()).containsEntry("target", "current");
+        tracked.lookup("running");
+        tracked.lookup("running");
+        tracked.lookup("jog");
+
+        var stats = tracked.hitStats("run");
+        assertThat(stats).hasSize(3); // "run" (canonical) + "running" + "jog"
+
+        var runningStat = stats.stream().filter(s -> s.surfaceForm().equals("running")).findFirst().orElseThrow();
+        assertThat(runningStat.hitCount()).isEqualTo(2);
+        assertThat(runningStat.lastHitAt()).isEqualTo(java.time.Instant.parse("2026-01-15T10:00:00Z"));
+        assertThat(runningStat.canonical()).isEqualTo("run");
+
+        var jogStat = stats.stream().filter(s -> s.surfaceForm().equals("jog")).findFirst().orElseThrow();
+        assertThat(jogStat.hitCount()).isEqualTo(1);
     }
 
     @Test
-    void literalMatchTakesPrecedenceOverTemplate() {
-        corpus.register("transfer-funds", Set.of("Transfer £100 from A to B"));
-        corpus.registerTemplate("transfer-funds",
-                                "Transfer {amount} from {source} to {target}",
-                                java.util.Map.of("amount", "MONEY", "source", "TEXT", "target", "TEXT"));
+    void lookupMissDoesNotRecordHit() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running"));
 
-        var result = corpus.lookupWithTemplates("Transfer £100 from A to B");
-        assertThat(result).isPresent();
-        assertThat(result.get()).isInstanceOf(io.casehub.platform.api.nlp.VariationLookupResult.LiteralMatch.class);
+        tracked.lookup("unknown");
+
+        var stats       = tracked.hitStats("run");
+        var runningStat = stats.stream().filter(s -> s.surfaceForm().equals("running")).findFirst().orElseThrow();
+        assertThat(runningStat.hitCount()).isEqualTo(0);
+        assertThat(runningStat.lastHitAt()).isNull();
     }
 
     @Test
-    void templateMatchWhenNoLiteral() {
-        corpus.register("transfer-funds", Set.of("Transfer £100 from A to B"));
-        corpus.registerTemplate("transfer-funds",
-                                "Transfer {amount} from {source} to {target}",
-                                java.util.Map.of("amount", "MONEY", "source", "TEXT", "target", "TEXT"));
+    void registerSetsRegisteredAt() {
+        var clock   = java.time.Clock.fixed(java.time.Instant.parse("2026-06-01T00:00:00Z"), java.time.ZoneOffset.UTC);
+        var tracked = new InMemoryManagedVariationCorpus(clock);
+        tracked.register("run", Set.of("running"));
 
-        var result = corpus.lookupWithTemplates("Transfer £250 from C to D");
-        assertThat(result).isPresent();
-        assertThat(result.get()).isInstanceOf(io.casehub.platform.api.nlp.VariationLookupResult.TemplateMatch.class);
+        var stats       = tracked.hitStats("run");
+        var runningStat = stats.stream().filter(s -> s.surfaceForm().equals("running")).findFirst().orElseThrow();
+        assertThat(runningStat.registeredAt()).isEqualTo(java.time.Instant.parse("2026-06-01T00:00:00Z"));
     }
 
     @Test
-    void allTemplatesReturnsRegisteredPatterns() {
-        corpus.registerTemplate("transfer-funds",
-                                "Transfer {amount} from {source} to {target}",
-                                java.util.Map.of("amount", "MONEY", "source", "TEXT", "target", "TEXT"));
-        assertThat(corpus.allTemplates("transfer-funds"))
-                .containsExactly("Transfer {amount} from {source} to {target}");
+    void removeVariationRemovesItsStats() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running", "jog"));
+        tracked.lookup("running");
+
+        tracked.remove("run", "running");
+
+        var stats = tracked.hitStats("run");
+        assertThat(stats.stream().map(s -> s.surfaceForm()).toList())
+                .containsExactlyInAnyOrder("run", "jog");
     }
 
     @Test
-    void removeTemplateRemovesIt() {
-        corpus.registerTemplate("transfer-funds",
-                                "Transfer {amount} from {source} to {target}",
-                                java.util.Map.of("amount", "MONEY", "source", "TEXT", "target", "TEXT"));
-        assertThat(corpus.removeTemplate("transfer-funds",
-                                         "Transfer {amount} from {source} to {target}")).isTrue();
-        assertThat(corpus.allTemplates("transfer-funds")).isEmpty();
+    void removeCanonicalRemovesAllStats() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running", "jog"));
+
+        tracked.removeCanonical("run");
+
+        assertThat(tracked.hitStats("run")).isEmpty();
     }
 
     @Test
-    void prefersMoreSpecificTemplate() {
-        corpus.registerTemplate("transfer-funds",
-                                "Transfer {amount} to {target}",
-                                java.util.Map.of("amount", "MONEY", "target", "TEXT"));
-        corpus.registerTemplate("transfer-funds",
-                                "Transfer {amount} from {source} to {target}",
-                                java.util.Map.of("amount", "MONEY", "source", "TEXT", "target", "TEXT"));
+    void totalHitsIsMaintainedAcrossLookups() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running"));
+        tracked.register("walk", Set.of("walking"));
 
-        var result = corpus.lookupWithTemplates("Transfer £100 from savings to current");
-        assertThat(result).isPresent();
-        var tmatch = (io.casehub.platform.api.nlp.VariationLookupResult.TemplateMatch) result.get();
-        assertThat(tmatch.extractedFields()).hasSize(3);
+        tracked.lookup("running");
+        tracked.lookup("running");
+        tracked.lookup("walking");
+        tracked.lookup("unknown"); // miss — should not count
+
+        assertThat(tracked.totalHits()).isEqualTo(3);
+    }
+
+    @Test
+    void lookupCanonicalItselfRecordsHit() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running"));
+
+        tracked.lookup("run"); // canonical maps to itself
+
+        var stats         = tracked.hitStats("run");
+        var canonicalStat = stats.stream().filter(s -> s.surfaceForm().equals("run")).findFirst();
+        assertThat(canonicalStat).isPresent();
+        assertThat(canonicalStat.get().hitCount()).isEqualTo(1);
+    }
+
+    @Test
+    void mergePreservesExistingRegisteredAt() {
+        var clock   = java.time.Clock.fixed(java.time.Instant.parse("2026-01-01T00:00:00Z"), java.time.ZoneOffset.UTC);
+        var tracked = new InMemoryManagedVariationCorpus(clock);
+        tracked.register("run", Set.of("running"));
+
+        // Re-register with new variations — existing registeredAt should be preserved
+        tracked.register("run", Set.of("jogging"));
+
+        var stats       = tracked.hitStats("run");
+        var runningStat = stats.stream().filter(s -> s.surfaceForm().equals("running")).findFirst().orElseThrow();
+        assertThat(runningStat.registeredAt()).isEqualTo(java.time.Instant.parse("2026-01-01T00:00:00Z"));
+    }
+
+    @Test
+    void registerWithSourceStoresSource() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running"), "CONFIRMED");
+
+        var stats       = tracked.hitStats("run");
+        var runningStat = stats.stream().filter(s -> s.surfaceForm().equals("running")).findFirst().orElseThrow();
+        assertThat(runningStat.source()).isEqualTo("CONFIRMED");
+    }
+
+    @Test
+    void registerWithoutSourceDefaultsToUnknown() {
+        var tracked = new InMemoryManagedVariationCorpus(java.time.Clock.systemUTC());
+        tracked.register("run", Set.of("running"));
+
+        var stats       = tracked.hitStats("run");
+        var runningStat = stats.stream().filter(s -> s.surfaceForm().equals("running")).findFirst().orElseThrow();
+        assertThat(runningStat.source()).isEqualTo("UNKNOWN");
     }
 }

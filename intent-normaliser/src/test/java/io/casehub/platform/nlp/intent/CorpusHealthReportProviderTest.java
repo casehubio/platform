@@ -2,161 +2,143 @@ package io.casehub.platform.nlp.intent;
 
 import io.casehub.platform.api.mcp.ComponentStatus;
 import io.casehub.platform.api.mcp.DomainReport;
-import io.casehub.platform.api.nlp.VariationSource;
 import io.casehub.platform.nlp.DefaultVariationCorpusRegistry;
 import io.casehub.platform.nlp.InMemoryManagedVariationCorpus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class CorpusHealthReportProviderTest {
 
-    private InMemoryManagedVariationCorpus corpus;
+    private DefaultVariationCorpusRegistry corpusRegistry;
     private IntentMetrics metrics;
+    private CorpusHealthSnapshotter snapshotter;
     private CorpusHealthReportProvider provider;
 
     @BeforeEach
     void setUp() {
-        var registry = new DefaultVariationCorpusRegistry();
-        corpus = new InMemoryManagedVariationCorpus();
-        registry.register("test-corpus", corpus);
+        corpusRegistry = new DefaultVariationCorpusRegistry();
         metrics = new IntentMetrics();
-        provider = new CorpusHealthReportProvider(registry, metrics);
+        var clock = Clock.fixed(Instant.parse("2026-06-01T10:00:00Z"), ZoneOffset.UTC);
+        snapshotter = new CorpusHealthSnapshotter(corpusRegistry, metrics, clock);
+        provider = new CorpusHealthReportProvider(corpusRegistry, metrics, snapshotter, clock);
     }
 
     @Test
-    void growthCountsVariationsByCreationDate() {
-        corpus.register("intent-a", Set.of("hello", "hi"), VariationSource.MANUAL, "test");
-        corpus.register("intent-b", Set.of("bye"), VariationSource.CONFIRMED, "test");
+    void reportDomainAndStatus() {
+        DomainReport report = provider.report("corpus-health");
+        assertThat(report.domain()).isEqualTo("corpus-health");
+        assertThat(report.status()).isEqualTo(ComponentStatus.AVAILABLE);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void reportIncludesCorporaSection() {
+        var corpus = new InMemoryManagedVariationCorpus();
+        corpus.register("hello", Set.of("hi", "hey"), "MANUAL");
+        corpus.register("goodbye", Set.of("bye"), "GENERATED");
+        corpusRegistry.register("banking", corpus);
 
         DomainReport report = provider.report("corpus-health");
 
-        @SuppressWarnings("unchecked")
-        Map<String, Object> growth = (Map<String, Object>) report.metadata().get("growth");
-        @SuppressWarnings("unchecked")
-        Map<String, Object> corpusGrowth = (Map<String, Object>) growth.get("test-corpus");
+        Map<String, Object> corpora = (Map<String, Object>) report.metadata().get("corpora");
+        assertThat(corpora).containsKey("banking");
 
-        assertNotNull(corpusGrowth);
-        assertEquals(3, corpusGrowth.get("newLast7d"));
-        assertEquals(3, corpusGrowth.get("newLast30d"));
+        Map<String, Object> banking = (Map<String, Object>) corpora.get("banking");
+        assertThat(banking).containsEntry("size", 2);
+        assertThat(banking).containsEntry("canonicalCount", 2);
 
-        @SuppressWarnings("unchecked")
-        Map<String, Integer> daily = (Map<String, Integer>) corpusGrowth.get("daily");
-        assertFalse(daily.isEmpty());
-        int totalFromDaily = daily.values().stream().mapToInt(Integer::intValue).sum();
-        assertEquals(3, totalFromDaily);
+        Map<String, Long> sourceDist = (Map<String, Long>) banking.get("sourceDistribution");
+        assertThat(sourceDist).containsEntry("MANUAL", 3L);
+        assertThat(sourceDist).containsEntry("GENERATED", 2L);
     }
 
     @Test
-    void coverageReportsPerNamespaceScores() {
-        metrics.recordMechanicalResolve("household");
-        metrics.recordMechanicalResolve("household");
-        metrics.recordLlmFallthrough("household");
+    @SuppressWarnings("unchecked")
+    void reportIncludesResolutionSection() {
+        metrics.recordCorpusHit("banking");
+        metrics.recordStructuralHit("banking");
 
         DomainReport report = provider.report("corpus-health");
 
-        @SuppressWarnings("unchecked")
-        Map<String, Object> coverage = (Map<String, Object>) report.metadata().get("coverage");
-        @SuppressWarnings("unchecked")
-        Map<String, Object> household = (Map<String, Object>) coverage.get("household");
-
-        assertEquals(2.0 / 3.0, (double) household.get("score"), 0.001);
-        assertEquals(2L, household.get("mechanicalResolves"));
-        assertEquals(1L, household.get("llmFallthroughs"));
+        Map<String, Object> resolution = (Map<String, Object>) report.metadata().get("resolution");
+        assertThat(resolution).containsKey("banking");
     }
 
     @Test
-    void gapsListsUnderCoveredCanonicals() {
-        corpus.register("well-covered", Set.of("a", "b", "c"), VariationSource.MANUAL, "test");
-        corpus.register("under-covered", Set.of("x"), VariationSource.MANUAL, "test");
+    @SuppressWarnings("unchecked")
+    void reportIncludesGaps() {
+        var corpus = new InMemoryManagedVariationCorpus();
+        corpus.register("well-covered", Set.of("a", "b", "c"));
+        corpus.register("under-covered", Set.of("x"));
+        corpusRegistry.register("test", corpus);
 
         DomainReport report = provider.report("corpus-health");
 
-        @SuppressWarnings("unchecked")
-        Map<String, Object> gaps = (Map<String, Object>) report.metadata().get("gaps");
-        @SuppressWarnings("unchecked")
-        List<Map<String, Object>> corpusGaps = (List<Map<String, Object>>) gaps.get("test-corpus");
+        Map<String, Object> corpora = (Map<String, Object>) report.metadata().get("corpora");
+        Map<String, Object> test = (Map<String, Object>) corpora.get("test");
+        List<Map<String, Object>> gaps = (List<Map<String, Object>>) test.get("gaps");
 
-        assertEquals(1, corpusGaps.size());
-        assertEquals("under-covered", corpusGaps.get(0).get("canonical"));
-        assertEquals(1, corpusGaps.get(0).get("variationCount"));
+        assertThat(gaps).anyMatch(g -> g.get("canonical").equals("under-covered"));
+        assertThat(gaps).noneMatch(g -> g.get("canonical").equals("well-covered"));
     }
 
     @Test
-    void freshVariationsAreNotReportedAsStale() {
-        corpus.register("active-intent", Set.of("go", "run", "move"), VariationSource.MANUAL, "test");
-        corpus.lookup("go");
+    @SuppressWarnings("unchecked")
+    void emptyCorpusProducesEmptyReport() {
+        DomainReport report = provider.report("corpus-health");
+        Map<String, Object> corpora = (Map<String, Object>) report.metadata().get("corpora");
+        assertThat(corpora).isEmpty();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void reportIncludesSnapshots() {
+        var corpus = new InMemoryManagedVariationCorpus();
+        corpusRegistry.register("test", corpus);
+        snapshotter.capture();
 
         DomainReport report = provider.report("corpus-health");
 
-        @SuppressWarnings("unchecked")
-        Map<String, Object> staleness = (Map<String, Object>) report.metadata().get("staleness");
-        @SuppressWarnings("unchecked")
-        List<Map<String, Object>> staleList = (List<Map<String, Object>>) staleness.get("test-corpus");
-
-        assertTrue(staleList.isEmpty());
+        List<?> snapshots = (List<?>) report.metadata().get("snapshots");
+        assertThat(snapshots).hasSize(1);
     }
 
     @Test
-    void promotionVelocityReportsCounters() {
-        metrics.recordPromotion("household");
-        metrics.recordPromotion("household");
-        metrics.recordRejection("household");
+    @SuppressWarnings("unchecked")
+    void reportIncludesStaleCount() {
+        var pastClock = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
+        var oldCorpus = new InMemoryManagedVariationCorpus(pastClock);
+        oldCorpus.register("hello", Set.of("hi", "hey"));
+        corpusRegistry.register("test", oldCorpus);
 
         DomainReport report = provider.report("corpus-health");
 
-        @SuppressWarnings("unchecked")
-        Map<String, Object> velocity = (Map<String, Object>) report.metadata().get("promotionVelocity");
-        @SuppressWarnings("unchecked")
-        Map<String, Object> household = (Map<String, Object>) velocity.get("household");
-
-        assertEquals(2L, household.get("promotions"));
-        assertEquals(1L, household.get("rejections"));
+        Map<String, Object> corpora = (Map<String, Object>) report.metadata().get("corpora");
+        Map<String, Object> test    = (Map<String, Object>) corpora.get("test");
+        assertThat((long) test.get("staleCount")).isEqualTo(3);
     }
 
     @Test
-    void qualityDistributionBreaksDownBySource() {
-        corpus.register("intent-a", Set.of("manual-var"), VariationSource.MANUAL, "test");
-        corpus.register("intent-b", Set.of("confirmed-var"), VariationSource.CONFIRMED, "test");
-        corpus.register("intent-b", Set.of("generated-var"), VariationSource.GENERATED, "test");
+    @SuppressWarnings("unchecked")
+    void reportIncludesTotalVariationCount() {
+        var corpus = new InMemoryManagedVariationCorpus();
+        corpus.register("hello", Set.of("hi", "hey"));
+        corpus.register("goodbye", Set.of("bye", "farewell", "see ya"));
+        corpusRegistry.register("test", corpus);
 
         DomainReport report = provider.report("corpus-health");
 
-        @SuppressWarnings("unchecked")
-        Map<String, Object> dist = (Map<String, Object>) report.metadata().get("qualityDistribution");
-        @SuppressWarnings("unchecked")
-        Map<String, Object> corpusDist = (Map<String, Object>) dist.get("test-corpus");
-
-        assertEquals(1, corpusDist.get("MANUAL"));
-        assertEquals(1, corpusDist.get("CONFIRMED"));
-        assertEquals(1, corpusDist.get("GENERATED"));
-        assertEquals(0, corpusDist.get("TRANSFERRED"));
-        assertEquals(0, corpusDist.get("IMPORTED"));
-        assertEquals(3, corpusDist.get("total"));
-    }
-
-    @Test
-    void reportIncludesProviderPerCorpus() {
-        corpus.register("intent-a", Set.of("hello"), VariationSource.MANUAL, "test");
-
-        DomainReport report = provider.report("corpus-health");
-
-        assertTrue(report.providers().containsKey("test-corpus"));
-        assertEquals(ComponentStatus.AVAILABLE, report.providers().get("test-corpus").status());
-    }
-
-    @Test
-    void reportWithEmptyRegistry() {
-        var registry = new DefaultVariationCorpusRegistry();
-        var emptyProvider = new CorpusHealthReportProvider(registry, metrics);
-        DomainReport report = emptyProvider.report("corpus-health");
-
-        assertEquals(ComponentStatus.AVAILABLE, report.status());
-        assertTrue(report.providers().isEmpty());
+        Map<String, Object> corpora = (Map<String, Object>) report.metadata().get("corpora");
+        Map<String, Object> test    = (Map<String, Object>) corpora.get("test");
+        assertThat(test).containsEntry("totalVariationCount", 5);
     }
 }

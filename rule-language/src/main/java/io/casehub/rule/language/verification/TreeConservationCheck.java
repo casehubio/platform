@@ -73,8 +73,14 @@ public final class TreeConservationCheck {
         switch (clause) {
             case Clause.Compare c -> {
                 words.add(opWord(c.op()));
-                if (c.op() == Op.GE) { words.add("at"); words.add("least"); }
-                if (c.op() == Op.LE) { words.add("at"); words.add("most"); }
+                if (c.op() == Op.GE) {
+                    words.add("at");
+                    words.add("least");
+                }
+                if (c.op() == Op.LE) {
+                    words.add("at");
+                    words.add("most");
+                }
                 collectValueWords(c.left(), words);
                 collectValueWords(c.right(), words);
             }
@@ -87,7 +93,7 @@ public final class TreeConservationCheck {
             }
             case Clause.State s -> {
                 words.add(s.value().constant().toLowerCase());
-                if (s.negated()) words.add("not");
+                if (s.negated()) {words.add("not");}
             }
             case Clause.Exists e -> {
                 collectQuantityWords(e.quantity(), words);
@@ -101,7 +107,7 @@ public final class TreeConservationCheck {
             case Clause.DateRelation d -> {
                 collectDateOpWords(d.op(), words);
                 collectValueWords(d.date(), words);
-                if (d.other() != null) collectValueWords(d.other(), words);
+                if (d.other() != null) {collectValueWords(d.other(), words);}
             }
             case Clause.Change ch -> {
                 collectChangeWords(ch.kind(), words);
@@ -113,6 +119,10 @@ public final class TreeConservationCheck {
             }
             case Clause.NameType nt -> {
                 words.add(nt.name().toLowerCase());
+            }
+            case Clause.DefinitionRef dr -> {
+                words.add("is");
+                words.add(dr.definitionId().id().toLowerCase());
             }
         }
     }

@@ -92,6 +92,24 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
         return new OAuthIdentity(externalId, email, name, emailVerified);
     }
 
+    @Override
+    protected OAuthTokenResponse exchangeToken(String tokenEndpoint, Map<String, String> tokenParams) {
+        if (definition.tokenMapping() == null) {
+            return super.exchangeToken(tokenEndpoint, tokenParams);
+        }
+        Map<String, Object> raw          = httpClient.exchangeCodeRaw(tokenEndpoint, tokenParams);
+        var                 m            = definition.tokenMapping();
+        String              accessToken  = resolveField(raw, m.accessToken() != null ? m.accessToken() : "access_token");
+        String              refreshToken = resolveField(raw, m.refreshToken() != null ? m.refreshToken() : "refresh_token");
+        String              idToken      = resolveField(raw, m.idToken() != null ? m.idToken() : "id_token");
+        String              expiresInStr = resolveField(raw, m.expiresIn() != null ? m.expiresIn() : "expires_in");
+        long                expiresIn    = expiresInStr != null ? Long.parseLong(expiresInStr) : 0;
+        String              tokenType    = resolveField(raw, m.tokenType() != null ? m.tokenType() : "token_type");
+        String              scope        = resolveField(raw, m.scope() != null ? m.scope() : "scope");
+        return new OAuthTokenResponse(accessToken, refreshToken, idToken, expiresIn, tokenType, scope);
+    }
+
+
     static String resolveField(Map<String, Object> data, String path) {
         if (path == null) return null;
         Object value = resolveRaw(data, path);
@@ -136,7 +154,30 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
             String identityEndpoint,
             Set<String> scopes,
             IdentityMapping identityMapping,
-            boolean requireVerifiedEmail
-    ) implements OAuthConfig {}
+            boolean requireVerifiedEmail,
+            String scopeParameterName,
+            TokenMapping tokenMapping
+    ) implements OAuthConfig {
+        public ProviderDefinition(String method, String displayName,
+                                  String clientId, String clientSecret, String redirectUri,
+                                  String authorizationEndpoint, String tokenEndpoint,
+                                  String identityEndpoint, Set<String> scopes,
+                                  IdentityMapping identityMapping, boolean requireVerifiedEmail) {
+            this(method, displayName, clientId, clientSecret, redirectUri,
+                 authorizationEndpoint, tokenEndpoint, identityEndpoint,
+                 scopes, identityMapping, requireVerifiedEmail, "scope", null);
+        }
+
+        public ProviderDefinition(String method, String displayName,
+                                  String clientId, String clientSecret, String redirectUri,
+                                  String authorizationEndpoint, String tokenEndpoint,
+                                  String identityEndpoint, Set<String> scopes,
+                                  IdentityMapping identityMapping, boolean requireVerifiedEmail,
+                                  String scopeParameterName) {
+            this(method, displayName, clientId, clientSecret, redirectUri,
+                 authorizationEndpoint, tokenEndpoint, identityEndpoint,
+                 scopes, identityMapping, requireVerifiedEmail, scopeParameterName, null);
+        }
+    }
 
 }

@@ -10,16 +10,37 @@ public sealed interface StructuralTree {
                       StructuralGroup conditions) implements StructuralTree {}
 
     record StructuralGroup(String keyword, List<StructuralItem> items) {
-        public StructuralGroup { items = List.copyOf(items); }
+        public StructuralGroup {items = List.copyOf(items);}
     }
 
     sealed interface StructuralItem {
         record Line(String text, int lineNumber) implements StructuralItem {}
+
         record Group(StructuralGroup group) implements StructuralItem {}
+
+        record Sequence(List<SequenceStep> steps, String within,
+                        String noEventBetween, String forTheSame,
+                        int lineNumber) implements StructuralItem {
+            public Sequence {steps = List.copyOf(steps);}
+        }
+    }
+
+    sealed interface SequenceStep {
+        record EventLine(String text, int lineNumber) implements SequenceStep {}
+
+        record EventGroup(String keyword, List<SequenceStep> members) implements SequenceStep {}
+
+        record NestedSequence(List<SequenceStep> steps, String within,
+                              String noEventBetween, String forTheSame,
+                              int lineNumber) implements SequenceStep {}
+
+        record Repetition(String repeatSpec, String eventText, int lineNumber) implements SequenceStep {}
+
+        record AbsenceTimeout(String eventName, String duration, int lineNumber) implements SequenceStep {}
     }
 
     record StructuralParseResult(StructuralTree tree, List<RuleDiagnostic> diagnostics) {
-        public boolean isOk() { return tree != null && diagnostics.isEmpty(); }
+        public boolean isOk() {return tree != null && diagnostics.isEmpty();}
 
         public String name() {
             return switch (tree) {

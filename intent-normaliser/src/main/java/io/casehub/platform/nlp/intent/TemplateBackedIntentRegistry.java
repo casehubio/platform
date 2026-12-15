@@ -16,18 +16,40 @@ import java.util.stream.Collectors;
 @ApplicationScoped
 public class TemplateBackedIntentRegistry implements IntentRegistry {
 
-    private final UnifiedTemplateRegistry templateRegistry;
-    private final ConcurrentHashMap<String, AtomicIntent> intents = new ConcurrentHashMap<>();
+    private final UnifiedTemplateRegistry                            templateRegistry;
+    private final ConcurrentHashMap<String, AtomicIntent>            intents = new ConcurrentHashMap<>();
+    private final java.util.function.Consumer<IntentRegisteredEvent> onRegistered;
 
     @Inject
-    public TemplateBackedIntentRegistry(final UnifiedTemplateRegistry templateRegistry) {
+    public TemplateBackedIntentRegistry(
+            final UnifiedTemplateRegistry templateRegistry,
+            final jakarta.enterprise.event.Event<IntentRegisteredEvent> registrationEvent) {
+        this(templateRegistry, registrationEvent::fire);
+    }
+
+    /**
+     * For tests — no CDI event.
+     */
+    TemplateBackedIntentRegistry(final UnifiedTemplateRegistry templateRegistry) {
+        this(templateRegistry, ignored -> {});
+    }
+
+    private TemplateBackedIntentRegistry(
+            final UnifiedTemplateRegistry templateRegistry,
+            final java.util.function.Consumer<IntentRegisteredEvent> onRegistered) {
         this.templateRegistry = Objects.requireNonNull(templateRegistry, "templateRegistry");
+        this.onRegistered     = Objects.requireNonNull(onRegistered, "onRegistered");
     }
 
     @Override
     public void register(final AtomicIntent intent) {
         Objects.requireNonNull(intent, "intent");
-        intents.put(key(intent.name(), intent.namespace()), intent);
+        var key      = key(intent.name(), intent.namespace());
+        var previous = intents.put(key, intent);
+        if (previous == null) {
+            // New intent — fire event to trigger variation seeding
+            onRegistered.accept(new IntentRegisteredEvent(intent));
+        }
     }
 
     @Override
@@ -38,18 +60,19 @@ public class TemplateBackedIntentRegistry implements IntentRegistry {
     @Override
     public Set<AtomicIntent> allIntents(final String namespace) {
         return intents.values().stream()
-                .filter(i -> i.namespace().equals(namespace))
-                .collect(Collectors.toUnmodifiableSet());
+                      .filter(i -> i.namespace().equals(namespace))
+                      .collect(Collectors.toUnmodifiableSet());
     }
 
     public void scan() {
         for (final String namespace : templateRegistry.namespaces()) {
             for (final TemplateSchema schema : templateRegistry.schemas(namespace)) {
                 String k = key(schema.templateName(), namespace);
-                intents.putIfAbsent(k, new AtomicIntent(
-                        schema.templateName(),
-                        namespace,
-                        schema.variables().keySet()));
+                if (intents.putIfAbsent(k, new AtomicIntent(
+                        schema.templateName(), namespace,
+                        schema.variables().keySet())) == null) {
+                    onRegistered.accept(new IntentRegisteredEvent(intents.get(k)));
+                }
             }
         }
     }

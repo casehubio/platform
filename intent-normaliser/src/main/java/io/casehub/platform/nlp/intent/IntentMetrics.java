@@ -2,6 +2,7 @@ package io.casehub.platform.nlp.intent;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -12,6 +13,22 @@ public class IntentMetrics {
 
     private final ConcurrentHashMap<String, NamespaceCounters> counters = new ConcurrentHashMap<>();
 
+    public void recordCorpusHit(String namespace) {
+        countersFor(namespace).corpusHits.incrementAndGet();
+    }
+
+    public void recordStructuralHit(String namespace) {
+        countersFor(namespace).structuralHits.incrementAndGet();
+    }
+
+    public void recordAmbiguous(String namespace) {
+        countersFor(namespace).ambiguous.incrementAndGet();
+    }
+
+    public void recordUnresolved(String namespace) {
+        countersFor(namespace).unresolved.incrementAndGet();
+    }
+
     public void recordPromotion(String namespace) {
         countersFor(namespace).promotions.incrementAndGet();
     }
@@ -20,12 +37,28 @@ public class IntentMetrics {
         countersFor(namespace).rejections.incrementAndGet();
     }
 
-    public void recordMechanicalResolve(String namespace) {
-        countersFor(namespace).mechanicalResolves.incrementAndGet();
-    }
+    public Map<String, Object> snapshot(String namespace) {
+        NamespaceCounters nc = counters.get(namespace);
+        if (nc == null) {return Map.of();}
 
-    public void recordLlmFallthrough(String namespace) {
-        countersFor(namespace).llmFallthroughs.incrementAndGet();
+        long corpus     = nc.corpusHits.get();
+        long structural = nc.structuralHits.get();
+        long ambig      = nc.ambiguous.get();
+        long unres      = nc.unresolved.get();
+        long total      = corpus + structural + ambig + unres;
+        long resolved   = corpus + structural;
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("corpusHits", corpus);
+        result.put("structuralHits", structural);
+        result.put("ambiguous", ambig);
+        result.put("unresolved", unres);
+        result.put("promotions", nc.promotions.get());
+        result.put("rejections", nc.rejections.get());
+        result.put("missRate", total == 0 ? 0.0 : (double) unres / total);
+        result.put("ambiguousRate", total == 0 ? 0.0 : (double) ambig / total);
+        result.put("corpusCoverage", resolved == 0 ? 0.0 : (double) corpus / resolved);
+        return result;
     }
 
     public void recordTemplateRegistration(String namespace) {
@@ -36,45 +69,15 @@ public class IntentMetrics {
         countersFor(namespace).templateMatches.incrementAndGet();
     }
 
-    private final ConcurrentHashMap<String, AtomicLong> missCounters = new ConcurrentHashMap<>();
-
-    public void recordMiss(String namespace) {
-        missCounters.computeIfAbsent(namespace, k -> new AtomicLong()).incrementAndGet();
-    }
-
-    public long missCount(String namespace) {
-        AtomicLong counter = missCounters.get(namespace);
-        return counter == null ? 0 : counter.get();
-    }
-
     public double coverageScore(String namespace) {
-        NamespaceCounters nc         = counters.get(namespace);
-        long              mechanical = nc == null ? 0 : nc.mechanicalResolves.get() + nc.templateMatches.get();
-        long              llm        = nc == null ? 0 : nc.llmFallthroughs.get();
-        long              misses     = missCount(namespace);
-        long              total      = mechanical + llm + misses;
+        NamespaceCounters nc = counters.get(namespace);
+        long mechanical = nc == null ? 0 : nc.corpusHits.get() + nc.structuralHits.get() + nc.templateMatches.get();
+        long total = mechanical + (nc == null ? 0 : nc.ambiguous.get() + nc.unresolved.get());
         return total == 0 ? 1.0 : (double) mechanical / total;
     }
 
-
-    public Map<String, Object> snapshot(String namespace) {
-        NamespaceCounters nc     = counters.get(namespace);
-        long              misses = missCount(namespace);
-        if (nc == null && misses == 0) {return Map.of();}
-        return java.util.Map.ofEntries(
-                java.util.Map.entry("mechanicalResolves", nc == null ? 0L : nc.mechanicalResolves.get()),
-                java.util.Map.entry("llmFallthroughs", nc == null ? 0L : nc.llmFallthroughs.get()),
-                java.util.Map.entry("promotions", nc == null ? 0L : nc.promotions.get()),
-                java.util.Map.entry("rejections", nc == null ? 0L : nc.rejections.get()),
-                java.util.Map.entry("templateRegistrations", nc == null ? 0L : nc.templateRegistrations.get()),
-                java.util.Map.entry("templateMatches", nc == null ? 0L : nc.templateMatches.get()),
-                java.util.Map.entry("misses", misses));
-    }
-
     public Set<String> namespaces() {
-        var all = new java.util.HashSet<>(counters.keySet());
-        all.addAll(missCounters.keySet());
-        return Set.copyOf(all);
+        return Set.copyOf(counters.keySet());
     }
 
     private NamespaceCounters countersFor(String namespace) {
@@ -82,11 +85,13 @@ public class IntentMetrics {
     }
 
     private static class NamespaceCounters {
-        final AtomicLong mechanicalResolves    = new AtomicLong();
-        final AtomicLong llmFallthroughs       = new AtomicLong();
-        final AtomicLong promotions            = new AtomicLong();
-        final AtomicLong rejections            = new AtomicLong();
+        final AtomicLong corpusHits     = new AtomicLong();
+        final AtomicLong structuralHits = new AtomicLong();
+        final AtomicLong ambiguous      = new AtomicLong();
+        final AtomicLong unresolved     = new AtomicLong();
+        final AtomicLong promotions     = new AtomicLong();
+        final AtomicLong rejections     = new AtomicLong();
         final AtomicLong templateRegistrations = new AtomicLong();
-        final AtomicLong templateMatches       = new AtomicLong();
+        final AtomicLong templateMatches = new AtomicLong();
     }
 }

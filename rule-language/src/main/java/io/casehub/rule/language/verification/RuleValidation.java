@@ -1,7 +1,6 @@
 package io.casehub.rule.language.verification;
 
 import io.casehub.rule.language.api.EnumValueDescriptor;
-import io.casehub.rule.language.api.EnumValueId;
 import io.casehub.rule.language.api.MatchResult.VerificationFailure;
 import io.casehub.rule.language.api.MatchResult.VerificationResult;
 import io.casehub.rule.language.api.MemberId;
@@ -9,11 +8,21 @@ import io.casehub.rule.language.api.ModelDescriptor;
 import io.casehub.rule.language.api.PropertyDescriptor;
 import io.casehub.rule.language.api.RelationDescriptor;
 import io.casehub.rule.language.api.RelationId;
-import io.casehub.rule.language.api.ValueKind;
-import io.casehub.rule.language.api.tree.*;
+import io.casehub.rule.language.api.tree.Clause;
+import io.casehub.rule.language.api.tree.ConditionGroup;
+import io.casehub.rule.language.api.tree.ConditionItem;
+import io.casehub.rule.language.api.tree.GroupKind;
+import io.casehub.rule.language.api.tree.Op;
+import io.casehub.rule.language.api.tree.Thing;
+import io.casehub.rule.language.api.tree.Value;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public final class RuleValidation {
 
@@ -40,10 +49,10 @@ public final class RuleValidation {
     }
 
     static GroupResult analyseAll(List<ConditionItem> items, ModelDescriptor model) {
-        List<VerificationFailure> errors = new ArrayList<>();
-        List<VerificationFailure> warnings = new ArrayList<>();
-        Map<ConstraintKey, PropertyConstraint> accumulated = new LinkedHashMap<>();
-        Map<String, Set<String>> relationOwners = new LinkedHashMap<>();
+        List<VerificationFailure>              errors         = new ArrayList<>();
+        List<VerificationFailure>              warnings       = new ArrayList<>();
+        Map<ConstraintKey, PropertyConstraint> accumulated    = new LinkedHashMap<>();
+        Map<String, Set<String>>               relationOwners = new LinkedHashMap<>();
 
         for (ConditionItem item : items) {
             Map<ConstraintKey, PropertyConstraint> itemConstraints;
@@ -58,26 +67,27 @@ public final class RuleValidation {
                     warnings.addAll(nestedResult.warnings);
                     itemConstraints = nestedResult.combined;
                 }
-                case ConditionItem.Intro i -> { itemConstraints = Map.of(); }
+                case ConditionItem.Intro i -> {itemConstraints = Map.of();}
+                case ConditionItem.Sequence s -> {itemConstraints = Map.of();}
             }
 
             for (var entry : itemConstraints.entrySet()) {
-                var key = entry.getKey();
+                var key           = entry.getKey();
                 var newConstraint = entry.getValue();
-                var existing = accumulated.get(key);
+                var existing      = accumulated.get(key);
                 if (existing == null) {
                     accumulated.put(key, newConstraint);
                 } else {
                     var merged = intersectConstraints(existing, newConstraint);
                     if (merged == null) {
                         errors.add(new VerificationFailure("rule-validation",
-                                "Range contradiction on " + key.thingKey() + "." + key.member().name()
-                                + ": constraints are mutually exclusive"));
+                                                           "Range contradiction on " + key.thingKey() + "." + key.member().name()
+                                                           + ": constraints are mutually exclusive"));
                     } else {
                         if (constraintEquals(existing, merged)) {
                             warnings.add(new VerificationFailure("rule-validation",
-                                    "Redundant constraint on " + key.thingKey() + "." + key.member().name()
-                                    + ": does not narrow the existing range"));
+                                                                 "Redundant constraint on " + key.thingKey() + "." + key.member().name()
+                                                                 + ": does not narrow the existing range"));
                         }
                         accumulated.put(key, merged);
                     }
@@ -200,6 +210,7 @@ public final class RuleValidation {
             }
             case ConditionItem.Nested(ConditionGroup nested) -> analyseGroup(nested, model);
             case ConditionItem.Intro i -> new GroupResult(List.of(), List.of(), Map.of());
+            case ConditionItem.Sequence s -> new GroupResult(List.of(), List.of(), Map.of());
         };
     }
 

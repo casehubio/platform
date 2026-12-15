@@ -254,6 +254,34 @@ class AbstractOAuthAuthenticationProviderTest {
 
     // --- stubs ---
 
+
+    @Test
+    void initiate_uses_custom_scope_parameter_name() {
+        var config = new OAuthConfig() {
+            @Override
+            public String clientId()           {return "cid";}
+
+            @Override
+            public String clientSecret()       {return "csec";}
+
+            @Override
+            public String redirectUri()        {return "https://redirect";}
+
+            @Override
+            public Set<String> scopes()        {return Set.of("identity.basic");}
+
+            @Override
+            public String scopeParameterName() {return "user_scope";}
+        };
+        var customProvider = new TestOAuthProvider(config, httpClient, tokenStore, bindingStore,
+                                                   userResolver, provisioner, statusResolver);
+        var    context  = new AuthenticationContext("test-provider", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var    response = (OAuthChallengeResponse) customProvider.initiate(context);
+        String url      = response.authorizationUrl();
+        assertThat(url).contains("user_scope=");
+        assertThat(url).doesNotContain("&scope=");
+    }
+
     private static class TestOAuthProvider extends AbstractOAuthAuthenticationProvider {
         TestOAuthProvider(OAuthConfig config, OAuthHttpClient httpClient,
                           OAuthTokenStore tokenStore, IdentityBindingStore bindingStore,

@@ -1,35 +1,49 @@
 package io.casehub.platform.nlp;
 
 import io.casehub.platform.api.nlp.ManagedVariationCorpus;
+import io.casehub.platform.api.nlp.VariationHitStats;
 
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
 
-    private final ConcurrentHashMap<String, Set<String>> canonicalToVariations = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, String> surfaceToCanonical = new ConcurrentHashMap<>();
-    private volatile Instant lastUpdated;
-    private final    ConcurrentHashMap<String, java.util.concurrent.CopyOnWriteArrayList<ParsedTemplate>> canonicalToTemplates = new ConcurrentHashMap<>();
-    private final    ConcurrentHashMap<String, io.casehub.platform.api.nlp.VariationDetail>               surfaceToDetail      = new ConcurrentHashMap<>();
-    private final    ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicLong>                    surfaceHitCount      = new ConcurrentHashMap<>();
-    private final    ConcurrentHashMap<String, Instant>                                                   surfaceLastHit       = new ConcurrentHashMap<>();
+    private final    ConcurrentHashMap<String, Set<String>> canonicalToVariations = new ConcurrentHashMap<>();
+    private final    ConcurrentHashMap<String, HitRecord>   surfaceToRecord       = new ConcurrentHashMap<>();
+    private final    java.time.Clock                        clock;
+    private final    AtomicLong                             totalHitsCounter      = new AtomicLong();
+    private volatile Instant                                lastUpdated;
 
+    public InMemoryManagedVariationCorpus() {
+        this(java.time.Clock.systemUTC());
+    }
+
+    public InMemoryManagedVariationCorpus(java.time.Clock clock) {
+        this.clock = java.util.Objects.requireNonNull(clock, "clock");
+    }
 
     @Override
     public Optional<String> lookup(String surfaceForm) {
-        String canonical = surfaceToCanonical.get(surfaceForm);
-        if (canonical != null) {
-            surfaceHitCount.computeIfAbsent(surfaceForm, k -> new java.util.concurrent.atomic.AtomicLong()).incrementAndGet();
-            surfaceLastHit.put(surfaceForm, Instant.now());
-            return Optional.of(canonical);
+        HitRecord record = surfaceToRecord.get(surfaceForm);
+        if (record != null) {
+            record.hitCount.incrementAndGet();
+            record.lastHitAt.set(clock.instant());
+            totalHitsCounter.incrementAndGet();
+            return Optional.of(record.canonical);
         }
         if (canonicalToVariations.containsKey(surfaceForm)) {
-            surfaceHitCount.computeIfAbsent(surfaceForm, k -> new java.util.concurrent.atomic.AtomicLong()).incrementAndGet();
-            surfaceLastHit.put(surfaceForm, Instant.now());
+            HitRecord canonicalRecord = surfaceToRecord.get(surfaceForm);
+            if (canonicalRecord != null) {
+                canonicalRecord.hitCount.incrementAndGet();
+                canonicalRecord.lastHitAt.set(clock.instant());
+                totalHitsCounter.incrementAndGet();
+            }
             return Optional.of(surfaceForm);
         }
         return Optional.empty();
@@ -37,65 +51,30 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
 
     @Override
     public void register(String canonical, Set<String> variations) {
+        register(canonical, variations, "UNKNOWN");
+    }
+
+    @Override
+    public void register(String canonical, Set<String> variations, String source) {
+        Instant now = clock.instant();
         canonicalToVariations.merge(canonical, new HashSet<>(variations), (existing, incoming) -> {
             synchronized (existing) {
                 existing.addAll(incoming);
             }
             return existing;
         });
-        surfaceToCanonical.put(canonical, canonical);
-        Instant now = Instant.now();
+        surfaceToRecord.computeIfAbsent(canonical, k -> new HitRecord(canonical, now, source));
         for (String v : variations) {
-            surfaceToCanonical.put(v, canonical);
-            surfaceToDetail.putIfAbsent(v, new io.casehub.platform.api.nlp.VariationDetail(
-                    v, io.casehub.platform.api.nlp.VariationSource.MANUAL, now, null));
+            surfaceToRecord.computeIfAbsent(v, k -> new HitRecord(canonical, now, source));
         }
-        lastUpdated = Instant.now();
-    }
-
-    @Override
-    public void register(String canonical, java.util.Set<String> variations,
-                         io.casehub.platform.api.nlp.VariationSource source, String origin) {
-        canonicalToVariations.merge(canonical, new HashSet<>(variations), (existing, incoming) -> {
-            synchronized (existing) {
-                existing.addAll(incoming);
-            }
-            return existing;
-        });
-        surfaceToCanonical.put(canonical, canonical);
-        Instant now = Instant.now();
-        for (String v : variations) {
-            surfaceToCanonical.put(v, canonical);
-            surfaceToDetail.putIfAbsent(v, new io.casehub.platform.api.nlp.VariationDetail(v, source, now, origin));
-        }
-        lastUpdated = Instant.now();
-    }
-
-    @Override
-    public java.util.List<io.casehub.platform.api.nlp.VariationDetail> variationDetailsOf(String canonical) {
-        Set<String> vars = canonicalToVariations.get(canonical);
-        if (vars == null) {return java.util.List.of();}
-        synchronized (vars) {
-            return vars.stream()
-                       .map(v -> {
-                           var base = surfaceToDetail.getOrDefault(v,
-                                                                   new io.casehub.platform.api.nlp.VariationDetail(v, io.casehub.platform.api.nlp.VariationSource.MANUAL, Instant.EPOCH, null));
-                           var counter = surfaceHitCount.get(v);
-                           long    hits    = counter != null ? counter.get() : 0;
-                           Instant lastHit = surfaceLastHit.get(v);
-                           return new io.casehub.platform.api.nlp.VariationDetail(v, base.source(), base.createdAt(),
-                                                                                  base.origin(), hits, lastHit);
-                       })
-                       .sorted(java.util.Comparator.comparing(io.casehub.platform.api.nlp.VariationDetail::createdAt))
-                       .toList();
-        }
+        lastUpdated = now;
     }
 
 
     @Override
     public Set<String> variationsOf(String canonical) {
         Set<String> vars = canonicalToVariations.get(canonical);
-        if (vars == null) return Set.of();
+        if (vars == null) {return Set.of();}
         synchronized (vars) {
             return Set.copyOf(vars);
         }
@@ -115,11 +94,11 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
             removed = vars.remove(surfaceForm);
         }
         if (removed) {
-            surfaceToCanonical.remove(surfaceForm);
-            surfaceToDetail.remove(surfaceForm);
-            surfaceHitCount.remove(surfaceForm);
-            surfaceLastHit.remove(surfaceForm);
-            lastUpdated = Instant.now();
+            HitRecord record = surfaceToRecord.remove(surfaceForm);
+            if (record != null) {
+                totalHitsCounter.addAndGet(-record.hitCount.get());
+            }
+            lastUpdated = clock.instant();
         }
         return removed;
     }
@@ -128,16 +107,19 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
     public boolean removeCanonical(String canonical) {
         Set<String> vars = canonicalToVariations.remove(canonical);
         if (vars == null) {return false;}
-        surfaceToCanonical.remove(canonical);
+        HitRecord canonicalRecord = surfaceToRecord.remove(canonical);
+        if (canonicalRecord != null) {
+            totalHitsCounter.addAndGet(-canonicalRecord.hitCount.get());
+        }
         synchronized (vars) {
             for (String v : vars) {
-                surfaceToCanonical.remove(v);
-                surfaceToDetail.remove(v);
-                surfaceHitCount.remove(v);
-                surfaceLastHit.remove(v);
+                HitRecord record = surfaceToRecord.remove(v);
+                if (record != null) {
+                    totalHitsCounter.addAndGet(-record.hitCount.get());
+                }
             }
         }
-        lastUpdated = Instant.now();
+        lastUpdated = clock.instant();
         return true;
     }
 
@@ -148,14 +130,14 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
 
     @Override
     public Set<String> search(String query) {
-        String lowerQuery = query.toLowerCase();
-        Set<String> results = new HashSet<>();
+        String      lowerQuery = query.toLowerCase();
+        Set<String> results    = new HashSet<>();
         for (String canonical : canonicalToVariations.keySet()) {
             if (canonical.toLowerCase().contains(lowerQuery)) {
                 results.add(canonical);
             }
         }
-        for (var entry : surfaceToCanonical.entrySet()) {
+        for (var entry : surfaceToRecord.entrySet()) {
             if (entry.getKey().toLowerCase().contains(lowerQuery)) {
                 results.add(entry.getKey());
             }
@@ -169,82 +151,51 @@ public class InMemoryManagedVariationCorpus implements ManagedVariationCorpus {
     }
 
     @Override
-    public void registerTemplate(String canonical, String templatePattern,
-                                 java.util.Map<String, String> fieldTypes) {
-        var templates = canonicalToTemplates.computeIfAbsent(canonical,
-                                                             k -> new java.util.concurrent.CopyOnWriteArrayList<>());
-        boolean exists = templates.stream().anyMatch(t -> t.rawPattern().equals(templatePattern));
-        if (exists) {return;}
-        ParsedTemplate parsed = TemplatePatternParser.parse(canonical, templatePattern, fieldTypes);
-        templates.add(parsed);
-        canonicalToVariations.computeIfAbsent(canonical, k -> new java.util.HashSet<>());
-        lastUpdated = java.time.Instant.now();
-    }
-
-    @Override
-    public java.util.Optional<io.casehub.platform.api.nlp.VariationLookupResult> lookupWithTemplates(String input) {
-        java.util.Optional<String> literal = lookup(input);
-        if (literal.isPresent()) {
-            return java.util.Optional.of(new io.casehub.platform.api.nlp.VariationLookupResult.LiteralMatch(literal.get()));
+    public List<VariationHitStats> hitStats(String canonical) {
+        Set<String> vars = canonicalToVariations.get(canonical);
+        if (vars == null) {
+            HitRecord canonicalRecord = surfaceToRecord.get(canonical);
+            if (canonicalRecord != null) {
+                return List.of(toStats(canonical, canonicalRecord));
+            }
+            return List.of();
         }
-        ParsedTemplate                bestTemplate     = null;
-        java.util.Map<String, String> bestFields       = null;
-        int                           bestLiteralCount = -1;
-
-        for (var entry : canonicalToTemplates.entrySet()) {
-            for (ParsedTemplate template : entry.getValue()) {
-                java.util.Optional<java.util.Map<String, String>> result = TemplateMatcher.match(input, template);
-                if (result.isPresent()) {
-                    int literalCount = TemplatePatternParser.countFixedWords(template.elements());
-                    if (literalCount > bestLiteralCount) {
-                        bestTemplate     = template;
-                        bestFields       = result.get();
-                        bestLiteralCount = literalCount;
-                    }
+        List<VariationHitStats> result          = new java.util.ArrayList<>();
+        HitRecord               canonicalRecord = surfaceToRecord.get(canonical);
+        if (canonicalRecord != null) {
+            result.add(toStats(canonical, canonicalRecord));
+        }
+        synchronized (vars) {
+            for (String v : vars) {
+                HitRecord record = surfaceToRecord.get(v);
+                if (record != null) {
+                    result.add(toStats(v, record));
                 }
             }
         }
-        if (bestTemplate != null) {
-            surfaceHitCount.computeIfAbsent(bestTemplate.rawPattern(), k -> new java.util.concurrent.atomic.AtomicLong()).incrementAndGet();
-            surfaceLastHit.put(bestTemplate.rawPattern(), Instant.now());
-            return java.util.Optional.of(new io.casehub.platform.api.nlp.VariationLookupResult.TemplateMatch(
-                    bestTemplate.canonical(), bestFields));
+        return result;
+    }
+
+    public long totalHits() {
+        return totalHitsCounter.get();
+    }
+
+    private static VariationHitStats toStats(String surfaceForm, HitRecord record) {
+        return new VariationHitStats(surfaceForm, record.canonical,
+                                     record.hitCount.get(), record.lastHitAt.get(), record.registeredAt, record.source);
+    }
+
+    private static class HitRecord {
+        final String                   canonical;
+        final AtomicLong               hitCount  = new AtomicLong();
+        final AtomicReference<Instant> lastHitAt = new AtomicReference<>();
+        final Instant                  registeredAt;
+        final String                   source;
+
+        HitRecord(String canonical, Instant registeredAt, String source) {
+            this.canonical    = canonical;
+            this.registeredAt = registeredAt;
+            this.source       = source;
         }
-        return java.util.Optional.empty();
     }
-
-    @Override
-    public java.util.Set<String> allTemplates(String canonical) {
-        var templates = canonicalToTemplates.get(canonical);
-        if (templates == null) {return java.util.Set.of();}
-        return templates.stream().map(ParsedTemplate::rawPattern).collect(java.util.stream.Collectors.toSet());
-    }
-
-    @Override
-    public java.util.List<io.casehub.platform.api.nlp.TemplateDetail> templateDetailsOf(String canonical) {
-        var templates = canonicalToTemplates.get(canonical);
-        if (templates == null) {return java.util.List.of();}
-        return templates.stream()
-                        .map(t -> {
-                            var fieldTypes = t.elements().stream()
-                                              .filter(e -> e instanceof io.casehub.rule.language.api.variation.PatternElement.Slot)
-                                              .map(e -> (io.casehub.rule.language.api.variation.PatternElement.Slot) e)
-                                              .collect(java.util.stream.Collectors.toMap(
-                                                      io.casehub.rule.language.api.variation.PatternElement.Slot::name,
-                                                      s -> s.type().name()));
-                            return new io.casehub.platform.api.nlp.TemplateDetail(canonical, t.rawPattern(), fieldTypes);
-                        })
-                        .toList();
-    }
-
-
-    @Override
-    public boolean removeTemplate(String canonical, String templatePattern) {
-        var templates = canonicalToTemplates.get(canonical);
-        if (templates == null) {return false;}
-        boolean removed = templates.removeIf(t -> t.rawPattern().equals(templatePattern));
-        if (removed) {lastUpdated = java.time.Instant.now();}
-        return removed;
-    }
-
 }

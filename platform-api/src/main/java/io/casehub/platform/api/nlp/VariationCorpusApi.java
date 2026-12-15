@@ -5,6 +5,7 @@ import io.casehub.platform.api.mcp.PlatformMutation;
 import io.casehub.platform.api.mcp.PlatformQuery;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @McpDomain("variation-corpus")
@@ -34,22 +35,28 @@ public interface VariationCorpusApi {
     @PlatformQuery("Preview normalisation result for input text")
     NormalisedText normalise(String text);
 
+    @PlatformQuery("Per-variation hit statistics for a canonical entry")
+    List<VariationHitStats> hitStats(String corpus, String canonical);
+
+    @PlatformQuery("List variations unused after threshold days")
+    List<VariationHitStats> staleVariations(String corpus, int thresholdDays);
+
     @PlatformQuery("List variations with provenance metadata")
-    default java.util.List<ManagedVariationEntry> listManagedVariations(
-            String corpus, java.util.Optional<String> canonical,
-            java.util.Optional<VariationSource> sourceFilter,
-            java.util.Optional<Integer> offset, java.util.Optional<Integer> limit) {
-        return java.util.List.of();
+    default List<ManagedVariationEntry> listManagedVariations(
+            String corpus, Optional<String> canonical,
+            Optional<VariationSource> sourceFilter,
+            Optional<Integer> offset, Optional<Integer> limit) {
+        return List.of();
     }
 
     @PlatformQuery("List parameterised templates for a canonical entry")
-    default java.util.List<TemplateDetail> listTemplates(String corpus, String canonical) {
-        return java.util.List.of();
+    default List<TemplateDetail> listTemplates(String corpus, String canonical) {
+        return List.of();
     }
 
     @PlatformMutation("Register a parameterised template")
     default TemplateDetail registerTemplate(String corpus, String canonical,
-                                            String pattern, java.util.Map<String, String> fieldTypes) {
+                                            String pattern, Map<String, String> fieldTypes) {
         return null;
     }
 
@@ -60,16 +67,14 @@ public interface VariationCorpusApi {
 
     @PlatformMutation("Import variations from structured data")
     default BulkImportResult importVariations(String corpus,
-                                              java.util.List<VariationEntry> entries,
-                                              VariationSource source, java.util.Optional<Boolean> force) {
-        return new BulkImportResult(0, 0, 0, 0, 0, java.util.List.of());
+                                              List<VariationEntry> entries,
+                                              VariationSource source, Optional<Boolean> force) {
+        return new BulkImportResult(0, 0, 0, 0, 0, List.of());
     }
 
     @PlatformQuery("List dead variations with zero hits past threshold")
-    default java.util.List<VariationDetail> deadVariations(String corpus,
-                                                           java.util.Optional<Integer> thresholdDays) {
-        return java.util.List.of();
+    default List<VariationDetail> deadVariations(String corpus,
+                                                  Optional<Integer> thresholdDays) {
+        return List.of();
     }
-
-
 }

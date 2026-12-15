@@ -10,22 +10,33 @@ public final class InMemoryAdmissionStore implements AdmissionStore {
 
     private record StoreKey(String canonicalKey, String tenant, String namespace) {}
 
-    private final ConcurrentHashMap<StoreKey, ExactStatementEntry> store = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<StoreKey, Boolean> invalidated = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<StoreKey, ExactStatementEntry> store       = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<StoreKey, Boolean>             invalidated = new ConcurrentHashMap<>();
 
     @Override
     public Optional<ExactStatementEntry> lookup(String canonicalKey, String tenant, String namespace) {
         var key = new StoreKey(canonicalKey, tenant, namespace);
-        if (invalidated.containsKey(key)) return Optional.empty();
-        return Optional.ofNullable(store.get(key));
+        if (invalidated.containsKey(key)) {return Optional.empty();}
+        var entry = store.get(key);
+        // Pending entries (GENERATED/TRANSFERRED) are excluded from active matching
+        if (entry != null && entry.isPending()) {return Optional.empty();}
+        return Optional.ofNullable(entry);
+    }
+
+    @Override
+    public Optional<ExactStatementEntry> lookupPending(String canonicalKey, String tenant, String namespace) {
+        var key = new StoreKey(canonicalKey, tenant, namespace);
+        if (invalidated.containsKey(key)) {return Optional.empty();}
+        var entry = store.get(key);
+        return entry != null && entry.isPending() ? Optional.of(entry) : Optional.empty();
     }
 
     @Override
     public void admit(ExactStatementEntry entry, String tenant, String namespace) {
-        var key = new StoreKey(entry.canonicalKey(), tenant, namespace);
+        var key      = new StoreKey(entry.canonicalKey(), tenant, namespace);
         var existing = store.get(key);
         if (invalidated.containsKey(key) && existing != null
-                && existing.tree().equals(entry.tree())) {
+            && existing.tree().equals(entry.tree())) {
             return;
         }
         invalidated.remove(key);
@@ -44,5 +55,5 @@ public final class InMemoryAdmissionStore implements AdmissionStore {
         invalidated.remove(key);
     }
 
-    public int size() { return store.size(); }
+    public int size() {return store.size();}
 }

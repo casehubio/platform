@@ -33,4 +33,7 @@ public sealed interface Clause {
         }
     }
 
+
+    record DefinitionRef(io.casehub.rule.language.api.DefinitionId definitionId,
+                         Thing subject) implements Clause {}
 }

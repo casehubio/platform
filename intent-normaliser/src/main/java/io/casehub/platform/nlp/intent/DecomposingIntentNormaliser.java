@@ -54,7 +54,7 @@ public class DecomposingIntentNormaliser implements IntentNormaliser {
 
     private Optional<IntentResolution.Composed> trySyntacticSplit(
             String text, String namespace) {
-        Optional<SyntacticClauseSplitter.SplitResult> split = syntacticSplitter.split(text);
+        Optional<SyntacticClauseSplitter.SplitResult> split = syntacticSplitter.split(text, "en");
         if (split.isEmpty()) return Optional.empty();
 
         SyntacticClauseSplitter.SplitResult result = split.get();

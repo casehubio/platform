@@ -25,7 +25,7 @@ class VariationCorpusApiTypesTest {
 
     @Test
     void corpusStatsRecordAccessors() {
-        var s = new CorpusStats("test", 10, 5, 25, Instant.now());
+        var s = new CorpusStats("test", 10, 5, 25, Instant.now(), 0L);
         assertEquals("test", s.name());
         assertEquals(25, s.totalVariationCount());
     }

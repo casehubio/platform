@@ -77,6 +77,18 @@ public class AuthnBeans {
         return OAuthProviderDefinitionLoader.discoverAll(Thread.currentThread().getContextClassLoader());
     }
 
+
+    static void seedProviderConfig(java.util.Map<String, AuthnConfig.SocialProvider> social,
+                                   io.casehub.platform.api.authn.ProviderConfigStore store) {
+        for (var entry : social.entrySet()) {
+            if (!store.isConfigured(entry.getKey())) {
+                var sc = entry.getValue();
+                store.store(entry.getKey(), new io.casehub.platform.api.authn.ProviderCredentials(
+                        sc.clientId(), sc.clientSecret(), sc.redirectUri()));
+            }
+        }
+    }
+
     @Produces
     @Singleton
     public List<AuthenticationProvider> authenticationProviders(
@@ -89,8 +101,11 @@ public class AuthnBeans {
             AuthenticationEventListener eventListener,
             UserProvisioner userProvisioner,
             UserStatusResolver userStatusResolver,
+            io.casehub.platform.api.authn.ProviderConfigStore providerConfigStore,
             jakarta.enterprise.inject.Instance<AuthenticationProvider> additionalProviders,
             @jakarta.inject.Named("discoveredOAuthProviders") List<OAuthProviderDefinitionLoader.ProviderDescriptor> discovered) {
+        seedProviderConfig(config.social(), providerConfigStore);
+
         var providers = new ArrayList<AuthenticationProvider>();
 
         for (var provider : additionalProviders) {
@@ -117,11 +132,28 @@ public class AuthnBeans {
             providers.add(new WebAuthnAuthenticationProvider(webAuthnConfig, credentialStore, userResolver));
         });
 
-        var social = config.social();
+        var storeCredentials = providerConfigStore.all();
         for (var descriptor : discovered) {
-            var sc = social.get(descriptor.method());
-            if (sc != null) {
-                var definition = OAuthProviderDefinitionLoader.merge(descriptor, sc.clientId(), sc.clientSecret(), sc.redirectUri(), sc.scopes().orElse(null));
+            if (Boolean.TRUE.equals(descriptor.mock())) {
+                var mi = descriptor.mockIdentity();
+                if (mi != null) {
+                    providers.add(new io.casehub.platform.authn.inmem.MockOAuthAuthenticationProvider(
+                            descriptor.method(), descriptor.displayName(),
+                            config.social().containsKey(descriptor.method())
+                                    ? config.social().get(descriptor.method()).redirectUri() : "http://localhost/callback",
+                            new io.casehub.platform.authn.inmem.MockOAuthAuthenticationProvider.MockIdentity(
+                                    mi.externalId(), mi.email(), mi.name(),
+                                    mi.emailVerified() != null && mi.emailVerified()),
+                            descriptor.scopes() != null ? descriptor.scopes() : Set.of()));
+                }
+                continue;
+            }
+            var creds = storeCredentials.get(descriptor.method());
+            if (creds != null) {
+                var configScopes = config.social().containsKey(descriptor.method())
+                                   ? config.social().get(descriptor.method()).scopes().orElse(null)
+                                   : null;
+                var definition = OAuthProviderDefinitionLoader.merge(descriptor, creds.clientId(), creds.clientSecret(), creds.redirectUri(), configScopes);
                 if ("google".equals(descriptor.method())) {
                     providers.add(new GoogleAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
                 } else {
@@ -130,6 +162,7 @@ public class AuthnBeans {
             }
         }
         var discoveredNames = discovered.stream().map(OAuthProviderDefinitionLoader.ProviderDescriptor::method).collect(java.util.stream.Collectors.toSet());
+        var social          = config.social();
         for (var entry : social.entrySet()) {
             var name = entry.getKey();
             if (discoveredNames.contains(name)) {continue;}
@@ -170,6 +203,111 @@ public class AuthnBeans {
             io.casehub.platform.authn.ScopeMergingLoginCustomizer scopeMergingCustomizer) {
         return new AuthenticationRouterCore(providers, challengeStore, eventListener, scopeMergingCustomizer);
     }
+
+    public void onProviderConfigChanged(
+            @jakarta.enterprise.event.Observes io.casehub.platform.authn.ProviderConfigChangedEvent event,
+            io.casehub.platform.api.authn.ProviderConfigStore providerConfigStore,
+            WebAuthnCredentialStore credentialStore,
+            OAuthHttpClient httpClient,
+            OAuthTokenStore tokenStore,
+            IdentityBindingStore bindingStore,
+            UserResolver userResolver,
+            AuthenticationEventListener eventListener,
+            UserProvisioner userProvisioner,
+            UserStatusResolver userStatusResolver,
+            jakarta.enterprise.inject.Instance<AuthenticationProvider> additionalProviders,
+            AuthenticationRouterCore router,
+            @jakarta.inject.Named("discoveredOAuthProviders") List<OAuthProviderDefinitionLoader.ProviderDescriptor> discovered,
+            AuthnConfig config) {
+        var storeCredentials = providerConfigStore.all();
+        var providers        = new ArrayList<AuthenticationProvider>();
+
+        for (var provider : additionalProviders) {
+            providers.add(provider);
+        }
+
+        config.webauthn().ifPresent(wc -> {
+            WebAuthnConfig webAuthnConfig = new WebAuthnConfig() {
+                @Override
+                public String rpId()                  {return wc.rpId();}
+
+                @Override
+                public String rpName()                {return wc.rpName();}
+
+                @Override
+                public Set<String> allowedOrigins()   {return wc.allowedOrigins();}
+
+                @Override
+                public long challengeTimeoutSeconds() {return wc.challengeTimeoutSeconds();}
+
+                @Override
+                public int challengeLength()          {return wc.challengeLength();}
+            };
+            providers.add(new WebAuthnAuthenticationProvider(webAuthnConfig, credentialStore, userResolver));
+        });
+
+        for (var descriptor : discovered) {
+            if (Boolean.TRUE.equals(descriptor.mock())) {
+                var mi = descriptor.mockIdentity();
+                if (mi != null) {
+                    providers.add(new io.casehub.platform.authn.inmem.MockOAuthAuthenticationProvider(
+                            descriptor.method(), descriptor.displayName(),
+                            config.social().containsKey(descriptor.method())
+                            ? config.social().get(descriptor.method()).redirectUri() : "http://localhost/callback",
+                            new io.casehub.platform.authn.inmem.MockOAuthAuthenticationProvider.MockIdentity(
+                                    mi.externalId(), mi.email(), mi.name(),
+                                    mi.emailVerified() != null && mi.emailVerified()),
+                            descriptor.scopes() != null ? descriptor.scopes() : Set.of()));
+                }
+                continue;
+            }
+            var creds = storeCredentials.get(descriptor.method());
+            if (creds != null) {
+                var configScopes = config.social().containsKey(descriptor.method())
+                                   ? config.social().get(descriptor.method()).scopes().orElse(null) : null;
+                var definition = OAuthProviderDefinitionLoader.merge(descriptor,
+                                                                     creds.clientId(), creds.clientSecret(), creds.redirectUri(), configScopes);
+                if ("google".equals(descriptor.method())) {
+                    providers.add(new GoogleAuthenticationProvider(definition, httpClient, tokenStore,
+                                                                   bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
+                } else {
+                    providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore,
+                                                                              bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
+                }
+            }
+        }
+
+        var discoveredNames = discovered.stream().map(OAuthProviderDefinitionLoader.ProviderDescriptor::method).collect(java.util.stream.Collectors.toSet());
+        var social          = config.social();
+        for (var entry : social.entrySet()) {
+            var name = entry.getKey();
+            if (discoveredNames.contains(name)) {continue;}
+            var sc = entry.getValue();
+            if (sc.identity().isPresent()) {
+                var im = sc.identity().get();
+                var definition = new ProviderDefinition(
+                        name, sc.displayName().orElse(name),
+                        sc.clientId(), sc.clientSecret(), sc.redirectUri(),
+                        sc.authorizationEndpoint().orElseThrow(() -> new IllegalStateException("Missing authorization-endpoint for provider: " + name)),
+                        sc.tokenEndpoint().orElseThrow(() -> new IllegalStateException("Missing token-endpoint for provider: " + name)),
+                        sc.identityEndpoint().orElseThrow(() -> new IllegalStateException("Missing identity-endpoint for provider: " + name)),
+                        sc.scopes().orElse(Set.of()),
+                        new IdentityMapping(im.externalId(), im.email(), im.name().orElse(null), im.nameFallback().orElse(null), im.emailVerified().orElse(null)),
+                        sc.requireVerifiedEmail().orElse(false));
+                providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore,
+                                                                          bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
+            } else if ("apple".equals(name)) {
+                providers.add(new AppleAuthenticationProvider(
+                        new AppleAuthenticationProvider.AppleConfig(
+                                sc.clientId(), sc.teamId().orElse(""), sc.keyId().orElse(""),
+                                sc.privateKey().orElse(""), sc.redirectUri()),
+                        httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
+            }
+        }
+
+        router.updateProviders(providers);
+    }
+
 
     @Produces
     @ApplicationScoped

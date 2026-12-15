@@ -17,9 +17,11 @@ class VariationCorpusApiContractTest {
         @Override public List<VariationEntry> searchVariations(String c, String q) { return List.of(); }
         @Override public VariationEntry registerVariation(String c, String can, String sf) { return new VariationEntry(can, Set.of(sf)); }
         @Override public boolean removeVariation(String c, String can, String sf) { return false; }
-        @Override public CorpusStats corpusStats(String c) { return new CorpusStats(c, 0, 0, 0, null); }
+        @Override public CorpusStats corpusStats(String c) { return new CorpusStats(c, 0, 0, 0, null, 0L); }
         @Override public List<TextNormaliserDescriptor> listNormalisers() { return List.of(); }
         @Override public NormalisedText normalise(String t) { return new NormalisedText(t, Set.of()); }
+        @Override public List<VariationHitStats> hitStats(String c, String can) { return List.of(); }
+        @Override public List<VariationHitStats> staleVariations(String c, int d) { return List.of(); }
     };
 
     @Test

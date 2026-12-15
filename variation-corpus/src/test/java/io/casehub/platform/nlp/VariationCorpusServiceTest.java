@@ -26,7 +26,7 @@ class VariationCorpusServiceTest {
         registry.register("test", corpus);
 
         List<TextNormaliser> normalisers = List.of(new CaseFoldingTextNormaliser());
-        service = new VariationCorpusService(registry, normalisers, v -> {});
+        service = new VariationCorpusService(registry, normalisers);
     }
 
     @Test
@@ -105,5 +105,48 @@ class VariationCorpusServiceTest {
     void unknownCorpusThrows() {
         assertThatThrownBy(() -> service.corpusStats("nonexistent"))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void hitStatsReturnsPerEntryStats() {
+        corpus.lookup("hi");
+        corpus.lookup("hi");
+
+        var stats = service.hitStats("test", "hello");
+        assertThat(stats).isNotEmpty();
+        var hiStat = stats.stream().filter(s -> s.surfaceForm().equals("hi")).findFirst().orElseThrow();
+        assertThat(hiStat.hitCount()).isEqualTo(2);
+        assertThat(hiStat.canonical()).isEqualTo("hello");
+    }
+
+    @Test
+    void staleVariationsReturnsUnusedEntries() {
+        var pastClock = java.time.Clock.fixed(
+                java.time.Instant.now().minus(java.time.Duration.ofDays(31)),
+                java.time.ZoneOffset.UTC);
+        var oldCorpus = new InMemoryManagedVariationCorpus(pastClock);
+        oldCorpus.register("hello", Set.of("hi", "hey"));
+        registry.register("old", oldCorpus);
+
+        var stale = service.staleVariations("old", 30);
+        assertThat(stale).hasSize(3); // "hello" (canonical), "hi", "hey"
+    }
+
+    @Test
+    void corpusStatsIncludesTotalHits() {
+        corpus.lookup("hi");
+        corpus.lookup("hey");
+        corpus.lookup("hi");
+
+        var stats = service.corpusStats("test");
+        assertThat(stats.totalHits()).isEqualTo(3);
+    }
+
+    @Test
+    void registerVariationUsesManualSource() {
+        service.registerVariation("test", "hello", "howdy");
+        var stats     = service.hitStats("test", "hello");
+        var howdyStat = stats.stream().filter(s -> s.surfaceForm().equals("howdy")).findFirst().orElseThrow();
+        assertThat(howdyStat.source()).isEqualTo("MANUAL");
     }
 }

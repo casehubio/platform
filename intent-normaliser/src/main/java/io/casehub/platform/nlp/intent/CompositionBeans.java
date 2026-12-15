@@ -32,6 +32,22 @@ public class CompositionBeans {
             resolveLlmInvoker(agentProviderInstance));
     }
 
+    /**
+     * Exposes the {@link AgentProvider}-backed invoker as a bean for injection
+     * points such as {@link LlmClauseDecomposer}. Without an {@code AgentProvider}
+     * the invoker returns {@code null}, which consumers treat as "no LLM answer".
+     */
+    @Produces
+    @DefaultBean
+    @ApplicationScoped
+    io.casehub.platform.api.nlp.LlmInvoker llmInvoker(Instance<AgentProvider> agentProviderInstance) {
+        return orNoOp(resolveLlmInvoker(agentProviderInstance));
+    }
+
+    static io.casehub.platform.api.nlp.LlmInvoker orNoOp(io.casehub.platform.api.nlp.LlmInvoker llmInvoker) {
+        return llmInvoker != null ? llmInvoker : (s, u, t) -> null;
+    }
+
     @Produces
     @ApplicationScoped
     CompositionEvaluator compositionEvaluator(Instance<AgentProvider> agentProviderInstance) {

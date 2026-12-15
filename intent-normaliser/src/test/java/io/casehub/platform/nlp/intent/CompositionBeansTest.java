@@ -31,4 +31,19 @@ class CompositionBeansTest {
 
         assertThat(validator).isNotNull();
     }
+
+    @Test
+    void llmInvokerFallsBackToNoOpWhenAgentProviderAbsent() {
+        var invoker = CompositionBeans.orNoOp(null);
+
+        assertThat(invoker).isNotNull();
+        assertThat(invoker.invoke("sys", "usr", java.time.Duration.ofSeconds(1))).isNull();
+    }
+
+    @Test
+    void llmInvokerDelegatesWhenAvailable() {
+        io.casehub.platform.api.nlp.LlmInvoker delegate = (sys, usr, t) -> "ok";
+
+        assertThat(CompositionBeans.orNoOp(delegate)).isSameAs(delegate);
+    }
 }

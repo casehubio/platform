@@ -183,6 +183,20 @@ public class AuthnSpringAutoConfiguration {
         var storeCredentials = providerConfigStore.all();
         var social = props.getSocial();
         for (var descriptor : discoveredOAuthProviders) {
+            if (Boolean.TRUE.equals(descriptor.mock())) {
+                var mi = descriptor.mockIdentity();
+                if (mi != null) {
+                    providers.add(new io.casehub.platform.authn.inmem.MockOAuthAuthenticationProvider(
+                            descriptor.method(), descriptor.displayName(),
+                            social.containsKey(descriptor.method())
+                                    ? social.get(descriptor.method()).getRedirectUri() : "http://localhost/callback",
+                            new io.casehub.platform.authn.inmem.MockOAuthAuthenticationProvider.MockIdentity(
+                                    mi.externalId(), mi.email(), mi.name(),
+                                    mi.emailVerified() != null && mi.emailVerified()),
+                            descriptor.scopes() != null ? descriptor.scopes() : java.util.Set.of()));
+                }
+                continue;
+            }
             var creds = storeCredentials.get(descriptor.method());
             if (creds != null) {
                 var sc = social.get(descriptor.method());

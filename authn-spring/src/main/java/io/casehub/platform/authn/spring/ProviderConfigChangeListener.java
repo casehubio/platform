@@ -52,21 +52,35 @@ public class ProviderConfigChangeListener {
     @EventListener
     public void onProviderConfigChanged(ProviderConfigChangedEvent event) {
         var storeCredentials = providerConfigStore.all();
-        var providers = new ArrayList<AuthenticationProvider>();
-        var social = props.getSocial();
+        var providers        = new ArrayList<AuthenticationProvider>();
+        var social           = props.getSocial();
         for (var descriptor : discovered) {
+            if (Boolean.TRUE.equals(descriptor.mock())) {
+                var mi = descriptor.mockIdentity();
+                if (mi != null) {
+                    providers.add(new io.casehub.platform.authn.inmem.MockOAuthAuthenticationProvider(
+                            descriptor.method(), descriptor.displayName(),
+                            social.containsKey(descriptor.method())
+                            ? social.get(descriptor.method()).getRedirectUri() : "http://localhost/callback",
+                            new io.casehub.platform.authn.inmem.MockOAuthAuthenticationProvider.MockIdentity(
+                                    mi.externalId(), mi.email(), mi.name(),
+                                    mi.emailVerified() != null && mi.emailVerified()),
+                            descriptor.scopes() != null ? descriptor.scopes() : java.util.Set.of()));
+                }
+                continue;
+            }
             var creds = storeCredentials.get(descriptor.method());
             if (creds != null) {
-                var sc = social.get(descriptor.method());
+                var sc           = social.get(descriptor.method());
                 var configScopes = sc != null ? sc.getScopes() : null;
                 var definition = OAuthProviderDefinitionLoader.merge(descriptor,
-                        creds.clientId(), creds.clientSecret(), creds.redirectUri(), configScopes);
+                                                                     creds.clientId(), creds.clientSecret(), creds.redirectUri(), configScopes);
                 if ("google".equals(descriptor.method())) {
                     providers.add(new GoogleAuthenticationProvider(definition, httpClient, tokenStore,
-                            bindingStore, userResolver, eventListener));
+                                                                   bindingStore, userResolver, eventListener));
                 } else {
                     providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore,
-                            bindingStore, userResolver, eventListener));
+                                                                              bindingStore, userResolver, eventListener));
                 }
             }
         }

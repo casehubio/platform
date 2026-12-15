@@ -5,10 +5,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class JdkOAuthHttpClient implements OAuthHttpClient {
 
@@ -40,9 +43,9 @@ public class JdkOAuthHttpClient implements OAuthHttpClient {
     @Override
     public Map<String, Object> exchangeCodeRaw(String tokenEndpoint, Map<String, String> params) {
         String body = params.entrySet().stream()
-                            .map(e -> java.net.URLEncoder.encode(e.getKey(), java.nio.charset.StandardCharsets.UTF_8)
-                                      + "=" + java.net.URLEncoder.encode(e.getValue(), java.nio.charset.StandardCharsets.UTF_8))
-                            .collect(java.util.stream.Collectors.joining("&"));
+                            .map(e -> URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8)
+                                      + "=" + URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8))
+                            .collect(Collectors.joining("&"));
 
         var request = HttpRequest.newBuilder()
                                  .uri(URI.create(tokenEndpoint))

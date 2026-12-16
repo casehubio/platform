@@ -29,6 +29,10 @@ public class OpenAiBeans {
                : Map.of();
     }
 
+    static String resolveEmbeddingModel(Map<String, String> mp) {
+        return mp.getOrDefault("default-embedding-model", "text-embedding-3-small");
+    }
+
 
     static OpenAiAgentProperties resolveOpenAiProperties(Map<String, String> mp,
                                                          OpenAiAgentConfig config,
@@ -85,11 +89,13 @@ public class OpenAiBeans {
 
     @Produces
     @ApplicationScoped
-    public io.casehub.platform.agent.router.EmbeddingModelBackend openAiEmbeddingModelBackend(OpenAiAgentConfig config) {
-        var clientBuilder = com.openai.client.okhttp.OpenAIOkHttpClient.builder();
+    public io.casehub.platform.agent.router.EmbeddingModelBackend openAiEmbeddingModelBackend(
+            OpenAiAgentConfig config, Instance<AgentManifestResult> manifest) {
+        Map<String, String> mp            = manifestProps(manifest, "openai");
+        var                 clientBuilder = com.openai.client.okhttp.OpenAIOkHttpClient.builder();
         config.apiKey().ifPresent(clientBuilder::apiKey);
         OpenAiNativeEmbeddingModel embeddingModel = new OpenAiNativeEmbeddingModel(
-                clientBuilder.build(), "text-embedding-3-small", null);
+                clientBuilder.build(), resolveEmbeddingModel(mp), null);
         return new io.casehub.platform.agent.router.SimpleEmbeddingModelBackend("openai", embeddingModel);
     }
 

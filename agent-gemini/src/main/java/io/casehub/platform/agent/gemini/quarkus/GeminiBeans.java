@@ -28,6 +28,10 @@ public class GeminiBeans {
                : Map.of();
     }
 
+    static String resolveEmbeddingModel(Map<String, String> mp) {
+        return mp.getOrDefault("default-embedding-model", "text-embedding-004");
+    }
+
 
     static GeminiAgentProperties resolveGeminiProperties(Map<String, String> mp,
                                                          GeminiAgentConfig config,
@@ -81,12 +85,14 @@ public class GeminiBeans {
 
     @Produces
     @ApplicationScoped
-    public io.casehub.platform.agent.router.EmbeddingModelBackend geminiEmbeddingModelBackend(GeminiAgentConfig config) {
-        var clientBuilder = com.google.genai.Client.builder();
+    public io.casehub.platform.agent.router.EmbeddingModelBackend geminiEmbeddingModelBackend(
+            GeminiAgentConfig config, Instance<AgentManifestResult> manifest) {
+        Map<String, String> mp            = manifestProps(manifest, "gemini");
+        var                 clientBuilder = com.google.genai.Client.builder();
         config.apiKey().ifPresent(clientBuilder::apiKey);
         io.casehub.platform.agent.gemini.GeminiNativeEmbeddingModel embeddingModel =
                 new io.casehub.platform.agent.gemini.GeminiNativeEmbeddingModel(
-                        clientBuilder.build(), "text-embedding-004", null);
+                        clientBuilder.build(), resolveEmbeddingModel(mp), null);
         return new io.casehub.platform.agent.router.SimpleEmbeddingModelBackend("gemini", embeddingModel);
     }
 

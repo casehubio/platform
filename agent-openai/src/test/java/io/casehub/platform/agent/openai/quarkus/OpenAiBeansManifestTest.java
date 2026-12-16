@@ -65,6 +65,18 @@ class OpenAiBeansManifestTest {
         assertThat(props.apiKey()).contains("sk-test");
     }
 
+
+    @Test
+    void manifestEmbeddingModelOverridesDefault() {
+        Map<String, String> mp = Map.of("default-embedding-model", "text-embedding-3-large");
+        assertThat(OpenAiBeans.resolveEmbeddingModel(mp)).isEqualTo("text-embedding-3-large");
+    }
+
+    @Test
+    void defaultEmbeddingModelUsedWhenAbsentFromManifest() {
+        assertThat(OpenAiBeans.resolveEmbeddingModel(Map.of())).isEqualTo("text-embedding-3-small");
+    }
+
     @Test
     void manifestProps_returnsEmptyWhenNotResolvable() {
         @SuppressWarnings("unchecked")

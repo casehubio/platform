@@ -65,6 +65,18 @@ class GeminiBeansManifestTest {
         assertThat(props.apiKey()).contains("test-key");
     }
 
+
+    @Test
+    void manifestEmbeddingModelOverridesDefault() {
+        Map<String, String> mp = Map.of("default-embedding-model", "text-embedding-005");
+        assertThat(GeminiBeans.resolveEmbeddingModel(mp)).isEqualTo("text-embedding-005");
+    }
+
+    @Test
+    void defaultEmbeddingModelUsedWhenAbsentFromManifest() {
+        assertThat(GeminiBeans.resolveEmbeddingModel(Map.of())).isEqualTo("text-embedding-004");
+    }
+
     @Test
     void manifestProps_returnsEmptyWhenNotResolvable() {
         @SuppressWarnings("unchecked")

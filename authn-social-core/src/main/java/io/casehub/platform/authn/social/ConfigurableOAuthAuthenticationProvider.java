@@ -9,8 +9,10 @@ import io.casehub.platform.api.authn.UserResolver;
 import io.casehub.platform.api.authn.UserStatusResolver;
 import io.casehub.platform.registration.UserProvisioner;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthenticationProvider {
 
@@ -116,13 +118,29 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
         return value != null ? String.valueOf(value) : null;
     }
 
-    @SuppressWarnings("unchecked")
-    static Object resolveRaw(Map<String, Object> data, String path) {
-        if (path == null || data == null) return null;
+    static Object resolveRaw(Object root, String path) {
+        if (path == null || root == null) {return null;}
         String[] segments = path.split("\\.");
-        Object current = data;
+        Object   current  = root;
         for (String segment : segments) {
-            if (current instanceof Map<?, ?> map) {
+            if (current == null) {return null;}
+            var indexMatch = ARRAY_INDEX.matcher(segment);
+            if (indexMatch.matches()) {
+                String key   = indexMatch.group(1);
+                int    index = Integer.parseInt(indexMatch.group(2));
+                if (!key.isEmpty()) {
+                    if (current instanceof Map<?, ?> map) {
+                        current = map.get(key);
+                    } else {
+                        return null;
+                    }
+                }
+                if (current instanceof List<?> list && index >= 0 && index < list.size()) {
+                    current = list.get(index);
+                } else {
+                    return null;
+                }
+            } else if (current instanceof Map<?, ?> map) {
                 current = map.get(segment);
             } else {
                 return null;
@@ -130,6 +148,9 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
         }
         return current;
     }
+
+    private static final Pattern ARRAY_INDEX = Pattern.compile("^(\\w*)\\[(\\d+)]$");
+
 
     public record IdentityMapping(
             String externalId,

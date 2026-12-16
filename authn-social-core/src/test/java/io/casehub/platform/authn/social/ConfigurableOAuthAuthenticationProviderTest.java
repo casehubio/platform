@@ -243,6 +243,32 @@ class ConfigurableOAuthAuthenticationProviderTest {
         assertThat(ConfigurableOAuthAuthenticationProvider.resolveField(data, "user.id")).isNull();
     }
 
+    @Test
+    void resolveFieldHandlesArrayIndex() {
+        var data = Map.<String, Object>of("emails", java.util.List.of(
+                Map.of("email", "primary@test.com", "primary", true),
+                Map.of("email", "secondary@test.com", "primary", false)));
+        assertThat(ConfigurableOAuthAuthenticationProvider.resolveField(data, "emails[0].email"))
+                .isEqualTo("primary@test.com");
+    }
+
+    @Test
+    void resolveFieldHandlesLeadingArrayIndex() {
+        Object data = java.util.List.of(
+                Map.of("email", "first@test.com"),
+                Map.of("email", "second@test.com"));
+        assertThat(ConfigurableOAuthAuthenticationProvider.resolveRaw(data, "[1].email"))
+                .isEqualTo("second@test.com");
+    }
+
+    @Test
+    void resolveFieldReturnsNullForOutOfBoundsIndex() {
+        var data = Map.<String, Object>of("emails", java.util.List.of(Map.of("email", "a@b.com")));
+        assertThat(ConfigurableOAuthAuthenticationProvider.resolveField(data, "emails[5].email"))
+                .isNull();
+    }
+
+
     private static ProviderDefinition slackDefinition() {
         return new ProviderDefinition(
                 "slack", "Slack",

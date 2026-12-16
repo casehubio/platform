@@ -252,6 +252,58 @@ class AbstractOAuthAuthenticationProviderTest {
         assertThat(result.metadata()).containsEntry("userStatus", "PENDING_APPROVAL");
     }
 
+    @Test
+    void verifyWithNullEmail_callsProvisionerWithNullEmail() {
+        var config = new TestOAuthConfig("client-id", "client-secret",
+                                         "https://example.com/callback", Set.of("openid"));
+        var nullEmailProvider = new TestOAuthProvider(config, httpClient, tokenStore, bindingStore,
+                                                      userResolver, provisioner, statusResolver) {
+            @Override
+            protected OAuthIdentity extractIdentity(OAuthTokenResponse tokens) {
+                return new OAuthIdentity("ext-no-email", null, "No Email User", false);
+            }
+        };
+        provisioner.nextResult       = Optional.of(PrincipalId.human("provisioned-no-email"));
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "access-token", null, null, 3600, "Bearer", "openid");
+
+        var context  = new AuthenticationContext("test-provider", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) nullEmailProvider.initiate(context);
+        var challenge = new ChallengeRecord(response.challengeId(), "test-provider", TENANT,
+                                            null, Instant.now(), response.expiresAt());
+
+        var result = nullEmailProvider.verify(challenge, Map.of("code", "auth-code", "state", response.challengeId()));
+
+        assertThat(result.principal()).isEqualTo(PrincipalId.human("provisioned-no-email"));
+        assertThat(provisioner.called).isTrue();
+        assertThat(provisioner.lastEmail).isNull();
+    }
+
+    @Test
+    void verifyWithNullEmail_andProvisionerRejects_throwsUnknownIdentityException() {
+        var config = new TestOAuthConfig("client-id", "client-secret",
+                                         "https://example.com/callback", Set.of("openid"));
+        var nullEmailProvider = new TestOAuthProvider(config, httpClient, tokenStore, bindingStore,
+                                                      userResolver, provisioner, statusResolver) {
+            @Override
+            protected OAuthIdentity extractIdentity(OAuthTokenResponse tokens) {
+                return new OAuthIdentity("ext-no-email", null, "No Email User", false);
+            }
+        };
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "access-token", null, null, 3600, "Bearer", "openid");
+
+        var context  = new AuthenticationContext("test-provider", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) nullEmailProvider.initiate(context);
+        var challenge = new ChallengeRecord(response.challengeId(), "test-provider", TENANT,
+                                            null, Instant.now(), response.expiresAt());
+
+        assertThatThrownBy(() -> nullEmailProvider.verify(challenge, Map.of("code", "auth-code", "state", response.challengeId())))
+                .isInstanceOf(UnknownIdentityException.class)
+                .hasMessageContaining("no email");
+    }
+
+
     // --- stubs ---
 
 
@@ -309,11 +361,14 @@ class AbstractOAuthAuthenticationProviderTest {
     private static class StubUserProvisioner implements UserProvisioner {
         Optional<PrincipalId> nextResult = Optional.empty();
         boolean called;
+        String  lastEmail;
+
 
         @Override
         public Optional<PrincipalId> provisionFromSocialLogin(String email, String tenancyId,
-                                                               String provider, boolean emailVerified) {
-            called = true;
+                                                              String provider, boolean emailVerified) {
+            called    = true;
+            lastEmail = email;
             return nextResult;
         }
     }

@@ -183,15 +183,15 @@ public abstract class AbstractOAuthAuthenticationProvider implements Authenticat
             if (resolved.isPresent()) {
                 return resolved.get().id();
             }
-            var provisioned = userProvisioner.provisionFromSocialLogin(
+        }
+        var provisioned = userProvisioner.provisionFromSocialLogin(
                 identity.email(), tenancyId, method(), identity.emailVerified());
-            if (provisioned.isPresent()) {
-                return provisioned.get().id();
-            }
+        if (provisioned.isPresent()) {
+            return provisioned.get().id();
         }
         throw new UnknownIdentityException(method(),
-            "No identity resolved for provider " + method()
-            + (identity.email() != null ? " (email: " + identity.email() + ")" : " (no email)"));
+                                           "No identity resolved for provider " + method()
+                                           + (identity.email() != null ? " (email: " + identity.email() + ")" : " (no email)"));
     }
 
 

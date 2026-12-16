@@ -60,7 +60,7 @@ class OAuthProviderDefinitionLoaderTest {
                 "test", "Test Provider",
                 "https://test.com/authorize", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
-                new OAuthProviderDefinitionLoader.IdentityDescriptor("id", "email", "name", null, null),
+                new OAuthProviderDefinitionLoader.IdentityDescriptor("id", "email", "name", null, null, null, null),
                 false, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,

@@ -8,6 +8,8 @@
   "identity": {
     "externalId": "id",
     "email": "email",
+    "emailEndpoint": "https://api.github.com/user/emails",
+    "emailPath": "[0].email",
     "name": "name",
     "nameFallback": "login"
   }

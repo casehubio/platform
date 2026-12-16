@@ -78,17 +78,18 @@ public final class OAuthProviderDefinitionLoader {
     }
 
     public static ProviderDefinition merge(ProviderDescriptor descriptor,
-                                            String clientId, String clientSecret, String redirectUri,
-                                            Set<String> configScopes) {
+                                           String clientId, String clientSecret, String redirectUri,
+                                           Set<String> configScopes) {
         var id = descriptor.identity();
         var identityMapping = id != null
-                ? new IdentityMapping(id.externalId(), id.email(), id.name(), id.nameFallback(), id.emailVerified())
-                : null;
+                              ? new IdentityMapping(id.externalId(), id.email(), id.name(), id.nameFallback(), id.emailVerified(),
+                                                    id.emailEndpoint(), id.emailPath())
+                              : null;
         var scopes = configScopes != null && !configScopes.isEmpty()
-                ? configScopes
-                : (descriptor.scopes() != null ? descriptor.scopes() : Set.<String>of());
+                     ? configScopes
+                     : (descriptor.scopes() != null ? descriptor.scopes() : Set.<String>of());
         var scopeParam = descriptor.scopeParameterName() != null
-                ? descriptor.scopeParameterName() : "scope";
+                         ? descriptor.scopeParameterName() : "scope";
         return new ProviderDefinition(
                 descriptor.method(),
                 descriptor.displayName() != null ? descriptor.displayName() : descriptor.method(),
@@ -123,7 +124,9 @@ public final class OAuthProviderDefinitionLoader {
             String email,
             String name,
             String nameFallback,
-            String emailVerified
+            String emailVerified,
+            String emailEndpoint,
+            String emailPath
     ) {}
 
     public record MockIdentityDescriptor(

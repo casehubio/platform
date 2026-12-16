@@ -92,4 +92,28 @@ public class JdkOAuthHttpClient implements OAuthHttpClient {
             throw new OAuthException("User info request failed: " + e.getMessage(), e);
         }
     }
+
+    @Override
+    public Object fetchRaw(String endpoint, String accessToken) {
+        var request = HttpRequest.newBuilder()
+                                 .uri(URI.create(endpoint))
+                                 .header("Authorization", "Bearer " + accessToken)
+                                 .header("Accept", "application/json")
+                                 .GET()
+                                 .build();
+
+        try {
+            var response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) {
+                throw new OAuthException("Endpoint request failed: HTTP " + response.statusCode());
+            }
+            return JSON.readValue(response.body(), Object.class);
+        } catch (IOException | InterruptedException e) {
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
+            throw new OAuthException("Endpoint request failed: " + e.getMessage(), e);
+        }
+    }
+
 }

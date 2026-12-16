@@ -268,6 +268,67 @@ class ConfigurableOAuthAuthenticationProviderTest {
                 .isNull();
     }
 
+    @Test
+    void verifyFetchesEmailFromFallbackEndpoint() {
+        var identityMapping = new IdentityMapping("id", "email", "name", "login", null,
+                                                  "https://api.github.com/user/emails", "[0].email");
+        var definition = new ProviderDefinition(
+                "github", "GitHub",
+                "github-client-id", "github-client-secret", "https://example.com/callback",
+                "https://github.com/login/oauth/authorize",
+                "https://github.com/login/oauth/access_token",
+                "https://api.github.com/user",
+                Set.of("user:email"), identityMapping, false);
+        var provider = createProvider(definition);
+        userResolver.resolvedPrincipal = PrincipalId.human("42");
+
+        httpClient.nextTokenResponse  = new OAuthTokenResponse("gho_token", null, null, 0, "bearer", "user:email");
+        httpClient.nextUserInfo       = Map.of("id", 42, "login", "privateuser");
+        httpClient.userInfoByEndpoint = Map.of(
+                "https://api.github.com/user/emails",
+                java.util.List.of(
+                        Map.of("email", "private@example.com", "primary", true, "verified", true),
+                        Map.of("email", "other@example.com", "primary", false, "verified", true)));
+
+        var context  = new AuthenticationContext("github", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "github", TENANT, null, Instant.now(), response.expiresAt());
+
+        var result = provider.verify(challenge, Map.of("code", "code", "state", response.challengeId()));
+
+        assertThat(result.principal()).isEqualTo(PrincipalId.human("42"));
+        assertThat(bindingStore.stored.values().iterator().next().email()).isEqualTo("private@example.com");
+    }
+
+    @Test
+    void verifySkipsFallbackWhenPrimaryEmailPresent() {
+        var identityMapping = new IdentityMapping("id", "email", "name", "login", null,
+                                                  "https://api.github.com/user/emails", "[0].email");
+        var definition = new ProviderDefinition(
+                "github", "GitHub",
+                "github-client-id", "github-client-secret", "https://example.com/callback",
+                "https://github.com/login/oauth/authorize",
+                "https://github.com/login/oauth/access_token",
+                "https://api.github.com/user",
+                Set.of("user:email"), identityMapping, false);
+        var provider = createProvider(definition);
+        userResolver.resolvedPrincipal = PrincipalId.human("42");
+
+        httpClient.nextTokenResponse = new OAuthTokenResponse("gho_token", null, null, 0, "bearer", "user:email");
+        httpClient.nextUserInfo      = Map.of("id", 42, "login", "publicuser", "email", "public@example.com");
+
+        var context  = new AuthenticationContext("github", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "github", TENANT, null, Instant.now(), response.expiresAt());
+
+        var result = provider.verify(challenge, Map.of("code", "code", "state", response.challengeId()));
+
+        assertThat(result.principal()).isEqualTo(PrincipalId.human("42"));
+        assertThat(bindingStore.stored.values().iterator().next().email()).isEqualTo("public@example.com");
+    }
+
 
     private static ProviderDefinition slackDefinition() {
         return new ProviderDefinition(

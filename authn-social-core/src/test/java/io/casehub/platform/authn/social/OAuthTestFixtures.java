@@ -56,10 +56,23 @@ final class OAuthTestFixtures {
 
         @Override
         public Map<String, Object> fetchUserInfo(String userInfoEndpoint, String accessToken) {
+            if (userInfoByEndpoint != null && userInfoByEndpoint.containsKey(userInfoEndpoint)) {
+                return (Map<String, Object>) userInfoByEndpoint.get(userInfoEndpoint);
+            }
             return nextUserInfo != null ? nextUserInfo : Map.of();
         }
 
         Map<String, Object> nextRawResponse;
+        Map<String, Object> userInfoByEndpoint;
+
+        @Override
+        public Object fetchRaw(String endpoint, String accessToken) {
+            if (userInfoByEndpoint != null && userInfoByEndpoint.containsKey(endpoint)) {
+                return userInfoByEndpoint.get(endpoint);
+            }
+            return nextUserInfo != null ? nextUserInfo : Map.of();
+        }
+
 
         @Override
         public Map<String, Object> exchangeCodeRaw(String tokenEndpoint, Map<String, String> params) {

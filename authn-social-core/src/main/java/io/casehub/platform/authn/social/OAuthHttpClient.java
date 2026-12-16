@@ -10,4 +10,9 @@ public interface OAuthHttpClient {
     }
 
     Map<String, Object> fetchUserInfo(String userInfoEndpoint, String accessToken);
+
+    default Object fetchRaw(String endpoint, String accessToken) {
+        return fetchUserInfo(endpoint, accessToken);
+    }
+
 }

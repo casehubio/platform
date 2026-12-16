@@ -73,10 +73,15 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
         String externalId = resolveField(response, definition.identityMapping().externalId());
         if (externalId == null) {
             throw new OAuthException(definition.displayName() + " identity API missing '"
-                    + definition.identityMapping().externalId() + "' field");
+                                     + definition.identityMapping().externalId() + "' field");
         }
 
         String email = resolveField(response, definition.identityMapping().email());
+        if (email == null && definition.identityMapping().emailEndpoint() != null) {
+            Object emailResponse = httpClient.fetchRaw(definition.identityMapping().emailEndpoint(), tokens.accessToken());
+            email = resolveField(emailResponse, definition.identityMapping().emailPath());
+        }
+
         String name = resolveField(response, definition.identityMapping().name());
         if (name == null && definition.identityMapping().nameFallback() != null) {
             name = resolveField(response, definition.identityMapping().nameFallback());
@@ -112,8 +117,8 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
     }
 
 
-    static String resolveField(Map<String, Object> data, String path) {
-        if (path == null) return null;
+    static String resolveField(Object data, String path) {
+        if (path == null) {return null;}
         Object value = resolveRaw(data, path);
         return value != null ? String.valueOf(value) : null;
     }
@@ -157,10 +162,16 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
             String email,
             String name,
             String nameFallback,
-            String emailVerified
+            String emailVerified,
+            String emailEndpoint,
+            String emailPath
     ) {
         public IdentityMapping(String externalId, String email, String name) {
-            this(externalId, email, name, null, null);
+            this(externalId, email, name, null, null, null, null);
+        }
+
+        public IdentityMapping(String externalId, String email, String name, String nameFallback, String emailVerified) {
+            this(externalId, email, name, nameFallback, emailVerified, null, null);
         }
     }
 

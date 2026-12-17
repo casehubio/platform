@@ -108,6 +108,14 @@
             <version>${project.version}</version>
         </dependency>
 
+        <!-- Vault SecretManager (optional — requires spring-vault-core on classpath) -->
+        <dependency>
+            <groupId>io.casehub</groupId>
+            <artifactId>casehub-platform-secrets-vault-spring</artifactId>
+            <version>${project.version}</version>
+            <optional>true</optional>
+        </dependency>
+
         <!-- OIDC -->
         <dependency>
             <groupId>io.casehub</groupId>

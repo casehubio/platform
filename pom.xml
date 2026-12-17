@@ -71,6 +71,7 @@
         <module>expression</module>
         <module>expression-spring</module>
         <module>secrets-vault-core</module>
+        <module>secrets-vault</module>
         <module>persistence-jpa-common</module>
         <module>persistence-jpa</module>
         <module>persistence-spring-jpa</module>
@@ -286,6 +287,7 @@
         <jandex-maven-plugin.version>3.3.1</jandex-maven-plugin.version>
         <spring-boot.version>4.1.1</spring-boot.version>
         <spring-ai.version>2.0.0</spring-ai.version>
+        <quarkiverse-vault.version>4.7.0</quarkiverse-vault.version>
         <bouncycastle.version>1.85</bouncycastle.version>
         <version.dev.langchain4j>1.19.0</version.dev.langchain4j>
         <version.com.anthropic>2.40.1</version.com.anthropic>

@@ -101,4 +101,12 @@ class WildcardListPojo {
     }
 }
 
+interface RenamedSpi {}
+
+class NoOpRenamedSpi implements RenamedSpi {
+    public NoOpRenamedSpi() {}
+}
+
+
+
 

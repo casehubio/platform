@@ -440,6 +440,38 @@ public class JandexProducerScanner {
                 return sub.name().toString();
             }
         }
+
+        String typeSuffix = abstractType.simpleName();
+        String methodLower = methodName.toLowerCase();
+        ClassInfo prefixMatch = null;
+        int matches = 0;
+        for (ClassInfo impl : index.getAllKnownImplementors(abstractType.name())) {
+            if (isAbstractOrInterface(impl)) continue;
+            String implName = impl.simpleName();
+            if (implName.endsWith(typeSuffix) && implName.length() > typeSuffix.length()) {
+                String prefix = implName.substring(0, implName.length() - typeSuffix.length());
+                if (methodLower.startsWith(prefix.toLowerCase())) {
+                    prefixMatch = impl;
+                    matches++;
+                }
+            }
+        }
+        for (ClassInfo sub : index.getAllKnownSubclasses(abstractType.name())) {
+            if (isAbstractOrInterface(sub)) continue;
+            String subName = sub.simpleName();
+            if (subName.endsWith(typeSuffix) && subName.length() > typeSuffix.length()) {
+                String prefix = subName.substring(0, subName.length() - typeSuffix.length());
+                if (methodLower.startsWith(prefix.toLowerCase())) {
+                    if (prefixMatch == null || !prefixMatch.name().equals(sub.name())) {
+                        prefixMatch = sub;
+                        matches++;
+                    }
+                }
+            }
+        }
+        if (matches == 1) {
+            return prefixMatch.name().toString();
+        }
         return null;
     }
 

@@ -228,7 +228,8 @@ void qhorusStyleBeans_eventAndSupplier_allResolved() throws IOException {
             SampleConfig.class, SampleProperties.class, SomeInterface.class,
             SomeDep.class, ConfigPojo.class, ListPojo.class, OptionalPojo.class,
             FactoryPojo.class, EventConsumerPojo.class, SupplierDepPojo.class,
-            GenericInterface.class, WildcardListPojo.class);
+            GenericInterface.class, WildcardListPojo.class,
+            RenamedSpi.class, NoOpRenamedSpi.class);
     var scanner = new JandexProducerScanner();
 
     List<ProducerDescriptor> descriptors = scanner.scan(scanIndex);
@@ -263,6 +264,27 @@ void qhorusStyleBeans_eventAndSupplier_allResolved() throws IOException {
         assertThat(desc.constructorParams().get(0).resolvedType()).isNotNull();
         assertThat(desc.constructorParams().get(0).resolvedType().toString())
                 .contains("GenericInterface<?>");
+    }
+
+
+    @Test
+    void resolvesConcreteType_whenMethodNameStale_afterRename() throws IOException {
+        Index scanIndex = indexClasses(SampleConstructorBeans.class, SimplePojo.class,
+                                       SampleConfig.class, SampleProperties.class, SomeInterface.class,
+                                       SomeDep.class, ConfigPojo.class, ListPojo.class, OptionalPojo.class,
+                                       FactoryPojo.class, EventConsumerPojo.class, SupplierDepPojo.class,
+                                       GenericInterface.class, WildcardListPojo.class,
+                                       RenamedSpi.class, NoOpRenamedSpi.class);
+        var scanner = new JandexProducerScanner();
+
+        List<ProducerDescriptor> descriptors = scanner.scan(scanIndex);
+
+        var desc = findByMethod(descriptors, "noOpOldSpi");
+        assertThat(desc.returnType()).endsWith("RenamedSpi");
+        assertThat(desc.hasConcreteOverride()).isTrue();
+        assertThat(desc.effectiveReturnType()).endsWith("NoOpRenamedSpi");
+        assertThat(desc.constructorResolved()).isTrue();
+        assertThat(desc.requiresManualConfig()).isFalse();
     }
 
     private ProducerDescriptor findByMethod(List<ProducerDescriptor> descriptors, String methodName) {

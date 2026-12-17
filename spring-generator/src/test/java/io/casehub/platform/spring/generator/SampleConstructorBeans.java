@@ -66,6 +66,13 @@ class SampleConstructorBeans {
         return new WildcardListPojo(items.stream().toList());
     }
 
+
+    @Produces
+    @DefaultBean
+    @ApplicationScoped
+    public RenamedSpi noOpOldSpi() {
+        return new NoOpRenamedSpi();
+    }
 }
 
 @ApplicationScoped

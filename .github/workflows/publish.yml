@@ -86,7 +86,7 @@ jobs:
       - name: Trigger downstream CI
         if: success()
         run: |
-          for repo in parent ledger connectors eidos neural-text casehub-worker work qhorus engine devtown aml clinical claudony; do
+          for repo in parent ledger connectors distributions eidos neural-text casehub-worker work qhorus engine devtown aml clinical claudony; do
             gh api repos/casehubio/$repo/dispatches \
               -f event_type=upstream-published \
               -f client_payload[source]="${GITHUB_REPOSITORY}" \

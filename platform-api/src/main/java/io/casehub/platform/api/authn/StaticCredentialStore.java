@@ -21,4 +21,22 @@ public interface StaticCredentialStore {
     default void revoke(String actorId, String provider, String tenancyId) {
         throw new UnsupportedOperationException("revoke not supported");
     }
+
+    default Optional<StaticCredentialRecord> findByName(String actorId, String provider,
+                                                        String tenancyId, String name) {
+        return Optional.empty();
+    }
+
+    default List<StaticCredentialRecord> findAllForProvider(String actorId, String provider,
+                                                            String tenancyId) {
+        return List.of();
+    }
+
+    default void deleteByName(String actorId, String provider, String tenancyId, String name) {
+        throw new UnsupportedOperationException("deleteByName not supported");
+    }
+
+    default void setDefault(String actorId, String provider, String tenancyId, String name) {
+        throw new UnsupportedOperationException("setDefault not supported");
+    }
 }

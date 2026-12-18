@@ -47,6 +47,38 @@ public class AgentCredentialResolverCore implements AgentCredentialResolver {
         }
     }
 
+    @Override
+    public CredentialResolutionResult resolve(String provider, String actorId,
+                                              String tenancyId, String credentialName) {
+        if (provider == null || provider.isBlank()) {
+            return new CredentialResolutionResult.NotFound(provider);
+        }
+        if (credentialName == null || credentialName.isBlank()) {
+            return resolve(provider, actorId, tenancyId);
+        }
+        try {
+            Optional<StaticCredentialRecord> staticCred =
+                    staticStore.findByName(actorId, provider, tenancyId, credentialName);
+            if (staticCred.isPresent()) {
+                StaticCredentialRecord record = staticCred.get();
+                if (record.isExpired()) {
+                    return new CredentialResolutionResult.ResolutionFailed(
+                            provider, "Static credential '" + credentialName + "' expired");
+                }
+                var credential = new ResolvedCredential.StaticCredential(
+                        provider, record.credential(), record.name(),
+                        record.type(), Optional.ofNullable(record.expiresAt()));
+                fireAuditEvent(actorId, provider, record.type().name(), tenancyId);
+                return new CredentialResolutionResult.Resolved(credential);
+            }
+            return new CredentialResolutionResult.NotFound(provider);
+        } catch (RuntimeException e) {
+            return new CredentialResolutionResult.ResolutionFailed(
+                    provider, "Unexpected error: " + e.getMessage());
+        }
+    }
+
+
     private CredentialResolutionResult resolveInternal(String provider, String actorId,
                                                        String tenancyId) {
         ServiceConnection connection =
@@ -76,7 +108,7 @@ public class AgentCredentialResolverCore implements AgentCredentialResolver {
                         provider, "Static credential expired");
             }
             var credential = new ResolvedCredential.StaticCredential(
-                    provider, record.credential(),
+                    provider, record.credential(), record.name(),
                     record.type(), Optional.ofNullable(record.expiresAt()));
             fireAuditEvent(actorId, provider, record.type().name(), tenancyId);
             return new CredentialResolutionResult.Resolved(credential);
@@ -87,13 +119,15 @@ public class AgentCredentialResolverCore implements AgentCredentialResolver {
 
     @Override
     public List<CredentialAvailability> listAvailable(String actorId, String tenancyId) {
-        var providers = new LinkedHashMap<String, CredentialAvailability>();
+        var result         = new LinkedHashMap<String, CredentialAvailability>();
+        var oauthProviders = new java.util.HashSet<String>();
 
         try {
             for (ServiceConnection conn : connectionProvider.listConnections(actorId, tenancyId)) {
                 if (conn.status() != ServiceConnectionStatus.DISCONNECTED) {
-                    providers.put(conn.provider(),
-                            new CredentialAvailability(conn.provider(), "oauth"));
+                    result.put(conn.provider(),
+                               new CredentialAvailability(conn.provider(), "oauth"));
+                    oauthProviders.add(conn.provider());
                 }
             }
         } catch (RuntimeException ignored) {
@@ -101,15 +135,16 @@ public class AgentCredentialResolverCore implements AgentCredentialResolver {
 
         try {
             for (StaticCredentialRecord record : staticStore.findAll(actorId, tenancyId)) {
-                if (!record.isExpired()) {
-                    providers.putIfAbsent(record.provider(),
-                            new CredentialAvailability(record.provider(), record.type().name()));
+                if (!record.isExpired() && !oauthProviders.contains(record.provider())) {
+                    result.putIfAbsent(record.provider() + ":" + record.name(),
+                                       new CredentialAvailability(record.provider(), record.type().name(),
+                                                                  record.name(), record.isDefault()));
                 }
             }
         } catch (RuntimeException ignored) {
         }
 
-        return List.copyOf(providers.values());
+        return List.copyOf(result.values());
     }
 
     private void fireAuditEvent(String actorId, String provider,

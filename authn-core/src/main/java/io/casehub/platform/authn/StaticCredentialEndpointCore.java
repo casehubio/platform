@@ -49,12 +49,14 @@ public class StaticCredentialEndpointCore {
             CreateCredentialRequest request,
             @ContextParam("actorId") String actorId,
             @ContextParam("tenancyId") String tenancyId) {
-        var now = Instant.now();
-        var rawCredential = generateCredential();
+        var     now           = Instant.now();
+        var     rawCredential = generateCredential();
+        var     credName      = request.name() != null && !request.name().isBlank() ? request.name() : "default";
+        boolean isFirst       = credentialStore.findAllForProvider(actorId, request.provider(), tenancyId).isEmpty();
         var record = new StaticCredentialRecord(
                 actorId, tenancyId, request.provider(),
                 rawCredential, request.type(), now, now,
-                null, request.expiresAt());
+                null, request.expiresAt(), credName, isFirst);
         credentialStore.store(record);
         return CredentialResponse.fromRecord(record);
     }
@@ -65,9 +67,10 @@ public class StaticCredentialEndpointCore {
             @ContextParam("actorId") String actorId,
             @ContextParam("tenancyId") String tenancyId) {
         var rawCredential = generateCredential();
-        var rotated = credentialStore.rotate(actorId, provider, tenancyId, rawCredential);
+        var rotated       = credentialStore.rotate(actorId, provider, tenancyId, rawCredential);
         return new CredentialResponse(rotated.provider(), rotated.type(), rotated.state(),
-                rawCredential, rotated.createdAt(), rotated.expiresAt());
+                                      rawCredential, rotated.createdAt(), rotated.expiresAt(),
+                                      rotated.name(), rotated.isDefault());
     }
 
     @PlatformMutation("Revoke a static credential immediately")

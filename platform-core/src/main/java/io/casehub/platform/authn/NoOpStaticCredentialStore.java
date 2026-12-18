@@ -23,4 +23,22 @@ public class NoOpStaticCredentialStore implements StaticCredentialStore {
 
     @Override
     public void delete(String actorId, String provider, String tenancyId) {}
+
+    @Override
+    public Optional<StaticCredentialRecord> findByName(String actorId, String provider,
+                                                       String tenancyId, String name) {
+        return Optional.empty();
+    }
+
+    @Override
+    public List<StaticCredentialRecord> findAllForProvider(String actorId, String provider,
+                                                           String tenancyId) {
+        return List.of();
+    }
+
+    @Override
+    public void deleteByName(String actorId, String provider, String tenancyId, String name) {}
+
+    @Override
+    public void setDefault(String actorId, String provider, String tenancyId, String name) {}
 }

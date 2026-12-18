@@ -4,7 +4,8 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class StaticCredentialRecordTest {
 
@@ -75,5 +76,34 @@ class StaticCredentialRecordTest {
                 null, "t", "p", "c", CredentialType.API_KEY,
                 Instant.now(), Instant.now()))
                 .isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    void fullConstructorSetsNameAndDefault() {
+        var now = Instant.now();
+        var record = new StaticCredentialRecord("actor1", "tenant1", "openai",
+                                                "sk-abc", CredentialType.API_KEY, now, now,
+                                                CredentialState.ACTIVE, null, "work", true);
+        assertThat(record.name()).isEqualTo("work");
+        assertThat(record.isDefault()).isTrue();
+    }
+
+    @Test
+    void legacyConstructorDefaultsNameAndDefault() {
+        var now = Instant.now();
+        var record = new StaticCredentialRecord("actor1", "tenant1", "openai",
+                                                "sk-abc", CredentialType.API_KEY, now, now);
+        assertThat(record.name()).isEqualTo("default");
+        assertThat(record.isDefault()).isTrue();
+    }
+
+    @Test
+    void nineArgConstructorDefaultsNameAndDefault() {
+        var now = Instant.now();
+        var record = new StaticCredentialRecord("actor1", "tenant1", "openai",
+                                                "sk-abc", CredentialType.API_KEY, now, now,
+                                                CredentialState.ACTIVE, null);
+        assertThat(record.name()).isEqualTo("default");
+        assertThat(record.isDefault()).isTrue();
     }
 }

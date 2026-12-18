@@ -50,20 +50,27 @@ public class StaticCredentialEntity {
 
     @Column(name = "expires_at")
     public Instant expiresAt;
+    @Column(nullable = false, length = 255)
+    public String  name = "default";
+    @Column(name = "is_default", nullable = false)
+    public boolean isDefault = true;
+
 
     public static StaticCredentialEntity fromRecord(StaticCredentialRecord record) {
         Objects.requireNonNull(record.credential(), "credential required for store");
         StaticCredentialEntity entity = new StaticCredentialEntity();
-        entity.id = UUIDv7.generate();
-        entity.actorId = record.actorId();
-        entity.provider = record.provider();
-        entity.tenancyId = record.tenancyId();
+        entity.id             = UUIDv7.generate();
+        entity.actorId        = record.actorId();
+        entity.provider       = record.provider();
+        entity.tenancyId      = record.tenancyId();
         entity.credentialHash = CredentialHasher.sha256Hex(record.credential());
-        entity.type = record.type();
-        entity.status = record.state();
-        entity.createdAt = record.createdAt() != null ? record.createdAt() : Instant.now();
-        entity.updatedAt = record.updatedAt() != null ? record.updatedAt() : Instant.now();
-        entity.expiresAt = record.expiresAt();
+        entity.type           = record.type();
+        entity.status         = record.state();
+        entity.createdAt      = record.createdAt() != null ? record.createdAt() : Instant.now();
+        entity.updatedAt      = record.updatedAt() != null ? record.updatedAt() : Instant.now();
+        entity.expiresAt      = record.expiresAt();
+        entity.name           = record.name();
+        entity.isDefault      = record.isDefault();
         return entity;
     }
 
@@ -71,6 +78,6 @@ public class StaticCredentialEntity {
         return new StaticCredentialRecord(
                 actorId, tenancyId, provider,
                 null, type, createdAt, updatedAt,
-                status, expiresAt);
+                status, expiresAt, name, isDefault);
     }
 }

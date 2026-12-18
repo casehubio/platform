@@ -184,6 +184,55 @@ class AgentCredentialResolverCoreTest {
         assertTrue(available.isEmpty());
     }
 
+
+    @Test
+    void resolveByNameReturnsSpecificCredential() {
+        staticStore.addNamedCredential("openai", "sk-work", CredentialType.API_KEY, "work", true);
+        staticStore.addNamedCredential("openai", "sk-personal", CredentialType.API_KEY, "personal", false);
+
+        var result = resolver.resolve("openai", "actor1", "tenant1", "personal");
+
+        assertInstanceOf(CredentialResolutionResult.Resolved.class, result);
+        var resolved = (CredentialResolutionResult.Resolved) result;
+        var cred     = (ResolvedCredential.StaticCredential) resolved.credential();
+        assertEquals("personal", cred.name());
+        assertEquals("sk-personal", cred.token());
+    }
+
+    @Test
+    void resolveWithoutNameReturnsDefault() {
+        staticStore.addNamedCredential("openai", "sk-work", CredentialType.API_KEY, "work", true);
+        staticStore.addNamedCredential("openai", "sk-personal", CredentialType.API_KEY, "personal", false);
+
+        var result = resolver.resolve("openai", "actor1", "tenant1");
+
+        assertInstanceOf(CredentialResolutionResult.Resolved.class, result);
+        var resolved = (CredentialResolutionResult.Resolved) result;
+        var cred     = (ResolvedCredential.StaticCredential) resolved.credential();
+        assertEquals("work", cred.name());
+        assertEquals("sk-work", cred.token());
+    }
+
+    @Test
+    void resolveByNameReturnsNotFoundForMissing() {
+        staticStore.addNamedCredential("openai", "sk-work", CredentialType.API_KEY, "work", true);
+
+        var result = resolver.resolve("openai", "actor1", "tenant1", "nonexistent");
+
+        assertInstanceOf(CredentialResolutionResult.NotFound.class, result);
+    }
+
+    @Test
+    void resolveByNameWithNullNameFallsBackToDefault() {
+        staticStore.addNamedCredential("openai", "sk-work", CredentialType.API_KEY, "work", true);
+
+        var result = resolver.resolve("openai", "actor1", "tenant1", (String) null);
+
+        assertInstanceOf(CredentialResolutionResult.Resolved.class, result);
+        var resolved = (CredentialResolutionResult.Resolved) result;
+        assertEquals("sk-work", resolved.credential().token());
+    }
+
     static class StubConnectionProvider implements ServiceConnectionProvider {
         private final Map<String, ServiceConnection> connections = new LinkedHashMap<>();
         private final Map<String, ServiceAccessToken> tokens = new LinkedHashMap<>();
@@ -234,6 +283,14 @@ class AgentCredentialResolverCoreTest {
                     Instant.now(), Instant.now()));
         }
 
+        void addNamedCredential(String provider, String credential, CredentialType type,
+                                String name, boolean isDefault) {
+            records.put(provider + ":" + name, new StaticCredentialRecord(
+                    "actor1", "tenant1", provider, credential, type,
+                    Instant.now(), Instant.now(), CredentialState.ACTIVE, null,
+                    name, isDefault));
+        }
+
         void addCredentialWithExpiry(String provider, String credential,
                                      CredentialType type, Instant expiresAt) {
             records.put(provider, new StaticCredentialRecord(
@@ -243,12 +300,21 @@ class AgentCredentialResolverCoreTest {
 
         @Override
         public void store(StaticCredentialRecord record) {
-            records.put(record.provider(), record);
+            records.put(record.provider() + ":" + record.name(), record);
         }
 
         @Override
         public Optional<StaticCredentialRecord> find(String actorId, String provider, String tenancyId) {
-            return Optional.ofNullable(records.get(provider));
+            return records.values().stream()
+                          .filter(r -> r.provider().equals(provider) && r.isDefault())
+                          .findFirst()
+                          .or(() -> Optional.ofNullable(records.get(provider)));
+        }
+
+        @Override
+        public Optional<StaticCredentialRecord> findByName(String actorId, String provider,
+                                                           String tenancyId, String name) {
+            return Optional.ofNullable(records.get(provider + ":" + name));
         }
 
         @Override
@@ -258,7 +324,7 @@ class AgentCredentialResolverCoreTest {
 
         @Override
         public void delete(String actorId, String provider, String tenancyId) {
-            records.remove(provider);
+            records.entrySet().removeIf(e -> e.getValue().provider().equals(provider));
         }
     }
 }

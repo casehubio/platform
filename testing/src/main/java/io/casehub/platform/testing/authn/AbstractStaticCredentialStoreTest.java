@@ -204,9 +204,112 @@ public abstract class AbstractStaticCredentialStoreTest {
         assertTrue(store.lookup("key-v2").isEmpty());
     }
 
+
+    @Test
+    void storeMultipleCredentialsForSameProvider() {
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-1", "work", true));
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-2", "personal", false));
+
+        var all = store.findAllForProvider("actor1", "openai", "tenant1");
+        assertEquals(2, all.size());
+    }
+
+    @Test
+    void findReturnsDefaultCredential() {
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-1", "work", true));
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-2", "personal", false));
+
+        var found = store.find("actor1", "openai", "tenant1");
+        assertTrue(found.isPresent());
+        assertEquals("work", found.get().name());
+        assertTrue(found.get().isDefault());
+    }
+
+    @Test
+    void findByNameReturnsSpecificCredential() {
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-1", "work", true));
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-2", "personal", false));
+
+        var found = store.findByName("actor1", "openai", "tenant1", "personal");
+        assertTrue(found.isPresent());
+        assertEquals("personal", found.get().name());
+    }
+
+    @Test
+    void findByNameReturnsEmptyForMissing() {
+        assertTrue(store.findByName("actor1", "openai", "tenant1", "nonexistent").isEmpty());
+    }
+
+    @Test
+    void deleteByNameRemovesOnlyNamedCredential() {
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-1", "work", true));
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-2", "personal", false));
+
+        store.deleteByName("actor1", "openai", "tenant1", "personal");
+
+        assertEquals(1, store.findAllForProvider("actor1", "openai", "tenant1").size());
+        assertTrue(store.findByName("actor1", "openai", "tenant1", "work").isPresent());
+    }
+
+    @Test
+    void deleteByNamePromotesOldestWhenDefaultDeleted() {
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-1", "work", true));
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-2", "personal", false));
+
+        store.deleteByName("actor1", "openai", "tenant1", "work");
+
+        var remaining = store.find("actor1", "openai", "tenant1");
+        assertTrue(remaining.isPresent());
+        assertTrue(remaining.get().isDefault());
+    }
+
+    @Test
+    void setDefaultChangesWhichIsDefault() {
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-1", "work", true));
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-2", "personal", false));
+
+        store.setDefault("actor1", "openai", "tenant1", "personal");
+
+        var found = store.find("actor1", "openai", "tenant1");
+        assertTrue(found.isPresent());
+        assertEquals("personal", found.get().name());
+    }
+
+    @Test
+    void storeWithSameNameUpsertsInsteadOfDuplicate() {
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-1", "work", true));
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-2", "work", true));
+
+        var all = store.findAllForProvider("actor1", "openai", "tenant1");
+        assertEquals(1, all.size());
+    }
+
+    @Test
+    void storeWithIsDefaultTrueClearsSiblingDefaults() {
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-1", "work", true));
+        store.store(namedRecord("actor1", "tenant1", "openai", "key-2", "personal", true));
+
+        var  allForProvider = store.findAllForProvider("actor1", "openai", "tenant1");
+        long defaultCount   = allForProvider.stream().filter(StaticCredentialRecord::isDefault).count();
+        assertEquals(1, defaultCount);
+
+        var theDefault = store.find("actor1", "openai", "tenant1");
+        assertTrue(theDefault.isPresent());
+        assertEquals("personal", theDefault.get().name());
+    }
+
     protected StaticCredentialRecord record(String actorId, String tenancyId,
                                              String provider, String credential) {
         return new StaticCredentialRecord(actorId, tenancyId, provider,
                 credential, CredentialType.API_KEY, Instant.now(), Instant.now());
     }
+
+    protected StaticCredentialRecord namedRecord(String actorId, String tenancyId,
+                                                 String provider, String credential,
+                                                 String name, boolean isDefault) {
+        return new StaticCredentialRecord(actorId, tenancyId, provider,
+                                          credential, CredentialType.API_KEY, Instant.now(), Instant.now(),
+                                          CredentialState.ACTIVE, null, name, isDefault);
+    }
+
 }

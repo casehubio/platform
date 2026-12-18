@@ -18,7 +18,7 @@ public sealed interface ResolvedCredential {
                            Optional<Instant> expiresAt, Set<String> scopes)
             implements ResolvedCredential {}
 
-    record StaticCredential(String provider, String token,
+    record StaticCredential(String provider, String token, String name,
                             CredentialType credentialType, Optional<Instant> expiresAt)
             implements ResolvedCredential {}
 }

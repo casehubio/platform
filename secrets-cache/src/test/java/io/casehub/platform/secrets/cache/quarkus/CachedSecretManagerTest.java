@@ -5,6 +5,7 @@ import io.casehub.platform.secrets.cache.SecretChangedEvent;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -18,30 +19,42 @@ class CachedSecretManagerTest {
     SecretManager secretManager;
 
     @Inject
+    CountingSecretManager counting;
+
+    @Inject
     Event<SecretChangedEvent> secretChangedEvent;
 
-    @Test
-    void decorators_wrap_default_bean() {
-        assertThat(secretManager).isNotNull();
+    @BeforeEach
+    void resetCounter() {
+        counting.reset();
     }
 
     @Test
-    void caching_returns_same_result_for_repeated_calls() {
-        Map<String, Object> first = secretManager.secret("openai");
-        Map<String, Object> second = secretManager.secret("openai");
+    void decorators_are_active() {
+        assertThat(secretManager).isNotNull();
+        secretManager.secret("openai");
+        secretManager.secret("openai");
+        // If decorators are active, caching means only 1 delegate call
+        assertThat(counting.callCount()).isEqualTo(1);
+    }
 
-        assertThat(first).containsEntry("apiKey", "sk-test-cached");
-        assertThat(second).containsEntry("apiKey", "sk-test-cached");
+    @Test
+    void caching_avoids_repeated_delegate_calls() {
+        secretManager.secret("openai");
+        secretManager.secret("openai");
+
+        assertThat(counting.callCount()).isEqualTo(1);
     }
 
     @Test
     void secret_changed_event_invalidates_cache() {
         secretManager.secret("openai");
+        assertThat(counting.callCount()).isEqualTo(1);
 
         secretChangedEvent.fireAsync(new SecretChangedEvent("openai"))
                 .toCompletableFuture().join();
 
-        Map<String, Object> result = secretManager.secret("openai");
-        assertThat(result).containsEntry("apiKey", "sk-test-cached");
+        secretManager.secret("openai");
+        assertThat(counting.callCount()).isEqualTo(2);
     }
 }

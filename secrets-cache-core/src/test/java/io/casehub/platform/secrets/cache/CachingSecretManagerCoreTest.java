@@ -90,6 +90,23 @@ class CachingSecretManagerCoreTest {
     }
 
     @Test
+    void cache_expires_after_ttl() throws InterruptedException {
+        var counter = new AtomicInteger();
+        SecretManager delegate = name -> {
+            counter.incrementAndGet();
+            return Map.of("apiKey", "sk-test");
+        };
+        var caching = new CachingSecretManagerCore(delegate, 1, 100);
+
+        caching.secret("openai");
+        assertThat(counter.get()).isEqualTo(1);
+
+        Thread.sleep(1500);
+        caching.secret("openai");
+        assertThat(counter.get()).isEqualTo(2);
+    }
+
+    @Test
     void delegate_exception_is_not_cached() {
         var counter = new AtomicInteger();
         SecretManager delegate = name -> {

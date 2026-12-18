@@ -5,11 +5,16 @@ import io.casehub.platform.secrets.cache.AuditingSecretManagerCore;
 import io.casehub.platform.secrets.cache.CachingSecretManagerCore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
 @AutoConfiguration
+@AutoConfigureAfter(name = {
+        "io.casehub.platform.expression.spring.ExpressionSpringAutoConfiguration",
+        "io.casehub.platform.secrets.vault.spring.VaultSecretManagerSpringAutoConfiguration"
+})
 @ConditionalOnBean(SecretManager.class)
 public class SecretManagerCacheSpringAutoConfiguration {
 

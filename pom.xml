@@ -75,6 +75,7 @@
         <module>secrets-vault-spring</module>
         <module>secrets-cache-core</module>
         <module>secrets-cache</module>
+        <module>secrets-cache-spring</module>
         <module>persistence-jpa-common</module>
         <module>persistence-jpa</module>
         <module>persistence-spring-jpa</module>

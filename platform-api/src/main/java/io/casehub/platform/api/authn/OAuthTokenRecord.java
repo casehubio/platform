@@ -5,19 +5,29 @@ import java.util.Objects;
 import java.util.Set;
 
 public record OAuthTokenRecord(
-    String actorId,
-    String tenancyId,
-    String provider,
-    String accessToken,
-    String refreshToken,
-    Set<String> grantedScopes,
-    Instant expiresAt,
-    Instant createdAt
+        String actorId,
+        String tenancyId,
+        String provider,
+        String accessToken,
+        String refreshToken,
+        Set<String> grantedScopes,
+        Instant expiresAt,
+        Instant createdAt,
+        String name,
+        boolean isDefault
 ) {
     public OAuthTokenRecord {
         Objects.requireNonNull(actorId, "actorId");
         Objects.requireNonNull(tenancyId, "tenancyId");
         Objects.requireNonNull(provider, "provider");
         grantedScopes = grantedScopes != null ? Set.copyOf(grantedScopes) : Set.of();
+        if (name == null || name.isBlank()) {name = "default";}
+    }
+
+    public OAuthTokenRecord(String actorId, String tenancyId, String provider,
+                            String accessToken, String refreshToken,
+                            Set<String> grantedScopes, Instant expiresAt, Instant createdAt) {
+        this(actorId, tenancyId, provider, accessToken, refreshToken,
+             grantedScopes, expiresAt, createdAt, "default", true);
     }
 }

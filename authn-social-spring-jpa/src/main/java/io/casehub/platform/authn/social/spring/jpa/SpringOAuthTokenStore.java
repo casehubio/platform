@@ -67,4 +67,36 @@ public class SpringOAuthTokenStore implements OAuthTokenStore {
         });
     }
 
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<OAuthTokenRecord> findByName(String actorId, String provider,
+                                                 String tenancyId, String name) {
+        return repo.findById(new OAuthTokenId(actorId, provider, tenancyId, name))
+                   .map(OAuthTokenEntity::toRecord);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<OAuthTokenRecord> findAllForProvider(String actorId, String provider,
+                                                     String tenancyId) {
+        return repo.findByActorIdAndProviderAndTenancyId(actorId, provider, tenancyId).stream()
+                   .map(OAuthTokenEntity::toRecord)
+                   .toList();
+    }
+
+    @Override
+    @Transactional
+    public void deleteByName(String actorId, String provider, String tenancyId, String name) {
+        repo.deleteByActorIdAndProviderAndTenancyIdAndName(actorId, provider, tenancyId, name);
+    }
+
+    @Override
+    @Transactional
+    public void setDefault(String actorId, String provider, String tenancyId, String name) {
+        for (var e : repo.findByActorIdAndProviderAndTenancyId(actorId, provider, tenancyId)) {
+            e.isDefault = e.name.equals(name);
+            repo.save(e);
+        }
+    }
 }

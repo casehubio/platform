@@ -11,4 +11,10 @@ public interface OAuthTokenRepository extends JpaRepository<OAuthTokenEntity, OA
     List<OAuthTokenEntity> findByActorIdAndTenancyId(String actorId, String tenancyId);
 
     void deleteByActorIdAndProviderAndTenancyId(String actorId, String provider, String tenancyId);
+
+    List<OAuthTokenEntity> findByActorIdAndProviderAndTenancyId(
+            String actorId, String provider, String tenancyId);
+
+    void deleteByActorIdAndProviderAndTenancyIdAndName(
+            String actorId, String provider, String tenancyId, String name);
 }

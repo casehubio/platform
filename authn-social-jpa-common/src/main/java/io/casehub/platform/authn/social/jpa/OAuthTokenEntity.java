@@ -29,6 +29,10 @@ public class OAuthTokenEntity {
     @Column(name = "tenancy_id", nullable = false)
     public String tenancyId;
 
+    @Id
+    @Column(nullable = false, length = 100)
+    public String name = "default";
+
     @Column(name = "access_token", nullable = false, columnDefinition = "TEXT")
     public String accessToken;
 
@@ -44,23 +48,28 @@ public class OAuthTokenEntity {
     @Column(name = "created_at", nullable = false)
     public Instant createdAt;
 
+    @Column(name = "is_default", nullable = false)
+    public boolean isDefault = true;
+
     public static OAuthTokenEntity fromRecord(OAuthTokenRecord record) {
         OAuthTokenEntity entity = new OAuthTokenEntity();
-        entity.actorId          = record.actorId();
-        entity.provider         = record.provider();
-        entity.tenancyId        = record.tenancyId();
-        entity.accessToken      = record.accessToken();
-        entity.refreshToken     = record.refreshToken();
+        entity.actorId           = record.actorId();
+        entity.provider          = record.provider();
+        entity.tenancyId         = record.tenancyId();
+        entity.name              = record.name();
+        entity.accessToken       = record.accessToken();
+        entity.refreshToken      = record.refreshToken();
         entity.grantedScopesJson = scopesToString(record.grantedScopes());
-        entity.expiresAt        = record.expiresAt();
-        entity.createdAt        = record.createdAt() != null ? record.createdAt() : Instant.now();
+        entity.expiresAt         = record.expiresAt();
+        entity.createdAt         = record.createdAt() != null ? record.createdAt() : Instant.now();
+        entity.isDefault         = record.isDefault();
         return entity;
     }
 
     public OAuthTokenRecord toRecord() {
         return new OAuthTokenRecord(
                 actorId, tenancyId, provider, accessToken, refreshToken,
-                stringToScopes(grantedScopesJson), expiresAt, createdAt);
+                stringToScopes(grantedScopesJson), expiresAt, createdAt, name, isDefault);
     }
 
     public static String scopesToString(Set<String> scopes) {
@@ -69,10 +78,10 @@ public class OAuthTokenEntity {
     }
 
     static Set<String> stringToScopes(String json) {
-        if (json == null || json.isBlank()) return Set.of();
+        if (json == null || json.isBlank()) {return Set.of();}
         return Arrays.stream(json.split(","))
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .collect(Collectors.toUnmodifiableSet());
+                     .map(String::trim)
+                     .filter(s -> !s.isEmpty())
+                     .collect(Collectors.toUnmodifiableSet());
     }
 }

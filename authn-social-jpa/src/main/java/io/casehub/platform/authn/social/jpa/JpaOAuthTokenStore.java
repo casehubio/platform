@@ -80,4 +80,63 @@ public class JpaOAuthTokenStore implements OAuthTokenStore {
         }
     }
 
+
+    @Override
+    public Optional<OAuthTokenRecord> findByName(String actorId, String provider,
+                                                 String tenancyId, String name) {
+        OAuthTokenEntity entity = em.find(OAuthTokenEntity.class,
+                                          new OAuthTokenId(actorId, provider, tenancyId, name));
+        return entity != null ? Optional.of(entity.toRecord()) : Optional.empty();
+    }
+
+    @Override
+    public List<OAuthTokenRecord> findAllForProvider(String actorId, String provider,
+                                                     String tenancyId) {
+        return em.createQuery(
+                         "FROM OAuthTokenEntity WHERE actorId = :actorId " +
+                         "AND provider = :provider AND tenancyId = :tenancyId",
+                         OAuthTokenEntity.class)
+                 .setParameter("actorId", actorId)
+                 .setParameter("provider", provider)
+                 .setParameter("tenancyId", tenancyId)
+                 .getResultList()
+                 .stream()
+                 .map(OAuthTokenEntity::toRecord)
+                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public void deleteByName(String actorId, String provider, String tenancyId, String name) {
+        em.createQuery(
+                  "DELETE FROM OAuthTokenEntity WHERE actorId = :actorId " +
+                  "AND provider = :provider AND tenancyId = :tenancyId AND name = :name")
+          .setParameter("actorId", actorId)
+          .setParameter("provider", provider)
+          .setParameter("tenancyId", tenancyId)
+          .setParameter("name", name)
+          .executeUpdate();
+    }
+
+    @Override
+    @Transactional
+    public void setDefault(String actorId, String provider, String tenancyId, String name) {
+        em.createQuery(
+                  "UPDATE OAuthTokenEntity SET isDefault = false " +
+                  "WHERE actorId = :actorId AND provider = :provider " +
+                  "AND tenancyId = :tenancyId AND isDefault = true")
+          .setParameter("actorId", actorId)
+          .setParameter("provider", provider)
+          .setParameter("tenancyId", tenancyId)
+          .executeUpdate();
+        em.createQuery(
+                  "UPDATE OAuthTokenEntity SET isDefault = true " +
+                  "WHERE actorId = :actorId AND provider = :provider " +
+                  "AND tenancyId = :tenancyId AND name = :name")
+          .setParameter("actorId", actorId)
+          .setParameter("provider", provider)
+          .setParameter("tenancyId", tenancyId)
+          .setParameter("name", name)
+          .executeUpdate();
+    }
 }

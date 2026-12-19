@@ -83,4 +83,51 @@ public class ServiceConnectionProviderCore implements ServiceConnectionProvider 
     public Set<String> missingScopes(String actorId, String provider, String tenancyId) {
         return getConnection(actorId, provider, tenancyId).missingScopes();
     }
+
+    @Override
+    public ServiceConnection getConnection(String actorId, String provider,
+                                           String tenancyId, String connectionName) {
+        if (connectionName == null || connectionName.isBlank()) {
+            return getConnection(actorId, provider, tenancyId);
+        }
+        var record = tokenStore.findByName(actorId, provider, tenancyId, connectionName);
+        if (record.isEmpty()) {
+            return new ServiceConnection(actorId, provider, tenancyId,
+                                         ServiceConnectionStatus.DISCONNECTED, Set.of(),
+                                         scopeRegistry.requiredScopes(provider), null, connectionName, false);
+        }
+        var token   = record.get();
+        var missing = scopeRegistry.missingScopes(provider, token.grantedScopes());
+        var status  = missing.isEmpty() ? ServiceConnectionStatus.CONNECTED : ServiceConnectionStatus.PARTIAL;
+        return new ServiceConnection(actorId, provider, tenancyId,
+                                     status, token.grantedScopes(), missing, token.createdAt(),
+                                     token.name(), token.isDefault());
+    }
+
+    @Override
+    public ServiceAccessToken getAccessToken(String actorId, String provider,
+                                             String tenancyId, String connectionName) {
+        if (connectionName == null || connectionName.isBlank()) {
+            return getAccessToken(actorId, provider, tenancyId);
+        }
+        var record = tokenStore.findByName(actorId, provider, tenancyId, connectionName);
+        if (record.isEmpty()) {
+            var required = scopeRegistry.requiredScopes(provider);
+            throw new ServiceConnectionException("No connection '" + connectionName
+                                                 + "' for provider: " + provider,
+                                                 provider, actorId, required, Set.of(), required);
+        }
+        var token = record.get();
+        return new ServiceAccessToken(token.accessToken(), token.expiresAt(), token.grantedScopes());
+    }
+
+    @Override
+    public void disconnect(String actorId, String provider, String tenancyId,
+                           String connectionName) {
+        if (connectionName == null || connectionName.isBlank()) {
+            disconnect(actorId, provider, tenancyId);
+            return;
+        }
+        tokenStore.deleteByName(actorId, provider, tenancyId, connectionName);
+    }
 }

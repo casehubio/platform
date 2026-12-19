@@ -57,6 +57,24 @@ public class AgentCredentialResolverCore implements AgentCredentialResolver {
             return resolve(provider, actorId, tenancyId);
         }
         try {
+            ServiceConnection connection =
+                    connectionProvider.getConnection(actorId, provider, tenancyId, credentialName);
+            if (connection.status() != ServiceConnectionStatus.DISCONNECTED) {
+                try {
+                    ServiceAccessToken oauthToken =
+                            connectionProvider.getAccessToken(actorId, provider, tenancyId, credentialName);
+                    var credential = new ResolvedCredential.OAuthCredential(
+                            provider, oauthToken.accessToken(),
+                            Optional.ofNullable(oauthToken.expiresAt()),
+                            oauthToken.grantedScopes());
+                    fireAuditEvent(actorId, provider, "oauth", tenancyId);
+                    return new CredentialResolutionResult.Resolved(credential);
+                } catch (ServiceConnectionException e) {
+                    return new CredentialResolutionResult.ResolutionFailed(
+                            provider, "OAuth token refresh failed for '" + credentialName + "': " + e.getMessage());
+                }
+            }
+
             Optional<StaticCredentialRecord> staticCred =
                     staticStore.findByName(actorId, provider, tenancyId, credentialName);
             if (staticCred.isPresent()) {

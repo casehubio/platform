@@ -233,6 +233,42 @@ class AgentCredentialResolverCoreTest {
         assertEquals("sk-work", resolved.credential().token());
     }
 
+    @Test
+    void resolveByNamePrefersOAuthOverStatic() {
+        connectionProvider.addNamedConnection("github", "work",
+                                              ServiceConnectionStatus.CONNECTED, Set.of("repo"));
+        connectionProvider.addNamedToken("github", "work", "oauth-work-token",
+                                         Instant.now().plusSeconds(3600), Set.of("repo"));
+        staticStore.addNamedCredential("github", "sk-work", CredentialType.API_KEY, "work", false);
+
+        var result = resolver.resolve("github", "actor1", "tenant1", "work");
+
+        assertInstanceOf(CredentialResolutionResult.Resolved.class, result);
+        var resolved = (CredentialResolutionResult.Resolved) result;
+        assertInstanceOf(ResolvedCredential.OAuthCredential.class, resolved.credential());
+        assertEquals("oauth-work-token", resolved.credential().token());
+    }
+
+    @Test
+    void resolveByNameFallsToStaticWhenOAuthDisconnected() {
+        staticStore.addNamedCredential("openai", "sk-work-key", CredentialType.API_KEY, "work", false);
+
+        var result = resolver.resolve("openai", "actor1", "tenant1", "work");
+
+        assertInstanceOf(CredentialResolutionResult.Resolved.class, result);
+        var resolved = (CredentialResolutionResult.Resolved) result;
+        assertInstanceOf(ResolvedCredential.StaticCredential.class, resolved.credential());
+        assertEquals("sk-work-key", resolved.credential().token());
+    }
+
+    @Test
+    void resolveByNameReturnsNotFoundWhenNeitherExists() {
+        var result = resolver.resolve("github", "actor1", "tenant1", "nonexistent");
+
+        assertInstanceOf(CredentialResolutionResult.NotFound.class, result);
+    }
+
+
     static class StubConnectionProvider implements ServiceConnectionProvider {
         private final Map<String, ServiceConnection> connections = new LinkedHashMap<>();
         private final Map<String, ServiceAccessToken> tokens = new LinkedHashMap<>();
@@ -271,6 +307,35 @@ class AgentCredentialResolverCoreTest {
         @Override
         public Set<String> missingScopes(String actorId, String provider, String tenancyId) {
             return Set.of();
+        }
+
+        void addNamedConnection(String provider, String name, ServiceConnectionStatus status, Set<String> scopes) {
+            connections.put(provider + ":" + name, new ServiceConnection(
+                    "actor1", provider, "tenant1", status, scopes, Set.of(), Instant.now(), name, false));
+        }
+
+        void addNamedToken(String provider, String name, String accessToken, Instant expiresAt, Set<String> scopes) {
+            tokens.put(provider + ":" + name, new ServiceAccessToken(accessToken, expiresAt, scopes));
+        }
+
+        @Override
+        public ServiceConnection getConnection(String actorId, String provider,
+                                               String tenancyId, String connectionName) {
+            var key = provider + ":" + connectionName;
+            return connections.getOrDefault(key, new ServiceConnection(
+                    actorId, provider, tenancyId, ServiceConnectionStatus.DISCONNECTED,
+                    Set.of(), Set.of(), null, connectionName, false));
+        }
+
+        @Override
+        public ServiceAccessToken getAccessToken(String actorId, String provider,
+                                                 String tenancyId, String connectionName) {
+            var token = tokens.get(provider + ":" + connectionName);
+            if (token == null) {
+                throw new ServiceConnectionException("No connection '" + connectionName + "'",
+                                                     provider, actorId, Set.of(), Set.of(), Set.of());
+            }
+            return token;
         }
     }
 

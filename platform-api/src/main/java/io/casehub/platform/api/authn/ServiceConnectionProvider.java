@@ -16,4 +16,19 @@ public interface ServiceConnectionProvider {
     }
 
     Set<String> missingScopes(String actorId, String provider, String tenancyId);
+
+    default ServiceConnection getConnection(String actorId, String provider,
+                                            String tenancyId, String connectionName) {
+        return getConnection(actorId, provider, tenancyId);
+    }
+
+    default ServiceAccessToken getAccessToken(String actorId, String provider,
+                                              String tenancyId, String connectionName) {
+        return getAccessToken(actorId, provider, tenancyId);
+    }
+
+    default void disconnect(String actorId, String provider, String tenancyId,
+                            String connectionName) {
+        disconnect(actorId, provider, tenancyId);
+    }
 }

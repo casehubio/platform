@@ -16,4 +16,22 @@ public interface OAuthTokenStore {
     default void updateScopes(String actorId, String provider, String tenancyId,
                               Set<String> grantedScopes) {}
 
+
+    default Optional<OAuthTokenRecord> findByName(String actorId, String provider,
+                                                  String tenancyId, String name) {
+        return Optional.empty();
+    }
+
+    default List<OAuthTokenRecord> findAllForProvider(String actorId, String provider,
+                                                      String tenancyId) {
+        return List.of();
+    }
+
+    default void deleteByName(String actorId, String provider, String tenancyId, String name) {
+        throw new UnsupportedOperationException("deleteByName not supported");
+    }
+
+    default void setDefault(String actorId, String provider, String tenancyId, String name) {
+        throw new UnsupportedOperationException("setDefault not supported");
+    }
 }

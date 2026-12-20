@@ -59,12 +59,17 @@ public class ServiceConnectionProviderCore implements ServiceConnectionProvider 
     public List<ServiceConnection> listConnections(String actorId, String tenancyId) {
         var tokenRecords = tokenStore.findAllByActorId(actorId, tenancyId);
         var providersWithTokens = tokenRecords.stream()
-            .map(OAuthTokenRecord::provider)
-            .collect(Collectors.toSet());
+                                              .map(OAuthTokenRecord::provider)
+                                              .collect(Collectors.toSet());
 
         var connections = new ArrayList<ServiceConnection>();
         for (var record : tokenRecords) {
-            connections.add(getConnection(actorId, record.provider(), tenancyId));
+            var missing = scopeRegistry.missingScopes(record.provider(), record.grantedScopes());
+            var status = missing.isEmpty() ? ServiceConnectionStatus.CONNECTED
+                                           : ServiceConnectionStatus.PARTIAL;
+            connections.add(new ServiceConnection(actorId, record.provider(), tenancyId,
+                                                  status, record.grantedScopes(), missing, record.createdAt(),
+                                                  record.name(), record.isDefault()));
         }
         for (var provider : scopeRegistry.registeredProviders()) {
             if (!providersWithTokens.contains(provider)) {

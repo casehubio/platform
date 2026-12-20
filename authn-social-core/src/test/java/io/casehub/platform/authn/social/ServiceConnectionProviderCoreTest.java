@@ -117,6 +117,29 @@ class ServiceConnectionProviderCoreTest {
         assertThat(provider.missingScopes("actor1", "google", "tenant1")).isEqualTo(Set.of("calendar"));
     }
 
+    @Test
+    void listConnections_returnsAllNamedConnections() {
+        scopeRegistry.register("google", Set.of("email"), Object.class);
+        tokenStore.store(new OAuthTokenRecord(
+                "actor1", "tenant1", "google",
+                "access1", "refresh1", Set.of("email"), Instant.now().plusSeconds(3600),
+                Instant.now(), "default", true));
+        tokenStore.store(new OAuthTokenRecord(
+                "actor1", "tenant1", "google",
+                "access2", "refresh2", Set.of("email"), Instant.now().plusSeconds(3600),
+                Instant.now(), "work", false));
+
+        var connections = provider.listConnections("actor1", "tenant1");
+
+        var googleConns = connections.stream()
+                                     .filter(c -> c.provider().equals("google"))
+                                     .toList();
+        assertThat(googleConns).hasSize(2);
+        var names = googleConns.stream().map(c -> c.name()).collect(java.util.stream.Collectors.toSet());
+        assertThat(names).containsExactlyInAnyOrder("default", "work");
+    }
+
+
     private static class StubScopeRegistry implements ScopeRegistry {
         private final ConcurrentHashMap<String, Set<String>> regs = new ConcurrentHashMap<>();
         @Override public void register(String p, Set<String> s, Class<?> c) {

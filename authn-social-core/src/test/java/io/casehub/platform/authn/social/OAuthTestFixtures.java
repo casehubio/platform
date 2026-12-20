@@ -97,12 +97,15 @@ final class OAuthTestFixtures {
 
         @Override
         public void store(OAuthTokenRecord record) {
-            stored.put(key(record.actorId(), record.provider(), record.tenancyId()), record);
+            stored.put(key(record.actorId(), record.provider(), record.tenancyId(), record.name()), record);
         }
 
         @Override
         public Optional<OAuthTokenRecord> findByActorId(String actorId, String provider, String tenancyId) {
-            return Optional.ofNullable(stored.get(key(actorId, provider, tenancyId)));
+            return stored.values().stream()
+                         .filter(r -> r.actorId().equals(actorId) && r.provider().equals(provider)
+                                      && r.tenancyId().equals(tenancyId) && r.isDefault())
+                         .findFirst();
         }
 
         @Override
@@ -114,26 +117,65 @@ final class OAuthTestFixtures {
 
         @Override
         public void delete(String actorId, String provider, String tenancyId) {
-            stored.remove(key(actorId, provider, tenancyId));
+            stored.entrySet().removeIf(e -> {
+                var r = e.getValue();
+                return r.actorId().equals(actorId) && r.provider().equals(provider)
+                       && r.tenancyId().equals(tenancyId);
+            });
         }
 
         @Override
         public void updateTokens(String actorId, String provider, String tenancyId,
-                                  String accessToken, String refreshToken, Instant expiresAt) {
-            stored.computeIfPresent(key(actorId, provider, tenancyId),
-                    (k, old) -> new OAuthTokenRecord(actorId, tenancyId, provider,
-                            accessToken, refreshToken, old.grantedScopes(), expiresAt, old.createdAt()));
+                                 String accessToken, String refreshToken, Instant expiresAt) {
+            for (var entry : stored.entrySet()) {
+                var r = entry.getValue();
+                if (r.actorId().equals(actorId) && r.provider().equals(provider)
+                    && r.tenancyId().equals(tenancyId) && r.isDefault()) {
+                    stored.put(entry.getKey(), new OAuthTokenRecord(actorId, tenancyId, provider,
+                                                                    accessToken, refreshToken, r.grantedScopes(), expiresAt, r.createdAt(),
+                                                                    r.name(), r.isDefault()));
+                    break;
+                }
+            }
         }
 
         @Override
         public void updateScopes(String actorId, String provider, String tenancyId, Set<String> scopes) {
-            stored.computeIfPresent(key(actorId, provider, tenancyId),
-                    (k, old) -> new OAuthTokenRecord(actorId, tenancyId, provider,
-                            old.accessToken(), old.refreshToken(), scopes, old.expiresAt(), old.createdAt()));
+            for (var entry : stored.entrySet()) {
+                var r = entry.getValue();
+                if (r.actorId().equals(actorId) && r.provider().equals(provider)
+                    && r.tenancyId().equals(tenancyId) && r.isDefault()) {
+                    stored.put(entry.getKey(), new OAuthTokenRecord(actorId, tenancyId, provider,
+                                                                    r.accessToken(), r.refreshToken(), scopes, r.expiresAt(), r.createdAt(),
+                                                                    r.name(), r.isDefault()));
+                    break;
+                }
+            }
         }
 
-        private static String key(String a, String p, String t) {
-            return a + ":" + p + ":" + t;
+
+        @Override
+        public Optional<OAuthTokenRecord> findByName(String actorId, String provider,
+                                                     String tenancyId, String name) {
+            return Optional.ofNullable(stored.get(key(actorId, provider, tenancyId, name)));
+        }
+
+        @Override
+        public List<OAuthTokenRecord> findAllForProvider(String actorId, String provider,
+                                                         String tenancyId) {
+            return stored.values().stream()
+                         .filter(r -> r.actorId().equals(actorId) && r.provider().equals(provider)
+                                      && r.tenancyId().equals(tenancyId))
+                         .toList();
+        }
+
+        @Override
+        public void deleteByName(String actorId, String provider, String tenancyId, String name) {
+            stored.remove(key(actorId, provider, tenancyId, name));
+        }
+
+        private static String key(String a, String p, String t, String n) {
+            return a + ":" + p + ":" + t + ":" + n;
         }
     }
 

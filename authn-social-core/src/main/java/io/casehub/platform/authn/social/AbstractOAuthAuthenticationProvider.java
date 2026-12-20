@@ -145,6 +145,10 @@ public abstract class AbstractOAuthAuthenticationProvider implements Authenticat
                                     ? Set.of(tokens.scope().split("\\s+"))
                                     : config.scopes();
 
+        String connName = data.containsKey("connectionName")
+            ? String.valueOf(data.get("connectionName")) : "default";
+        boolean isDefault = "default".equals(connName);
+
         tokenStore.store(new OAuthTokenRecord(
                 actorId, tenancyId, method(),
                 tokens.accessToken(), tokens.refreshToken(),
@@ -152,7 +156,8 @@ public abstract class AbstractOAuthAuthenticationProvider implements Authenticat
                 tokens.expiresIn() > 0
                 ? Instant.now().plusSeconds(tokens.expiresIn())
                 : null,
-                Instant.now()));
+                Instant.now(),
+                connName, isDefault));
 
         try {
             eventListener.onSocialLoginCompleted(new SocialLoginCompleted(

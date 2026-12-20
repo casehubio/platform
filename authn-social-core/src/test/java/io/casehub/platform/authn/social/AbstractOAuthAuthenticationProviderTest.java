@@ -128,6 +128,49 @@ class AbstractOAuthAuthenticationProviderTest {
     }
 
     @Test
+    void verify_storesTokenWithConnectionNameFromData() {
+        provisioner.nextResult       = Optional.of(PrincipalId.human("ext-user-1"));
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "access-token", "refresh-token", null, 3600, "Bearer", "openid email");
+
+        var context = new AuthenticationContext(
+                "test-provider", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "test-provider", TENANT,
+                null, Instant.now(), response.expiresAt());
+        provider.verify(challenge, Map.of("code", "auth-code-123", "connectionName", "work"));
+
+        var stored = tokenStore.findByName("ext-user-1", "test-provider", TENANT, "work");
+        assertThat(stored).isPresent();
+        assertThat(stored.get().name()).isEqualTo("work");
+        assertThat(stored.get().isDefault()).isFalse();
+    }
+
+    @Test
+    void verify_defaultsToDefaultNameWhenNoConnectionName() {
+        provisioner.nextResult       = Optional.of(PrincipalId.human("ext-user-1"));
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "access-token", "refresh-token", null, 3600, "Bearer", "openid email");
+
+        var context = new AuthenticationContext(
+                "test-provider", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "test-provider", TENANT,
+                null, Instant.now(), response.expiresAt());
+        provider.verify(challenge, Map.of("code", "auth-code-123"));
+
+        var stored = tokenStore.findByName("ext-user-1", "test-provider", TENANT, "default");
+        assertThat(stored).isPresent();
+        assertThat(stored.get().name()).isEqualTo("default");
+        assertThat(stored.get().isDefault()).isTrue();
+    }
+
+
+    @Test
     void verifyCreatesIdentityBinding() {
         provisioner.nextResult = Optional.of(PrincipalId.human("ext-user-1"));
         httpClient.nextTokenResponse = new OAuthTokenResponse(

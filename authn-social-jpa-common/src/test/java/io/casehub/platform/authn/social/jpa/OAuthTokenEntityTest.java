@@ -70,4 +70,36 @@ class OAuthTokenEntityTest {
         assertThat(OAuthTokenEntity.stringToScopes("")).isEmpty();
         assertThat(OAuthTokenEntity.stringToScopes("  ")).isEmpty();
     }
+
+    @Test
+    void roundtrip_withEmail() {
+        var record = new OAuthTokenRecord(
+                "alice", "tenant-1", "google",
+                "access-tok", "refresh-tok",
+                Set.of("email", "profile"),
+                Instant.parse("2026-03-01T12:00:00Z"),
+                Instant.parse("2026-01-15T10:30:00Z"),
+                "default", true, "alice@gmail.com");
+
+        OAuthTokenEntity entity = OAuthTokenEntity.fromRecord(record);
+        OAuthTokenRecord result = entity.toRecord();
+
+        assertThat(result.email()).isEqualTo("alice@gmail.com");
+    }
+
+    @Test
+    void roundtrip_nullEmail() {
+        var record = new OAuthTokenRecord(
+                "alice", "tenant-1", "google",
+                "access-tok", "refresh-tok",
+                Set.of("email"),
+                Instant.parse("2026-03-01T12:00:00Z"),
+                Instant.parse("2026-01-15T10:30:00Z"));
+
+        OAuthTokenEntity entity = OAuthTokenEntity.fromRecord(record);
+        OAuthTokenRecord result = entity.toRecord();
+
+        assertThat(result.email()).isNull();
+    }
+
 }

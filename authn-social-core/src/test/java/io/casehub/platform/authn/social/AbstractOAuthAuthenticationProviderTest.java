@@ -128,6 +128,26 @@ class AbstractOAuthAuthenticationProviderTest {
     }
 
     @Test
+    void verifyStoresEmailFromIdentity() {
+        provisioner.nextResult       = Optional.of(PrincipalId.human("ext-user-1"));
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "access-token", "refresh-token", null, 3600, "Bearer", "openid email");
+
+        var context = new AuthenticationContext(
+                "test-provider", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "test-provider", TENANT,
+                null, Instant.now(), response.expiresAt());
+        provider.verify(challenge, Map.of("code", "auth-code-123", "state", response.challengeId()));
+
+        var token = tokenStore.stored.values().iterator().next();
+        assertThat(token.email()).isEqualTo("user@test.com");
+    }
+
+
+    @Test
     void verify_storesTokenWithConnectionNameFromData() {
         provisioner.nextResult       = Optional.of(PrincipalId.human("ext-user-1"));
         httpClient.nextTokenResponse = new OAuthTokenResponse(

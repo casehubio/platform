@@ -139,6 +139,59 @@ class ServiceConnectionProviderCoreTest {
         assertThat(names).containsExactlyInAnyOrder("default", "work");
     }
 
+    @Test
+    void getConnection_exposesEmailFromTokenRecord() {
+        scopeRegistry.register("google", Set.of("email"), Object.class);
+        tokenStore.store(new OAuthTokenRecord(
+                "actor1", "tenant1", "google",
+                "access1", "refresh1", Set.of("email"), Instant.now().plusSeconds(3600),
+                Instant.now(), "default", true, "mark@gmail.com"));
+
+        var conn = provider.getConnection("actor1", "google", "tenant1");
+        assertThat(conn.email()).isEqualTo("mark@gmail.com");
+    }
+
+    @Test
+    void listConnections_exposesEmailFromTokenRecords() {
+        scopeRegistry.register("google", Set.of("email"), Object.class);
+        tokenStore.store(new OAuthTokenRecord(
+                "actor1", "tenant1", "google",
+                "access1", "refresh1", Set.of("email"), Instant.now().plusSeconds(3600),
+                Instant.now(), "default", true, "mark@gmail.com"));
+        tokenStore.store(new OAuthTokenRecord(
+                "actor1", "tenant1", "google",
+                "access2", "refresh2", Set.of("email"), Instant.now().plusSeconds(3600),
+                Instant.now(), "work", false, "mark@company.com"));
+
+        var connections = provider.listConnections("actor1", "tenant1");
+        var googleConns = connections.stream()
+                                     .filter(c -> c.provider().equals("google"))
+                                     .toList();
+        assertThat(googleConns).hasSize(2);
+        assertThat(googleConns.stream().map(c -> c.email()).collect(java.util.stream.Collectors.toSet()))
+                .containsExactlyInAnyOrder("mark@gmail.com", "mark@company.com");
+    }
+
+    @Test
+    void getConnection_emailIsNullWhenDisconnected() {
+        scopeRegistry.register("google", Set.of("drive"), Object.class);
+        var conn = provider.getConnection("actor1", "google", "tenant1");
+        assertThat(conn.status()).isEqualTo(ServiceConnectionStatus.DISCONNECTED);
+        assertThat(conn.email()).isNull();
+    }
+
+    @Test
+    void getConnectionByName_exposesEmail() {
+        scopeRegistry.register("google", Set.of("email"), Object.class);
+        tokenStore.store(new OAuthTokenRecord(
+                "actor1", "tenant1", "google",
+                "access1", "refresh1", Set.of("email"), Instant.now().plusSeconds(3600),
+                Instant.now(), "work", false, "mark@company.com"));
+
+        var conn = provider.getConnection("actor1", "google", "tenant1", "work");
+        assertThat(conn.email()).isEqualTo("mark@company.com");
+    }
+
 
     private static class StubScopeRegistry implements ScopeRegistry {
         private final ConcurrentHashMap<String, Set<String>> regs = new ConcurrentHashMap<>();

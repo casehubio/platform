@@ -12,7 +12,8 @@ class ServiceConnectionTest {
     void serviceConnectionRecordFields() {
         var conn = new ServiceConnection("actor1", "google", "tenant1",
             ServiceConnectionStatus.CONNECTED,
-            Set.of("openid", "email"), Set.of(), Instant.parse("2026-01-01T00:00:00Z"));
+            Set.of("openid", "email"), Set.of(), Instant.parse("2026-01-01T00:00:00Z"),
+            "default", true, null);
         assertEquals("actor1", conn.actorId());
         assertEquals("google", conn.provider());
         assertEquals(ServiceConnectionStatus.CONNECTED, conn.status());

@@ -167,7 +167,8 @@ class IdentityEndpointCoreTest {
 
     private static ServiceConnection connection(String provider) {
         return new ServiceConnection("human:user-1", provider, "tenant-1",
-                                     ServiceConnectionStatus.CONNECTED, Set.of(), Set.of(), Instant.now());
+                                     ServiceConnectionStatus.CONNECTED, Set.of(), Set.of(), Instant.now(),
+                                     "default", true, null);
     }
 
     private static WebAuthnCredential credential(String id) {

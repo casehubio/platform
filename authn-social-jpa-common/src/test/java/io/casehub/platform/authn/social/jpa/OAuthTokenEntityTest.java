@@ -17,7 +17,8 @@ class OAuthTokenEntityTest {
                 "access-tok", "refresh-tok",
                 Set.of("email", "profile"),
                 Instant.parse("2026-03-01T12:00:00Z"),
-                Instant.parse("2026-01-15T10:30:00Z"));
+                Instant.parse("2026-01-15T10:30:00Z"),
+                "default", true, null);
 
         OAuthTokenEntity entity = OAuthTokenEntity.fromRecord(record);
         OAuthTokenRecord result = entity.toRecord();
@@ -37,7 +38,8 @@ class OAuthTokenEntityTest {
         var record = new OAuthTokenRecord(
                 "bob", "tenant-2", "github",
                 "access-tok", null, Set.of(), null,
-                Instant.parse("2026-02-20T14:00:00Z"));
+                Instant.parse("2026-02-20T14:00:00Z"),
+                "default", true, null);
 
         OAuthTokenEntity entity = OAuthTokenEntity.fromRecord(record);
         OAuthTokenRecord result = entity.toRecord();
@@ -51,7 +53,8 @@ class OAuthTokenEntityTest {
     void roundtrip_nullCreatedAt_usesNow() {
         var record = new OAuthTokenRecord(
                 "carol", "tenant-3", "apple",
-                "access-tok", null, Set.of(), null, null);
+                "access-tok", null, Set.of(), null, null,
+                "default", true, null);
 
         OAuthTokenEntity entity = OAuthTokenEntity.fromRecord(record);
 
@@ -94,7 +97,8 @@ class OAuthTokenEntityTest {
                 "access-tok", "refresh-tok",
                 Set.of("email"),
                 Instant.parse("2026-03-01T12:00:00Z"),
-                Instant.parse("2026-01-15T10:30:00Z"));
+                Instant.parse("2026-01-15T10:30:00Z"),
+                "default", true, null);
 
         OAuthTokenEntity entity = OAuthTokenEntity.fromRecord(record);
         OAuthTokenRecord result = entity.toRecord();

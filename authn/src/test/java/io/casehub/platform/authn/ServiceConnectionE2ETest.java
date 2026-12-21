@@ -122,7 +122,8 @@ class ServiceConnectionE2ETest {
                     "user-1", "tenant-1", "google",
                     "access-token", "refresh-token",
                     Set.of("openid", "email", "profile"),
-                    Instant.now().plusSeconds(3600), Instant.now()));
+                    Instant.now().plusSeconds(3600), Instant.now(),
+                    "default", true, null));
 
             var token = tokenStore.findByActorId("user-1", "google", "tenant-1").orElseThrow();
             var missing = scopeRegistry.missingScopes("google", token.grantedScopes());
@@ -162,7 +163,8 @@ class ServiceConnectionE2ETest {
                     "user-1", "tenant-1", "google",
                     "access-token", "refresh-token",
                     Set.of("openid", "email", "profile"),
-                    Instant.now().plusSeconds(3600), Instant.now()));
+                    Instant.now().plusSeconds(3600), Instant.now(),
+                    "default", true, null));
 
             assertThat(scopeRegistry.satisfies("google",
                     tokenStore.findByActorId("user-1", "google", "tenant-1")
@@ -204,7 +206,8 @@ class ServiceConnectionE2ETest {
                     "user-1", "tenant-1", "google",
                     "access", "refresh",
                     Set.of("openid", "email"),
-                    Instant.now().plusSeconds(3600), Instant.now()));
+                    Instant.now().plusSeconds(3600), Instant.now(),
+                    "default", true, null));
 
             var token = tokenStore.findByActorId("user-1", "google", "tenant-1").orElseThrow();
             var missing = scopeRegistry.missingScopes("google", token.grantedScopes());

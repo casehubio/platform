@@ -113,6 +113,6 @@ class InMemoryOAuthTokenStoreMultiCredentialTest {
     private static OAuthTokenRecord token(String provider, String name, boolean isDefault) {
         return new OAuthTokenRecord("actor1", "tenant1", provider,
                 "access-" + name, "refresh-" + name, Set.of("openid"),
-                Instant.now().plusSeconds(3600), Instant.now(), name, isDefault);
+                Instant.now().plusSeconds(3600), Instant.now(), name, isDefault, null);
     }
 }

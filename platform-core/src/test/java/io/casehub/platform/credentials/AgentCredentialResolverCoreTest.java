@@ -275,7 +275,8 @@ class AgentCredentialResolverCoreTest {
 
         void addConnection(String provider, ServiceConnectionStatus status, Set<String> scopes) {
             connections.put(provider, new ServiceConnection(
-                    "actor1", provider, "tenant1", status, scopes, Set.of(), Instant.now()));
+                    "actor1", provider, "tenant1", status, scopes, Set.of(), Instant.now(),
+                    "default", true, null));
         }
 
         void addToken(String provider, String accessToken, Instant expiresAt, Set<String> scopes) {
@@ -286,7 +287,7 @@ class AgentCredentialResolverCoreTest {
         public ServiceConnection getConnection(String actorId, String provider, String tenancyId) {
             return connections.getOrDefault(provider, new ServiceConnection(
                     actorId, provider, tenancyId, ServiceConnectionStatus.DISCONNECTED,
-                    Set.of(), Set.of(), null));
+                    Set.of(), Set.of(), null, "default", true, null));
         }
 
         @Override
@@ -311,7 +312,7 @@ class AgentCredentialResolverCoreTest {
 
         void addNamedConnection(String provider, String name, ServiceConnectionStatus status, Set<String> scopes) {
             connections.put(provider + ":" + name, new ServiceConnection(
-                    "actor1", provider, "tenant1", status, scopes, Set.of(), Instant.now(), name, false));
+                    "actor1", provider, "tenant1", status, scopes, Set.of(), Instant.now(), name, false, null));
         }
 
         void addNamedToken(String provider, String name, String accessToken, Instant expiresAt, Set<String> scopes) {
@@ -324,7 +325,7 @@ class AgentCredentialResolverCoreTest {
             var key = provider + ":" + connectionName;
             return connections.getOrDefault(key, new ServiceConnection(
                     actorId, provider, tenancyId, ServiceConnectionStatus.DISCONNECTED,
-                    Set.of(), Set.of(), null, connectionName, false));
+                    Set.of(), Set.of(), null, connectionName, false, null));
         }
 
         @Override

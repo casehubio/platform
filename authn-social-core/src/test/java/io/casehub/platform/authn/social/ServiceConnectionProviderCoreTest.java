@@ -46,7 +46,8 @@ class ServiceConnectionProviderCoreTest {
         scopeRegistry.register("google", Set.of("drive"), Object.class);
         tokenStore.store(new OAuthTokenRecord("actor1", "tenant1", "google",
             "token", "refresh", Set.of("openid", "drive"),
-            Instant.now().plusSeconds(3600), Instant.now()));
+            Instant.now().plusSeconds(3600), Instant.now(),
+            "default", true, null));
         var conn = provider.getConnection("actor1", "google", "tenant1");
         assertThat(conn.status()).isEqualTo(ServiceConnectionStatus.CONNECTED);
         assertThat(conn.missingScopes()).isEmpty();
@@ -57,7 +58,8 @@ class ServiceConnectionProviderCoreTest {
         scopeRegistry.register("google", Set.of("drive", "calendar"), Object.class);
         tokenStore.store(new OAuthTokenRecord("actor1", "tenant1", "google",
             "token", "refresh", Set.of("openid", "drive"),
-            Instant.now().plusSeconds(3600), Instant.now()));
+            Instant.now().plusSeconds(3600), Instant.now(),
+            "default", true, null));
         var conn = provider.getConnection("actor1", "google", "tenant1");
         assertThat(conn.status()).isEqualTo(ServiceConnectionStatus.PARTIAL);
         assertThat(conn.missingScopes()).isEqualTo(Set.of("calendar"));
@@ -67,7 +69,8 @@ class ServiceConnectionProviderCoreTest {
     void getAccessTokenReturnsValidToken() {
         tokenStore.store(new OAuthTokenRecord("actor1", "tenant1", "google",
             "token123", "refresh", Set.of("drive"),
-            Instant.now().plusSeconds(3600), Instant.now()));
+            Instant.now().plusSeconds(3600), Instant.now(),
+            "default", true, null));
         var accessToken = provider.getAccessToken("actor1", "google", "tenant1");
         assertThat(accessToken.accessToken()).isEqualTo("token123");
     }
@@ -88,7 +91,8 @@ class ServiceConnectionProviderCoreTest {
     void disconnectDelegatesToTokenManager() {
         tokenStore.store(new OAuthTokenRecord("actor1", "tenant1", "google",
             "token", "refresh", Set.of("drive"),
-            Instant.now().plusSeconds(3600), Instant.now()));
+            Instant.now().plusSeconds(3600), Instant.now(),
+            "default", true, null));
         provider.disconnect("actor1", "google", "tenant1");
         assertThat(tokenStore.findByActorId("actor1", "google", "tenant1")).isEmpty();
     }
@@ -99,7 +103,8 @@ class ServiceConnectionProviderCoreTest {
         scopeRegistry.register("github", Set.of("repo"), Object.class);
         tokenStore.store(new OAuthTokenRecord("actor1", "tenant1", "google",
             "token", "refresh", Set.of("openid", "drive"),
-            Instant.now().plusSeconds(3600), Instant.now()));
+            Instant.now().plusSeconds(3600), Instant.now(),
+            "default", true, null));
         var connections = provider.listConnections("actor1", "tenant1");
         assertThat(connections).hasSize(2);
         var google = connections.stream().filter(c -> c.provider().equals("google")).findFirst().orElseThrow();
@@ -113,7 +118,8 @@ class ServiceConnectionProviderCoreTest {
         scopeRegistry.register("google", Set.of("drive", "calendar"), Object.class);
         tokenStore.store(new OAuthTokenRecord("actor1", "tenant1", "google",
             "token", "refresh", Set.of("drive"),
-            Instant.now().plusSeconds(3600), Instant.now()));
+            Instant.now().plusSeconds(3600), Instant.now(),
+            "default", true, null));
         assertThat(provider.missingScopes("actor1", "google", "tenant1")).isEqualTo(Set.of("calendar"));
     }
 
@@ -123,11 +129,11 @@ class ServiceConnectionProviderCoreTest {
         tokenStore.store(new OAuthTokenRecord(
                 "actor1", "tenant1", "google",
                 "access1", "refresh1", Set.of("email"), Instant.now().plusSeconds(3600),
-                Instant.now(), "default", true));
+                Instant.now(), "default", true, null));
         tokenStore.store(new OAuthTokenRecord(
                 "actor1", "tenant1", "google",
                 "access2", "refresh2", Set.of("email"), Instant.now().plusSeconds(3600),
-                Instant.now(), "work", false));
+                Instant.now(), "work", false, null));
 
         var connections = provider.listConnections("actor1", "tenant1");
 

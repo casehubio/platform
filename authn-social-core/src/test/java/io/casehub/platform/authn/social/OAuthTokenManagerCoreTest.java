@@ -30,7 +30,8 @@ class OAuthTokenManagerCoreTest {
     void getValidTokenReturnsNonExpiredToken() {
         var token = new OAuthTokenRecord(
                 ACTOR, TENANT, PROVIDER, "valid-token", "refresh",
-                Set.of("openid"), Instant.now().plusSeconds(3600), Instant.now());
+                Set.of("openid"), Instant.now().plusSeconds(3600), Instant.now(),
+                "default", true, null);
         tokenStore.store(token);
 
         var result = manager.getValidToken(ACTOR, PROVIDER, TENANT);
@@ -43,7 +44,8 @@ class OAuthTokenManagerCoreTest {
     void getValidTokenRefreshesExpiredToken() {
         var expired = new OAuthTokenRecord(
                 ACTOR, TENANT, PROVIDER, "old-token", "refresh-token",
-                Set.of("openid"), Instant.now().minusSeconds(60), Instant.now());
+                Set.of("openid"), Instant.now().minusSeconds(60), Instant.now(),
+                "default", true, null);
         tokenStore.store(expired);
 
         refreshClient.nextResponse = new OAuthTokenResponse(
@@ -69,7 +71,8 @@ class OAuthTokenManagerCoreTest {
 
         var expired = new OAuthTokenRecord(
                 ACTOR, TENANT, PROVIDER, "old-token", "my-refresh-token",
-                Set.of("openid"), Instant.now().minusSeconds(60), Instant.now());
+                Set.of("openid"), Instant.now().minusSeconds(60), Instant.now(),
+                "default", true, null);
         tokenStore.store(expired);
 
         var result = mgr.getValidToken(ACTOR, PROVIDER, TENANT);
@@ -95,7 +98,8 @@ class OAuthTokenManagerCoreTest {
     void getValidTokenReturnsEmptyWhenExpiredNoRefreshToken() {
         var expired = new OAuthTokenRecord(
                 ACTOR, TENANT, PROVIDER, "old-token", null,
-                Set.of("openid"), Instant.now().minusSeconds(60), Instant.now());
+                Set.of("openid"), Instant.now().minusSeconds(60), Instant.now(),
+                "default", true, null);
         tokenStore.store(expired);
 
         var result = manager.getValidToken(ACTOR, PROVIDER, TENANT);
@@ -106,7 +110,8 @@ class OAuthTokenManagerCoreTest {
     void getValidTokenReturnsEmptyWhenRefreshFails() {
         var expired = new OAuthTokenRecord(
                 ACTOR, TENANT, PROVIDER, "old-token", "refresh-token",
-                Set.of("openid"), Instant.now().minusSeconds(60), Instant.now());
+                Set.of("openid"), Instant.now().minusSeconds(60), Instant.now(),
+                "default", true, null);
         tokenStore.store(expired);
 
         refreshClient.failOnRefresh = true;
@@ -119,7 +124,8 @@ class OAuthTokenManagerCoreTest {
     void getValidTokenReturnsNullExpiryAsValid() {
         var token = new OAuthTokenRecord(
                 ACTOR, TENANT, PROVIDER, "forever-token", null,
-                Set.of(), null, Instant.now());
+                Set.of(), null, Instant.now(),
+                "default", true, null);
         tokenStore.store(token);
 
         var result = manager.getValidToken(ACTOR, PROVIDER, TENANT);
@@ -131,7 +137,8 @@ class OAuthTokenManagerCoreTest {
     void revokeDeletesToken() {
         var token = new OAuthTokenRecord(
                 ACTOR, TENANT, PROVIDER, "token", null,
-                Set.of(), null, Instant.now());
+                Set.of(), null, Instant.now(),
+                "default", true, null);
         tokenStore.store(token);
 
         manager.revoke(ACTOR, PROVIDER, TENANT);
@@ -146,7 +153,8 @@ class OAuthTokenManagerCoreTest {
 
         var expired = new OAuthTokenRecord(
                 ACTOR, TENANT, PROVIDER, "old-token", "refresh-token",
-                Set.of("openid"), Instant.now().minusSeconds(60), Instant.now());
+                Set.of("openid"), Instant.now().minusSeconds(60), Instant.now(),
+                "default", true, null);
         tokenStore.store(expired);
 
         refreshClient.failOnRefresh = true;

@@ -34,7 +34,8 @@ public class ServiceConnectionProviderCore implements ServiceConnectionProvider 
         if (record.isEmpty()) {
             return new ServiceConnection(actorId, provider, tenancyId,
                                          ServiceConnectionStatus.DISCONNECTED, Set.of(),
-                                         scopeRegistry.requiredScopes(provider), null);
+                                         scopeRegistry.requiredScopes(provider), null,
+                                         "default", true, null);
         }
         var token   = record.get();
         var missing = scopeRegistry.missingScopes(provider, token.grantedScopes());
@@ -100,7 +101,7 @@ public class ServiceConnectionProviderCore implements ServiceConnectionProvider 
         if (record.isEmpty()) {
             return new ServiceConnection(actorId, provider, tenancyId,
                                          ServiceConnectionStatus.DISCONNECTED, Set.of(),
-                                         scopeRegistry.requiredScopes(provider), null, connectionName, false);
+                                         scopeRegistry.requiredScopes(provider), null, connectionName, false, null);
         }
         var token   = record.get();
         var missing = scopeRegistry.missingScopes(provider, token.grantedScopes());

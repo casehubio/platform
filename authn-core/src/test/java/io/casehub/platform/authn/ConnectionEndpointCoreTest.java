@@ -41,7 +41,8 @@ class ConnectionEndpointCoreTest {
         connectionProvider.connections = List.of(
                 new ServiceConnection("user-1", "google", "tenant-1",
                                       ServiceConnectionStatus.CONNECTED,
-                                      Set.of("email", "calendar"), Set.of(), Instant.now()));
+                                      Set.of("email", "calendar"), Set.of(), Instant.now(),
+                                      "default", true, null));
 
         var result = endpoint.listConnections("user-1", "tenant-1");
 
@@ -55,7 +56,8 @@ class ConnectionEndpointCoreTest {
         connectionProvider.singleConnection = new ServiceConnection(
                 "user-1", "github", "tenant-1",
                 ServiceConnectionStatus.PARTIAL,
-                Set.of("repo"), Set.of("admin:org"), Instant.now());
+                Set.of("repo"), Set.of("admin:org"), Instant.now(),
+                "default", true, null);
 
         var result = endpoint.getConnection("github", "user-1", "tenant-1");
 

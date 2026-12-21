@@ -26,7 +26,8 @@ class InMemoryOAuthTokenStoreUpdateScopesTest {
                 "access", "refresh",
                 Set.of("openid", "email"),
                 Instant.now().plusSeconds(3600),
-                Instant.now()));
+                Instant.now(),
+                "default", true, null));
 
         store.updateScopes("actor1", "google", "tenant1",
                 Set.of("openid", "email", "calendar.readonly"));
@@ -45,7 +46,8 @@ class InMemoryOAuthTokenStoreUpdateScopesTest {
                 "my-access-token", "my-refresh-token",
                 Set.of("openid"),
                 Instant.now().plusSeconds(3600),
-                Instant.now());
+                Instant.now(),
+                "default", true, null);
         store.store(original);
 
         store.updateScopes("actor1", "google", "tenant1",

@@ -24,19 +24,4 @@ public record OAuthTokenRecord(
         grantedScopes = grantedScopes != null ? Set.copyOf(grantedScopes) : Set.of();
         if (name == null || name.isBlank()) {name = "default";}
     }
-
-    public OAuthTokenRecord(String actorId, String tenancyId, String provider,
-                            String accessToken, String refreshToken,
-                            Set<String> grantedScopes, Instant expiresAt, Instant createdAt,
-                            String name, boolean isDefault) {
-        this(actorId, tenancyId, provider, accessToken, refreshToken,
-             grantedScopes, expiresAt, createdAt, name, isDefault, null);
-    }
-
-    public OAuthTokenRecord(String actorId, String tenancyId, String provider,
-                            String accessToken, String refreshToken,
-                            Set<String> grantedScopes, Instant expiresAt, Instant createdAt) {
-        this(actorId, tenancyId, provider, accessToken, refreshToken,
-             grantedScopes, expiresAt, createdAt, "default", true, null);
-    }
 }

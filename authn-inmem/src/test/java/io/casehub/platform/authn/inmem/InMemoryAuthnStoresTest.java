@@ -216,7 +216,8 @@ class InMemoryAuthnStoresTest {
 
         private OAuthTokenRecord oauthToken(String actorId, String provider, String tenancyId) {
             return new OAuthTokenRecord(actorId, tenancyId, provider, "access-token", "refresh-token",
-                    Set.of("openid"), Instant.now().plusSeconds(3600), Instant.now());
+                    Set.of("openid"), Instant.now().plusSeconds(3600), Instant.now(),
+                    "default", true, null);
         }
     }
 

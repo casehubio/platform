@@ -14,7 +14,8 @@ public class NoOpServiceConnectionProvider implements ServiceConnectionProvider 
     @Override
     public ServiceConnection getConnection(String actorId, String provider, String tenancyId) {
         return new ServiceConnection(actorId, provider, tenancyId,
-            ServiceConnectionStatus.DISCONNECTED, Set.of(), Set.of(), null);
+            ServiceConnectionStatus.DISCONNECTED, Set.of(), Set.of(), null,
+            "default", true, null);
     }
 
     @Override

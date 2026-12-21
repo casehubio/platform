@@ -133,7 +133,7 @@ final class OAuthTestFixtures {
                     && r.tenancyId().equals(tenancyId) && r.isDefault()) {
                     stored.put(entry.getKey(), new OAuthTokenRecord(actorId, tenancyId, provider,
                                                                     accessToken, refreshToken, r.grantedScopes(), expiresAt, r.createdAt(),
-                                                                    r.name(), r.isDefault()));
+                                                                    r.name(), r.isDefault(), r.email()));
                     break;
                 }
             }
@@ -147,7 +147,7 @@ final class OAuthTestFixtures {
                     && r.tenancyId().equals(tenancyId) && r.isDefault()) {
                     stored.put(entry.getKey(), new OAuthTokenRecord(actorId, tenancyId, provider,
                                                                     r.accessToken(), r.refreshToken(), scopes, r.expiresAt(), r.createdAt(),
-                                                                    r.name(), r.isDefault()));
+                                                                    r.name(), r.isDefault(), r.email()));
                     break;
                 }
             }

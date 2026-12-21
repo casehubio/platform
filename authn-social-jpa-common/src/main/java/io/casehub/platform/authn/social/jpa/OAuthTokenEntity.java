@@ -51,6 +51,9 @@ public class OAuthTokenEntity {
     @Column(name = "is_default", nullable = false)
     public boolean isDefault = true;
 
+    @Column(name = "email")
+    public String email;
+
     public static OAuthTokenEntity fromRecord(OAuthTokenRecord record) {
         OAuthTokenEntity entity = new OAuthTokenEntity();
         entity.actorId           = record.actorId();
@@ -63,13 +66,14 @@ public class OAuthTokenEntity {
         entity.expiresAt         = record.expiresAt();
         entity.createdAt         = record.createdAt() != null ? record.createdAt() : Instant.now();
         entity.isDefault         = record.isDefault();
+        entity.email             = record.email();
         return entity;
     }
 
     public OAuthTokenRecord toRecord() {
         return new OAuthTokenRecord(
                 actorId, tenancyId, provider, accessToken, refreshToken,
-                stringToScopes(grantedScopesJson), expiresAt, createdAt, name, isDefault);
+                stringToScopes(grantedScopesJson), expiresAt, createdAt, name, isDefault, email);
     }
 
     public static String scopesToString(Set<String> scopes) {

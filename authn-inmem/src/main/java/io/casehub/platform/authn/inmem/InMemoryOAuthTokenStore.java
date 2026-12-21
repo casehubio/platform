@@ -51,7 +51,7 @@ public class InMemoryOAuthTokenStore implements OAuthTokenStore {
                 && r.tenancyId().equals(tenancyId) && r.isDefault()) {
                 tokens.put(entry.getKey(), new OAuthTokenRecord(r.actorId(), r.tenancyId(), r.provider(),
                                                                 accessToken, refreshToken, r.grantedScopes(), expiresAt, r.createdAt(),
-                                                                r.name(), r.isDefault()));
+                                                                r.name(), r.isDefault(), r.email()));
                 break;
             }
         }
@@ -66,7 +66,7 @@ public class InMemoryOAuthTokenStore implements OAuthTokenStore {
                 && r.tenancyId().equals(tenancyId) && r.isDefault()) {
                 tokens.put(entry.getKey(), new OAuthTokenRecord(r.actorId(), r.tenancyId(), r.provider(),
                                                                 r.accessToken(), r.refreshToken(), Set.copyOf(grantedScopes),
-                                                                r.expiresAt(), r.createdAt(), r.name(), r.isDefault()));
+                                                                r.expiresAt(), r.createdAt(), r.name(), r.isDefault(), r.email()));
                 break;
             }
         }
@@ -100,7 +100,7 @@ public class InMemoryOAuthTokenStore implements OAuthTokenStore {
                 && r.tenancyId().equals(tenancyId)) {
                 tokens.put(entry.getKey(), new OAuthTokenRecord(r.actorId(), r.tenancyId(), r.provider(),
                                                                 r.accessToken(), r.refreshToken(), r.grantedScopes(),
-                                                                r.expiresAt(), r.createdAt(), r.name(), r.name().equals(name)));
+                                                                r.expiresAt(), r.createdAt(), r.name(), r.name().equals(name), r.email()));
             }
         }
     }

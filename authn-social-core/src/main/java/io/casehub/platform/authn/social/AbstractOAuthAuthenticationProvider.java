@@ -157,7 +157,7 @@ public abstract class AbstractOAuthAuthenticationProvider implements Authenticat
                 ? Instant.now().plusSeconds(tokens.expiresIn())
                 : null,
                 Instant.now(),
-                connName, isDefault));
+                connName, isDefault, identity.email()));
 
         try {
             eventListener.onSocialLoginCompleted(new SocialLoginCompleted(

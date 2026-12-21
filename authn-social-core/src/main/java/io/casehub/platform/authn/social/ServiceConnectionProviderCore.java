@@ -33,14 +33,15 @@ public class ServiceConnectionProviderCore implements ServiceConnectionProvider 
         var record = tokenStore.findByActorId(actorId, provider, tenancyId);
         if (record.isEmpty()) {
             return new ServiceConnection(actorId, provider, tenancyId,
-                ServiceConnectionStatus.DISCONNECTED, Set.of(),
-                scopeRegistry.requiredScopes(provider), null);
+                                         ServiceConnectionStatus.DISCONNECTED, Set.of(),
+                                         scopeRegistry.requiredScopes(provider), null);
         }
-        var token = record.get();
+        var token   = record.get();
         var missing = scopeRegistry.missingScopes(provider, token.grantedScopes());
-        var status = missing.isEmpty() ? ServiceConnectionStatus.CONNECTED : ServiceConnectionStatus.PARTIAL;
+        var status  = missing.isEmpty() ? ServiceConnectionStatus.CONNECTED : ServiceConnectionStatus.PARTIAL;
         return new ServiceConnection(actorId, provider, tenancyId,
-            status, token.grantedScopes(), missing, token.createdAt());
+                                     status, token.grantedScopes(), missing, token.createdAt(),
+                                     token.name(), token.isDefault(), token.email());
     }
 
     @Override
@@ -69,7 +70,7 @@ public class ServiceConnectionProviderCore implements ServiceConnectionProvider 
                                            : ServiceConnectionStatus.PARTIAL;
             connections.add(new ServiceConnection(actorId, record.provider(), tenancyId,
                                                   status, record.grantedScopes(), missing, record.createdAt(),
-                                                  record.name(), record.isDefault()));
+                                                  record.name(), record.isDefault(), record.email()));
         }
         for (var provider : scopeRegistry.registeredProviders()) {
             if (!providersWithTokens.contains(provider)) {
@@ -106,7 +107,7 @@ public class ServiceConnectionProviderCore implements ServiceConnectionProvider 
         var status  = missing.isEmpty() ? ServiceConnectionStatus.CONNECTED : ServiceConnectionStatus.PARTIAL;
         return new ServiceConnection(actorId, provider, tenancyId,
                                      status, token.grantedScopes(), missing, token.createdAt(),
-                                     token.name(), token.isDefault());
+                                     token.name(), token.isDefault(), token.email());
     }
 
     @Override

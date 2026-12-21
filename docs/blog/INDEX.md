@@ -63,3 +63,4 @@
 | [2026-12-17-mdp02-three-layers-for-one-method.md](2026-12-17-mdp02-three-layers-for-one-method.md) | 2026-12-17 | Why a one-method SPI gets three Maven modules — thin abstraction vs codebase consistency for Vault SecretManager |
 | [2026-12-18-mdp01-when-decorators-cant-listen.md](2026-12-18-mdp01-when-decorators-cant-listen.md) | 2026-12-18 | CDI decorators can't observe events — registry pattern workaround for secret cache invalidation |
 | [2026-12-18-mdp02-closing-the-credential-edges.md](2026-12-18-mdp02-closing-the-credential-edges.md) | 2026-12-18 | Completing the multi-credential edges: manifest credentialName, name-qualified rotate/revoke, purge safety, dead code cleanup |
+| [2026-12-21-mdp01-threading-email-through-oauth.md](2026-12-21-mdp01-threading-email-through-oauth.md) | 2026-12-21 | Thread OAuth identity email through token and connection records for credential row display |

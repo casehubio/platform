@@ -28,6 +28,7 @@ import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.ProviderDefinition;
 import io.casehub.platform.authn.social.GoogleAuthenticationProvider;
 import io.casehub.platform.authn.social.HttpTokenRefreshClient;
+import io.casehub.platform.authn.social.StaticClientSecret;
 import io.casehub.platform.authn.social.JdkOAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthProviderDefinitionLoader;
@@ -325,7 +326,7 @@ public class AuthnBeans {
             var sc = social.get(descriptor.method());
             if (sc != null && descriptor.tokenEndpoint() != null) {
                 refreshConfigs.put(descriptor.method(), new HttpTokenRefreshClient.ProviderRefreshConfig(
-                        descriptor.tokenEndpoint(), sc.clientId(), sc.clientSecret()));
+                        descriptor.tokenEndpoint(), sc.clientId(), new StaticClientSecret(sc.clientSecret())));
             }
         }
         for (var entry : social.entrySet()) {
@@ -336,7 +337,7 @@ public class AuthnBeans {
                                   .orElse(null);
             if (tokenEndpoint != null) {
                 refreshConfigs.put(entry.getKey(), new HttpTokenRefreshClient.ProviderRefreshConfig(
-                        tokenEndpoint, sc.clientId(), sc.privateKey().orElse(sc.clientSecret())));
+                        tokenEndpoint, sc.clientId(), new StaticClientSecret(sc.privateKey().orElse(sc.clientSecret()))));
             }
         }
 

@@ -19,6 +19,7 @@ import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.ProviderDefinition;
 import io.casehub.platform.authn.social.GoogleAuthenticationProvider;
 import io.casehub.platform.authn.social.HttpTokenRefreshClient;
+import io.casehub.platform.authn.social.StaticClientSecret;
 import io.casehub.platform.authn.social.JdkOAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthProviderDefinitionLoader;
@@ -291,7 +292,7 @@ public class AuthnSpringAutoConfiguration {
             var sc = social.get(descriptor.method());
             if (sc != null && descriptor.tokenEndpoint() != null) {
                 refreshConfigs.put(descriptor.method(), new HttpTokenRefreshClient.ProviderRefreshConfig(
-                        descriptor.tokenEndpoint(), sc.getClientId(), sc.getClientSecret()));
+                        descriptor.tokenEndpoint(), sc.getClientId(), new StaticClientSecret(sc.getClientSecret())));
             }
         }
         for (var entry : social.entrySet()) {
@@ -303,7 +304,7 @@ public class AuthnSpringAutoConfiguration {
             if (tokenEndpoint != null) {
                 var clientSecret = sc.getPrivateKey() != null ? sc.getPrivateKey() : sc.getClientSecret();
                 refreshConfigs.put(entry.getKey(), new HttpTokenRefreshClient.ProviderRefreshConfig(
-                        tokenEndpoint, sc.getClientId(), clientSecret));
+                        tokenEndpoint, sc.getClientId(), new StaticClientSecret(clientSecret)));
             }
         }
 

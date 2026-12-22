@@ -64,3 +64,4 @@
 | [2026-12-18-mdp01-when-decorators-cant-listen.md](2026-12-18-mdp01-when-decorators-cant-listen.md) | 2026-12-18 | CDI decorators can't observe events — registry pattern workaround for secret cache invalidation |
 | [2026-12-18-mdp02-closing-the-credential-edges.md](2026-12-18-mdp02-closing-the-credential-edges.md) | 2026-12-18 | Completing the multi-credential edges: manifest credentialName, name-qualified rotate/revoke, purge safety, dead code cleanup |
 | [2026-12-21-mdp01-threading-email-through-oauth.md](2026-12-21-mdp01-threading-email-through-oauth.md) | 2026-12-21 | Thread OAuth identity email through token and connection records for credential row display |
+| [2026-12-22-mdp01-provider-discovery-beyond-oauth.md](2026-12-22-mdp01-provider-discovery-beyond-oauth.md) | 2026-12-22 | Classpath discovery for non-OAuth providers (token, API key, bot token) via ProviderDefinitionLoader |

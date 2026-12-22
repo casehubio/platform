@@ -226,7 +226,7 @@ public interface ProvisioningFlowProvider {
 
     String method();
 
-    ProvisioningStep initiate(ProvisioningContext context);
+    ProvisioningStep initiate(String flowId, ProvisioningContext context);
 
     ProvisioningStep advance(String flowId, Map<String, Object> stepData)
             throws ProvisioningFlowException;
@@ -241,9 +241,10 @@ public interface ProvisioningFlowProvider {
 
 **Contract:**
 
-- `initiate()` starts a new provisioning flow and returns the first step. The
-  orchestrator assigns a flow ID and stores it in `FlowStateStore`. The provider
-  may also initialise its own internal state keyed by flowId.
+- `initiate(flowId, context)` starts a new provisioning flow and returns the
+  first step. The orchestrator generates the flow ID **before** calling
+  `initiate()` and passes it in. The provider keys its internal state by this
+  flowId from the start.
 - `advance()` is called after each step completes (user submitted input, poll
   succeeded). Returns the next step, or `Complete` when provisioning is done.
   Throws `ProvisioningFlowException` on unrecoverable failure (user rejected
@@ -417,9 +418,10 @@ public class ProvisioningFlowOrchestratorCore implements ProvisioningFlowOrchest
     @Override
     public FlowResponse initiate(ProvisioningContext context) {
         // 1. Resolve provider by context.provider(); throw ProviderUnavailableException if absent
-        // 2. Call provider.initiate(context)
-        // 3. Generate flow ID: UUID.randomUUID().toString()
+        // 2. Generate flow ID: UUID.randomUUID().toString()
         //    — cryptographically random (122 bits entropy), no sequential IDs
+        // 3. Call provider.initiate(flowId, context)
+        //    — provider keys its internal state by flowId from the start
         // 4. Store FlowRecord in flowStateStore
         // 5. Return FlowResponse(flowId, firstStep)
     }
@@ -487,7 +489,7 @@ actually timed out; the orchestrator does not.
 `FlowResponse` pairs the flow ID with the current step:
 
 ```java
-package io.casehub.platform.authn;
+package io.casehub.platform.api.authn;
 
 public record FlowResponse(String flowId, ProvisioningStep currentStep) {}
 ```
@@ -623,7 +625,8 @@ This follows the same pattern as `AccessControlProviderContractTest` (in
 2. User clicks "Connect Signal"
 3. UI calls `orchestrator.initiate(context)` with
    `context = new ProvisioningContext(actorId, tenancyId, "signal", Map.of())`
-4. Signal provider generates a device link URI, returns
+4. Orchestrator generates flow ID, calls `provider.initiate(flowId, context)`.
+   Signal provider creates a device link session keyed by flowId, returns
    `DisplayChallenge(label="Scan with Signal", uri="sgnl://linkdevice?...", format=QR_CODE)`
 5. Orchestrator stores `FlowRecord`, returns `FlowResponse` with flow ID
 6. UI renders QR code from the URI
@@ -644,6 +647,7 @@ This follows the same pattern as `AccessControlProviderContractTest` (in
 | `platform` | `NoOpProvisioningFlowOrchestrator implements ProvisioningFlowOrchestrator` with `@DefaultBean`, `NoOpFlowStateStore`, `NoOpProvisioningConnectionStore` |
 | `authn-inmem` | `InMemoryFlowStateStore`, `InMemoryProvisioningConnectionStore` |
 | `authn` | `AuthnBeans` updated to wire `ProvisioningFlowOrchestratorCore` and inject into `ConnectionEndpointCore` |
+| `authn-spring` | `AuthnSpringAutoConfiguration` updated to wire `ProvisioningFlowOrchestratorCore` and inject into `ConnectionEndpointCore` (parallel Spring Boot wiring) |
 
 ## Limitations
 
@@ -666,6 +670,7 @@ This follows the same pattern as `AccessControlProviderContractTest` (in
 - `authn-core/src/main/java/io/casehub/platform/authn/AuthenticationRouterCore.java` — implementation pattern to follow
 - `platform/src/main/java/io/casehub/platform/authn/NoOpAuthenticationRouter.java` — NoOp default pattern to follow
 - `authn-core/src/main/java/io/casehub/platform/authn/ConnectionEndpointCore.java` — UI provider discovery endpoint
+- `authn-spring/src/main/java/io/casehub/platform/authn/spring/AuthnSpringAutoConfiguration.java` — Spring Boot parallel wiring
 - `platform-api/src/main/java/io/casehub/platform/api/authn/AuthenticationMethodType.java` — enum to extend
 - `platform-api/src/main/java/io/casehub/platform/api/authn/AuthenticationProviderDescriptor.java` — descriptor record
 - `platform-api/src/main/java/io/casehub/platform/api/authn/AuthenticationException.java` — exception pattern (RuntimeException base)

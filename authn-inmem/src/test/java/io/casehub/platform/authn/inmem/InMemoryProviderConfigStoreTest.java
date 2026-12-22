@@ -39,4 +39,40 @@ class InMemoryProviderConfigStoreTest {
         store.store("google", new ProviderCredentials("cid", "csec", "redir"));
         assertThat(store.isConfigured("google")).isTrue();
     }
+
+    @Test
+    void tenantScopedGetReturnsTenantEntryWhenPresent() {
+        var store       = new InMemoryProviderConfigStore();
+        var tenantCreds = new ProviderCredentials("tenant-cid", "tenant-secret", "https://r", "my-tenant");
+        store.store("microsoft", "tenant1", tenantCreds);
+
+        var result = store.get("microsoft", "tenant1");
+        assertThat(result).isPresent();
+        assertThat(result.get().clientId()).isEqualTo("tenant-cid");
+        assertThat(result.get().tenantId()).isEqualTo("my-tenant");
+    }
+
+    @Test
+    void tenantScopedGetFallsBackToGlobalEntry() {
+        var store       = new InMemoryProviderConfigStore();
+        var globalCreds = new ProviderCredentials("global-cid", "global-secret", "https://r");
+        store.store("microsoft", globalCreds);
+
+        var result = store.get("microsoft", "tenant1");
+        assertThat(result).isPresent();
+        assertThat(result.get().clientId()).isEqualTo("global-cid");
+    }
+
+    @Test
+    void tenantScopedGetPrefersSpecificOverGlobal() {
+        var store       = new InMemoryProviderConfigStore();
+        var globalCreds = new ProviderCredentials("global-cid", "global-secret", "https://r");
+        var tenantCreds = new ProviderCredentials("tenant-cid", "tenant-secret", "https://r", "my-tenant");
+        store.store("microsoft", globalCreds);
+        store.store("microsoft", "tenant1", tenantCreds);
+
+        var result = store.get("microsoft", "tenant1");
+        assertThat(result).isPresent();
+        assertThat(result.get().clientId()).isEqualTo("tenant-cid");
+    }
 }

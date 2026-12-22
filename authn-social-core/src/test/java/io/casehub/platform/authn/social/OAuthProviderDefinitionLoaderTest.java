@@ -18,6 +18,66 @@ class OAuthProviderDefinitionLoaderTest {
     }
 
     @Test
+    void allOAuthProvidersHaveRequiredFields() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+
+        assertThat(descriptors).allSatisfy(d -> {
+            assertThat(d.method()).as("method for %s", d.displayName()).isNotBlank();
+            assertThat(d.displayName()).as("displayName for %s", d.method()).isNotBlank();
+        });
+    }
+
+    @Test
+    void allOAuthProvidersHaveValidEndpoints() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+
+        assertThat(descriptors).allSatisfy(d -> {
+            assertThat(d.authorizationEndpoint()).as("authorizationEndpoint for %s", d.method())
+                                                 .isNotBlank().startsWith("https://");
+            assertThat(d.tokenEndpoint()).as("tokenEndpoint for %s", d.method())
+                                         .isNotBlank().startsWith("https://");
+            assertThat(d.identityEndpoint()).as("identityEndpoint for %s", d.method())
+                                            .isNotBlank().startsWith("https://");
+        });
+    }
+
+    @Test
+    void allOAuthProvidersHaveIdentityMapping() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+
+        assertThat(descriptors).allSatisfy(d -> {
+            assertThat(d.identity()).as("identity for %s", d.method()).isNotNull();
+            assertThat(d.identity().externalId()).as("identity.externalId for %s", d.method()).isNotBlank();
+            assertThat(d.identity().email()).as("identity.email for %s", d.method()).isNotBlank();
+            assertThat(d.identity().name()).as("identity.name for %s", d.method()).isNotBlank();
+        });
+    }
+
+    @Test
+    void allOAuthProvidersHaveScopes() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+
+        assertThat(descriptors).allSatisfy(d -> {
+            assertThat(d.scopes()).as("scopes for %s", d.method()).isNotEmpty();
+        });
+    }
+
+    @Test
+    void allOAuthProvidersHaveCategory() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+
+        assertThat(descriptors).allSatisfy(d -> {
+            assertThat(d.category()).as("category for %s", d.method()).isNotBlank();
+        });
+    }
+
+
+    @Test
     void googleDefinitionHasCorrectEndpoints() {
         var descriptors = OAuthProviderDefinitionLoader.discoverAll(
                 Thread.currentThread().getContextClassLoader());

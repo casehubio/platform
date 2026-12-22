@@ -199,7 +199,7 @@ class ConfigurableOAuthAuthenticationProviderTest {
                 "https://slack.com/api/users.identity",
                 Set.of("identity.basic", "identity.email"),
                 new IdentityMapping("user.id", "user.email", "user.name"),
-                false, "user_scope", tokenMapping);
+                false, "user_scope", tokenMapping, null);
         var provider = createProvider(definition);
         userResolver.resolvedPrincipal = io.casehub.platform.api.identity.PrincipalId.human("U12345");
 

@@ -2,6 +2,7 @@
   "method": "telegram",
   "displayName": "Telegram",
   "type": "token",
+  "category": "messaging",
   "consoleUrl": "https://t.me/BotFather",
   "consoleLabel": "BotFather",
   "instructions": "Create a bot with /newbot and copy the token"

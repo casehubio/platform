@@ -1,6 +1,7 @@
 {
   "method": "github",
   "displayName": "GitHub",
+  "category": "development",
   "authorizationEndpoint": "https://github.com/login/oauth/authorize",
   "tokenEndpoint": "https://github.com/login/oauth/access_token",
   "identityEndpoint": "https://api.github.com/user",

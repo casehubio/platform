@@ -404,7 +404,8 @@ public class AuthnBeans {
                 .map(d -> new io.casehub.platform.api.authn.AuthenticationProviderDescriptor(
                         d.method(), d.displayName(),
                         io.casehub.platform.api.authn.AuthenticationMethodType.TOKEN,
-                        java.util.Set.of(), d.consoleUrl(), d.consoleLabel(), d.instructions()))
+                        java.util.Set.of(), d.consoleUrl(), d.consoleLabel(), d.instructions(),
+                        d.category()))
                 .toList();
         return new ConnectionEndpointCore(connectionProvider, consentHandler, authenticationRouter, nonOAuthProviders);
     }

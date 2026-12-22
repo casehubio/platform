@@ -34,12 +34,14 @@ class AuthenticationProviderDescriptorTest {
     void tokenDescriptorCarriesConsoleMetadata() {
         var descriptor = new AuthenticationProviderDescriptor(
                 "telegram", "Telegram", AuthenticationMethodType.TOKEN, Set.of(),
-                "https://t.me/BotFather", "BotFather", "Create a bot");
+                "https://t.me/BotFather", "BotFather", "Create a bot",
+                "messaging");
 
         assertThat(descriptor.type()).isEqualTo(AuthenticationMethodType.TOKEN);
         assertThat(descriptor.consoleUrl()).isEqualTo("https://t.me/BotFather");
         assertThat(descriptor.consoleLabel()).isEqualTo("BotFather");
         assertThat(descriptor.instructions()).isEqualTo("Create a bot");
+        assertThat(descriptor.category()).isEqualTo("messaging");
         assertThat(descriptor.defaultScopes()).isEmpty();
     }
 
@@ -48,6 +50,19 @@ class AuthenticationProviderDescriptorTest {
         var descriptor = new AuthenticationProviderDescriptor(
                 "google", "Google", AuthenticationMethodType.OAUTH, Set.of("openid"));
 
+        assertThat(descriptor.consoleUrl()).isNull();
+        assertThat(descriptor.consoleLabel()).isNull();
+        assertThat(descriptor.instructions()).isNull();
+        assertThat(descriptor.category()).isNull();
+    }
+
+    @Test
+    void categoryConvenienceConstructorSetsCategory() {
+        var descriptor = new AuthenticationProviderDescriptor(
+                "slack", "Slack", AuthenticationMethodType.OAUTH, Set.of("identity.basic"),
+                "messaging");
+
+        assertThat(descriptor.category()).isEqualTo("messaging");
         assertThat(descriptor.consoleUrl()).isNull();
         assertThat(descriptor.consoleLabel()).isNull();
         assertThat(descriptor.instructions()).isNull();

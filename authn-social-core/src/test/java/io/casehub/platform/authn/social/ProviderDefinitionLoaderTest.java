@@ -41,4 +41,26 @@ class ProviderDefinitionLoaderTest {
 
         assertThat(telegram.method()).isEqualTo("telegram");
     }
+
+    @Test
+    void telegramDefinitionHasMessagingCategory() {
+        var descriptors = ProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+        var telegram = descriptors.stream()
+                                  .filter(d -> "telegram".equals(d.method()))
+                                  .findFirst().orElseThrow();
+
+        assertThat(telegram.category()).isEqualTo("messaging");
+    }
+
+    @Test
+    void shopifyDefinitionHasCommerceCategory() {
+        var descriptors = ProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+        var shopify = descriptors.stream()
+                                 .filter(d -> "shopify".equals(d.method()))
+                                 .findFirst().orElseThrow();
+
+        assertThat(shopify.category()).isEqualTo("commerce");
+    }
 }

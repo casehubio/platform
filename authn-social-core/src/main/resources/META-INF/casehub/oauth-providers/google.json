@@ -1,6 +1,7 @@
 {
   "method": "google",
   "displayName": "Google",
+  "category": "general",
   "authorizationEndpoint": "https://accounts.google.com/o/oauth2/v2/auth",
   "tokenEndpoint": "https://oauth2.googleapis.com/token",
   "identityEndpoint": "https://openidconnect.googleapis.com/v1/userinfo",

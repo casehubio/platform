@@ -2,6 +2,7 @@
   "method": "shopify",
   "displayName": "Shopify",
   "type": "api-key",
+  "category": "commerce",
   "consoleUrl": "https://partners.shopify.com/",
   "consoleLabel": "Shopify Partners",
   "instructions": "Create a custom app and copy the Admin API access token"

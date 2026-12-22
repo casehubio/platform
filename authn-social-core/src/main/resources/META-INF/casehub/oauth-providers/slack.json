@@ -1,6 +1,7 @@
 {
   "method": "slack",
   "displayName": "Slack",
+  "category": "messaging",
   "authorizationEndpoint": "https://slack.com/oauth/v2/authorize",
   "tokenEndpoint": "https://slack.com/api/oauth.v2.access",
   "identityEndpoint": "https://slack.com/api/users.identity",

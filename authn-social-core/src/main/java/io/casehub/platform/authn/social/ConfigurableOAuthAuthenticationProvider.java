@@ -53,7 +53,8 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
     public AuthenticationProviderDescriptor descriptor() {
         return new AuthenticationProviderDescriptor(
                 definition.method(), definition.displayName(),
-                AuthenticationMethodType.OAUTH, definition.scopes());
+                AuthenticationMethodType.OAUTH, definition.scopes(),
+                definition.category());
     }
 
     @Override
@@ -188,7 +189,8 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
             IdentityMapping identityMapping,
             boolean requireVerifiedEmail,
             String scopeParameterName,
-            TokenMapping tokenMapping
+            TokenMapping tokenMapping,
+            String category
     ) implements OAuthConfig {
         public ProviderDefinition(String method, String displayName,
                                   String clientId, String clientSecret, String redirectUri,
@@ -197,7 +199,7 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
                                   IdentityMapping identityMapping, boolean requireVerifiedEmail) {
             this(method, displayName, clientId, clientSecret, redirectUri,
                  authorizationEndpoint, tokenEndpoint, identityEndpoint,
-                 scopes, identityMapping, requireVerifiedEmail, "scope", null);
+                 scopes, identityMapping, requireVerifiedEmail, "scope", null, null);
         }
 
         public ProviderDefinition(String method, String displayName,
@@ -208,7 +210,7 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
                                   String scopeParameterName) {
             this(method, displayName, clientId, clientSecret, redirectUri,
                  authorizationEndpoint, tokenEndpoint, identityEndpoint,
-                 scopes, identityMapping, requireVerifiedEmail, scopeParameterName, null);
+                 scopes, identityMapping, requireVerifiedEmail, scopeParameterName, null, null);
         }
     }
 

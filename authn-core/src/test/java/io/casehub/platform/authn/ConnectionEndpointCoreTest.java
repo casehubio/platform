@@ -130,7 +130,7 @@ class ConnectionEndpointCoreTest {
                 new AuthenticationProviderDescriptor("telegram", "Telegram",
                                                      AuthenticationMethodType.TOKEN, Set.of(),
                                                      "https://t.me/BotFather", "BotFather", "Create a bot",
-                                                     "messaging"));
+                                                     "messaging", null));
 
         var endpointWithAdditional = new ConnectionEndpointCore(
                 connectionProvider, consentHandler, authenticationRouter, additional);

@@ -54,7 +54,8 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
         return new AuthenticationProviderDescriptor(
                 definition.method(), definition.displayName(),
                 AuthenticationMethodType.OAUTH, definition.scopes(),
-                definition.category());
+                null, null, null,
+                definition.category(), definition.iconUrl());
     }
 
     @Override
@@ -190,7 +191,8 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
             boolean requireVerifiedEmail,
             String scopeParameterName,
             TokenMapping tokenMapping,
-            String category
+            String category,
+            String iconUrl
     ) implements OAuthConfig {
         public ProviderDefinition(String method, String displayName,
                                   String clientId, String clientSecret, String redirectUri,
@@ -199,7 +201,7 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
                                   IdentityMapping identityMapping, boolean requireVerifiedEmail) {
             this(method, displayName, clientId, clientSecret, redirectUri,
                  authorizationEndpoint, tokenEndpoint, identityEndpoint,
-                 scopes, identityMapping, requireVerifiedEmail, "scope", null, null);
+                 scopes, identityMapping, requireVerifiedEmail, "scope", null, null, null);
         }
 
         public ProviderDefinition(String method, String displayName,
@@ -210,7 +212,7 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
                                   String scopeParameterName) {
             this(method, displayName, clientId, clientSecret, redirectUri,
                  authorizationEndpoint, tokenEndpoint, identityEndpoint,
-                 scopes, identityMapping, requireVerifiedEmail, scopeParameterName, null, null);
+                 scopes, identityMapping, requireVerifiedEmail, scopeParameterName, null, null, null);
         }
     }
 

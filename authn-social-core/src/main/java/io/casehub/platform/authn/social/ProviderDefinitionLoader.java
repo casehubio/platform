@@ -54,7 +54,7 @@ public final class ProviderDefinitionLoader {
                         descriptor = new ProviderDescriptor(name, descriptor.displayName(),
                                 descriptor.type(), descriptor.consoleUrl(),
                                 descriptor.consoleLabel(), descriptor.instructions(),
-                                descriptor.category());
+                                descriptor.category(), descriptor.iconUrl());
                     }
                     descriptors.add(descriptor);
                     LOG.fine(() -> "Discovered provider definition: " + name);
@@ -75,6 +75,7 @@ public final class ProviderDefinitionLoader {
             String consoleUrl,
             String consoleLabel,
             String instructions,
-            String category
+            String category,
+            String iconUrl
     ) {}
 }

@@ -35,7 +35,7 @@ class AuthenticationProviderDescriptorTest {
         var descriptor = new AuthenticationProviderDescriptor(
                 "telegram", "Telegram", AuthenticationMethodType.TOKEN, Set.of(),
                 "https://t.me/BotFather", "BotFather", "Create a bot",
-                "messaging");
+                "messaging", null);
 
         assertThat(descriptor.type()).isEqualTo(AuthenticationMethodType.TOKEN);
         assertThat(descriptor.consoleUrl()).isEqualTo("https://t.me/BotFather");
@@ -54,6 +54,7 @@ class AuthenticationProviderDescriptorTest {
         assertThat(descriptor.consoleLabel()).isNull();
         assertThat(descriptor.instructions()).isNull();
         assertThat(descriptor.category()).isNull();
+        assertThat(descriptor.iconUrl()).isNull();
     }
 
     @Test
@@ -63,9 +64,20 @@ class AuthenticationProviderDescriptorTest {
                 "messaging");
 
         assertThat(descriptor.category()).isEqualTo("messaging");
+        assertThat(descriptor.iconUrl()).isNull();
         assertThat(descriptor.consoleUrl()).isNull();
         assertThat(descriptor.consoleLabel()).isNull();
         assertThat(descriptor.instructions()).isNull();
+    }
+
+    @Test
+    void fullConstructorCarriesIconUrl() {
+        var descriptor = new AuthenticationProviderDescriptor(
+                "slack", "Slack", AuthenticationMethodType.OAUTH, Set.of("identity.basic"),
+                null, null, null, "messaging", "icons/slack.svg");
+
+        assertThat(descriptor.iconUrl()).isEqualTo("icons/slack.svg");
+        assertThat(descriptor.category()).isEqualTo("messaging");
     }
 
 

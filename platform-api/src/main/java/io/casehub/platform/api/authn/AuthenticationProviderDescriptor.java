@@ -10,7 +10,8 @@ public record AuthenticationProviderDescriptor(
         String consoleUrl,
         String consoleLabel,
         String instructions,
-        String category) {
+        String category,
+        String iconUrl) {
 
     public AuthenticationProviderDescriptor {
         defaultScopes = defaultScopes != null ? Set.copyOf(defaultScopes) : Set.of();
@@ -18,12 +19,12 @@ public record AuthenticationProviderDescriptor(
 
     public AuthenticationProviderDescriptor(String providerId, String displayName,
                                             AuthenticationMethodType type, Set<String> defaultScopes) {
-        this(providerId, displayName, type, defaultScopes, null, null, null, null);
+        this(providerId, displayName, type, defaultScopes, null, null, null, null, null);
     }
 
     public AuthenticationProviderDescriptor(String providerId, String displayName,
                                             AuthenticationMethodType type, Set<String> defaultScopes,
                                             String category) {
-        this(providerId, displayName, type, defaultScopes, null, null, null, category);
+        this(providerId, displayName, type, defaultScopes, null, null, null, category, null);
     }
 }

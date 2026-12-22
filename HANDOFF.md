@@ -2,22 +2,41 @@
 
 ## Last Session
 
-Landed #1184 (OAuth identity email on ServiceConnection) and #1185 (provider discovery for non-OAuth credential types). Added provider definitions for all 8 non-OAuth connectors: Telegram, Twilio, Numbrrs, Dial, Amadeus, Google Maps, Amazon, Shopify. Filed epic #1197 with 11 child issues (#1186–#1196) covering OAuth providers (Microsoft, Apple, LinkedIn), new credential flows (Signal, IRC, client credentials), infrastructure (validation, decentralisation, credential form schema), and UI metadata (categories, icons).
+Completed 7 issues from epic #1197 (provider coverage), deferred 2:
+
+**Completed:**
+- #1195 — `category` field on `AuthenticationProviderDescriptor` (messaging, commerce, travel, location, mobile, development, general)
+- #1196 — `iconUrl` field on descriptor (nullable, convention-based fallback)
+- #1188 — LinkedIn OAuth provider definition (standard OIDC)
+- #1192 — Build-time validation tests for all provider definitions (required fields, endpoint URLs, identity mapping, credential schemas)
+- #1193 — `CredentialField` record and `credentialSchema` list on descriptor; all 8 non-OAuth providers declare typed credential forms
+- #1186 — Microsoft OAuth provider definition (Entra ID v2.0, Graph API identity, multi-tenant)
+- #1190 — IRC server credential provider (5-field credential schema, `server-credential` type)
+
+**Deferred:**
+- #1191 — Decentralise provider definitions: requires cross-repo slot (platform + connectors). Google OAuth has no single connector owner; LinkedIn has no connector.
+- #1187 — Apple OAuth: hardcoded `AppleAuthenticationProvider` already exists; JSON definition blocked on JWT client secret framework support.
+
+**Review finding fixed:** `AuthnSpringAutoConfiguration` was missing `category`, `iconUrl`, and `credentialSchema` mapping — now mirrors `AuthnBeans`.
+
+Provider count: 14 (5 OAuth: google, github, slack, discord, linkedin, microsoft; 9 non-OAuth: telegram, twilio, numbrrs, dial, amadeus, google-maps, amazon, shopify, irc).
 
 ## Immediate Next Step
 
-Epic #1197 — queue has 11 items starting with #1195 (provider categories, XS/Low). Run `work start` to begin.
+#1194 — oauth-client-credentials-flow (M/High). Framework extension: `ConfigurableOAuthAuthenticationProvider` currently supports only authorization code flow. Client credentials is machine-to-machine with no user interaction — needs different entry point, token lifecycle, and storage semantics. Fresh session recommended.
 
 ## Queue Order
 
-Quick wins first (#1195, #1196), then S/Low infrastructure (#1188, #1192, #1191), then M/Med features (#1193, #1186, #1187, #1190), then M/High novel flows (#1194, #1189).
+#1194 (M/High), then #1189 (Signal webhook provider, M/High). Two items remain after those.
 
 ## Cross-Module
 
 - #1109 blocked: depends on slot 236 landing ReflexEvaluator, ReflexDecision, AgentEvent.ReflexResolved, TraceRecord, AgentSession.inject()
-- casehub-pages needs to read `connection.email` (#1184) and render TOKEN providers (#1185) — no platform changes needed
+- casehub-pages needs to read `credentialSchema` from `listProviders()` to render typed credential forms
+- casehub-pages needs `category` to group the provider list with section headers
 
 ## References
 
-- `.notes/.plan` — 11 items queued, #1195 is next
+- `.notes/.plan` — 7 done items pending landing, #1194 is next active
 - Epic #1197 — full provider coverage roadmap
+- Diary: `docs/blog/2026-12-22-mdp02-enriching-provider-descriptors.md`

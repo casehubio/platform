@@ -12,6 +12,7 @@ import io.casehub.platform.api.authn.UserResolver;
 import io.casehub.platform.api.authn.UserStatusResolver;
 import io.casehub.platform.api.authn.WebAuthnCredentialStore;
 import io.casehub.platform.authn.AuthenticationRouterCore;
+import io.casehub.platform.authn.ProvisioningFlowOrchestratorCore;
 import io.casehub.platform.authn.ConnectionEndpointCore;
 import io.casehub.platform.authn.CredentialResolutionEndpointCore;
 import io.casehub.platform.authn.IdentityEndpointCore;
@@ -390,6 +391,16 @@ public class AuthnBeans {
             OAuthTokenManagerCore tokenManager,
             io.casehub.platform.authn.ScopeRegistryCore scopeRegistry) {
         return new io.casehub.platform.authn.social.ServiceConnectionProviderCore(tokenStore, tokenManager, scopeRegistry);
+    }
+
+
+    @Produces
+    @ApplicationScoped
+    public ProvisioningFlowOrchestratorCore provisioningFlowOrchestratorCore(
+            java.util.List<io.casehub.platform.api.authn.ProvisioningFlowProvider> providers,
+            io.casehub.platform.api.authn.FlowStateStore flowStateStore,
+            io.casehub.platform.api.authn.ProvisioningConnectionStore connectionStore) {
+        return new ProvisioningFlowOrchestratorCore(providers, flowStateStore, connectionStore);
     }
 
     @Produces

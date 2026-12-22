@@ -26,8 +26,8 @@ public sealed interface ProvisioningStep {
         public CustomStep(String type, Map<String, Object> schema,
                           Map<String, Object> data) {
             this.type = type;
-            this.schema = schema;
-            this.data = data;
+            this.schema = schema != null ? Map.copyOf(schema) : Map.of();
+            this.data = data != null ? Map.copyOf(data) : Map.of();
         }
 
         public String type() { return type; }

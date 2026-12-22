@@ -141,6 +141,32 @@ class ProvisioningFlowOrchestratorCoreTest {
                 .isEqualTo(AuthenticationMethodType.PROVISIONING);
     }
 
+    @Test
+    void initiateSingleStepCompleteStoresConnectionAndCleansUpFlow() {
+        var singleStepProvider = new ProvisioningFlowProvider() {
+            @Override
+            public String method() {return "single-step";}
+
+            @Override
+            public ProvisioningStep initiate(String flowId, ProvisioningContext context) {
+                return new ProvisioningStep.Complete(Map.of("key", "value"));
+            }
+
+            @Override
+            public ProvisioningStep advance(String flowId, Map<String, Object> stepData) {
+                throw new ProvisioningFlowException("single-step", flowId, "Already completed");
+            }
+        };
+        var orch = new ProvisioningFlowOrchestratorCore(
+                List.of(singleStepProvider), flowStore, connectionStore);
+        var ctx      = new ProvisioningContext("actor", "t1", "single-step", Map.of());
+        var response = orch.initiate(ctx);
+        assertThat(response.currentStep()).isInstanceOf(ProvisioningStep.Complete.class);
+        assertThat(connectionStore.load("actor", "single-step", "t1")).isPresent();
+        assertThat(flowStore.load(response.flowId())).isEmpty();
+    }
+
+
     static class StubProvisioningFlowProvider implements ProvisioningFlowProvider {
         private final Map<String, Integer> stepCounters = new ConcurrentHashMap<>();
 

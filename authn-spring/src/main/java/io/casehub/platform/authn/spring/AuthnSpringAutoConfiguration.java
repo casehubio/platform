@@ -368,24 +368,30 @@ public class AuthnSpringAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public io.casehub.platform.api.authn.ProvisioningFlowOrchestrator provisioningFlowOrchestrator() {
-        return new io.casehub.platform.api.authn.ProvisioningFlowOrchestrator() {
-            @Override
-            public io.casehub.platform.api.authn.FlowResponse initiate(io.casehub.platform.api.authn.ProvisioningContext context) {
-                throw new io.casehub.platform.api.authn.ProviderUnavailableException(context.provider(), "No ProvisioningFlowProvider configured");
-            }
+    public io.casehub.platform.api.authn.ProvisioningFlowOrchestrator provisioningFlowOrchestrator(
+            java.util.List<io.casehub.platform.api.authn.ProvisioningFlowProvider> providers,
+            io.casehub.platform.api.authn.FlowStateStore flowStateStore,
+            io.casehub.platform.api.authn.ProvisioningConnectionStore connectionStore) {
+        if (providers.isEmpty()) {
+            return new io.casehub.platform.api.authn.ProvisioningFlowOrchestrator() {
+                @Override
+                public io.casehub.platform.api.authn.FlowResponse initiate(io.casehub.platform.api.authn.ProvisioningContext context) {
+                    throw new io.casehub.platform.api.authn.ProviderUnavailableException(context.provider(), "No ProvisioningFlowProvider configured");
+                }
 
-            @Override
-            public io.casehub.platform.api.authn.FlowResponse advance(String flowId, String actorId, String tenancyId, java.util.Map<String, Object> stepData) {
-                throw new io.casehub.platform.api.authn.ProviderUnavailableException(flowId, "No ProvisioningFlowProvider configured");
-            }
+                @Override
+                public io.casehub.platform.api.authn.FlowResponse advance(String flowId, String actorId, String tenancyId, java.util.Map<String, Object> stepData) {
+                    throw new io.casehub.platform.api.authn.ProviderUnavailableException(flowId, "No ProvisioningFlowProvider configured");
+                }
 
-            @Override
-            public java.util.Set<String> availableMethods()                                                             {return java.util.Set.of();}
+                @Override
+                public java.util.Set<String> availableMethods()                                                             {return java.util.Set.of();}
 
-            @Override
-            public java.util.List<io.casehub.platform.api.authn.AuthenticationProviderDescriptor> providerDescriptors() {return java.util.List.of();}
-        };
+                @Override
+                public java.util.List<io.casehub.platform.api.authn.AuthenticationProviderDescriptor> providerDescriptors() {return java.util.List.of();}
+            };
+        }
+        return new io.casehub.platform.authn.ProvisioningFlowOrchestratorCore(providers, flowStateStore, connectionStore);
     }
 
     @Bean

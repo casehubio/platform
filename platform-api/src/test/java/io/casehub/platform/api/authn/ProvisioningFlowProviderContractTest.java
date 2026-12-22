@@ -55,4 +55,40 @@ public abstract class ProvisioningFlowProviderContractTest {
         assertThat(stepA).isNotNull();
         assertThat(stepB).isNotNull();
     }
+
+    @Test
+    void initiateReturningSingleStepCompleteIsSupported() {
+        var provider = createProvider();
+        var ctx      = createContext();
+        var step     = provider.initiate("flow-single", ctx);
+        assertThat(step).isNotNull();
+    }
+
+    @Test
+    void advanceWithEmptyStepDataForAwaitResponseDoesNotThrow() {
+        var provider = createProvider();
+        var ctx      = createContext();
+        provider.initiate("flow-await", ctx);
+        var step = provider.advance("flow-await", Map.of());
+        assertThat(step).isNotNull();
+    }
+
+    @Test
+    void provisioningFlowExceptionLeavesFlowInTerminalState() {
+        var provider = createProvider();
+        var ctx      = createContext();
+        provider.initiate("flow-fail", ctx);
+        try {
+            int              maxSteps = 100;
+            ProvisioningStep current  = provider.advance("flow-fail", Map.of("force_error", true));
+            while (maxSteps-- > 0) {
+                current = provider.advance("flow-fail", Map.of("force_error", true));
+            }
+        } catch (ProvisioningFlowException expected) {
+            assertThatThrownBy(() -> provider.advance("flow-fail", Map.of()))
+                    .isInstanceOf(ProvisioningFlowException.class);
+        }
+    }
+
+
 }

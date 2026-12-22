@@ -41,14 +41,20 @@ public class ProvisioningFlowOrchestratorCore implements ProvisioningFlowOrchest
 
     @Override
     public FlowResponse initiate(ProvisioningContext context) {
-        var provider = resolveProvider(context.provider());
-        var flowId = UUID.randomUUID().toString();
-        var now = Instant.now();
+        var provider  = resolveProvider(context.provider());
+        var flowId    = UUID.randomUUID().toString();
+        var now       = Instant.now();
         var firstStep = provider.initiate(flowId, context);
         var record = new FlowRecord(flowId, context.provider(),
-                context.actorId(), context.tenancyId(),
-                now, now.plusSeconds(DEFAULT_FLOW_TTL_SECONDS));
+                                    context.actorId(), context.tenancyId(),
+                                    now, now.plusSeconds(DEFAULT_FLOW_TTL_SECONDS));
         flowStateStore.store(record);
+        if (firstStep instanceof ProvisioningStep.Complete complete) {
+            connectionStore.store(new ProvisioningConnectionRecord(
+                    context.actorId(), context.provider(), context.tenancyId(),
+                    complete.connectionData(), Instant.now()));
+            flowStateStore.complete(flowId);
+        }
         return new FlowResponse(flowId, firstStep);
     }
 

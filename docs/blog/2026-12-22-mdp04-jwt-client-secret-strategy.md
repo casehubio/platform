@@ -30,14 +30,49 @@ We settled on a `ClientSecretStrategy` interface — a single `resolve()` method
 
 The design review caught something I'd initially missed. My first approach had `ConfigurableOAuthAuthenticationProvider` overriding `exchangeToken()` to swap in the JWT. The reviewer pointed out that `ProviderDefinition` already implements `OAuthConfig`, so `clientSecret()` is called in multiple places — not just token exchange, but also token refresh via `HttpTokenRefreshClient` and provider config seeding. If only `exchangeToken()` knew about the strategy, every other path would still get the raw static secret. Making `ProviderDefinition.clientSecret()` delegate to the strategy fixes all callers transparently.
 
-## The signing details
+## Signing details
 
 Apple's JWT needs ES256 — ECDSA with P-256 and SHA-256. Java's `Signature.getInstance("SHA256withECDSA")` handles the signing, but it produces DER-encoded signatures. RFC 7518 §3.4 mandates P1363 format: raw `r ∥ s`, each zero-padded to 32 bytes. So there's a DER→P1363 conversion step, plus the reverse for signature verification in tests.
 
-Apple also distributes its private keys as `.p8` files in SEC1 format (`BEGIN EC PRIVATE KEY`), but Java's `KeyFactory` expects PKCS#8 (`BEGIN PRIVATE KEY`). The key loader detects the PEM header and prepends the PKCS#8 `AlgorithmIdentifier` for secp256r1 when needed — 26 bytes of ASN.1 boilerplate that lets both formats work without asking operators to convert their keys.
+Apple distributes its private keys as `.p8` files in SEC1 format (`BEGIN EC PRIVATE KEY`), but Java's `KeyFactory` expects PKCS#8 (`BEGIN PRIVATE KEY`). The key loader detects the PEM header and prepends the PKCS#8 `AlgorithmIdentifier` for secp256r1 when needed — 26 bytes of ASN.1 boilerplate that lets both formats work without asking operators to convert their keys.
 
 None of this requires external dependencies. `java.security.Signature`, `java.security.KeyFactory`, and `Base64` cover everything.
 
+## Implementation: strategy first, then elimination
+
+The implementation fell into two parts. First, the strategy infrastructure: `ClientSecretStrategy` and its two implementations, then threading the strategy through `ProviderDefinition`, `ProviderDescriptor`, `merge()`, `ProviderRefreshConfig`, and both the Quarkus and Spring wiring. Every caller that previously touched a raw `clientSecret` string now goes through the strategy — initial authentication, token refresh, and runtime provider reconfiguration all use the same path.
+
+The interesting wiring decision was where the JWT configuration fields — `privateKey`, `teamId`, `keyId` — should come from. The JSON provider definition declares the *shape* of the JWT (`algorithm`, `audience`, `expirySeconds`), but the actual credentials come from external config (`AuthnConfig.SocialProvider`). This follows the same pattern as `clientId` and `redirectUri`: the JSON file describes the provider, the deployment config supplies the secrets. The `merge()` method brings both sides together.
+
+The second part was more satisfying: deleting `AppleAuthenticationProvider`. But Apple has two quirks that `ConfigurableOAuthAuthenticationProvider` didn't handle. The identity endpoint problem was the bigger one — Apple has no userinfo endpoint. Identity claims (`sub`, `email`, `email_verified`) arrive inside the `id_token` JWT from the token exchange response. Every other provider returns them from an HTTP endpoint.
+
+The fix was straightforward. When `identityEndpoint` is null, `extractIdentity()` parses the `id_token` via `JwtUtils.parsePayload()` instead of calling `fetchUserInfo()`. Same identity mapping logic, different data source. If both are missing, it throws — there's no silent fallback.
+
+![Identity resolution — two paths](images/apple-identity-resolution.svg)
+
+Apple's second quirk is `response_mode=form_post` — an authorization parameter that the base class didn't support for JSON-driven providers. We added `additionalAuthParams` as a `Map<String, String>` on `ProviderDescriptor` and `ProviderDefinition`, forwarded through `additionalAuthorizationParams()`. Apple's JSON definition declares `{"response_mode": "form_post"}` and the base class handles the rest.
+
+With both extensions in place, `apple.json` looks like any other provider definition:
+
+```json
+{
+  "method": "apple",
+  "displayName": "Apple",
+  "clientSecretStrategy": {
+    "type": "jwt",
+    "algorithm": "ES256",
+    "audience": "https://appleid.apple.com"
+  },
+  "additionalAuthParams": {
+    "response_mode": "form_post"
+  }
+}
+```
+
+The hardcoded `AppleAuthenticationProvider` and all its special-case wiring in `AuthnBeans` and `AuthnSpringAutoConfiguration` are gone. Net result: 162 lines deleted. Apple is now one of seven JSON-driven providers, indistinguishable from the rest at runtime.
+
 ## What this opens up
 
-The implementation plan is written — six tasks across three batches, ready for the next session. Once implemented, Apple moves from a hardcoded `AppleAuthenticationProvider` to a JSON definition like every other provider. The `clientSecretStrategy` block in the JSON schema is provider-agnostic, so any future OAuth provider that uses JWT client authentication (some Microsoft Entra configurations, custom OAuth servers) gets the same treatment.
+The `clientSecretStrategy` block in the JSON schema is provider-agnostic. Any future OAuth provider that uses JWT client authentication — some Microsoft Entra configurations, custom OAuth servers with mTLS alternatives — gets the same treatment without a new provider class. The ID-token identity path is equally general: any OIDC provider that returns claims only in the `id_token` can use it by setting `identityEndpoint` to null.
+
+The deferred item worth noting: Apple's `apple.json` doesn't yet have a `name` identity mapping. Apple delivers the user's name only on the *first* authorization — subsequent token exchanges omit it entirely. That needs a persistence-aware identity merge, not a simple mapping field. It's a known limitation, not a gap in the strategy framework.

@@ -50,4 +50,20 @@ public class JpaProviderConfigStore implements ProviderConfigStore {
     public boolean isConfigured(String provider) {
         return em.find(ProviderConfigEntity.class, provider) != null;
     }
+
+    @Override
+    public Optional<ProviderCredentials> get(String provider, String tenancyId) {
+        var tenantEntity = em.find(ProviderTenantConfigEntity.class,
+            new ProviderTenantConfigKey(provider, tenancyId));
+        if (tenantEntity != null) {
+            return Optional.of(tenantEntity.toCredentials());
+        }
+        return get(provider);
+    }
+
+    @Override
+    @Transactional
+    public void store(String provider, String tenancyId, ProviderCredentials credentials) {
+        em.merge(ProviderTenantConfigEntity.from(provider, tenancyId, credentials));
+    }
 }

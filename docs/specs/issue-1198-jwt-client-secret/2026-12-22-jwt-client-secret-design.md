@@ -118,10 +118,14 @@ public static ClientSecretStrategy buildStrategy(
         String configPrivateKey,
         String configTeamId,
         String configKeyId) {
+    if (configPrivateKey == null || configPrivateKey.isBlank()) {
+        throw new IllegalArgumentException(
+                "privateKey is required when clientSecretStrategy type is 'jwt'");
+    }
     String teamId = descriptor.teamId() != null ? descriptor.teamId() : configTeamId;
     String keyId = descriptor.keyId() != null ? descriptor.keyId() : configKeyId;
     long expiry = descriptor.expirySeconds() != null ? descriptor.expirySeconds() : 15552000L;
-    // Constructor validates all five required fields — throws IllegalArgumentException at startup
+    // Constructor validates remaining four required fields — throws IllegalArgumentException at startup
     return new JwtClientSecret(clientId, teamId, keyId,
                                loadPrivateKey(configPrivateKey),
                                descriptor.audience(), expiry);
@@ -325,6 +329,8 @@ var definition = OAuthProviderDefinitionLoader.merge(descriptor,
 ```
 
 The same pattern applies in `AuthnSpringAutoConfiguration.authenticationProviders()` using the Spring property accessors.
+
+**Event handler call sites:** `AuthnBeans.onProviderConfigChanged()` (Quarkus) and `ProviderConfigChangeListener` (Spring) rebuild all providers when config changes at runtime. Both call `merge()` with the same pattern and require the same JWT-specific parameters from config. The compiler enforces this — the 8-arg signature change is a compile error at all 4 production call sites.
 
 **Validation at construction (inside `JwtClientSecret` constructor):**
 

@@ -77,7 +77,11 @@ public class ProviderConfigChangeListener {
                 var sc           = social.get(descriptor.method());
                 var configScopes = sc != null ? sc.getScopes() : null;
                 var definition = OAuthProviderDefinitionLoader.merge(descriptor,
-                                                                     creds.clientId(), creds.clientSecret(), creds.redirectUri(), configScopes);
+                        creds.clientId(), creds.clientSecret(), creds.redirectUri(),
+                        configScopes,
+                        sc != null ? sc.getPrivateKey() : null,
+                        sc != null ? sc.getTeamId() : null,
+                        sc != null ? sc.getKeyId() : null);
                 if ("google".equals(descriptor.method())) {
                     providers.add(new GoogleAuthenticationProvider(definition, httpClient, tokenStore,
                                                                    bindingStore, userResolver, eventListener));

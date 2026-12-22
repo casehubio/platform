@@ -264,10 +264,15 @@ public class AuthnBeans {
             }
             var creds = storeCredentials.get(descriptor.method());
             if (creds != null) {
-                var configScopes = config.social().containsKey(descriptor.method())
-                                   ? config.social().get(descriptor.method()).scopes().orElse(null) : null;
+                var sc = config.social().containsKey(descriptor.method())
+                         ? config.social().get(descriptor.method()) : null;
+                var configScopes = sc != null ? sc.scopes().orElse(null) : null;
                 var definition = OAuthProviderDefinitionLoader.merge(descriptor,
-                                                                     creds.clientId(), creds.clientSecret(), creds.redirectUri(), configScopes);
+                        creds.clientId(), creds.clientSecret(), creds.redirectUri(),
+                        configScopes,
+                        sc != null ? sc.privateKey().orElse(null) : null,
+                        sc != null ? sc.teamId().orElse(null) : null,
+                        sc != null ? sc.keyId().orElse(null) : null);
                 if ("google".equals(descriptor.method())) {
                     providers.add(new GoogleAuthenticationProvider(definition, httpClient, tokenStore,
                                                                    bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));

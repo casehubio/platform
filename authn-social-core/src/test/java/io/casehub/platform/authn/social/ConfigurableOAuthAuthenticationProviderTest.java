@@ -376,6 +376,26 @@ class ConfigurableOAuthAuthenticationProviderTest {
 
 
     @Test
+    void additionalAuthParamsAppearInAuthorizationUrl() {
+        var definition = new ProviderDefinition(
+                "apple", "Apple",
+                "apple-client-id", new StaticClientSecret("apple-secret"), "https://example.com/callback",
+                "https://appleid.apple.com/auth/authorize",
+                "https://appleid.apple.com/auth/token",
+                null,
+                Set.of("openid", "email"),
+                new IdentityMapping("sub", "email", null, null, null, null, null, null),
+                false, "scope", null, null, null,
+                Map.of("response_mode", "form_post"));
+        var provider = createProvider(definition);
+
+        var context  = new AuthenticationContext("apple", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+
+        assertThat(response.authorizationUrl()).contains("response_mode=form_post");
+    }
+
+    @Test
     void extractsIdentityFromIdTokenWhenNoIdentityEndpoint() {
         var definition = new ProviderDefinition(
                 "apple", "Apple",

@@ -12,29 +12,28 @@ import io.casehub.platform.api.authn.UserResolver;
 import io.casehub.platform.api.authn.UserStatusResolver;
 import io.casehub.platform.api.authn.WebAuthnCredentialStore;
 import io.casehub.platform.authn.AuthenticationRouterCore;
-import io.casehub.platform.authn.ProvisioningFlowOrchestratorCore;
 import io.casehub.platform.authn.ConnectionEndpointCore;
 import io.casehub.platform.authn.CredentialResolutionEndpointCore;
 import io.casehub.platform.authn.IdentityEndpointCore;
 import io.casehub.platform.authn.JwtIssuerCore;
+import io.casehub.platform.authn.ProvisioningFlowOrchestratorCore;
 import io.casehub.platform.authn.SessionEndpointCore;
 import io.casehub.platform.authn.SessionManagerCore;
 import io.casehub.platform.authn.SocialAuthEndpointCore;
 import io.casehub.platform.authn.StaticCredentialEndpointCore;
 import io.casehub.platform.authn.WebAuthnEndpointCore;
-import io.casehub.platform.authn.social.AppleAuthenticationProvider;
+import io.casehub.platform.authn.social.ClientSecretStrategy;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.IdentityMapping;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.ProviderDefinition;
 import io.casehub.platform.authn.social.GoogleAuthenticationProvider;
-import io.casehub.platform.authn.social.ClientSecretStrategy;
 import io.casehub.platform.authn.social.HttpTokenRefreshClient;
-import io.casehub.platform.authn.social.JwtClientSecret;
-import io.casehub.platform.authn.social.StaticClientSecret;
 import io.casehub.platform.authn.social.JdkOAuthHttpClient;
+import io.casehub.platform.authn.social.JwtClientSecret;
 import io.casehub.platform.authn.social.OAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthProviderDefinitionLoader;
 import io.casehub.platform.authn.social.OAuthTokenManagerCore;
+import io.casehub.platform.authn.social.StaticClientSecret;
 import io.casehub.platform.authn.webauthn.WebAuthnAuthenticationProvider;
 import io.casehub.platform.authn.webauthn.WebAuthnConfig;
 import io.casehub.platform.registration.UserProvisioner;
@@ -189,15 +188,6 @@ public class AuthnBeans {
                         new IdentityMapping(im.externalId(), im.email(), im.name().orElse(null), im.nameFallback().orElse(null), im.emailFallback().orElse(null), im.emailVerified().orElse(null), null, null),
                         sc.requireVerifiedEmail().orElse(false));
                 providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
-            } else if ("apple".equals(name)) {
-                providers.add(new AppleAuthenticationProvider(
-                        new AppleAuthenticationProvider.AppleConfig(
-                                sc.clientId(),
-                                sc.teamId().orElse(""),
-                                sc.keyId().orElse(""),
-                                sc.privateKey().orElse(""),
-                                sc.redirectUri()),
-                        httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
             }
         }
 
@@ -307,12 +297,6 @@ public class AuthnBeans {
                         sc.requireVerifiedEmail().orElse(false));
                 providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore,
                                                                           bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
-            } else if ("apple".equals(name)) {
-                providers.add(new AppleAuthenticationProvider(
-                        new AppleAuthenticationProvider.AppleConfig(
-                                sc.clientId(), sc.teamId().orElse(""), sc.keyId().orElse(""),
-                                sc.privateKey().orElse(""), sc.redirectUri()),
-                        httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
             }
         }
 
@@ -351,9 +335,7 @@ public class AuthnBeans {
         for (var entry : social.entrySet()) {
             if (refreshConfigs.containsKey(entry.getKey())) {continue;}
             var sc = entry.getValue();
-            var tokenEndpoint = sc.tokenEndpoint()
-                                  .or(() -> AppleAuthenticationProvider.wellKnownTokenEndpoint(entry.getKey()))
-                                  .orElse(null);
+            var tokenEndpoint = sc.tokenEndpoint().orElse(null);
             if (tokenEndpoint != null) {
                 refreshConfigs.put(entry.getKey(), new HttpTokenRefreshClient.ProviderRefreshConfig(
                         tokenEndpoint, sc.clientId(), new StaticClientSecret(sc.privateKey().orElse(sc.clientSecret()))));

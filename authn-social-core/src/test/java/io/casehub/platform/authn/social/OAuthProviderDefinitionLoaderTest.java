@@ -14,7 +14,7 @@ class OAuthProviderDefinitionLoaderTest {
                 Thread.currentThread().getContextClassLoader());
 
         assertThat(descriptors).extracting(OAuthProviderDefinitionLoader.ProviderDescriptor::method)
-                .containsExactlyInAnyOrder("google", "github", "slack", "discord", "linkedin", "microsoft");
+                .containsExactlyInAnyOrder("google", "github", "slack", "discord", "linkedin", "microsoft", "apple");
     }
 
     @Test
@@ -38,8 +38,10 @@ class OAuthProviderDefinitionLoaderTest {
                                                  .isNotBlank().startsWith("https://");
             assertThat(d.tokenEndpoint()).as("tokenEndpoint for %s", d.method())
                                          .isNotBlank().startsWith("https://");
-            assertThat(d.identityEndpoint()).as("identityEndpoint for %s", d.method())
-                                            .isNotBlank().startsWith("https://");
+            if (d.identityEndpoint() != null) {
+                assertThat(d.identityEndpoint()).as("identityEndpoint for %s", d.method())
+                                                .isNotBlank().startsWith("https://");
+            }
         });
     }
 
@@ -52,7 +54,9 @@ class OAuthProviderDefinitionLoaderTest {
             assertThat(d.identity()).as("identity for %s", d.method()).isNotNull();
             assertThat(d.identity().externalId()).as("identity.externalId for %s", d.method()).isNotBlank();
             assertThat(d.identity().email()).as("identity.email for %s", d.method()).isNotBlank();
-            assertThat(d.identity().name()).as("identity.name for %s", d.method()).isNotBlank();
+            if (d.identity().name() != null) {
+                assertThat(d.identity().name()).as("identity.name for %s", d.method()).isNotBlank();
+            }
         });
     }
 
@@ -166,7 +170,7 @@ class OAuthProviderDefinitionLoaderTest {
                 "https://test.com/authorize", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
                 new OAuthProviderDefinitionLoader.IdentityDescriptor("id", "email", "name", null, null, null, null, null),
-                false, null, null, null, null, null, null, null, null, null);
+                false, null, null, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "client-123", "secret-456", "https://app.com/callback");
@@ -184,7 +188,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("openid", "email"),
-                null, false, null, null, null, null, null, null, null, null, null);
+                null, false, null, null, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", null);
@@ -197,7 +201,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("openid", "email"),
-                null, false, null, null, null, null, null, null, null, null, null);
+                null, false, null, null, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", Set.of("openid", "email", "drive"));
@@ -210,7 +214,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
-                null, false, null, null, null, null, null, null, null, null, null);
+                null, false, null, null, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", Set.of());
@@ -232,7 +236,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
-                null, false, null, null, null, null, "development", null, null, null, null);
+                null, false, null, null, null, null, "development", null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                                                              "id", "secret", "https://app.com/cb");
@@ -280,7 +284,7 @@ class OAuthProviderDefinitionLoaderTest {
                 "https://appleid.apple.com/auth/userinfo",
                 Set.of("openid"),
                 new OAuthProviderDefinitionLoader.IdentityDescriptor("sub", "email", "name", null, null, null, null, null),
-                null, null, null, null, null, null, null, null, null, jwtDesc);
+                null, null, null, null, null, null, null, null, null, jwtDesc, null);
 
         var pem = generateTestPkcs8Pem();
 
@@ -302,7 +306,7 @@ class OAuthProviderDefinitionLoaderTest {
                 "https://api.github.com/user",
                 Set.of("user:email"),
                 new OAuthProviderDefinitionLoader.IdentityDescriptor("id", "email", "name", "login", null, null, null, null),
-                null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                                                              "gh-id", "gh-secret", "https://example.com/callback",

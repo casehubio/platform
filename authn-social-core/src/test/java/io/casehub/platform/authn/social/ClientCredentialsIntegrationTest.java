@@ -59,7 +59,7 @@ class ClientCredentialsIntegrationTest {
                 "https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token",
                 Set.of("https://graph.microsoft.com/.default")
             ),
-            null
+            null, null
         ));
 
         var tokenManager = new ClientCredentialsTokenManager(httpClient, configStore, descriptors);

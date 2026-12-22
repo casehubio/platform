@@ -57,7 +57,7 @@ class ClientCredentialsTokenManagerTest {
                 "https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token",
                 Set.of("https://graph.microsoft.com/.default")
             ),
-            null
+            null, null
         ));
         manager = new ClientCredentialsTokenManager(httpClient, configStore, descriptors);
     }
@@ -128,7 +128,7 @@ class ClientCredentialsTokenManagerTest {
                 "https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token",
                 Set.of("https://graph.microsoft.com/.default")
             ),
-            null
+            null, null
         ));
         var mgr = new ClientCredentialsTokenManager(httpClient, emptyConfigStore, descriptors);
         assertThrows(OAuthException.class, () -> mgr.getAppToken("microsoft", "tenant1"));

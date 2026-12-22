@@ -10,6 +10,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -61,7 +62,7 @@ public final class OAuthProviderDefinitionLoader {
                                 descriptor.mock(), descriptor.mockIdentity(),
                                 descriptor.category(), descriptor.iconUrl(),
                                 descriptor.grantTypes(), descriptor.clientCredentials(),
-                                descriptor.clientSecretStrategy());
+                                descriptor.clientSecretStrategy(), descriptor.additionalAuthParams());
                     }
                     descriptors.add(descriptor);
                     LOG.fine(() -> "Discovered OAuth provider definition: " + name);
@@ -124,7 +125,8 @@ public final class OAuthProviderDefinitionLoader {
                 scopeParam,
                 descriptor.tokenMapping(),
                 descriptor.category(),
-                descriptor.iconUrl());
+                descriptor.iconUrl(),
+                descriptor.additionalAuthParams());
     }
 
 
@@ -145,7 +147,8 @@ public final class OAuthProviderDefinitionLoader {
             String iconUrl,
             Set<String> grantTypes,
             ClientCredentialsDescriptor clientCredentials,
-            JwtClientSecret.JwtClientSecretDescriptor clientSecretStrategy
+            JwtClientSecret.JwtClientSecretDescriptor clientSecretStrategy,
+            Map<String, String> additionalAuthParams
     ) {}
 
     public record IdentityDescriptor(

@@ -69,8 +69,21 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
     }
 
     @Override
+    protected Map<String, String> additionalAuthorizationParams(io.casehub.platform.api.authn.AuthenticationContext context) {
+        return definition.additionalAuthParams() != null ? definition.additionalAuthParams() : Map.of();
+    }
+
+
+    @Override
     protected OAuthIdentity extractIdentity(OAuthTokenResponse tokens) {
-        Map<String, Object> response = httpClient.fetchUserInfo(definition.identityEndpoint(), tokens.accessToken());
+        Map<String, Object> response;
+        if (definition.identityEndpoint() != null) {
+            response = httpClient.fetchUserInfo(definition.identityEndpoint(), tokens.accessToken());
+        } else if (tokens.idToken() != null) {
+            response = JwtUtils.parsePayload(tokens.idToken());
+        } else {
+            throw new OAuthException(definition.displayName() + " requires an ID token when no identity endpoint is configured");
+        }
 
         String externalId = resolveField(response, definition.identityMapping().externalId());
         if (externalId == null) {
@@ -196,7 +209,8 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
             String scopeParameterName,
             TokenMapping tokenMapping,
             String category,
-            String iconUrl
+            String iconUrl,
+            Map<String, String> additionalAuthParams
     ) implements OAuthConfig {
         @Override
         public String clientSecret() {
@@ -210,7 +224,7 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
                                   IdentityMapping identityMapping, boolean requireVerifiedEmail) {
             this(method, displayName, clientId, new StaticClientSecret(clientSecret), redirectUri,
                  authorizationEndpoint, tokenEndpoint, identityEndpoint,
-                 scopes, identityMapping, requireVerifiedEmail, "scope", null, null, null);
+                 scopes, identityMapping, requireVerifiedEmail, "scope", null, null, null, null);
         }
 
         public ProviderDefinition(String method, String displayName,
@@ -221,7 +235,7 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
                                   String scopeParameterName) {
             this(method, displayName, clientId, new StaticClientSecret(clientSecret), redirectUri,
                  authorizationEndpoint, tokenEndpoint, identityEndpoint,
-                 scopes, identityMapping, requireVerifiedEmail, scopeParameterName, null, null, null);
+                 scopes, identityMapping, requireVerifiedEmail, scopeParameterName, null, null, null, null);
         }
     }
 

@@ -65,7 +65,7 @@ class HttpTokenRefreshClientTest {
     void refreshWorksWithAppleWellKnownEndpoint() {
         var appleClient = new HttpTokenRefreshClient(httpClient, Map.of(
                 "apple", new HttpTokenRefreshClient.ProviderRefreshConfig(
-                        AppleAuthenticationProvider.wellKnownTokenEndpoint("apple").orElseThrow(),
+                        "https://appleid.apple.com/auth/token",
                         "apple-id", new StaticClientSecret("apple-private-key"))));
         httpClient.nextTokenResponse = new OAuthTokenResponse(
                 "apple-access", "apple-refresh", null, 3600, "Bearer", "openid");

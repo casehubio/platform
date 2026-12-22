@@ -244,7 +244,7 @@ class ConfigurableOAuthAuthenticationProviderTest {
                 "https://slack.com/api/users.identity",
                 Set.of("identity.basic", "identity.email"),
                 new IdentityMapping("user.id", "user.email", "user.name"),
-                false, "user_scope", tokenMapping, null, null);
+                false, "user_scope", tokenMapping, null, null, null);
         var provider = createProvider(definition);
         userResolver.resolvedPrincipal = io.casehub.platform.api.identity.PrincipalId.human("U12345");
 
@@ -374,6 +374,77 @@ class ConfigurableOAuthAuthenticationProviderTest {
         assertThat(bindingStore.stored.values().iterator().next().email()).isEqualTo("public@example.com");
     }
 
+
+    @Test
+    void extractsIdentityFromIdTokenWhenNoIdentityEndpoint() {
+        var definition = new ProviderDefinition(
+                "apple", "Apple",
+                "apple-client-id", new StaticClientSecret("apple-secret"), "https://example.com/callback",
+                "https://appleid.apple.com/auth/authorize",
+                "https://appleid.apple.com/auth/token",
+                null,
+                Set.of("openid", "email"),
+                new IdentityMapping("sub", "email", null, null, null, "email_verified", null, null),
+                false, "scope", null, null, null, null);
+        var provider = createProvider(definition);
+        userResolver.resolvedPrincipal = PrincipalId.human("apple-sub-123");
+
+        String idToken = fakeIdToken(Map.of(
+                "sub", "apple-sub-123",
+                "email", "user@icloud.com",
+                "email_verified", true));
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "access-token", null, idToken, 3600, "Bearer", "openid email");
+
+        var context  = new AuthenticationContext("apple", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "apple", TENANT, null, Instant.now(), response.expiresAt());
+
+        var result = provider.verify(challenge, Map.of("code", "code", "state", response.challengeId()));
+
+        assertThat(result.principal()).isEqualTo(PrincipalId.human("apple-sub-123"));
+        assertThat(bindingStore.stored.values().iterator().next().email()).isEqualTo("user@icloud.com");
+    }
+
+    @Test
+    void throwsWhenNoIdentityEndpointAndNoIdToken() {
+        var definition = new ProviderDefinition(
+                "apple", "Apple",
+                "apple-client-id", new StaticClientSecret("apple-secret"), "https://example.com/callback",
+                "https://appleid.apple.com/auth/authorize",
+                "https://appleid.apple.com/auth/token",
+                null,
+                Set.of("openid", "email"),
+                new IdentityMapping("sub", "email", null, null, null, null, null, null),
+                false, "scope", null, null, null, null);
+        var provider = createProvider(definition);
+
+        httpClient.nextTokenResponse = new OAuthTokenResponse(
+                "access-token", null, null, 3600, "Bearer", "openid email");
+
+        var context  = new AuthenticationContext("apple", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "apple", TENANT, null, Instant.now(), response.expiresAt());
+
+        assertThatThrownBy(() -> provider.verify(challenge, Map.of("code", "code", "state", response.challengeId())))
+                .isInstanceOf(OAuthException.class)
+                .hasMessageContaining("ID token");
+    }
+
+    private static String fakeIdToken(Map<String, Object> claims) {
+        try {
+            String header = java.util.Base64.getUrlEncoder().withoutPadding()
+                                            .encodeToString("{\"alg\":\"RS256\"}".getBytes());
+            String payload = java.util.Base64.getUrlEncoder().withoutPadding()
+                                             .encodeToString(new com.fasterxml.jackson.databind.ObjectMapper()
+                                                                     .writeValueAsBytes(claims));
+            return header + "." + payload + ".fake-signature";
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     private static ProviderDefinition slackDefinition() {
         return new ProviderDefinition(

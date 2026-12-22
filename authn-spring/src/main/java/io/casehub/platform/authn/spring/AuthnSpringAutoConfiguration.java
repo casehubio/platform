@@ -13,19 +13,18 @@ import io.casehub.platform.api.authn.WebAuthnCredentialStore;
 import io.casehub.platform.authn.AuthenticationRouterCore;
 import io.casehub.platform.authn.JwtIssuerCore;
 import io.casehub.platform.authn.SessionManagerCore;
-import io.casehub.platform.authn.social.AppleAuthenticationProvider;
+import io.casehub.platform.authn.social.ClientSecretStrategy;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.IdentityMapping;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.ProviderDefinition;
 import io.casehub.platform.authn.social.GoogleAuthenticationProvider;
-import io.casehub.platform.authn.social.ClientSecretStrategy;
 import io.casehub.platform.authn.social.HttpTokenRefreshClient;
-import io.casehub.platform.authn.social.JwtClientSecret;
-import io.casehub.platform.authn.social.StaticClientSecret;
 import io.casehub.platform.authn.social.JdkOAuthHttpClient;
+import io.casehub.platform.authn.social.JwtClientSecret;
 import io.casehub.platform.authn.social.OAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthProviderDefinitionLoader;
 import io.casehub.platform.authn.social.OAuthTokenManagerCore;
+import io.casehub.platform.authn.social.StaticClientSecret;
 import io.casehub.platform.authn.webauthn.WebAuthnAuthenticationProvider;
 import io.casehub.platform.authn.webauthn.WebAuthnConfig;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -236,15 +235,6 @@ public class AuthnSpringAutoConfiguration {
                         new IdentityMapping(im.getExternalId(), im.getEmail(), im.getName(), im.getNameFallback(), im.getEmailFallback(), im.getEmailVerified(), null, null),
                         sc.getRequireVerifiedEmail() != null && sc.getRequireVerifiedEmail());
                 providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener));
-            } else if ("apple".equals(name)) {
-                providers.add(new AppleAuthenticationProvider(
-                        new AppleAuthenticationProvider.AppleConfig(
-                                sc.getClientId(),
-                                sc.getTeamId() != null ? sc.getTeamId() : "",
-                                sc.getKeyId() != null ? sc.getKeyId() : "",
-                                sc.getPrivateKey() != null ? sc.getPrivateKey() : "",
-                                sc.getRedirectUri()),
-                        httpClient, tokenStore, bindingStore, userResolver, eventListener));
             }
         }
 
@@ -317,9 +307,7 @@ public class AuthnSpringAutoConfiguration {
         for (var entry : social.entrySet()) {
             if (refreshConfigs.containsKey(entry.getKey())) {continue;}
             var sc = entry.getValue();
-            var tokenEndpoint = java.util.Optional.ofNullable(sc.getTokenEndpoint())
-                                                  .or(() -> AppleAuthenticationProvider.wellKnownTokenEndpoint(entry.getKey()))
-                                                  .orElse(null);
+            var tokenEndpoint = sc.getTokenEndpoint();
             if (tokenEndpoint != null) {
                 var clientSecret = sc.getPrivateKey() != null ? sc.getPrivateKey() : sc.getClientSecret();
                 refreshConfigs.put(entry.getKey(), new HttpTokenRefreshClient.ProviderRefreshConfig(

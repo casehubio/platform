@@ -1,0 +1,22 @@
+{
+  "method": "apple",
+  "displayName": "Apple",
+  "category": "general",
+  "authorizationEndpoint": "https://appleid.apple.com/auth/authorize",
+  "tokenEndpoint": "https://appleid.apple.com/auth/token",
+  "scopes": ["openid", "email", "name"],
+  "requireVerifiedEmail": false,
+  "identity": {
+    "externalId": "sub",
+    "email": "email",
+    "emailVerified": "email_verified"
+  },
+  "clientSecretStrategy": {
+    "type": "jwt",
+    "algorithm": "ES256",
+    "audience": "https://appleid.apple.com"
+  },
+  "additionalAuthParams": {
+    "response_mode": "form_post"
+  }
+}

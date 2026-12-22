@@ -2,6 +2,11 @@
   "method": "microsoft",
   "displayName": "Microsoft",
   "category": "general",
+  "grantTypes": ["authorization_code", "client_credentials"],
+  "clientCredentials": {
+    "tokenEndpoint": "https://login.microsoftonline.com/${tenantId}/oauth2/v2.0/token",
+    "defaultScopes": ["https://graph.microsoft.com/.default"]
+  },
   "authorizationEndpoint": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
   "tokenEndpoint": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
   "identityEndpoint": "https://graph.microsoft.com/v1.0/me",

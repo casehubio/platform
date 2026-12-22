@@ -157,7 +157,7 @@ class OAuthProviderDefinitionLoaderTest {
                 "https://test.com/authorize", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
                 new OAuthProviderDefinitionLoader.IdentityDescriptor("id", "email", "name", null, null, null, null),
-                false, null, null, null, null, null, null);
+                false, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "client-123", "secret-456", "https://app.com/callback");
@@ -175,7 +175,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("openid", "email"),
-                null, false, null, null, null, null, null, null);
+                null, false, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", null);
@@ -188,7 +188,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("openid", "email"),
-                null, false, null, null, null, null, null, null);
+                null, false, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", Set.of("openid", "email", "drive"));
@@ -201,7 +201,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
-                null, false, null, null, null, null, null, null);
+                null, false, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", Set.of());
@@ -223,11 +223,40 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
-                null, false, null, null, null, null, "development", null);
+                null, false, null, null, null, null, "development", null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                                                              "id", "secret", "https://app.com/cb");
 
         assertThat(definition.category()).isEqualTo("development");
+    }
+
+    @Test
+    void microsoftDescriptorIncludesClientCredentials() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+
+        var microsoft = descriptors.stream()
+                                   .filter(d -> "microsoft".equals(d.method()))
+                                   .findFirst()
+                                   .orElseThrow();
+
+        assertThat(microsoft.grantTypes()).contains("client_credentials");
+        assertThat(microsoft.clientCredentials()).isNotNull();
+        assertThat(microsoft.clientCredentials().tokenEndpoint()).contains("${tenantId}");
+        assertThat(microsoft.clientCredentials().defaultScopes()).isNotEmpty();
+    }
+
+    @Test
+    void githubDescriptorHasNoClientCredentials() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+
+        var github = descriptors.stream()
+                                .filter(d -> "github".equals(d.method()))
+                                .findFirst()
+                                .orElseThrow();
+
+        assertThat(github.clientCredentials()).isNull();
     }
 }

@@ -59,7 +59,7 @@ public interface AppCredentialProvider {
 
 ### 2. NoOpAppCredentialProvider (platform/)
 
-`@DefaultBean @ApplicationScoped` in `io.casehub.platform.authn`:
+`@DefaultBean @ApplicationScoped` in `io.casehub.platform.credentials`:
 
 - `getAppToken` returns `Optional.empty()`
 - `listAvailable` returns `List.of()`
@@ -77,7 +77,7 @@ Implements `AppCredentialProvider`. Lives in `io.casehub.platform.authn.social`.
 - `List<ProviderDescriptor>` — loaded from `discoverAll()` at startup and injected directly into `ClientCredentialsTokenManager`. These are NOT routed through `ProviderDefinition` — `ProviderDefinition` is an auth code flow class and must not carry client credentials configuration.
 
 **Cache:**
-- `ConcurrentHashMap<TenantProviderKey, CachedAppToken>`
+- `ConcurrentHashMap<TenantProviderKey, CompletableFuture<CachedAppToken>>`
 - Key: `record TenantProviderKey(String tenancyId, String provider)`
 - Value: `record CachedAppToken(String accessToken, Instant expiresAt, Set<String> grantedScopes)`
 
@@ -92,17 +92,28 @@ Implements `AppCredentialProvider`. Lives in `io.casehub.platform.authn.social`.
 - The buffer guards against clock drift; the jitter desynchronizes expiry across JVM instances in clustered deployments
 - Effective re-acquisition window: 60-90 seconds before actual token expiry
 
-**Thread safety — atomic compute:**
-Both initial acquisition and re-acquisition use a single `compute()` call that checks expiry inside the callback, making check-and-replace atomic. Separate `computeIfAbsent` + `compute` calls are NOT used — the check-then-act gap between them permits two concurrent acquisitions:
+**Thread safety — CompletableFuture sentinel pattern:**
+`ConcurrentHashMap.compute()` holds a per-bin lock for the duration of the mapping function. Performing blocking I/O (HTTP POST, 1–5 seconds) inside the callback blocks all keys in the same hash bucket — an anti-pattern the JDK Javadoc explicitly warns against.
+
+The cache stores `CompletableFuture<CachedAppToken>` values. `compute()` runs only the decision logic (microseconds); acquisition runs outside the bin lock:
 
 ```java
-cache.compute(key, (k, existing) -> {
-    if (existing != null && !existing.isExpired()) return existing;
-    return acquire(key);  // POST to token endpoint
+CompletableFuture<CachedAppToken> future = cache.compute(key, (k, existing) -> {
+    if (existing != null && !existing.isDone()) return existing;       // in-flight — coalesce
+    if (existing != null && existing.isDone()
+            && !existing.join().isExpired()) return existing;          // valid cached entry
+    return CompletableFuture.supplyAsync(() -> acquire(key), executor);// new acquisition
 });
+return future.join();  // blocks the calling thread, NOT the hash bucket
 ```
 
-This eliminates the TOCTOU race described by a check outside `compute`. Under normal load (non-expired entries), `compute()` returns the existing entry with no lock contention.
+This pattern provides:
+- **No bin-lock contention:** `compute()` creates or returns a future instantly; the lock is released before any network call
+- **Request coalescing:** concurrent callers for the same key share the in-flight future; only one HTTP POST fires
+- **TOCTOU prevention:** the check-and-replace is still atomic within `compute()`, but the expensive work happens outside the lock
+- **Error propagation:** if `acquire()` throws, `future.join()` throws `CompletionException`; no poisoned entry remains in the cache (the next caller creates a new future)
+
+The `executor` is a small bounded thread pool (`Executors.newFixedThreadPool(4)`) shared across all acquisitions. Under normal load (non-expired entries), `compute()` returns the completed future immediately with no blocking.
 
 **Re-acquisition (not refresh):**
 Client credentials tokens typically have no refresh token. When expired, re-acquire by POSTing the same client_id/secret. This is RFC 6749 S4.4 standard behavior.
@@ -117,15 +128,16 @@ Client credentials tokens typically have no refresh token. When expired, re-acqu
 `AppCredentialProvider.invalidate(provider, tenancyId)` removes the cache entry for that key. The service layer that calls `ProviderConfigStore.store(provider, tenancyId, credentials)` must also call `appCredentialProvider.invalidate(provider, tenancyId)` immediately after. This prevents the in-memory cache from serving stale tokens after credential rotation. The window between rotation and invalidation is bounded by the in-flight request completing its `compute()` block.
 
 **listAvailable implementation:**
-Returns `CredentialAvailability` entries for each provider that has `client_credentials` in its `grantTypes` and is configured in `ProviderConfigStore` for the given tenant. Each entry carries `name = "app"` and `isDefault = false`.
+Returns `CredentialAvailability` entries for each provider whose `ProviderDescriptor.clientCredentials()` is non-null and whose credentials are configured in `ProviderConfigStore` for the given tenant. The capability check uses the structural signal (`clientCredentials != null`), not the metadata `grantTypes` field — this avoids a silent misconfiguration where `clientCredentials` is defined but `grantTypes` omits `"client_credentials"`. Each entry carries `credentialType = "client_credentials"`, `name = "app"`, and `isDefault = false`.
 
 ### 4. AgentCredentialResolverCore Changes (platform-core)
 
 **Constructor:** Takes `AppCredentialProvider` as a mandatory new fourth parameter alongside existing `ServiceConnectionProvider`, `StaticCredentialStore`, and `Consumer<CredentialResolved>`.
 
 **Breaking change:** This is a compilation break for all existing construction sites:
-- `AgentCredentialResolverCoreTest.setUp()` — must pass `NoOpAppCredentialProvider` or a stub
-- Any application-tier CDI wiring that constructs this class — must add `AppCredentialProvider` injection
+- `platform/src/.../CredentialResolutionBeans.java` — the **production CDI producer**; must inject `AppCredentialProvider` and pass it as the 4th argument
+- `platform-core/src/test/.../AgentCredentialResolverCoreTest.java` — test `setUp()`; must pass `NoOpAppCredentialProvider` or a stub
+- `platform-spring/target/generated-sources/.../PlatformAutoConfiguration.java` — **generated** Spring auto-configuration; the Spring generator that produces this class must be updated to include `AppCredentialProvider` in its `resolver()` bean method
 
 The Module Impact table reflects this as a breaking constructor change. No compatibility overload is provided — all callers must be explicit about the credential provider they supply.
 
@@ -237,14 +249,37 @@ The existing `ProviderConfigEntity` has `provider` as its sole `@Id`. Adding a n
 - `authn_provider_config` (existing) — global entries, `provider` PK unchanged
 - `authn_provider_config_tenant` (new) — per-tenant overrides, PK `(provider, tenancy_id)`
 
+New `@IdClass` key:
+```java
+public class ProviderTenantConfigKey implements Serializable {
+    String provider;
+    String tenancyId;
+    // no-arg constructor, equals(), hashCode() — standard JPA @IdClass contract
+}
+```
+
 New entity:
 ```java
 @Entity @Table(name = "authn_provider_config_tenant")
 @IdClass(ProviderTenantConfigKey.class)
 public class ProviderTenantConfigEntity {
-    @Id String provider;
-    @Id @Column(name = "tenancy_id") String tenancyId;
-    // ... same credential fields as ProviderConfigEntity
+    @Id @Column(nullable = false, length = 100)
+    String provider;
+
+    @Id @Column(name = "tenancy_id", nullable = false, length = 100)
+    String tenancyId;
+
+    @Column(name = "client_id", nullable = false, columnDefinition = "TEXT")
+    String clientId;
+
+    @Column(name = "client_secret", nullable = false, columnDefinition = "TEXT")
+    String clientSecret;
+
+    @Column(name = "redirect_uri", columnDefinition = "TEXT")
+    String redirectUri;
+
+    @Column(name = "tenant_id", columnDefinition = "TEXT")
+    String tenantId;  // Azure AD tenant ID for ${tenantId} placeholder resolution
 }
 ```
 
@@ -285,12 +320,13 @@ The `storeGuarded()` default method approach is **not used**. It is opt-in (call
 | Module | Change | Breaking? |
 |--------|--------|-----------|
 | platform-api | `AppCredentialProvider` SPI in `api.credentials`; `ProviderCredentials` gains `tenantId` with compat constructor; `ProviderConfigStore` gains default `get(provider, tenancyId)` and `store(provider, tenancyId, credentials)`; `OAuthTokenRecord` compact constructor gains `"app"` name guard | No for API additions; compact constructor guard is behavioral (throws on "app" name) |
-| platform/ | `NoOpAppCredentialProvider @DefaultBean`; `JdkOAuthHttpClient` gains `@DefaultBean @ApplicationScoped` | No — new class; annotation addition |
+| platform/ | `NoOpAppCredentialProvider @DefaultBean` in `io.casehub.platform.credentials`; `CredentialResolutionBeans` producer updated to inject and pass `AppCredentialProvider` as 4th arg | **Yes** — `CredentialResolutionBeans.resolver()` compilation break (new constructor param) |
 | platform-core | `AgentCredentialResolverCore` takes `AppCredentialProvider` as mandatory 4th constructor parameter, routes `"app"` | **Yes — breaking constructor change**; test `setUp()` and all wiring sites must pass `AppCredentialProvider` |
-| authn-social-core | `ClientCredentialsTokenManager` (new class); `ProviderDescriptor` gains `grantTypes` and `clientCredentials` fields; `discoverAll()` null-method fallback updated to 16-arg constructor | **Yes — compilation break** in `discoverAll()` null-method fallback |
-| authn-social-jpa-common | `ProviderConfigEntity` unchanged; `ProviderTenantConfigEntity` (new entity) | No |
+| authn-social-core | `ClientCredentialsTokenManager` (new class); `ProviderDescriptor` gains `grantTypes` and `clientCredentials` fields; `discoverAll()` null-method fallback updated to 16-arg constructor; `JdkOAuthHttpClient` gains `@DefaultBean @ApplicationScoped` | **Yes — compilation break** in `discoverAll()` null-method fallback |
+| authn-social-jpa-common | `ProviderConfigEntity` unchanged; `ProviderTenantConfigEntity` + `ProviderTenantConfigKey` (new entity + IdClass) | No |
 | authn-social-jpa | `JpaProviderConfigStore` overrides `get(provider, tenancyId)` and `store(provider, tenancyId, credentials)`; Flyway migration for `authn_provider_config_tenant` table (V-number reserved at epic start per PP-20260508-07b9f6) | No new breaking changes |
 | authn-inmem | `InMemoryProviderConfigStore` tenant-scoped overrides; `InMemoryOAuthTokenStore` unaffected (guard is in record constructor) | No — override default method |
+| platform-spring | `PlatformAutoConfiguration.resolver()` — generated code; the Spring generator must be updated to include `AppCredentialProvider` as a bean parameter | **Yes** — generated output will not compile until the generator is updated |
 
 ## What This Does NOT Change
 
@@ -303,7 +339,7 @@ The `storeGuarded()` default method approach is **not used**. It is opt-in (call
 
 ## Testing Strategy
 
-- **Unit tests:** `ClientCredentialsTokenManager` — acquisition, caching, expiry, jitter, concurrent access (verify single acquisition under concurrent `compute()` calls), provider not configured, tenant-scoped config lookup, acquisition failure propagation, `invalidate()` clears cache entry
+- **Unit tests:** `ClientCredentialsTokenManager` — acquisition, caching, expiry, jitter, concurrent access (verify request coalescing — multiple threads for the same key share one future; verify cross-key independence — slow acquisition for key A does not block key B), provider not configured, tenant-scoped config lookup, acquisition failure propagation (CompletionException → OAuthException), `invalidate()` clears cache entry
 - **Unit tests:** `AgentCredentialResolverCore` — `"app"` routing to `AppCredentialProvider`, `NoOp` fallback, `listAvailable` merge, `OAuthException` → `ResolutionFailed`
 - **Unit tests:** `OAuthTokenRecord` compact constructor — rejects `"app"` name, accepts other names
 - **Unit tests:** `ProviderDescriptor` deserialization — with and without `grantTypes`/`clientCredentials` fields
@@ -330,9 +366,14 @@ The `storeGuarded()` default method approach is **not used**. It is opt-in (call
 
 SETTLED: AppCredentialProvider in api.credentials, not api.authn (from R1-07)
 SETTLED: Compact constructor guard in OAuthTokenRecord; storeGuarded() dropped (from R1-02, R1-16)
-SETTLED: compute() atomic pattern for cache operations; no separate computeIfAbsent + compute (from R1-06)
+SETTLED: CompletableFuture sentinel pattern for cache operations; no blocking I/O inside compute() (from R1-06, R2-01)
 SETTLED: ClientCredentialsTokenManager receives List<ProviderDescriptor> directly; ProviderDefinition unchanged (from R1-09)
 SETTLED: Two-table JPA approach for per-tenant config; existing PK untouched (from R1-05)
 SETTLED: Flyway migration in authn-social-jpa, not authn-social-jpa-common (from R1-13)
 SETTLED: JdkOAuthHttpClient annotated @DefaultBean @ApplicationScoped (from R1-08)
 SETTLED: AgentCredentialResolverCore constructor break acknowledged; no compat overload (from R1-03)
+SETTLED: CredentialResolutionBeans, PlatformAutoConfiguration enumerated as break sites (from R2-02)
+SETTLED: JdkOAuthHttpClient annotation attributed to authn-social-core (from R2-03)
+SETTLED: NoOpAppCredentialProvider in io.casehub.platform.credentials (from R2-04)
+SETTLED: listAvailable uses clientCredentials != null as capability check (from R2-06)
+SETTLED: CredentialAvailability.credentialType = "client_credentials" for app tokens (from R2-07)

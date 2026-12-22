@@ -21,6 +21,9 @@ public record OAuthTokenRecord(
         Objects.requireNonNull(actorId, "actorId");
         Objects.requireNonNull(tenancyId, "tenancyId");
         Objects.requireNonNull(provider, "provider");
+        if ("app".equals(name)) {
+            throw new IllegalArgumentException("'app' is reserved for application credentials");
+        }
         grantedScopes = grantedScopes != null ? Set.copyOf(grantedScopes) : Set.of();
         if (name == null || name.isBlank()) {name = "default";}
     }

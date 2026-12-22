@@ -9,4 +9,12 @@ public interface ProviderConfigStore {
     void remove(String provider);
     Map<String, ProviderCredentials> all();
     boolean isConfigured(String provider);
+
+    default Optional<ProviderCredentials> get(String provider, String tenancyId) {
+        return get(provider);
+    }
+
+    default void store(String provider, String tenancyId, ProviderCredentials credentials) {
+        store(provider, credentials);
+    }
 }

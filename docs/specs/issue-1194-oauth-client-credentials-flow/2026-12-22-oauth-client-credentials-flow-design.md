@@ -37,6 +37,8 @@ Agent
 
 Tenant-level. One application token per provider per CaseHub tenant, shared by all actors in that tenant. Client credentials tokens represent the application's identity, not any user's.
 
+**Limitation:** All agents in a tenant see the same application-level scopes for a given provider. Per-agent application permission differentiation is not supported — if needed in the future, the extension point is agent-level scope filtering on the resolved token, not separate token acquisition.
+
 ## Components
 
 ### 1. AppCredentialProvider SPI (platform-api)
@@ -196,13 +198,18 @@ default Optional<ProviderCredentials> get(String provider, String tenancyId) {
 
 ### 8. Reserved Name Guard
 
-`OAuthTokenStore.store()` rejects any `OAuthTokenRecord` with `name == "app"`:
+`OAuthTokenStore` gains a default method guard that wraps `store()`:
 
 ```java
-if ("app".equals(record.name())) {
-    throw new IllegalArgumentException("'app' is reserved for application credentials");
+default void storeGuarded(OAuthTokenRecord record) {
+    if ("app".equals(record.name())) {
+        throw new IllegalArgumentException("'app' is reserved for application credentials");
+    }
+    store(record);
 }
 ```
+
+Alternatively, the guard can be placed directly in `OAuthTokenRecord`'s compact constructor (the record already validates `actorId`, `tenancyId`, and `provider` as non-null). Preferred: validate in the record constructor — this is a data invariant, not a store concern.
 
 This is the single enforcement point. Any REST endpoint that accepts user-submitted connection names is protected transitively.
 

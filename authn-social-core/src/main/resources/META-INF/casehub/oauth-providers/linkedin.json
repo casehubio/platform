@@ -1,0 +1,15 @@
+{
+  "method": "linkedin",
+  "displayName": "LinkedIn",
+  "category": "general",
+  "authorizationEndpoint": "https://www.linkedin.com/oauth/v2/authorization",
+  "tokenEndpoint": "https://www.linkedin.com/oauth/v2/accessToken",
+  "identityEndpoint": "https://api.linkedin.com/v2/userinfo",
+  "scopes": ["openid", "profile", "email"],
+  "identity": {
+    "externalId": "sub",
+    "email": "email",
+    "name": "name",
+    "emailVerified": "email_verified"
+  }
+}

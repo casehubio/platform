@@ -14,7 +14,7 @@ class OAuthProviderDefinitionLoaderTest {
                 Thread.currentThread().getContextClassLoader());
 
         assertThat(descriptors).extracting(OAuthProviderDefinitionLoader.ProviderDescriptor::method)
-                .containsExactlyInAnyOrder("google", "github", "slack", "discord");
+                .containsExactlyInAnyOrder("google", "github", "slack", "discord", "linkedin");
     }
 
     @Test
@@ -53,6 +53,24 @@ class OAuthProviderDefinitionLoaderTest {
 
         assertThat(github.identity().nameFallback()).isEqualTo("login");
     }
+
+    @Test
+    void linkedinDefinitionHasCorrectEndpoints() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+        var linkedin = descriptors.stream().filter(d -> "linkedin".equals(d.method())).findFirst().orElseThrow();
+
+        assertThat(linkedin.displayName()).isEqualTo("LinkedIn");
+        assertThat(linkedin.authorizationEndpoint()).contains("linkedin.com");
+        assertThat(linkedin.tokenEndpoint()).contains("linkedin.com");
+        assertThat(linkedin.identityEndpoint()).contains("linkedin.com");
+        assertThat(linkedin.scopes()).containsExactlyInAnyOrder("openid", "profile", "email");
+        assertThat(linkedin.identity().externalId()).isEqualTo("sub");
+        assertThat(linkedin.identity().email()).isEqualTo("email");
+        assertThat(linkedin.identity().name()).isEqualTo("name");
+        assertThat(linkedin.category()).isEqualTo("general");
+    }
+
 
     @Test
     void mergeProducesCompleteDefinition() {

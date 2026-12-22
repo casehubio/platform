@@ -3,6 +3,10 @@
   "displayName": "Twilio",
   "type": "api-key",
   "category": "mobile",
+  "credentialSchema": [
+    {"name": "account-sid", "label": "Account SID", "type": "text", "required": true},
+    {"name": "auth-token", "label": "Auth Token", "type": "secret", "required": true}
+  ],
   "consoleUrl": "https://console.twilio.com/",
   "consoleLabel": "Twilio Console",
   "instructions": "Copy your Account SID and Auth Token from the dashboard"

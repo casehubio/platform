@@ -3,6 +3,10 @@
   "displayName": "Amazon",
   "type": "api-key",
   "category": "commerce",
+  "credentialSchema": [
+    {"name": "access-key-id", "label": "Access Key ID", "type": "text", "required": true},
+    {"name": "secret-access-key", "label": "Secret Access Key", "type": "secret", "required": true}
+  ],
   "consoleUrl": "https://console.aws.amazon.com/iam/home#/security_credentials",
   "consoleLabel": "AWS IAM Console",
   "instructions": "Create an access key pair under Security Credentials"

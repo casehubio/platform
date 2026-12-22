@@ -108,4 +108,35 @@ class ProviderDefinitionLoaderTest {
                                       .startsWith("https://");
         });
     }
+
+    @Test
+    void allProvidersHaveCredentialSchema() {
+        var descriptors = ProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+
+        assertThat(descriptors).allSatisfy(d -> {
+            assertThat(d.credentialSchema()).as("credentialSchema for %s", d.method())
+                                            .isNotNull().isNotEmpty();
+            d.credentialSchema().forEach(f -> {
+                assertThat(f.name()).as("field name for %s", d.method()).isNotBlank();
+                assertThat(f.label()).as("field label for %s", d.method()).isNotBlank();
+                assertThat(f.type()).as("field type for %s", d.method()).isIn("text", "secret");
+            });
+        });
+    }
+
+    @Test
+    void twilioHasTwoCredentialFields() {
+        var descriptors = ProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+        var twilio = descriptors.stream()
+                                .filter(d -> "twilio".equals(d.method()))
+                                .findFirst().orElseThrow();
+
+        assertThat(twilio.credentialSchema()).hasSize(2);
+        assertThat(twilio.credentialSchema().get(0).name()).isEqualTo("account-sid");
+        assertThat(twilio.credentialSchema().get(0).type()).isEqualTo("text");
+        assertThat(twilio.credentialSchema().get(1).name()).isEqualTo("auth-token");
+        assertThat(twilio.credentialSchema().get(1).type()).isEqualTo("secret");
+    }
 }

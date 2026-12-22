@@ -3,6 +3,9 @@
   "displayName": "Shopify",
   "type": "api-key",
   "category": "commerce",
+  "credentialSchema": [
+    {"name": "access-token", "label": "Admin API Access Token", "type": "secret", "required": true}
+  ],
   "consoleUrl": "https://partners.shopify.com/",
   "consoleLabel": "Shopify Partners",
   "instructions": "Create a custom app and copy the Admin API access token"

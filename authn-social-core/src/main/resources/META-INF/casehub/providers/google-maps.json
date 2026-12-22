@@ -3,6 +3,9 @@
   "displayName": "Google Maps",
   "type": "api-key",
   "category": "location",
+  "credentialSchema": [
+    {"name": "api-key", "label": "API Key", "type": "secret", "required": true}
+  ],
   "consoleUrl": "https://console.cloud.google.com/apis/credentials",
   "consoleLabel": "Google Cloud Console",
   "instructions": "Create an API key and enable Maps and Places APIs"

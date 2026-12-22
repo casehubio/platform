@@ -3,6 +3,9 @@
   "displayName": "Numbrrs",
   "type": "api-key",
   "category": "mobile",
+  "credentialSchema": [
+    {"name": "api-key", "label": "API Key", "type": "secret", "required": true}
+  ],
   "consoleUrl": "https://numbrrs.com/dashboard",
   "consoleLabel": "Numbrrs Dashboard",
   "instructions": "Generate an API key from your dashboard settings"

@@ -3,6 +3,10 @@
   "displayName": "Amadeus",
   "type": "api-key",
   "category": "travel",
+  "credentialSchema": [
+    {"name": "api-key", "label": "API Key", "type": "secret", "required": true},
+    {"name": "api-secret", "label": "API Secret", "type": "secret", "required": true}
+  ],
   "consoleUrl": "https://developers.amadeus.com/my-apps",
   "consoleLabel": "Amadeus Developer Portal",
   "instructions": "Create an app and copy the API Key and API Secret"

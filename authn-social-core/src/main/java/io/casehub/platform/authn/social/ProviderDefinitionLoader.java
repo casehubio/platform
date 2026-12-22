@@ -54,7 +54,8 @@ public final class ProviderDefinitionLoader {
                         descriptor = new ProviderDescriptor(name, descriptor.displayName(),
                                 descriptor.type(), descriptor.consoleUrl(),
                                 descriptor.consoleLabel(), descriptor.instructions(),
-                                descriptor.category(), descriptor.iconUrl());
+                                descriptor.category(), descriptor.iconUrl(),
+                                descriptor.credentialSchema());
                     }
                     descriptors.add(descriptor);
                     LOG.fine(() -> "Discovered provider definition: " + name);
@@ -76,6 +77,15 @@ public final class ProviderDefinitionLoader {
             String consoleLabel,
             String instructions,
             String category,
-            String iconUrl
+            String iconUrl,
+            List<CredentialFieldDescriptor> credentialSchema
     ) {}
+
+    public record CredentialFieldDescriptor(
+            String name,
+            String label,
+            String type,
+            boolean required
+    ) {}
+
 }

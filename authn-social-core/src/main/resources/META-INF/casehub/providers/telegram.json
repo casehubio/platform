@@ -3,6 +3,9 @@
   "displayName": "Telegram",
   "type": "token",
   "category": "messaging",
+  "credentialSchema": [
+    {"name": "bot-token", "label": "Bot Token", "type": "secret", "required": true}
+  ],
   "consoleUrl": "https://t.me/BotFather",
   "consoleLabel": "BotFather",
   "instructions": "Create a bot with /newbot and copy the token"

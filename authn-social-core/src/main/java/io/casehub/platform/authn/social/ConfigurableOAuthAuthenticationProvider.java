@@ -55,7 +55,7 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
                 definition.method(), definition.displayName(),
                 AuthenticationMethodType.OAUTH, definition.scopes(),
                 null, null, null,
-                definition.category(), definition.iconUrl());
+                definition.category(), definition.iconUrl(), null);
     }
 
     @Override

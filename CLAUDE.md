@@ -125,6 +125,9 @@ These cause silent failures — read before making changes in the relevant area.
 - **`NoOpServiceConnectionProvider` is `@DefaultBean`.** Returns DISCONNECTED and throws on `getAccessToken()`. Add `casehub-platform-oidc` for real OAuth connections.
 - **`NoOpProviderConfigStore` is `@DefaultBean`.** Silently discards all provider credential writes and returns empty for all reads. Config seeding writes to this store — if no real implementation is on the classpath, all discovered OAuth providers will silently have no credentials. Add `casehub-platform-authn-inmem` or `casehub-platform-authn-social-jpa` to get real credential storage.
 - **`NoOpMockProviderFactory` is `@DefaultBean`.** Returns `Optional.empty()` for all mock provider creation. Mock OAuth providers defined in provider JSON (with `mock: true`) will be silently skipped. Add `casehub-platform-authn-inmem` to get real mock providers in dev/test.
+- **`NoOpProvisioningFlowOrchestrator` is `@DefaultBean`.** Throws `ProviderUnavailableException` on `initiate()`/`advance()`. Provisioning providers on the classpath are invisible until `casehub-platform-authn` (Quarkus) or `casehub-platform-authn-spring` (Spring) wires `ProvisioningFlowOrchestratorCore`.
+- **`NoOpFlowStateStore` is `@DefaultBean`.** Silently discards all flow state writes and returns empty for all reads. Add `casehub-platform-authn-inmem` for in-memory flow state.
+- **`NoOpProvisioningConnectionStore` is `@DefaultBean`.** Silently discards all provisioning connection writes and returns empty for all reads. Add `casehub-platform-authn-inmem` for in-memory provisioning connections.
 - **Do NOT combine `-inmem` and `-jpa` modules in the same scope.** Both provide `@Alternative` beans — CDI ambiguity is silent until a specific injection fails.
 - **`exec.skip` kills engine codegen.** Use `skipFrontend` instead — checked only by mosaic POM's exec-maven-plugin executions.
 

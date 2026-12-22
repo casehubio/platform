@@ -26,4 +26,18 @@ final class JwtUtils {
             throw new OAuthException("Failed to parse JWT payload: " + e.getMessage(), e);
         }
     }
+
+    static Map<String, Object> parseHeader(String jwt) {
+        String[] parts = jwt.split("\\.");
+        if (parts.length < 2) {
+            throw new OAuthException("Invalid JWT format: expected 3 parts, got " + parts.length);
+        }
+        try {
+            byte[] header = Base64.getUrlDecoder().decode(parts[0]);
+            return JSON.readValue(header, MAP_TYPE);
+        } catch (IOException e) {
+            throw new OAuthException("Failed to parse JWT header: " + e.getMessage(), e);
+        }
+    }
+
 }

@@ -67,3 +67,4 @@
 | [2026-12-22-mdp01-provider-discovery-beyond-oauth.md](2026-12-22-mdp01-provider-discovery-beyond-oauth.md) | 2026-12-22 | Classpath discovery for non-OAuth providers (token, API key, bot token) via ProviderDefinitionLoader |
 | [2026-12-22-mdp02-enriching-provider-descriptors.md](2026-12-22-mdp02-enriching-provider-descriptors.md) | 2026-12-22 | Provider descriptor gains category, iconUrl, and credentialSchema — fourteen providers now carry enough metadata for grouped, branded, typed credential forms |
 | [2026-12-22-mdp03-provisioning-flow-provider.md](2026-12-22-mdp03-provisioning-flow-provider.md) | 2026-12-22 | Provisioning flow SPI — sealed interface step model for multi-step device registration |
+| [2026-12-22-mdp04-jwt-client-secret-strategy.md](2026-12-22-mdp04-jwt-client-secret-strategy.md) | 2026-12-22 | JWT client secret strategy design for Apple OAuth, plus emailFallback implementation |

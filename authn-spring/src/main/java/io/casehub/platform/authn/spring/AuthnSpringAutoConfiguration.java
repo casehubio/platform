@@ -18,7 +18,9 @@ import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.IdentityMapping;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.ProviderDefinition;
 import io.casehub.platform.authn.social.GoogleAuthenticationProvider;
+import io.casehub.platform.authn.social.ClientSecretStrategy;
 import io.casehub.platform.authn.social.HttpTokenRefreshClient;
+import io.casehub.platform.authn.social.JwtClientSecret;
 import io.casehub.platform.authn.social.StaticClientSecret;
 import io.casehub.platform.authn.social.JdkOAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthHttpClient;
@@ -203,7 +205,12 @@ public class AuthnSpringAutoConfiguration {
             if (creds != null) {
                 var sc           = social.get(descriptor.method());
                 var configScopes = sc != null ? sc.getScopes() : null;
-                var definition   = OAuthProviderDefinitionLoader.merge(descriptor, creds.clientId(), creds.clientSecret(), creds.redirectUri(), configScopes);
+                var definition   = OAuthProviderDefinitionLoader.merge(descriptor,
+                        creds.clientId(), creds.clientSecret(), creds.redirectUri(),
+                        configScopes,
+                        sc != null ? sc.getPrivateKey() : null,
+                        sc != null ? sc.getTeamId() : null,
+                        sc != null ? sc.getKeyId() : null);
                 if ("google".equals(descriptor.method())) {
                     providers.add(new GoogleAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener));
                 } else {
@@ -291,8 +298,20 @@ public class AuthnSpringAutoConfiguration {
         for (var descriptor : discoveredOAuthProviders) {
             var sc = social.get(descriptor.method());
             if (sc != null && descriptor.tokenEndpoint() != null) {
+                ClientSecretStrategy refreshStrategy;
+                if (descriptor.clientSecretStrategy() != null
+                        && "jwt".equals(descriptor.clientSecretStrategy().type())) {
+                    refreshStrategy = JwtClientSecret.buildStrategy(
+                            descriptor.clientSecretStrategy(),
+                            sc.getClientId(),
+                            sc.getPrivateKey(),
+                            sc.getTeamId(),
+                            sc.getKeyId());
+                } else {
+                    refreshStrategy = new StaticClientSecret(sc.getClientSecret());
+                }
                 refreshConfigs.put(descriptor.method(), new HttpTokenRefreshClient.ProviderRefreshConfig(
-                        descriptor.tokenEndpoint(), sc.getClientId(), new StaticClientSecret(sc.getClientSecret())));
+                        descriptor.tokenEndpoint(), sc.getClientId(), refreshStrategy));
             }
         }
         for (var entry : social.entrySet()) {

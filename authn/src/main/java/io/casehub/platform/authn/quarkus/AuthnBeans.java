@@ -27,7 +27,9 @@ import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.IdentityMapping;
 import io.casehub.platform.authn.social.ConfigurableOAuthAuthenticationProvider.ProviderDefinition;
 import io.casehub.platform.authn.social.GoogleAuthenticationProvider;
+import io.casehub.platform.authn.social.ClientSecretStrategy;
 import io.casehub.platform.authn.social.HttpTokenRefreshClient;
+import io.casehub.platform.authn.social.JwtClientSecret;
 import io.casehub.platform.authn.social.StaticClientSecret;
 import io.casehub.platform.authn.social.JdkOAuthHttpClient;
 import io.casehub.platform.authn.social.OAuthHttpClient;
@@ -153,10 +155,15 @@ public class AuthnBeans {
             }
             var creds = storeCredentials.get(descriptor.method());
             if (creds != null) {
-                var configScopes = config.social().containsKey(descriptor.method())
-                                   ? config.social().get(descriptor.method()).scopes().orElse(null)
-                                   : null;
-                var definition = OAuthProviderDefinitionLoader.merge(descriptor, creds.clientId(), creds.clientSecret(), creds.redirectUri(), configScopes);
+                var sc = config.social().containsKey(descriptor.method())
+                         ? config.social().get(descriptor.method()) : null;
+                var configScopes = sc != null ? sc.scopes().orElse(null) : null;
+                var definition = OAuthProviderDefinitionLoader.merge(descriptor,
+                        creds.clientId(), creds.clientSecret(), creds.redirectUri(),
+                        configScopes,
+                        sc != null ? sc.privateKey().orElse(null) : null,
+                        sc != null ? sc.teamId().orElse(null) : null,
+                        sc != null ? sc.keyId().orElse(null) : null);
                 if ("google".equals(descriptor.method())) {
                     providers.add(new GoogleAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
                 } else {
@@ -325,8 +332,20 @@ public class AuthnBeans {
         for (var descriptor : discoveredProviders) {
             var sc = social.get(descriptor.method());
             if (sc != null && descriptor.tokenEndpoint() != null) {
+                ClientSecretStrategy refreshStrategy;
+                if (descriptor.clientSecretStrategy() != null
+                        && "jwt".equals(descriptor.clientSecretStrategy().type())) {
+                    refreshStrategy = JwtClientSecret.buildStrategy(
+                            descriptor.clientSecretStrategy(),
+                            sc.clientId(),
+                            sc.privateKey().orElse(null),
+                            sc.teamId().orElse(null),
+                            sc.keyId().orElse(null));
+                } else {
+                    refreshStrategy = new StaticClientSecret(sc.clientSecret());
+                }
                 refreshConfigs.put(descriptor.method(), new HttpTokenRefreshClient.ProviderRefreshConfig(
-                        descriptor.tokenEndpoint(), sc.clientId(), new StaticClientSecret(sc.clientSecret())));
+                        descriptor.tokenEndpoint(), sc.clientId(), refreshStrategy));
             }
         }
         for (var entry : social.entrySet()) {

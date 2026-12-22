@@ -34,6 +34,7 @@ Provider count: 14 (5 OAuth: google, github, slack, discord, linkedin, microsoft
 - #1109 blocked: depends on slot 236 landing ReflexEvaluator, ReflexDecision, AgentEvent.ReflexResolved, TraceRecord, AgentSession.inject()
 - casehub-pages needs to read `credentialSchema` from `listProviders()` to render typed credential forms
 - casehub-pages needs `category` to group the provider list with section headers
+- #1201 (direct Claude backend for the agent provider, M/Med) filed 2026-12-22 from the neocortex cognitive TCK work (casehubio/neocortex#1418) and added at the end of the queue, cut from main. The kit moves onto the agent provider and needs the model to be sent only the caller's text: the only Claude agent backend starts the CLI, which was charged 71,894 input tokens for a one-letter prompt against 9 on a direct Vertex call. It gates the kit's first real-model run on that route, so it is the item to pull forward when that run is near. No platform code was changed and no branch created.
 
 ## References
 

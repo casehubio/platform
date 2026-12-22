@@ -9,6 +9,8 @@ import io.casehub.platform.api.authn.ServiceConnectionProvider;
 import io.casehub.platform.api.authn.ServiceConnectionStatus;
 import io.casehub.platform.api.authn.StaticCredentialRecord;
 import io.casehub.platform.api.authn.StaticCredentialStore;
+import io.casehub.platform.api.credentials.AppCredentialProvider;
+import io.casehub.platform.api.credentials.CredentialAvailability;
 import io.casehub.platform.api.credentials.CredentialResolutionResult;
 import io.casehub.platform.api.credentials.CredentialResolved;
 import io.casehub.platform.api.credentials.ResolvedCredential;
@@ -40,7 +42,11 @@ class AgentCredentialResolverCoreTest {
         staticStore = new StubStaticCredentialStore();
         auditEvents = new ArrayList<>();
         resolver = new AgentCredentialResolverCore(
-                connectionProvider, staticStore, auditEvents::add);
+                connectionProvider, staticStore, auditEvents::add,
+                new AppCredentialProvider() {
+                    @Override public Optional<ServiceAccessToken> getAppToken(String p, String t) { return Optional.empty(); }
+                    @Override public List<CredentialAvailability> listAvailable(String t) { return List.of(); }
+                });
     }
 
     @Test
@@ -268,6 +274,58 @@ class AgentCredentialResolverCoreTest {
         assertInstanceOf(CredentialResolutionResult.NotFound.class, result);
     }
 
+
+    @Test
+    void resolveWithAppNameDelegatesToAppCredentialProvider() {
+        var appToken = new ServiceAccessToken("app-token-123", Instant.now().plusSeconds(3600), Set.of("scope1"));
+        var appProvider = new AppCredentialProvider() {
+            @Override
+            public Optional<ServiceAccessToken> getAppToken(String provider, String tenancyId) {
+                if ("microsoft".equals(provider) && "tenant1".equals(tenancyId)) {
+                    return Optional.of(appToken);
+                }
+                return Optional.empty();
+            }
+
+            @Override
+            public List<CredentialAvailability> listAvailable(String tenancyId) {
+                return List.of(new CredentialAvailability("microsoft", "client_credentials", "app", false));
+            }
+        };
+
+        var testResolver = new AgentCredentialResolverCore(connectionProvider, staticStore, e -> {}, appProvider);
+        var result       = testResolver.resolve("microsoft", "actor1", "tenant1", "app");
+
+        assertInstanceOf(CredentialResolutionResult.Resolved.class, result);
+        var resolved = (CredentialResolutionResult.Resolved) result;
+        assertEquals("app-token-123", resolved.credential().token());
+    }
+
+
+    @Test
+    void resolveWithAppNameReturnsNotFoundWhenNoAppToken() {
+        var result = resolver.resolve("microsoft", "actor1", "tenant1", "app");
+        assertInstanceOf(CredentialResolutionResult.NotFound.class, result);
+    }
+
+
+    @Test
+    void listAvailableMergesAppCredentials() {
+        var appProvider = new AppCredentialProvider() {
+            @Override
+            public Optional<ServiceAccessToken> getAppToken(String p, String t) {return Optional.empty();}
+
+            @Override
+            public List<CredentialAvailability> listAvailable(String tenancyId) {
+                return List.of(new CredentialAvailability("microsoft", "client_credentials", "app", false));
+            }
+        };
+
+        var testResolver = new AgentCredentialResolverCore(connectionProvider, staticStore, e -> {}, appProvider);
+        var available    = testResolver.listAvailable("actor1", "tenant1");
+
+        assertTrue(available.stream().anyMatch(a -> "app".equals(a.name()) && "microsoft".equals(a.provider())));
+    }
 
     static class StubConnectionProvider implements ServiceConnectionProvider {
         private final Map<String, ServiceConnection> connections = new LinkedHashMap<>();

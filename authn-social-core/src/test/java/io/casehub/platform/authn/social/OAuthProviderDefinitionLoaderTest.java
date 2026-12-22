@@ -166,7 +166,7 @@ class OAuthProviderDefinitionLoaderTest {
                 "https://test.com/authorize", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
                 new OAuthProviderDefinitionLoader.IdentityDescriptor("id", "email", "name", null, null, null, null, null),
-                false, null, null, null, null, null, null, null, null);
+                false, null, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "client-123", "secret-456", "https://app.com/callback");
@@ -184,7 +184,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("openid", "email"),
-                null, false, null, null, null, null, null, null, null, null);
+                null, false, null, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", null);
@@ -197,7 +197,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("openid", "email"),
-                null, false, null, null, null, null, null, null, null, null);
+                null, false, null, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", Set.of("openid", "email", "drive"));
@@ -210,7 +210,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
-                null, false, null, null, null, null, null, null, null, null);
+                null, false, null, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                 "id", "secret", "https://app.com/cb", Set.of());
@@ -232,7 +232,7 @@ class OAuthProviderDefinitionLoaderTest {
         var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
                 "test", "Test", "https://test.com/auth", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
-                null, false, null, null, null, null, "development", null, null, null);
+                null, false, null, null, null, null, "development", null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,
                                                              "id", "secret", "https://app.com/cb");
@@ -267,5 +267,61 @@ class OAuthProviderDefinitionLoaderTest {
                                 .orElseThrow();
 
         assertThat(github.clientCredentials()).isNull();
+    }
+
+    @Test
+    void mergeWithJwtDescriptorBuildsJwtStrategy() {
+        var jwtDesc = new JwtClientSecret.JwtClientSecretDescriptor(
+                "jwt", "ES256", "TEAM1", "KEY1", "https://appleid.apple.com", null);
+        var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
+                "apple", "Apple",
+                "https://appleid.apple.com/auth/authorize",
+                "https://appleid.apple.com/auth/token",
+                "https://appleid.apple.com/auth/userinfo",
+                Set.of("openid"),
+                new OAuthProviderDefinitionLoader.IdentityDescriptor("sub", "email", "name", null, null, null, null, null),
+                null, null, null, null, null, null, null, null, null, jwtDesc);
+
+        var pem = generateTestPkcs8Pem();
+
+        var definition = OAuthProviderDefinitionLoader.merge(descriptor,
+                                                             "apple-client-id", "unused", "https://example.com/callback",
+                                                             null, pem, null, null);
+
+        String secret = definition.clientSecret();
+        assertThat(secret).contains(".");
+        assertThat(secret.split("\\.")).hasSize(3);
+    }
+
+    @Test
+    void mergeWithoutJwtDescriptorUsesStaticSecret() {
+        var descriptor = new OAuthProviderDefinitionLoader.ProviderDescriptor(
+                "github", "GitHub",
+                "https://github.com/login/oauth/authorize",
+                "https://github.com/login/oauth/access_token",
+                "https://api.github.com/user",
+                Set.of("user:email"),
+                new OAuthProviderDefinitionLoader.IdentityDescriptor("id", "email", "name", "login", null, null, null, null),
+                null, null, null, null, null, null, null, null, null, null);
+
+        var definition = OAuthProviderDefinitionLoader.merge(descriptor,
+                                                             "gh-id", "gh-secret", "https://example.com/callback",
+                                                             null, null, null, null);
+
+        assertThat(definition.clientSecret()).isEqualTo("gh-secret");
+    }
+
+    private static String generateTestPkcs8Pem() {
+        try {
+            var gen = java.security.KeyPairGenerator.getInstance("EC");
+            gen.initialize(new java.security.spec.ECGenParameterSpec("secp256r1"));
+            var kp = gen.generateKeyPair();
+            return "-----BEGIN PRIVATE KEY-----\n"
+                   + java.util.Base64.getMimeEncoder(64, "\n".getBytes()).encodeToString(
+                    kp.getPrivate().getEncoded())
+                   + "\n-----END PRIVATE KEY-----";
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }

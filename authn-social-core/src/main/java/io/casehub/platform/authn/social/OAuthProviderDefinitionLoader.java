@@ -60,7 +60,8 @@ public final class OAuthProviderDefinitionLoader {
                                 descriptor.scopeParameterName(), descriptor.tokenMapping(),
                                 descriptor.mock(), descriptor.mockIdentity(),
                                 descriptor.category(), descriptor.iconUrl(),
-                                descriptor.grantTypes(), descriptor.clientCredentials());
+                                descriptor.grantTypes(), descriptor.clientCredentials(),
+                                descriptor.clientSecretStrategy());
                     }
                     descriptors.add(descriptor);
                     LOG.fine(() -> "Discovered OAuth provider definition: " + name);
@@ -75,13 +76,20 @@ public final class OAuthProviderDefinitionLoader {
     }
 
     public static ProviderDefinition merge(ProviderDescriptor descriptor,
-                                            String clientId, String clientSecret, String redirectUri) {
-        return merge(descriptor, clientId, clientSecret, redirectUri, null);
+                                           String clientId, String clientSecret, String redirectUri) {
+        return merge(descriptor, clientId, clientSecret, redirectUri, null, null, null, null);
     }
 
     public static ProviderDefinition merge(ProviderDescriptor descriptor,
                                            String clientId, String clientSecret, String redirectUri,
                                            Set<String> configScopes) {
+        return merge(descriptor, clientId, clientSecret, redirectUri, configScopes, null, null, null);
+    }
+
+    public static ProviderDefinition merge(ProviderDescriptor descriptor,
+                                           String clientId, String clientSecret, String redirectUri,
+                                           Set<String> configScopes,
+                                           String privateKey, String teamId, String keyId) {
         var id = descriptor.identity();
         var identityMapping = id != null
                               ? new IdentityMapping(id.externalId(), id.email(), id.name(), id.nameFallback(), id.emailFallback(), id.emailVerified(),
@@ -92,10 +100,21 @@ public final class OAuthProviderDefinitionLoader {
                      : (descriptor.scopes() != null ? descriptor.scopes() : Set.<String>of());
         var scopeParam = descriptor.scopeParameterName() != null
                          ? descriptor.scopeParameterName() : "scope";
+
+        ClientSecretStrategy strategy;
+        if (descriptor.clientSecretStrategy() != null
+            && "jwt".equals(descriptor.clientSecretStrategy().type())) {
+            strategy = JwtClientSecret.buildStrategy(
+                    descriptor.clientSecretStrategy(),
+                    clientId, privateKey, teamId, keyId);
+        } else {
+            strategy = new StaticClientSecret(clientSecret);
+        }
+
         return new ProviderDefinition(
                 descriptor.method(),
                 descriptor.displayName() != null ? descriptor.displayName() : descriptor.method(),
-                clientId, new StaticClientSecret(clientSecret), redirectUri,
+                clientId, strategy, redirectUri,
                 descriptor.authorizationEndpoint(),
                 descriptor.tokenEndpoint(),
                 descriptor.identityEndpoint(),
@@ -107,6 +126,7 @@ public final class OAuthProviderDefinitionLoader {
                 descriptor.category(),
                 descriptor.iconUrl());
     }
+
 
     public record ProviderDescriptor(
             String method,
@@ -124,7 +144,8 @@ public final class OAuthProviderDefinitionLoader {
             String category,
             String iconUrl,
             Set<String> grantTypes,
-            ClientCredentialsDescriptor clientCredentials
+            ClientCredentialsDescriptor clientCredentials,
+            JwtClientSecret.JwtClientSecretDescriptor clientSecretStrategy
     ) {}
 
     public record IdentityDescriptor(

@@ -1,0 +1,8 @@
+{
+  "method": "amazon",
+  "displayName": "Amazon",
+  "type": "api-key",
+  "consoleUrl": "https://console.aws.amazon.com/iam/home#/security_credentials",
+  "consoleLabel": "AWS IAM Console",
+  "instructions": "Create an access key pair under Security Credentials"
+}

@@ -12,7 +12,8 @@ class ProviderDefinitionLoaderTest {
                 Thread.currentThread().getContextClassLoader());
 
         assertThat(descriptors).extracting(ProviderDefinitionLoader.ProviderDescriptor::method)
-                .contains("telegram");
+                               .containsExactlyInAnyOrder("telegram", "twilio", "numbrrs", "dial",
+                                                          "amadeus", "google-maps", "amazon", "shopify");
     }
 
     @Test

@@ -1,0 +1,8 @@
+{
+  "method": "twilio",
+  "displayName": "Twilio",
+  "type": "api-key",
+  "consoleUrl": "https://console.twilio.com/",
+  "consoleLabel": "Twilio Console",
+  "instructions": "Copy your Account SID and Auth Token from the dashboard"
+}

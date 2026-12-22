@@ -1,0 +1,8 @@
+{
+  "method": "numbrrs",
+  "displayName": "Numbrrs",
+  "type": "api-key",
+  "consoleUrl": "https://numbrrs.com/dashboard",
+  "consoleLabel": "Numbrrs Dashboard",
+  "instructions": "Generate an API key from your dashboard settings"
+}

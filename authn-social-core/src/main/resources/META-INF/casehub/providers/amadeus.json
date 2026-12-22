@@ -1,0 +1,8 @@
+{
+  "method": "amadeus",
+  "displayName": "Amadeus",
+  "type": "api-key",
+  "consoleUrl": "https://developers.amadeus.com/my-apps",
+  "consoleLabel": "Amadeus Developer Portal",
+  "instructions": "Create an app and copy the API Key and API Secret"
+}

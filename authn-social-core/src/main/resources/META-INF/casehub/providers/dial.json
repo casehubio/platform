@@ -1,0 +1,8 @@
+{
+  "method": "dial",
+  "displayName": "Dial",
+  "type": "api-key",
+  "consoleUrl": "https://dial.com/dashboard",
+  "consoleLabel": "Dial Dashboard",
+  "instructions": "Copy your API key from the dashboard settings"
+}

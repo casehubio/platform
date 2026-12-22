@@ -178,7 +178,7 @@ public class AuthnBeans {
                         sc.tokenEndpoint().orElseThrow(() -> new IllegalStateException("Missing token-endpoint for provider: " + name)),
                         sc.identityEndpoint().orElseThrow(() -> new IllegalStateException("Missing identity-endpoint for provider: " + name)),
                         sc.scopes().orElse(Set.of()),
-                        new IdentityMapping(im.externalId(), im.email(), im.name().orElse(null), im.nameFallback().orElse(null), im.emailVerified().orElse(null)),
+                        new IdentityMapping(im.externalId(), im.email(), im.name().orElse(null), im.nameFallback().orElse(null), im.emailFallback().orElse(null), im.emailVerified().orElse(null), null, null),
                         sc.requireVerifiedEmail().orElse(false));
                 providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));
             } else if ("apple".equals(name)) {
@@ -295,7 +295,7 @@ public class AuthnBeans {
                         sc.tokenEndpoint().orElseThrow(() -> new IllegalStateException("Missing token-endpoint for provider: " + name)),
                         sc.identityEndpoint().orElseThrow(() -> new IllegalStateException("Missing identity-endpoint for provider: " + name)),
                         sc.scopes().orElse(Set.of()),
-                        new IdentityMapping(im.externalId(), im.email(), im.name().orElse(null), im.nameFallback().orElse(null), im.emailVerified().orElse(null)),
+                        new IdentityMapping(im.externalId(), im.email(), im.name().orElse(null), im.nameFallback().orElse(null), im.emailFallback().orElse(null), im.emailVerified().orElse(null), null, null),
                         sc.requireVerifiedEmail().orElse(false));
                 providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore,
                                                                           bindingStore, userResolver, eventListener, userProvisioner, userStatusResolver));

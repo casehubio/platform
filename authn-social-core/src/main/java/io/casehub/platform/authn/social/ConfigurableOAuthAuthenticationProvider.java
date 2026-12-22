@@ -79,6 +79,9 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
         }
 
         String email = resolveField(response, definition.identityMapping().email());
+        if (email == null && definition.identityMapping().emailFallback() != null) {
+            email = resolveField(response, definition.identityMapping().emailFallback());
+        }
         if (email == null && definition.identityMapping().emailEndpoint() != null) {
             Object emailResponse = httpClient.fetchRaw(definition.identityMapping().emailEndpoint(), tokens.accessToken());
             email = resolveField(emailResponse, definition.identityMapping().emailPath());
@@ -164,16 +167,17 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
             String email,
             String name,
             String nameFallback,
+            String emailFallback,
             String emailVerified,
             String emailEndpoint,
             String emailPath
     ) {
         public IdentityMapping(String externalId, String email, String name) {
-            this(externalId, email, name, null, null, null, null);
+            this(externalId, email, name, null, null, null, null, null);
         }
 
         public IdentityMapping(String externalId, String email, String name, String nameFallback, String emailVerified) {
-            this(externalId, email, name, nameFallback, emailVerified, null, null);
+            this(externalId, email, name, nameFallback, null, emailVerified, null, null);
         }
     }
 

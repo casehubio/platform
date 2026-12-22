@@ -84,7 +84,7 @@ public final class OAuthProviderDefinitionLoader {
                                            Set<String> configScopes) {
         var id = descriptor.identity();
         var identityMapping = id != null
-                              ? new IdentityMapping(id.externalId(), id.email(), id.name(), id.nameFallback(), id.emailVerified(),
+                              ? new IdentityMapping(id.externalId(), id.email(), id.name(), id.nameFallback(), id.emailFallback(), id.emailVerified(),
                                                     id.emailEndpoint(), id.emailPath())
                               : null;
         var scopes = configScopes != null && !configScopes.isEmpty()
@@ -132,6 +132,7 @@ public final class OAuthProviderDefinitionLoader {
             String email,
             String name,
             String nameFallback,
+            String emailFallback,
             String emailVerified,
             String emailEndpoint,
             String emailPath

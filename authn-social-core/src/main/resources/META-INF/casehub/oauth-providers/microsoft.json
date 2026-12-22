@@ -15,6 +15,7 @@
     "externalId": "id",
     "email": "mail",
     "name": "displayName",
-    "nameFallback": "userPrincipalName"
+    "nameFallback": "userPrincipalName",
+    "emailFallback": "userPrincipalName"
   }
 }

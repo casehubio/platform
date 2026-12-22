@@ -112,6 +112,7 @@ public class AuthnSpringProperties {
         private String email;
         private String name;
         private String nameFallback;
+        private String emailFallback;
         private String emailVerified;
 
         public String getExternalId() { return externalId; }
@@ -125,6 +126,9 @@ public class AuthnSpringProperties {
 
         public String getNameFallback() { return nameFallback; }
         public void setNameFallback(String nameFallback) { this.nameFallback = nameFallback; }
+
+        public String getEmailFallback() { return emailFallback; }
+        public void setEmailFallback(String emailFallback) { this.emailFallback = emailFallback; }
 
         public String getEmailVerified() { return emailVerified; }
         public void setEmailVerified(String emailVerified) { this.emailVerified = emailVerified; }

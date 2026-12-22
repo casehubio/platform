@@ -57,6 +57,7 @@ public interface AuthnConfig {
         String email();
         Optional<String> name();
         Optional<String> nameFallback();
+        Optional<String> emailFallback();
         Optional<String> emailVerified();
     }
 }

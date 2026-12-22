@@ -225,7 +225,7 @@ public class AuthnSpringAutoConfiguration {
                         sc.getClientId(), sc.getClientSecret(), sc.getRedirectUri(),
                         sc.getAuthorizationEndpoint(), sc.getTokenEndpoint(), sc.getIdentityEndpoint(),
                         sc.getScopes() != null ? sc.getScopes() : java.util.Set.of(),
-                        new IdentityMapping(im.getExternalId(), im.getEmail(), im.getName(), im.getNameFallback(), im.getEmailVerified()),
+                        new IdentityMapping(im.getExternalId(), im.getEmail(), im.getName(), im.getNameFallback(), im.getEmailFallback(), im.getEmailVerified(), null, null),
                         sc.getRequireVerifiedEmail() != null && sc.getRequireVerifiedEmail());
                 providers.add(new ConfigurableOAuthAuthenticationProvider(definition, httpClient, tokenStore, bindingStore, userResolver, eventListener));
             } else if ("apple".equals(name)) {

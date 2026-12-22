@@ -129,6 +129,51 @@ class ConfigurableOAuthAuthenticationProviderTest {
     }
 
     @Test
+    void verifyUsesEmailFallbackWhenPrimaryNull() {
+        var definition = microsoftDefinition();
+        var provider   = createProvider(definition);
+        userResolver.resolvedPrincipal = PrincipalId.human("ms-123");
+        httpClient.nextTokenResponse   = new OAuthTokenResponse(
+                "token", null, null, 0, "bearer", "openid");
+        httpClient.nextUserInfo        = Map.of(
+                "id", "ms-123", "displayName", "Test User",
+                "userPrincipalName", "test@outlook.com");
+
+        var context  = new AuthenticationContext("microsoft", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "microsoft", TENANT, null, Instant.now(), response.expiresAt());
+
+        var result = provider.verify(challenge, Map.of("code", "code", "state", response.challengeId()));
+
+        assertThat(result.principal()).isEqualTo(PrincipalId.human("ms-123"));
+        assertThat(bindingStore.stored.values().iterator().next().email()).isEqualTo("test@outlook.com");
+    }
+
+    @Test
+    void verifyIgnoresEmailFallbackWhenPrimaryPresent() {
+        var definition = microsoftDefinition();
+        var provider   = createProvider(definition);
+        userResolver.resolvedPrincipal = PrincipalId.human("ms-456");
+        httpClient.nextTokenResponse   = new OAuthTokenResponse(
+                "token", null, null, 0, "bearer", "openid");
+        httpClient.nextUserInfo        = Map.of(
+                "id", "ms-456", "displayName", "Test User",
+                "mail", "primary@example.com",
+                "userPrincipalName", "fallback@outlook.com");
+
+        var context  = new AuthenticationContext("microsoft", TENANT, ORIGIN, Optional.empty(), Map.of());
+        var response = (OAuthChallengeResponse) provider.initiate(context);
+        var challenge = new ChallengeRecord(
+                response.challengeId(), "microsoft", TENANT, null, Instant.now(), response.expiresAt());
+
+        var result = provider.verify(challenge, Map.of("code", "code", "state", response.challengeId()));
+
+        assertThat(bindingStore.stored.values().iterator().next().email()).isEqualTo("primary@example.com");
+    }
+
+
+    @Test
     void verifyConvertsNumericIdToString() {
         var definition = githubDefinition();
         var provider = createProvider(definition);
@@ -270,7 +315,7 @@ class ConfigurableOAuthAuthenticationProviderTest {
 
     @Test
     void verifyFetchesEmailFromFallbackEndpoint() {
-        var identityMapping = new IdentityMapping("id", "email", "name", "login", null,
+        var identityMapping = new IdentityMapping("id", "email", "name", "login", null, null,
                                                   "https://api.github.com/user/emails", "[0].email");
         var definition = new ProviderDefinition(
                 "github", "GitHub",
@@ -303,7 +348,7 @@ class ConfigurableOAuthAuthenticationProviderTest {
 
     @Test
     void verifySkipsFallbackWhenPrimaryEmailPresent() {
-        var identityMapping = new IdentityMapping("id", "email", "name", "login", null,
+        var identityMapping = new IdentityMapping("id", "email", "name", "login", null, null,
                                                   "https://api.github.com/user/emails", "[0].email");
         var definition = new ProviderDefinition(
                 "github", "GitHub",
@@ -365,4 +410,17 @@ class ConfigurableOAuthAuthenticationProviderTest {
                 new IdentityMapping("sub", "email", "name", null, "email_verified"),
                 true);
     }
+
+    private static ProviderDefinition microsoftDefinition() {
+        return new ProviderDefinition(
+                "microsoft", "Microsoft",
+                "ms-client-id", "ms-client-secret", "https://example.com/callback",
+                "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+                "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+                "https://graph.microsoft.com/v1.0/me",
+                Set.of("openid", "profile", "email"),
+                new IdentityMapping("id", "mail", "displayName", null, "userPrincipalName", null, null, null),
+                false);
+    }
+
 }

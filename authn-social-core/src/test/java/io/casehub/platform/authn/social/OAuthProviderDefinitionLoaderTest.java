@@ -149,6 +149,15 @@ class OAuthProviderDefinitionLoaderTest {
         assertThat(microsoft.category()).isEqualTo("general");
     }
 
+    @Test
+    void microsoftDefinitionHasEmailFallback() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+        var microsoft = descriptors.stream().filter(d -> "microsoft".equals(d.method())).findFirst().orElseThrow();
+
+        assertThat(microsoft.identity().emailFallback()).isEqualTo("userPrincipalName");
+    }
+
 
     @Test
     void mergeProducesCompleteDefinition() {
@@ -156,7 +165,7 @@ class OAuthProviderDefinitionLoaderTest {
                 "test", "Test Provider",
                 "https://test.com/authorize", "https://test.com/token",
                 "https://test.com/userinfo", Set.of("profile"),
-                new OAuthProviderDefinitionLoader.IdentityDescriptor("id", "email", "name", null, null, null, null),
+                new OAuthProviderDefinitionLoader.IdentityDescriptor("id", "email", "name", null, null, null, null, null),
                 false, null, null, null, null, null, null, null, null);
 
         var definition = OAuthProviderDefinitionLoader.merge(descriptor,

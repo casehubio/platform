@@ -57,9 +57,13 @@ Three new providers. LinkedIn is standard OIDC — `sub`, `email`, `name` from t
 
 IRC is the first `server-credential` type — a multi-field credential that isn't a token, isn't an API key, and doesn't use OAuth. It tests the credential schema design at its edges: five fields, two of them optional, one of them a secret.
 
-## What Got Deferred
+## What Got Deferred — and What Needs Building
 
-Two items need more than provider definitions can deliver. Apple Sign In already has a hardcoded `AppleAuthenticationProvider` because its OAuth flow requires a JWT client secret — a short-lived token signed with a private key, not a static string. `ConfigurableOAuthAuthenticationProvider` can't handle that yet. Decentralising the JSON files to connector modules is a cross-repo move that needs a work-slot spanning platform and connectors.
+Apple Sign In has a hardcoded `AppleAuthenticationProvider` because its OAuth flow requires a JWT client secret — a short-lived token signed with a private key, not a static string. `ConfigurableOAuthAuthenticationProvider` can't handle that. The fix is a `clientSecretStrategy` abstraction: static string (the current default) vs JWT generation at token exchange time. Once that lands, the hardcoded Apple provider can be replaced with a standard JSON definition — same as every other provider.
+
+Microsoft exposed a gap in the identity mapping: `mail` can be null for personal accounts without a mailbox. The identity descriptor supports `nameFallback` but has no equivalent `emailFallback`. Adding one is a small change that makes Microsoft's identity extraction reliable for all account types.
+
+Decentralising the JSON files to connector modules is a cross-repo move that needs a work-slot spanning platform and connectors.
 
 ## Build-Time Validation
 

@@ -1,0 +1,15 @@
+{
+  "method": "microsoft",
+  "displayName": "Microsoft",
+  "category": "general",
+  "authorizationEndpoint": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+  "tokenEndpoint": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+  "identityEndpoint": "https://graph.microsoft.com/v1.0/me",
+  "scopes": ["openid", "profile", "email", "offline_access", "User.Read"],
+  "identity": {
+    "externalId": "id",
+    "email": "mail",
+    "name": "displayName",
+    "nameFallback": "userPrincipalName"
+  }
+}

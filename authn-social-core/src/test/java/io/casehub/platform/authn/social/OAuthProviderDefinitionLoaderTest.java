@@ -14,7 +14,7 @@ class OAuthProviderDefinitionLoaderTest {
                 Thread.currentThread().getContextClassLoader());
 
         assertThat(descriptors).extracting(OAuthProviderDefinitionLoader.ProviderDescriptor::method)
-                .containsExactlyInAnyOrder("google", "github", "slack", "discord", "linkedin");
+                .containsExactlyInAnyOrder("google", "github", "slack", "discord", "linkedin", "microsoft");
     }
 
     @Test
@@ -129,6 +129,24 @@ class OAuthProviderDefinitionLoaderTest {
         assertThat(linkedin.identity().email()).isEqualTo("email");
         assertThat(linkedin.identity().name()).isEqualTo("name");
         assertThat(linkedin.category()).isEqualTo("general");
+    }
+
+    @Test
+    void microsoftDefinitionHasCorrectEndpoints() {
+        var descriptors = OAuthProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+        var microsoft = descriptors.stream().filter(d -> "microsoft".equals(d.method())).findFirst().orElseThrow();
+
+        assertThat(microsoft.displayName()).isEqualTo("Microsoft");
+        assertThat(microsoft.authorizationEndpoint()).contains("login.microsoftonline.com");
+        assertThat(microsoft.tokenEndpoint()).contains("login.microsoftonline.com");
+        assertThat(microsoft.identityEndpoint()).contains("graph.microsoft.com");
+        assertThat(microsoft.scopes()).contains("openid", "User.Read");
+        assertThat(microsoft.identity().externalId()).isEqualTo("id");
+        assertThat(microsoft.identity().email()).isEqualTo("mail");
+        assertThat(microsoft.identity().name()).isEqualTo("displayName");
+        assertThat(microsoft.identity().nameFallback()).isEqualTo("userPrincipalName");
+        assertThat(microsoft.category()).isEqualTo("general");
     }
 
 

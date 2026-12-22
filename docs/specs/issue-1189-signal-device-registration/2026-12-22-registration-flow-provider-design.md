@@ -30,8 +30,9 @@ ambiguity for developers working across both domains.
 
 The platform owns the provisioning flow lifecycle — step sequencing, state
 tracking, timeout/expiry. Connectors implement a provider SPI that declares what
-happens at each step. This follows the existing split: `AuthenticationProvider`
-(SPI) + `AuthenticationRouterCore` (orchestrator).
+happens at each step. This follows the existing split: `AuthenticationRouter`
+(interface in `platform-api`) + `AuthenticationRouterCore` (implementation in
+`authn-core`) + `NoOpAuthenticationRouter` (default in `platform/`).
 
 ### Step Model
 
@@ -131,10 +132,48 @@ public enum PollStrategy {
 }
 ```
 
-`CALLBACK` is intentionally absent. A callback delivery mechanism (webhook
-endpoint, `ProvisioningCallbackHandler` SPI, in-flight flow routing) is tracked
-in casehubio/platform#1203 and will be added when a connector that requires it
-is specified. `POLL` is the only supported strategy today.
+`PollStrategy` is an intentional extension point. `CALLBACK` will be added when
+casehubio/platform#1203 specifies the callback delivery mechanism. The enum
+exists now — rather than being introduced later — so that `AwaitResponse`'s
+constructor signature is stable when `CALLBACK` arrives: adding a value to an
+existing enum is source-compatible; adding a new field to a record is not.
+
+### ProvisioningFlowException
+
+```java
+package io.casehub.platform.api.authn;
+
+public class ProvisioningFlowException extends RuntimeException {
+    private final String provider;
+    private final String flowId;
+
+    public ProvisioningFlowException(String provider, String flowId, String message) {
+        super(message);
+        this.provider = provider;
+        this.flowId = flowId;
+    }
+
+    public ProvisioningFlowException(String provider, String flowId,
+                                     String message, Throwable cause) {
+        super(message, cause);
+        this.provider = provider;
+        this.flowId = flowId;
+    }
+
+    public String provider() { return provider; }
+    public String flowId() { return flowId; }
+}
+```
+
+`ProvisioningFlowException` is an unchecked exception — consistent with
+`AuthenticationException extends RuntimeException` and every other exception in
+the authn SPI. It does **not** extend `AuthenticationException` because
+provisioning is not authentication; forcing `method()` semantics from the
+authentication hierarchy onto provisioning would be misleading.
+
+It carries `provider` and `flowId` for logging and debugging. Providers pass the
+flowId they received from `advance()`; the orchestrator uses it to clean up flow
+state (see §Flow Orchestrator — advance step 4b).
 
 ### Provisioning Context
 
@@ -236,7 +275,6 @@ an explicit terminal operation.
 package io.casehub.platform.api.authn;
 
 import java.time.Instant;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Objects;
 
@@ -244,6 +282,7 @@ public interface FlowStateStore {
     void store(FlowRecord record);
     Optional<FlowRecord> load(String flowId);
     void complete(String flowId);
+    int purgeExpired(Instant cutoff);
 }
 
 public record FlowRecord(
@@ -272,8 +311,14 @@ Providers maintain their own internal state keyed by flowId using their own
 storage. This keeps the SPI minimal and avoids prescribing a serialization format
 for opaque provider state.
 
-Implementations in `authn-inmem` and `challenge-jpa` (or a new `flow-jpa`
-module) follow the same pattern as `InMemoryChallengeStore` and `JpaChallengeStore`.
+**Expiry purge:** `purgeExpired(Instant cutoff)` removes all flow records with
+`expiresAt` before the given cutoff and returns the count of purged records. This
+mirrors `JpaChallengeStore.purgeExpired()`. The JPA implementation uses a
+`@Scheduled` periodic task. The in-memory implementation can be called from the
+same scheduled task or use size-based eviction.
+
+Implementations in `authn-inmem` and a new `flow-jpa` module follow the same
+pattern as `InMemoryChallengeStore` and `JpaChallengeStore`.
 
 ### Provisioning Connection Store
 
@@ -319,20 +364,46 @@ OAuth-specific and do not translate to device-linking connections. The question
 of whether `ServiceConnectionProvider.listConnections()` should surface
 provisioning connections is deferred to casehubio/platform#1204.
 
-### Flow Orchestrator
+### Provisioning Flow Orchestrator
 
-`ProvisioningFlowOrchestrator` in `authn-core` manages the lifecycle:
+The orchestrator follows the `AuthenticationRouter` / `AuthenticationRouterCore`
+pattern: an interface in `platform-api` and a concrete implementation in
+`authn-core`.
+
+**Interface** (in `platform-api`):
+
+```java
+package io.casehub.platform.api.authn;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public interface ProvisioningFlowOrchestrator {
+
+    FlowResponse initiate(ProvisioningContext context);
+
+    FlowResponse advance(String flowId, String actorId, String tenancyId,
+                         Map<String, Object> stepData);
+
+    Set<String> availableMethods();
+
+    List<AuthenticationProviderDescriptor> providerDescriptors();
+}
+```
+
+**Implementation** (in `authn-core`):
 
 ```java
 package io.casehub.platform.authn;
 
-public class ProvisioningFlowOrchestrator {
+public class ProvisioningFlowOrchestratorCore implements ProvisioningFlowOrchestrator {
 
     private final Map<String, ProvisioningFlowProvider> providers;
     private final FlowStateStore flowStateStore;
     private final ProvisioningConnectionStore connectionStore;
 
-    public ProvisioningFlowOrchestrator(
+    public ProvisioningFlowOrchestratorCore(
             List<ProvisioningFlowProvider> providers,
             FlowStateStore flowStateStore,
             ProvisioningConnectionStore connectionStore) {
@@ -343,6 +414,7 @@ public class ProvisioningFlowOrchestrator {
         this.connectionStore = connectionStore;
     }
 
+    @Override
     public FlowResponse initiate(ProvisioningContext context) {
         // 1. Resolve provider by context.provider(); throw ProviderUnavailableException if absent
         // 2. Call provider.initiate(context)
@@ -352,21 +424,31 @@ public class ProvisioningFlowOrchestrator {
         // 5. Return FlowResponse(flowId, firstStep)
     }
 
-    public FlowResponse advance(String flowId, Map<String, Object> stepData) {
+    @Override
+    public FlowResponse advance(String flowId, String actorId, String tenancyId,
+                                Map<String, Object> stepData) {
         // 1. Load FlowRecord from flowStateStore; throw if absent
         // 2. Validate not expired (FlowRecord.expiresAt vs Instant.now())
-        // 3. Resolve provider by FlowRecord.provider()
-        // 4. Call provider.advance(flowId, stepData)
+        // 3. Verify caller identity:
+        //      a. flowRecord.actorId() must equal actorId
+        //      b. flowRecord.tenancyId() must equal tenancyId
+        //    Throw ProvisioningFlowException on mismatch.
+        // 4. Resolve provider by FlowRecord.provider()
+        //    a. Call provider.advance(flowId, stepData)
+        //    b. If provider throws ProvisioningFlowException:
+        //       call flowStateStore.complete(flowId) to clean up, then re-throw
         // 5. If Complete:
         //      a. Store connection via connectionStore.store(...)
         //      b. Call flowStateStore.complete(flowId)
         // 6. Return FlowResponse(flowId, nextStep)
     }
 
+    @Override
     public Set<String> availableMethods() {
         return providers.keySet();
     }
 
+    @Override
     public List<AuthenticationProviderDescriptor> providerDescriptors() {
         return providers.values().stream()
                 .map(ProvisioningFlowProvider::descriptor)
@@ -379,6 +461,19 @@ public class ProvisioningFlowOrchestrator {
 `SecureRandom` internally and provides 122 bits of cryptographic entropy.
 Sequential or timestamp-based IDs are forbidden — a guessable flow ID allows an
 attacker to call `advance()` on a victim's in-progress flow.
+
+**Tenancy isolation:** `advance()` takes `actorId` and `tenancyId` as explicit
+parameters. The orchestrator verifies both against the `FlowRecord` before
+delegating to the provider. This provides defence in depth — even if the web
+layer correctly scopes requests by tenancy, the orchestrator independently
+rejects cross-tenant or cross-actor advance calls. The 122-bit random flow ID
+makes guessing hard; the identity check makes a correct guess insufficient.
+
+**Failure cleanup:** When `provider.advance()` throws
+`ProvisioningFlowException`, the orchestrator calls
+`flowStateStore.complete(flowId)` before re-throwing. This ensures the flow
+record is removed and doesn't become a dangling entry. The provider is
+responsible for cleaning up its own internal state.
 
 **AwaitResponse.timeout semantics:** `timeout` is advisory information for the
 UI — how long to display the spinner or QR code before showing a "try again"
@@ -404,11 +499,7 @@ package io.casehub.platform.authn;
 
 @DefaultBean
 @ApplicationScoped
-public class NoOpProvisioningFlowOrchestrator extends ProvisioningFlowOrchestrator {
-
-    public NoOpProvisioningFlowOrchestrator() {
-        super(List.of(), NoOpFlowStateStore.INSTANCE, NoOpProvisioningConnectionStore.INSTANCE);
-    }
+public class NoOpProvisioningFlowOrchestrator implements ProvisioningFlowOrchestrator {
 
     @Override
     public FlowResponse initiate(ProvisioningContext context) {
@@ -417,19 +508,34 @@ public class NoOpProvisioningFlowOrchestrator extends ProvisioningFlowOrchestrat
     }
 
     @Override
-    public FlowResponse advance(String flowId, Map<String, Object> stepData) {
+    public FlowResponse advance(String flowId, String actorId, String tenancyId,
+                                Map<String, Object> stepData) {
         throw new ProviderUnavailableException(flowId,
                 "No ProvisioningFlowProvider configured");
+    }
+
+    @Override
+    public Set<String> availableMethods() {
+        return Set.of();
+    }
+
+    @Override
+    public List<AuthenticationProviderDescriptor> providerDescriptors() {
+        return List.of();
     }
 }
 ```
 
-This follows the `NoOpAuthenticationRouter` pattern exactly: the NoOp is the
-**whole boundary layer** (`@DefaultBean` on the orchestrator), not a provider
-entry in a keyed map. When no real providers are wired, `NoOpProvisioningFlowOrchestrator`
-fires for all calls and delivers a clear error message. A `NoOpProvisioningFlowProvider`
-implementation is not useful because the orchestrator keyed map would never route
-to it via a real provider name.
+This follows the `NoOpAuthenticationRouter` pattern exactly:
+
+- **Interface in `platform-api`:** `ProvisioningFlowOrchestrator` — callers
+  inject this, not the implementation.
+- **Implementation in `authn-core`:** `ProvisioningFlowOrchestratorCore
+  implements ProvisioningFlowOrchestrator` — the real orchestrator with
+  providers, state store, and connection store.
+- **NoOp in `platform/`:** `NoOpProvisioningFlowOrchestrator implements
+  ProvisioningFlowOrchestrator` — `@DefaultBean`, fires when no real
+  orchestrator is wired. No constructor coupling to the implementation class.
 
 ### Provider Discovery
 
@@ -461,11 +567,41 @@ and `providers.list` are **not used** for provisioning providers. They remain in
 place for OAuth/legacy providers consumed by `AuthenticationRouterCore`. Signal
 does not need a `signal.json` file.
 
+### UI Integration
+
+`ConnectionEndpointCore.listProviders()` is the UI's provider discovery
+endpoint. It currently merges `authenticationRouter.providerDescriptors()` with
+`additionalProviders` (from `ProviderDefinitionLoader`). Neither path includes
+provisioning providers.
+
+To surface provisioning providers, `ConnectionEndpointCore` takes a
+`ProvisioningFlowOrchestrator` as an additional constructor parameter and merges
+its `providerDescriptors()` into `listProviders()`:
+
+```java
+@PlatformQuery("List all registered authentication providers")
+public List<AuthenticationProviderDescriptor> listProviders() {
+    var providers = new java.util.ArrayList<>(authenticationRouter.providerDescriptors());
+    providers.addAll(additionalProviders);
+    providers.addAll(provisioningOrchestrator.providerDescriptors());
+    return List.copyOf(providers);
+}
+```
+
+The CDI wiring in `AuthnBeans` injects `ProvisioningFlowOrchestrator` (the
+interface). When no provisioning providers are configured,
+`NoOpProvisioningFlowOrchestrator.providerDescriptors()` returns an empty list —
+the merge is a no-op.
+
+The `ProvisioningFlowOrchestrator` interface lives in `platform-api`, so
+`authn-core` (which contains `ConnectionEndpointCore`) can depend on it without
+introducing a circular dependency.
+
 ### Contract Test
 
 Every `ProvisioningFlowProvider` implementation must extend
-`ProvisioningFlowProviderContractTest` (in the `testing` module). The contract
-test verifies:
+`ProvisioningFlowProviderContractTest` (in `platform-api/src/test/`). The
+contract test verifies:
 
 - `advance()` on a flow already in `Complete` state throws
   `ProvisioningFlowException`
@@ -477,11 +613,13 @@ test verifies:
 - `ProvisioningFlowException` from `advance()` leaves the flow in a terminal
   failure state, not an ambiguous partial state
 
-This follows the same pattern as `AccessControlProviderContractTest`.
+This follows the same pattern as `AccessControlProviderContractTest` (in
+`platform-api/src/test/java/io/casehub/platform/api/acl/`).
 
 ### Flow Lifecycle (Signal Example)
 
-1. UI calls `providerDescriptors()` and renders Signal with type `PROVISIONING`
+1. UI calls `ConnectionEndpointCore.listProviders()` — provisioning orchestrator
+   contributes Signal with type `PROVISIONING`
 2. User clicks "Connect Signal"
 3. UI calls `orchestrator.initiate(context)` with
    `context = new ProvisioningContext(actorId, tenancyId, "signal", Map.of())`
@@ -490,7 +628,7 @@ This follows the same pattern as `AccessControlProviderContractTest`.
 5. Orchestrator stores `FlowRecord`, returns `FlowResponse` with flow ID
 6. UI renders QR code from the URI
 7. User scans QR code on their phone
-8. UI polls `orchestrator.advance(flowId, Map.of())`
+8. UI polls `orchestrator.advance(flowId, actorId, tenancyId, Map.of())`
 9. Signal provider's internal WebSocket detects link confirmation, returns
    `Complete(connectionData={deviceId=..., registrationId=..., identityKey=...})`
 10. Orchestrator stores connection via `connectionStore.store(...)`, calls
@@ -501,11 +639,11 @@ This follows the same pattern as `AccessControlProviderContractTest`.
 
 | Module | Changes |
 |--------|---------|
-| `platform-api` | `ProvisioningStep` sealed interface, `ProvisioningFlowProvider` SPI, `ProvisioningFlowException`, `ProvisioningContext` record, `ChallengeFormat` enum, `PollStrategy` enum (POLL only), `FlowStateStore` interface, `FlowRecord` record, `ProvisioningConnectionStore` interface, `ProvisioningConnectionRecord` record, `PROVISIONING` added to `AuthenticationMethodType` |
-| `authn-core` | `ProvisioningFlowOrchestrator`, `FlowResponse` record |
-| `platform` | `NoOpProvisioningFlowOrchestrator` with `@DefaultBean`, `NoOpFlowStateStore`, `NoOpProvisioningConnectionStore` |
+| `platform-api` | `ProvisioningStep` sealed interface, `ProvisioningFlowProvider` SPI, `ProvisioningFlowOrchestrator` interface, `ProvisioningFlowException`, `ProvisioningContext` record, `ChallengeFormat` enum, `PollStrategy` enum (POLL only), `FlowStateStore` interface, `FlowRecord` record, `ProvisioningConnectionStore` interface, `ProvisioningConnectionRecord` record, `FlowResponse` record, `PROVISIONING` added to `AuthenticationMethodType`, `ProvisioningFlowProviderContractTest` (test scope) |
+| `authn-core` | `ProvisioningFlowOrchestratorCore implements ProvisioningFlowOrchestrator`, `ConnectionEndpointCore` updated to take `ProvisioningFlowOrchestrator` and merge descriptors |
+| `platform` | `NoOpProvisioningFlowOrchestrator implements ProvisioningFlowOrchestrator` with `@DefaultBean`, `NoOpFlowStateStore`, `NoOpProvisioningConnectionStore` |
 | `authn-inmem` | `InMemoryFlowStateStore`, `InMemoryProvisioningConnectionStore` |
-| `testing` | `ProvisioningFlowProviderContractTest` (abstract) |
+| `authn` | `AuthnBeans` updated to wire `ProvisioningFlowOrchestratorCore` and inject into `ConnectionEndpointCore` |
 
 ## Limitations
 
@@ -524,14 +662,17 @@ This follows the same pattern as `AccessControlProviderContractTest`.
 
 ## References
 
-- `platform-api/src/main/java/io/casehub/platform/api/authn/AuthenticationProvider.java` — existing SPI pattern
+- `platform-api/src/main/java/io/casehub/platform/api/authn/AuthenticationRouter.java` — interface pattern to follow
+- `authn-core/src/main/java/io/casehub/platform/authn/AuthenticationRouterCore.java` — implementation pattern to follow
+- `platform/src/main/java/io/casehub/platform/authn/NoOpAuthenticationRouter.java` — NoOp default pattern to follow
+- `authn-core/src/main/java/io/casehub/platform/authn/ConnectionEndpointCore.java` — UI provider discovery endpoint
 - `platform-api/src/main/java/io/casehub/platform/api/authn/AuthenticationMethodType.java` — enum to extend
 - `platform-api/src/main/java/io/casehub/platform/api/authn/AuthenticationProviderDescriptor.java` — descriptor record
+- `platform-api/src/main/java/io/casehub/platform/api/authn/AuthenticationException.java` — exception pattern (RuntimeException base)
 - `platform-api/src/main/java/io/casehub/platform/api/authn/CredentialField.java` — reused in CollectInput
 - `platform-api/src/main/java/io/casehub/platform/api/authn/ChallengeStore.java` — one-shot pattern (not reused here)
-- `authn-core/src/main/java/io/casehub/platform/authn/AuthenticationRouterCore.java` — orchestrator pattern
-- `platform-api/src/test/java/io/casehub/platform/api/acl/AccessControlProviderContractTest.java` — contract test pattern
-- `platform/src/main/java/io/casehub/platform/authn/NoOpAuthenticationRouter.java` — NoOp default pattern
+- `platform-api/src/test/java/io/casehub/platform/api/acl/AccessControlProviderContractTest.java` — contract test pattern and location
+- `challenge-jpa/src/main/java/io/casehub/platform/authn/challenge/jpa/JpaChallengeStore.java` — purgeExpired() pattern
 - RFC 8628 — OAuth Device Authorization Grant (polling model)
 - Plaid Link — hybrid typed/extensible step model
 - JEP 409 — Java sealed classes

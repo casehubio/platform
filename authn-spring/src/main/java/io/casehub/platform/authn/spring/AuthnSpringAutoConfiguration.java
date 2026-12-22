@@ -371,7 +371,15 @@ public class AuthnSpringAutoConfiguration {
             io.casehub.platform.authn.social.ServiceConnectionProviderCore connectionProvider,
             io.casehub.platform.authn.social.IncrementalConsentHandlerCore consentHandler,
             io.casehub.platform.authn.AuthenticationRouterCore authenticationRouter) {
-        return new io.casehub.platform.authn.ConnectionEndpointCore(connectionProvider, consentHandler, authenticationRouter);
+        var nonOAuthProviders = io.casehub.platform.authn.social.ProviderDefinitionLoader
+                .discoverAll(Thread.currentThread().getContextClassLoader())
+                .stream()
+                .map(d -> new io.casehub.platform.api.authn.AuthenticationProviderDescriptor(
+                        d.method(), d.displayName(),
+                        io.casehub.platform.api.authn.AuthenticationMethodType.TOKEN,
+                        java.util.Set.of(), d.consoleUrl(), d.consoleLabel(), d.instructions()))
+                .toList();
+        return new io.casehub.platform.authn.ConnectionEndpointCore(connectionProvider, consentHandler, authenticationRouter, nonOAuthProviders);
     }
 
     @Bean

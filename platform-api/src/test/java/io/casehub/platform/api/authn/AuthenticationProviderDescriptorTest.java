@@ -2,7 +2,6 @@ package io.casehub.platform.api.authn;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -30,6 +29,30 @@ class AuthenticationProviderDescriptorTest {
         assertThat(descriptor.type()).isEqualTo(AuthenticationMethodType.WEBAUTHN);
         assertThat(descriptor.defaultScopes()).isEmpty();
     }
+
+    @Test
+    void tokenDescriptorCarriesConsoleMetadata() {
+        var descriptor = new AuthenticationProviderDescriptor(
+                "telegram", "Telegram", AuthenticationMethodType.TOKEN, Set.of(),
+                "https://t.me/BotFather", "BotFather", "Create a bot");
+
+        assertThat(descriptor.type()).isEqualTo(AuthenticationMethodType.TOKEN);
+        assertThat(descriptor.consoleUrl()).isEqualTo("https://t.me/BotFather");
+        assertThat(descriptor.consoleLabel()).isEqualTo("BotFather");
+        assertThat(descriptor.instructions()).isEqualTo("Create a bot");
+        assertThat(descriptor.defaultScopes()).isEmpty();
+    }
+
+    @Test
+    void convenienceConstructorDefaultsConsoleFieldsToNull() {
+        var descriptor = new AuthenticationProviderDescriptor(
+                "google", "Google", AuthenticationMethodType.OAUTH, Set.of("openid"));
+
+        assertThat(descriptor.consoleUrl()).isNull();
+        assertThat(descriptor.consoleLabel()).isNull();
+        assertThat(descriptor.instructions()).isNull();
+    }
+
 
     @Test
     void defaultDescriptorOnAuthenticationProvider() {

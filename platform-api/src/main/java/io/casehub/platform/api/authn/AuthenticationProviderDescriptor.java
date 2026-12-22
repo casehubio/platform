@@ -6,9 +6,17 @@ public record AuthenticationProviderDescriptor(
         String providerId,
         String displayName,
         AuthenticationMethodType type,
-        Set<String> defaultScopes) {
+        Set<String> defaultScopes,
+        String consoleUrl,
+        String consoleLabel,
+        String instructions) {
 
     public AuthenticationProviderDescriptor {
         defaultScopes = defaultScopes != null ? Set.copyOf(defaultScopes) : Set.of();
+    }
+
+    public AuthenticationProviderDescriptor(String providerId, String displayName,
+                                            AuthenticationMethodType type, Set<String> defaultScopes) {
+        this(providerId, displayName, type, defaultScopes, null, null, null);
     }
 }

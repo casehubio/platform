@@ -120,6 +120,36 @@ class ConnectionEndpointCoreTest {
                           .containsExactlyInAnyOrder("Google", "Passkey");
     }
 
+    @Test
+    void listProvidersMergesAdditionalProviders() {
+        authenticationRouter.descriptors = List.of(
+                new AuthenticationProviderDescriptor("google", "Google",
+                                                     AuthenticationMethodType.OAUTH, Set.of("openid")));
+
+        var additional = List.of(
+                new AuthenticationProviderDescriptor("telegram", "Telegram",
+                                                     AuthenticationMethodType.TOKEN, Set.of(),
+                                                     "https://t.me/BotFather", "BotFather", "Create a bot"));
+
+        var endpointWithAdditional = new ConnectionEndpointCore(
+                connectionProvider, consentHandler, authenticationRouter, additional);
+
+        var result = endpointWithAdditional.listProviders();
+
+        assertThat(result).hasSize(2);
+        assertThat(result).extracting(AuthenticationProviderDescriptor::providerId)
+                          .containsExactlyInAnyOrder("google", "telegram");
+
+        var telegram = result.stream()
+                             .filter(d -> "telegram".equals(d.providerId()))
+                             .findFirst().orElseThrow();
+        assertThat(telegram.type()).isEqualTo(AuthenticationMethodType.TOKEN);
+        assertThat(telegram.consoleUrl()).isEqualTo("https://t.me/BotFather");
+        assertThat(telegram.consoleLabel()).isEqualTo("BotFather");
+        assertThat(telegram.instructions()).isEqualTo("Create a bot");
+    }
+
+
     private static class StubConnectionProvider implements ServiceConnectionProvider {
         List<ServiceConnection> connections = List.of();
         ServiceConnection       singleConnection;

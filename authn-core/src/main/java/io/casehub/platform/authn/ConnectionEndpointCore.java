@@ -21,16 +21,25 @@ import java.util.Set;
 @McpDomain("connections")
 public class ConnectionEndpointCore {
 
-    private final ServiceConnectionProvider connectionProvider;
-    private final IncrementalConsentHandler consentHandler;
-    private final AuthenticationRouter      authenticationRouter;
+    private final ServiceConnectionProvider              connectionProvider;
+    private final IncrementalConsentHandler              consentHandler;
+    private final AuthenticationRouter                   authenticationRouter;
+    private final List<AuthenticationProviderDescriptor> additionalProviders;
 
     public ConnectionEndpointCore(ServiceConnectionProvider connectionProvider,
                                   IncrementalConsentHandler consentHandler,
                                   AuthenticationRouter authenticationRouter) {
+        this(connectionProvider, consentHandler, authenticationRouter, List.of());
+    }
+
+    public ConnectionEndpointCore(ServiceConnectionProvider connectionProvider,
+                                  IncrementalConsentHandler consentHandler,
+                                  AuthenticationRouter authenticationRouter,
+                                  List<AuthenticationProviderDescriptor> additionalProviders) {
         this.connectionProvider   = connectionProvider;
         this.consentHandler       = consentHandler;
         this.authenticationRouter = authenticationRouter;
+        this.additionalProviders  = additionalProviders != null ? List.copyOf(additionalProviders) : List.of();
     }
 
     @PlatformQuery("List all service connections for the current user")
@@ -77,6 +86,8 @@ public class ConnectionEndpointCore {
 
     @PlatformQuery("List all registered authentication providers")
     public List<AuthenticationProviderDescriptor> listProviders() {
-        return authenticationRouter.providerDescriptors();
+        var providers = new java.util.ArrayList<>(authenticationRouter.providerDescriptors());
+        providers.addAll(additionalProviders);
+        return List.copyOf(providers);
     }
 }

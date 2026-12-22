@@ -1,5 +1,5 @@
 package io.casehub.platform.api.authn;
 
 public enum AuthenticationMethodType {
-    OAUTH, WEBAUTHN, PASSWORD
+    OAUTH, WEBAUTHN, PASSWORD, TOKEN
 }

@@ -13,7 +13,7 @@ class ProviderDefinitionLoaderTest {
 
         assertThat(descriptors).extracting(ProviderDefinitionLoader.ProviderDescriptor::method)
                                .containsExactlyInAnyOrder("telegram", "twilio", "numbrrs", "dial",
-                                                          "amadeus", "google-maps", "amazon", "shopify");
+                                                          "amadeus", "google-maps", "amazon", "shopify", "irc");
     }
 
     @Test
@@ -139,4 +139,25 @@ class ProviderDefinitionLoaderTest {
         assertThat(twilio.credentialSchema().get(1).name()).isEqualTo("auth-token");
         assertThat(twilio.credentialSchema().get(1).type()).isEqualTo("secret");
     }
+
+    @Test
+    void ircHasFiveCredentialFields() {
+        var descriptors = ProviderDefinitionLoader.discoverAll(
+                Thread.currentThread().getContextClassLoader());
+        var irc = descriptors.stream()
+                             .filter(d -> "irc".equals(d.method()))
+                             .findFirst().orElseThrow();
+
+        assertThat(irc.displayName()).isEqualTo("IRC");
+        assertThat(irc.type()).isEqualTo("server-credential");
+        assertThat(irc.category()).isEqualTo("messaging");
+        assertThat(irc.credentialSchema()).hasSize(5);
+        assertThat(irc.credentialSchema()).extracting(
+                                                  ProviderDefinitionLoader.CredentialFieldDescriptor::name)
+                                          .containsExactly("server", "port", "nick", "password", "channels");
+        assertThat(irc.credentialSchema().get(0).required()).isTrue();
+        assertThat(irc.credentialSchema().get(3).required()).isFalse();
+        assertThat(irc.credentialSchema().get(3).type()).isEqualTo("secret");
+    }
+
 }

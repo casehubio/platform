@@ -1,0 +1,16 @@
+{
+  "method": "irc",
+  "displayName": "IRC",
+  "type": "server-credential",
+  "category": "messaging",
+  "credentialSchema": [
+    {"name": "server", "label": "Server", "type": "text", "required": true},
+    {"name": "port", "label": "Port", "type": "text", "required": true},
+    {"name": "nick", "label": "Nickname", "type": "text", "required": true},
+    {"name": "password", "label": "Password", "type": "secret", "required": false},
+    {"name": "channels", "label": "Channels", "type": "text", "required": false}
+  ],
+  "consoleUrl": "https://libera.chat/",
+  "consoleLabel": "Libera.Chat",
+  "instructions": "Enter your IRC server details and credentials"
+}

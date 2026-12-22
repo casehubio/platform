@@ -66,7 +66,7 @@ class OAuthTokenManagerCoreTest {
 
         var realRefreshClient = new HttpTokenRefreshClient(httpClient, java.util.Map.of(
                 PROVIDER, new HttpTokenRefreshClient.ProviderRefreshConfig(
-                        "https://oauth2.googleapis.com/token", "client-id", "client-secret")));
+                        "https://oauth2.googleapis.com/token", "client-id", new StaticClientSecret("client-secret"))));
         var mgr = new OAuthTokenManagerCore(tokenStore, realRefreshClient, OAuthTestFixtures.NO_OP_LISTENER);
 
         var expired = new OAuthTokenRecord(

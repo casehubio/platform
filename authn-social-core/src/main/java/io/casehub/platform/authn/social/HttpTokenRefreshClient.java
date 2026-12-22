@@ -27,16 +27,17 @@ public class HttpTokenRefreshClient implements OAuthTokenManagerCore.TokenRefres
         params.put("grant_type", "refresh_token");
         params.put("refresh_token", refreshToken);
         params.put("client_id", config.clientId());
-        params.put("client_secret", config.clientSecret());
+        params.put("client_secret", config.clientSecretStrategy().resolve());
 
         return httpClient.exchangeCode(config.tokenEndpoint(), params);
     }
 
-    public record ProviderRefreshConfig(String tokenEndpoint, String clientId, String clientSecret) {
+    public record ProviderRefreshConfig(String tokenEndpoint, String clientId,
+                                        ClientSecretStrategy clientSecretStrategy) {
         public ProviderRefreshConfig {
             Objects.requireNonNull(tokenEndpoint, "tokenEndpoint");
             Objects.requireNonNull(clientId, "clientId");
-            Objects.requireNonNull(clientSecret, "clientSecret");
+            Objects.requireNonNull(clientSecretStrategy, "clientSecretStrategy");
         }
     }
 }

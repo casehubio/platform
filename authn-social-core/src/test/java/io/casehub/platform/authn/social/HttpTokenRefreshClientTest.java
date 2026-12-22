@@ -18,9 +18,9 @@ class HttpTokenRefreshClientTest {
         httpClient = new OAuthTestFixtures.StubOAuthHttpClient();
         refreshClient = new HttpTokenRefreshClient(httpClient, Map.of(
                 "google", new HttpTokenRefreshClient.ProviderRefreshConfig(
-                        "https://oauth2.googleapis.com/token", "google-id", "google-secret"),
+                        "https://oauth2.googleapis.com/token", "google-id", new StaticClientSecret("google-secret")),
                 "github", new HttpTokenRefreshClient.ProviderRefreshConfig(
-                        "https://github.com/login/oauth/access_token", "github-id", "github-secret")
+                        "https://github.com/login/oauth/access_token", "github-id", new StaticClientSecret("github-secret"))
         ));
     }
 
@@ -66,7 +66,7 @@ class HttpTokenRefreshClientTest {
         var appleClient = new HttpTokenRefreshClient(httpClient, Map.of(
                 "apple", new HttpTokenRefreshClient.ProviderRefreshConfig(
                         AppleAuthenticationProvider.wellKnownTokenEndpoint("apple").orElseThrow(),
-                        "apple-id", "apple-private-key")));
+                        "apple-id", new StaticClientSecret("apple-private-key"))));
         httpClient.nextTokenResponse = new OAuthTokenResponse(
                 "apple-access", "apple-refresh", null, 3600, "Bearer", "openid");
 

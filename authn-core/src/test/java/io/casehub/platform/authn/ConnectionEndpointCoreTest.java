@@ -150,6 +150,26 @@ class ConnectionEndpointCoreTest {
         assertThat(telegram.instructions()).isEqualTo("Create a bot");
     }
 
+    @Test
+    void listProvidersIncludesProvisioningProviders() {
+        authenticationRouter.descriptors = List.of(
+                new AuthenticationProviderDescriptor("google", "Google",
+                                                     AuthenticationMethodType.OAUTH, Set.of("openid")));
+
+        var provisioningOrch = new StubProvisioningFlowOrchestrator();
+        var endpointWithProvisioning = new ConnectionEndpointCore(
+                connectionProvider, consentHandler, authenticationRouter,
+                List.of(), provisioningOrch);
+
+        var result = endpointWithProvisioning.listProviders();
+
+        assertThat(result).hasSize(2);
+        assertThat(result).extracting(AuthenticationProviderDescriptor::providerId)
+                          .containsExactlyInAnyOrder("google", "stub-prov");
+        assertThat(result).anyMatch(p ->
+                                            p.type() == AuthenticationMethodType.PROVISIONING);
+    }
+
 
     private static class StubConnectionProvider implements ServiceConnectionProvider {
         List<ServiceConnection> connections = List.of();
@@ -200,5 +220,22 @@ class ConnectionEndpointCoreTest {
 
         @Override
         public List<AuthenticationProviderDescriptor> providerDescriptors()                                       {return descriptors;}
+    }
+
+    private static class StubProvisioningFlowOrchestrator implements io.casehub.platform.api.authn.ProvisioningFlowOrchestrator {
+        @Override
+        public io.casehub.platform.api.authn.FlowResponse initiate(io.casehub.platform.api.authn.ProvisioningContext context) {return null;}
+
+        @Override
+        public io.casehub.platform.api.authn.FlowResponse advance(String flowId, String actorId, String tenancyId, java.util.Map<String, Object> stepData) {return null;}
+
+        @Override
+        public Set<String> availableMethods() {return Set.of("stub-prov");}
+
+        @Override
+        public List<AuthenticationProviderDescriptor> providerDescriptors() {
+            return List.of(new AuthenticationProviderDescriptor("stub-prov", "Stub Provider",
+                                                                AuthenticationMethodType.PROVISIONING, Set.of()));
+        }
     }
 }

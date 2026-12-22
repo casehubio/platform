@@ -1,6 +1,7 @@
 package io.casehub.platform.authn;
 
 import io.casehub.platform.api.authn.AuthenticationProviderDescriptor;
+import io.casehub.platform.api.authn.ProvisioningFlowOrchestrator;
 import io.casehub.platform.api.authn.AuthenticationRouter;
 import io.casehub.platform.api.authn.ConsentRequest;
 import io.casehub.platform.api.authn.IncrementalConsentHandler;
@@ -25,22 +26,34 @@ public class ConnectionEndpointCore {
     private final IncrementalConsentHandler              consentHandler;
     private final AuthenticationRouter                   authenticationRouter;
     private final List<AuthenticationProviderDescriptor> additionalProviders;
+    private final ProvisioningFlowOrchestrator           provisioningOrchestrator;
+
 
     public ConnectionEndpointCore(ServiceConnectionProvider connectionProvider,
                                   IncrementalConsentHandler consentHandler,
                                   AuthenticationRouter authenticationRouter) {
-        this(connectionProvider, consentHandler, authenticationRouter, List.of());
+        this(connectionProvider, consentHandler, authenticationRouter, List.of(), null);
     }
 
     public ConnectionEndpointCore(ServiceConnectionProvider connectionProvider,
                                   IncrementalConsentHandler consentHandler,
                                   AuthenticationRouter authenticationRouter,
                                   List<AuthenticationProviderDescriptor> additionalProviders) {
-        this.connectionProvider   = connectionProvider;
-        this.consentHandler       = consentHandler;
-        this.authenticationRouter = authenticationRouter;
-        this.additionalProviders  = additionalProviders != null ? List.copyOf(additionalProviders) : List.of();
+        this(connectionProvider, consentHandler, authenticationRouter, additionalProviders, null);
     }
+
+    public ConnectionEndpointCore(ServiceConnectionProvider connectionProvider,
+                                  IncrementalConsentHandler consentHandler,
+                                  AuthenticationRouter authenticationRouter,
+                                  List<AuthenticationProviderDescriptor> additionalProviders,
+                                  ProvisioningFlowOrchestrator provisioningOrchestrator) {
+        this.connectionProvider       = connectionProvider;
+        this.consentHandler           = consentHandler;
+        this.authenticationRouter     = authenticationRouter;
+        this.additionalProviders      = additionalProviders != null ? List.copyOf(additionalProviders) : List.of();
+        this.provisioningOrchestrator = provisioningOrchestrator;
+    }
+
 
     @PlatformQuery("List all service connections for the current user")
     public List<ServiceConnection> listConnections(
@@ -88,6 +101,9 @@ public class ConnectionEndpointCore {
     public List<AuthenticationProviderDescriptor> listProviders() {
         var providers = new java.util.ArrayList<>(authenticationRouter.providerDescriptors());
         providers.addAll(additionalProviders);
+        if (provisioningOrchestrator != null) {
+            providers.addAll(provisioningOrchestrator.providerDescriptors());
+        }
         return List.copyOf(providers);
     }
 }

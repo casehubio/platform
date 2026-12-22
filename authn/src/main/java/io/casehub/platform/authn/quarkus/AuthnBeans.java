@@ -397,25 +397,27 @@ public class AuthnBeans {
     public ConnectionEndpointCore connectionEndpointCore(
             io.casehub.platform.authn.social.ServiceConnectionProviderCore connectionProvider,
             io.casehub.platform.authn.social.IncrementalConsentHandlerCore consentHandler,
-            io.casehub.platform.authn.AuthenticationRouterCore authenticationRouter) {
+            io.casehub.platform.authn.AuthenticationRouterCore authenticationRouter,
+            io.casehub.platform.api.authn.ProvisioningFlowOrchestrator provisioningOrchestrator) {
         var nonOAuthProviders = io.casehub.platform.authn.social.ProviderDefinitionLoader
-                .discoverAll(Thread.currentThread().getContextClassLoader())
-                .stream()
-                .map(d -> {
-                    var schema = d.credentialSchema() != null
-                            ? d.credentialSchema().stream()
-                                    .map(f -> new io.casehub.platform.api.authn.CredentialField(
-                                            f.name(), f.label(), f.type(), f.required()))
-                                    .toList()
-                            : java.util.List.<io.casehub.platform.api.authn.CredentialField>of();
-                    return new io.casehub.platform.api.authn.AuthenticationProviderDescriptor(
-                            d.method(), d.displayName(),
-                            io.casehub.platform.api.authn.AuthenticationMethodType.TOKEN,
-                            java.util.Set.of(), d.consoleUrl(), d.consoleLabel(), d.instructions(),
-                            d.category(), d.iconUrl(), schema);
-                })
-                .toList();
-        return new ConnectionEndpointCore(connectionProvider, consentHandler, authenticationRouter, nonOAuthProviders);
+                                        .discoverAll(Thread.currentThread().getContextClassLoader())
+                                        .stream()
+                                        .map(d -> {
+                                            var schema = d.credentialSchema() != null
+                                                         ? d.credentialSchema().stream()
+                                                            .map(f -> new io.casehub.platform.api.authn.CredentialField(
+                                                                    f.name(), f.label(), f.type(), f.required()))
+                                                            .toList()
+                                                         : java.util.List.<io.casehub.platform.api.authn.CredentialField>of();
+                                            return new io.casehub.platform.api.authn.AuthenticationProviderDescriptor(
+                                                    d.method(), d.displayName(),
+                                                    io.casehub.platform.api.authn.AuthenticationMethodType.TOKEN,
+                                                    java.util.Set.of(), d.consoleUrl(), d.consoleLabel(), d.instructions(),
+                                                    d.category(), d.iconUrl(), schema);
+                                        })
+                                        .toList();
+        return new ConnectionEndpointCore(connectionProvider, consentHandler,
+                                          authenticationRouter, nonOAuthProviders, provisioningOrchestrator);
     }
 
     @Produces

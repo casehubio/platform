@@ -377,7 +377,7 @@ public class AuthnSpringAutoConfiguration {
                 .map(d -> new io.casehub.platform.api.authn.AuthenticationProviderDescriptor(
                         d.method(), d.displayName(),
                         io.casehub.platform.api.authn.AuthenticationMethodType.TOKEN,
-                        java.util.Set.of(), d.consoleUrl(), d.consoleLabel(), d.instructions()))
+                        java.util.Set.of(), d.consoleUrl(), d.consoleLabel(), d.instructions(), null))
                 .toList();
         return new io.casehub.platform.authn.ConnectionEndpointCore(connectionProvider, consentHandler, authenticationRouter, nonOAuthProviders);
     }

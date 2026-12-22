@@ -95,7 +95,7 @@ public final class OAuthProviderDefinitionLoader {
         return new ProviderDefinition(
                 descriptor.method(),
                 descriptor.displayName() != null ? descriptor.displayName() : descriptor.method(),
-                clientId, clientSecret, redirectUri,
+                clientId, new StaticClientSecret(clientSecret), redirectUri,
                 descriptor.authorizationEndpoint(),
                 descriptor.tokenEndpoint(),
                 descriptor.identityEndpoint(),

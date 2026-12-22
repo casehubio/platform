@@ -238,7 +238,7 @@ class ConfigurableOAuthAuthenticationProviderTest {
         var tokenMapping = new TokenMapping("authed_user.access_token", null, null, null, null, null);
         var definition = new ProviderDefinition(
                 "slack", "Slack",
-                "slack-client-id", "slack-client-secret", "https://example.com/callback",
+                "slack-client-id", new StaticClientSecret("slack-client-secret"), "https://example.com/callback",
                 "https://slack.com/oauth/v2/authorize",
                 "https://slack.com/api/oauth.v2.access",
                 "https://slack.com/api/users.identity",

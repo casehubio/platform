@@ -185,7 +185,7 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
             String method,
             String displayName,
             String clientId,
-            String clientSecret,
+            ClientSecretStrategy clientSecretStrategy,
             String redirectUri,
             String authorizationEndpoint,
             String tokenEndpoint,
@@ -198,12 +198,17 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
             String category,
             String iconUrl
     ) implements OAuthConfig {
+        @Override
+        public String clientSecret() {
+            return clientSecretStrategy.resolve();
+        }
+
         public ProviderDefinition(String method, String displayName,
                                   String clientId, String clientSecret, String redirectUri,
                                   String authorizationEndpoint, String tokenEndpoint,
                                   String identityEndpoint, Set<String> scopes,
                                   IdentityMapping identityMapping, boolean requireVerifiedEmail) {
-            this(method, displayName, clientId, clientSecret, redirectUri,
+            this(method, displayName, clientId, new StaticClientSecret(clientSecret), redirectUri,
                  authorizationEndpoint, tokenEndpoint, identityEndpoint,
                  scopes, identityMapping, requireVerifiedEmail, "scope", null, null, null);
         }
@@ -214,7 +219,7 @@ public class ConfigurableOAuthAuthenticationProvider extends AbstractOAuthAuthen
                                   String identityEndpoint, Set<String> scopes,
                                   IdentityMapping identityMapping, boolean requireVerifiedEmail,
                                   String scopeParameterName) {
-            this(method, displayName, clientId, clientSecret, redirectUri,
+            this(method, displayName, clientId, new StaticClientSecret(clientSecret), redirectUri,
                  authorizationEndpoint, tokenEndpoint, identityEndpoint,
                  scopes, identityMapping, requireVerifiedEmail, scopeParameterName, null, null, null);
         }

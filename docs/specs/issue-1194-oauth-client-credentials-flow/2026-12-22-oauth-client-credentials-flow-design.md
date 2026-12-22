@@ -101,17 +101,24 @@ The cache stores `CompletableFuture<CachedAppToken>` values. `compute()` runs on
 CompletableFuture<CachedAppToken> future = cache.compute(key, (k, existing) -> {
     if (existing != null && !existing.isDone()) return existing;       // in-flight — coalesce
     if (existing != null && existing.isDone()
+            && !existing.isCompletedExceptionally()
             && !existing.join().isExpired()) return existing;          // valid cached entry
-    return CompletableFuture.supplyAsync(() -> acquire(key), executor);// new acquisition
+    return CompletableFuture.supplyAsync(() -> acquire(key), executor);// new or retry acquisition
 });
-return future.join();  // blocks the calling thread, NOT the hash bucket
+try {
+    return Optional.of(future.join());
+} catch (CompletionException e) {
+    if (e.getCause() instanceof OAuthException oae) throw oae;        // preserve contract
+    throw e;
+}
 ```
 
 This pattern provides:
 - **No bin-lock contention:** `compute()` creates or returns a future instantly; the lock is released before any network call
 - **Request coalescing:** concurrent callers for the same key share the in-flight future; only one HTTP POST fires
 - **TOCTOU prevention:** the check-and-replace is still atomic within `compute()`, but the expensive work happens outside the lock
-- **Error propagation:** if `acquire()` throws, `future.join()` throws `CompletionException`; no poisoned entry remains in the cache (the next caller creates a new future)
+- **No poisoned entries:** an exceptionally-completed future is detected via `isCompletedExceptionally()` and falls through to the `supplyAsync` path, replacing the failed entry with a fresh acquisition attempt. Without this check, `join()` on a failed future throws inside `compute()`, and per JDK spec `compute()` leaves the mapping unchanged — permanently poisoning the cache entry
+- **OAuthException contract preserved:** `future.join()` wraps exceptions in `CompletionException`. `getAppToken()` unwraps `CompletionException` whose cause is `OAuthException` and re-throws the cause directly, preserving the contract documented in §1 ("Throws `OAuthException` on acquisition failure")
 
 The `executor` is a small bounded thread pool (`Executors.newFixedThreadPool(4)`) shared across all acquisitions. Under normal load (non-expired entries), `compute()` returns the completed future immediately with no blocking.
 
@@ -119,7 +126,8 @@ The `executor` is a small bounded thread pool (`Executors.newFixedThreadPool(4)`
 Client credentials tokens typically have no refresh token. When expired, re-acquire by POSTing the same client_id/secret. This is RFC 6749 S4.4 standard behavior.
 
 **Error handling:**
-- Network error or timeout during acquisition: `OAuthException` propagates out of `getAppToken()`. `AgentCredentialResolverCore` wraps it as `ResolutionFailed`. No entry is cached — the next call retries the endpoint.
+- Acquisition runs inside `supplyAsync`. When `acquire()` throws `OAuthException`, the future completes exceptionally. `future.join()` wraps the cause in `CompletionException`. `getAppToken()` unwraps it: if the cause is `OAuthException`, re-throw the cause directly; otherwise re-throw the `CompletionException`. This preserves the documented `OAuthException` contract for callers.
+- Network error or timeout during acquisition: `OAuthException` propagates out of `getAppToken()`. `AgentCredentialResolverCore` wraps it as `ResolutionFailed`. The exceptionally-completed future is replaced on the next call (via `isCompletedExceptionally()` check).
 - 401 Unauthorized: treated as a transient failure (credential may have been rotated). Same propagation path. The caller should invoke `invalidate()` and retry after re-configuring credentials.
 - 429 / rate limit: `OAuthException` propagates. No backoff or negative caching is specified in v1. Cross-JVM stampede under failure is accepted as a known limitation; negative caching is deferred to a follow-up issue.
 - No distinction between permanent and transient failures in v1 — all acquisition failures surface as `ResolutionFailed` to the caller.
@@ -362,7 +370,7 @@ The `storeGuarded()` default method approach is **not used**. It is opt-in (call
 - `platform-api/.../ServiceAccessToken.java` — token record reused for app tokens
 - RFC 6749 S4.4 — Client Credentials Grant
 - Protocol PP-20260508-07b9f6 — Flyway version range allocation (V-number must be reserved at epic start)
-- `decisions.md` — D1-D7 decision log with rationale
+- `decisions.md` — D1-D8 decision log with rationale
 
 SETTLED: AppCredentialProvider in api.credentials, not api.authn (from R1-07)
 SETTLED: Compact constructor guard in OAuthTokenRecord; storeGuarded() dropped (from R1-02, R1-16)

@@ -69,3 +69,4 @@
 | [2026-12-22-mdp03-provisioning-flow-provider.md](2026-12-22-mdp03-provisioning-flow-provider.md) | 2026-12-22 | Provisioning flow SPI — sealed interface step model for multi-step device registration |
 | [2026-12-22-mdp04-jwt-client-secret-strategy.md](2026-12-22-mdp04-jwt-client-secret-strategy.md) | 2026-12-22 | JWT client secret strategy design for Apple OAuth, plus emailFallback implementation |
 | [2026-12-23-mdp02-seven-types-and-a-bug.md](2026-12-23-mdp02-seven-types-and-a-bug.md) | 2026-12-23 | Implementation diary — four foundation types, three core refactorings, a bug the review caught, and what still can't be deleted |
+| [2026-12-23-mdp03-eleven-repos-one-type-change.md](2026-12-23-mdp03-eleven-repos-one-type-change.md) | 2026-12-23 | Cross-repo migration from AgentProvider to ChatModel — 41 files across 8 repos, the coupling surface problem, and why the hard repos were easy |

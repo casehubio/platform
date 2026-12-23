@@ -1,14 +1,13 @@
 package io.casehub.platform.agent.claude;
 
-import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.SystemMessage;
 import dev.langchain4j.data.message.UserMessage;
-import dev.langchain4j.model.anthropic.AnthropicChatModel;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.output.TokenUsage;
+import dev.langchain4j.model.vertexai.anthropic.VertexAiAnthropicChatModel;
 import io.casehub.platform.agent.AgentEvent;
 import io.casehub.platform.agent.AgentSession;
 import io.casehub.platform.agent.AgentSessionInit;
@@ -22,12 +21,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Benchmark: CLI sticky sessions vs LangChain4j ChatModel + cache.
- *
- * Run with: ANTHROPIC_API_KEY=... mvn test -pl agent-claude-core
- *   -Dtest=SessionBenchmark -Dbenchmark.agents=3 -Dbenchmark.turns=10
- *
- * Requires: Claude CLI binary (for sticky path), Anthropic API key (for ChatModel path).
+ * CLI sticky sessions vs LangChain4j VertexAiAnthropicChatModel + cache.
+ * Uses Vertex AI Anthropic — reads ANTHROPIC_VERTEX_PROJECT_ID, CLOUD_ML_REGION from env.
  */
 public class SessionBenchmark {
 
@@ -55,18 +50,20 @@ public class SessionBenchmark {
     public static void main(String[] args) throws Exception {
         int agents = Integer.getInteger("benchmark.agents", 3);
         int turns = Integer.getInteger("benchmark.turns", 10);
-        String apiKey = System.getenv("ANTHROPIC_API_KEY");
         String model = System.getProperty("benchmark.model", "claude-sonnet-4-20250514");
+        String project = System.getenv("ANTHROPIC_VERTEX_PROJECT_ID");
+        String region = System.getenv("CLOUD_ML_REGION");
 
-        System.out.printf("=== Session Benchmark: %d agents × %d turns ===%n%n", agents, turns);
+        System.out.printf("=== Session Benchmark: %d agents × %d turns ===%n", agents, turns);
+        System.out.printf("=== Model: %s  Project: %s  Region: %s ===%n%n", model, project, region);
 
-        if (apiKey != null && !apiKey.isBlank()) {
-            System.out.println("--- LangChain4j ChatModel + Cache ---");
-            var chatModelMetrics = runChatModelBenchmark(apiKey, model, agents, turns);
-            printSummary("ChatModel", chatModelMetrics, agents, turns);
+        if (project != null && region != null) {
+            System.out.println("--- LangChain4j VertexAiAnthropicChatModel + Cache ---");
+            var chatModelMetrics = runChatModelBenchmark(project, region, model, agents, turns);
+            printSummary("ChatModel+Cache", chatModelMetrics, agents, turns);
             System.out.println();
         } else {
-            System.out.println("ANTHROPIC_API_KEY not set — skipping ChatModel benchmark");
+            System.out.println("ANTHROPIC_VERTEX_PROJECT_ID / CLOUD_ML_REGION not set — skipping");
         }
 
         System.out.println("--- CLI Sticky Sessions ---");
@@ -74,12 +71,14 @@ public class SessionBenchmark {
         printSummary("CLI Sticky", cliMetrics, agents, turns);
     }
 
-    static List<TurnMetric> runChatModelBenchmark(String apiKey, String modelName,
+    static List<TurnMetric> runChatModelBenchmark(String project, String region,
+                                                   String modelName,
                                                    int agents, int turns) throws Exception {
-        ChatModel chatModel = AnthropicChatModel.builder()
-            .apiKey(apiKey)
+        ChatModel chatModel = VertexAiAnthropicChatModel.builder()
+            .project(project)
+            .location(region)
             .modelName(modelName)
-            .cacheSystemMessages(true)
+            .enablePromptCaching(true)
             .build();
 
         var metrics = new ConcurrentLinkedQueue<TurnMetric>();
@@ -105,13 +104,8 @@ public class SessionBenchmark {
                         messages.add(response.aiMessage());
 
                         TokenUsage usage = response.tokenUsage();
-                        Integer cacheRead = null;
-                        Integer cacheWrite = null;
-                        try {
-                            var anthropicUsage = (dev.langchain4j.model.anthropic.AnthropicTokenUsage) usage;
-                            cacheRead = anthropicUsage.cacheReadInputTokens();
-                            cacheWrite = anthropicUsage.cacheCreationInputTokens();
-                        } catch (ClassCastException ignored) {}
+                        Integer cacheRead = reflectInt(usage, "cacheReadInputTokens");
+                        Integer cacheWrite = reflectInt(usage, "cacheCreationInputTokens");
 
                         var metric = new TurnMetric(agentId, t,
                             elapsed,
@@ -211,6 +205,16 @@ public class SessionBenchmark {
         long wallElapsed = System.currentTimeMillis() - wallStart;
         System.out.printf("  Wall time: %dms%n", wallElapsed);
         return new ArrayList<>(metrics);
+    }
+
+    private static Integer reflectInt(Object obj, String methodName) {
+        try {
+            var method = obj.getClass().getMethod(methodName);
+            var val = method.invoke(obj);
+            return val instanceof Integer i ? i : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     static void printSummary(String label, List<TurnMetric> metrics, int agents, int turns) {

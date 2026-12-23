@@ -50,7 +50,7 @@ public class SessionBenchmark {
     public static void main(String[] args) throws Exception {
         int agents = Integer.getInteger("benchmark.agents", 3);
         int turns = Integer.getInteger("benchmark.turns", 10);
-        String model = System.getProperty("benchmark.model", "claude-sonnet-4-20250514");
+        String model = System.getProperty("benchmark.model", "claude-haiku-4-5@20250514");
         String project = System.getenv("ANTHROPIC_VERTEX_PROJECT_ID");
         String region = System.getenv("CLOUD_ML_REGION");
 

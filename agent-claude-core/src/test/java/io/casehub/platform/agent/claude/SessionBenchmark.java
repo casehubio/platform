@@ -155,12 +155,11 @@ public class SessionBenchmark {
             Thread.startVirtualThread(() -> {
                 AgentSession session = null;
                 try {
-                    session = client.openSession(AgentSessionInit.builder()
-                        .systemPrompt(SYSTEM_PROMPT)
-                        .model(modelName)
-                        .build());
+                    session = client.openSession(
+                        AgentSessionInit.of(SYSTEM_PROMPT, modelName));
 
                     for (int t = 0; t < turns; t++) {
+                        final int turn = t;
                         long start = System.currentTimeMillis();
 
                         var text = new StringBuilder();
@@ -181,7 +180,7 @@ public class SessionBenchmark {
                                 },
                                 error -> {
                                     System.err.printf("  Agent %d turn %d error: %s%n",
-                                        agentId, t, error.getMessage());
+                                        agentId, turn, error.getMessage());
                                     complete.set(-1);
                                 },
                                 () -> complete.set(1)

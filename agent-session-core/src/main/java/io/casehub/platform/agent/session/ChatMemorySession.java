@@ -10,7 +10,6 @@ import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.output.TokenUsage;
 import io.casehub.platform.agent.AgentEvent;
 import io.casehub.platform.agent.AgentSession;
-import io.casehub.platform.agent.CasehubTokenUsage;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
@@ -33,20 +32,23 @@ public class ChatMemorySession implements AgentSession {
 
     @Override
     public Multi<AgentEvent> query(String prompt) {
-        messages.add(UserMessage.from(prompt));
+        var userMessage     = UserMessage.from(prompt);
+        var requestMessages = new ArrayList<>(messages);
+        requestMessages.add(userMessage);
 
         long start = System.nanoTime();
         ChatResponse response = model.chat(ChatRequest.builder()
-                .messages(messages)
-                .build());
+                                                      .messages(requestMessages)
+                                                      .build());
         long durationMs = (System.nanoTime() - start) / 1_000_000;
 
         AiMessage aiMessage = response.aiMessage();
+        messages.add(userMessage);
         messages.add(aiMessage);
 
-        TokenUsage usage = response.tokenUsage();
-        int inputTokens = usage != null && usage.inputTokenCount() != null ? usage.inputTokenCount() : 0;
-        int outputTokens = usage != null && usage.outputTokenCount() != null ? usage.outputTokenCount() : 0;
+        TokenUsage usage        = response.tokenUsage();
+        int        inputTokens  = usage != null && usage.inputTokenCount() != null ? usage.inputTokenCount() : 0;
+        int        outputTokens = usage != null && usage.outputTokenCount() != null ? usage.outputTokenCount() : 0;
 
         var events = new ArrayList<AgentEvent>();
         if (aiMessage.text() != null) {

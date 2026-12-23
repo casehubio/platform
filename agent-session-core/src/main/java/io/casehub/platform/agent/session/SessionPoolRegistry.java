@@ -14,37 +14,36 @@ public class SessionPoolRegistry {
 
     private static final Logger LOG = Logger.getLogger(SessionPoolRegistry.class);
 
-    private final Map<String, SessionPool> pools = new ConcurrentHashMap<>();
+    private final Map<String, SessionPool> pools       = new ConcurrentHashMap<>();
     private final Map<String, SessionPool> poolsByName = new ConcurrentHashMap<>();
 
-
     public SessionPoolRegistry(List<PoolDeclaration> declarations,
-                                BackendInstanceRegistry backends) {
+                               BackendInstanceRegistry backends) {
         for (PoolDeclaration decl : declarations) {
-            var config = SessionPoolConfig.fromDeclaration(decl);
+            var                    config  = SessionPoolConfig.fromDeclaration(decl);
             Optional<AgentBackend> backend = backends.resolve(config.backendKey(), "default");
             if (backend.isPresent()) {
-                var pool = new SessionPool(backend.get(), config);
+                AgentBackend b    = backend.get();
+                var          pool = new SessionPool(b::openSession, b.key(), config);
                 pools.put(poolKey(config.backendKey(), null), pool);
                 poolsByName.put(config.name(), pool);
                 LOG.infof("Session pool created: %s (min=%d, max=%d, backend=%s)",
-                        config.name(), config.minActive(), config.maxActive(), config.backendKey());
+                          config.name(), config.minActive(), config.maxActive(), config.backendKey());
             } else {
                 LOG.warnf("Pool '%s' references unknown backend '%s' — skipped",
-                        decl.name(), config.backendKey());
+                          decl.name(), config.backendKey());
             }
         }
     }
 
     public Optional<SessionPool> findPool(String backendKey, String model) {
         return Optional.ofNullable(pools.get(poolKey(backendKey, model)))
-                .or(() -> Optional.ofNullable(pools.get(poolKey(backendKey, null))));
+                       .or(() -> Optional.ofNullable(pools.get(poolKey(backendKey, null))));
     }
 
     public Optional<SessionPool> findByName(String name) {
         return Optional.ofNullable(poolsByName.get(name));
     }
-
 
     public void shutdown() {
         pools.values().forEach(SessionPool::shutdown);

@@ -1,6 +1,5 @@
 package io.casehub.platform.agent.session;
 
-import io.casehub.platform.agent.AgentBackend;
 import io.casehub.platform.agent.AgentEvent;
 import io.casehub.platform.agent.AgentSession;
 import io.casehub.platform.agent.AgentSessionConfig;
@@ -20,24 +19,26 @@ public class SessionPool {
 
     private static final Logger LOG = Logger.getLogger(SessionPool.class);
 
-    private final AgentBackend             backend;
-    private final SessionPoolConfig        config;
-    private final ScheduledExecutorService scheduler;
+    private final java.util.function.Function<AgentSessionInit, AgentSession> sessionFactory;
+    private final String                                                      backendKey;
+    private final SessionPoolConfig                                           config;
+    private final ScheduledExecutorService                                    scheduler;
 
     private final    BlockingDeque<WarmEntry> warm     = new LinkedBlockingDeque<>();
     private final    AtomicBoolean            shutdown = new AtomicBoolean(false);
     private volatile AgentSessionInit         lastInit;
     private final    SessionMetrics           metrics;
 
-
     record WarmEntry(AgentSession session, Instant returnedAt) {}
 
-    public SessionPool(AgentBackend backend, SessionPoolConfig config) {
-        this.backend   = backend;
-        this.config    = config;
-        this.metrics   = new SessionMetrics(config.name());
-        this.scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread t = new Thread(r, "session-pool-" + backend.key());
+    public SessionPool(java.util.function.Function<AgentSessionInit, AgentSession> sessionFactory,
+                       String backendKey, SessionPoolConfig config) {
+        this.sessionFactory = sessionFactory;
+        this.backendKey     = backendKey;
+        this.config         = config;
+        this.metrics        = new SessionMetrics(config.name());
+        this.scheduler      = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "session-pool-" + backendKey);
             t.setDaemon(true);
             return t;
         });
@@ -56,12 +57,12 @@ public class SessionPool {
         WarmEntry entry = warm.poll();
         if (entry != null) {
             metrics.sessionOpened();
-            return new PooledSession(entry.session(), this, backend.key());
+            return new PooledSession(entry.session(), this, backendKey);
         }
 
-        AgentSession session = backend.openSession(init);
+        AgentSession session = sessionFactory.apply(init);
         metrics.sessionOpened();
-        return new PooledSession(session, this, backend.key());
+        return new PooledSession(session, this, backendKey);
     }
 
     public Multi<AgentEvent> invokeViaSession(AgentSessionConfig sessionConfig) {
@@ -116,11 +117,11 @@ public class SessionPool {
         scheduler.execute(() -> {
             if (shutdown.get() || warm.size() >= config.minActive()) {return;}
             try {
-                AgentSession session = backend.openSession(init);
+                AgentSession session = sessionFactory.apply(init);
                 warm.offer(new WarmEntry(session, Instant.now()));
-                LOG.debugf("Pre-warmed session for backend %s (warm=%d)", backend.key(), warm.size());
+                LOG.debugf("Pre-warmed session for backend %s (warm=%d)", backendKey, warm.size());
             } catch (Exception e) {
-                LOG.debugf("Pre-warm failed for backend %s: %s", backend.key(), e.getMessage());
+                LOG.debugf("Pre-warm failed for backend %s: %s", backendKey, e.getMessage());
             }
         });
     }
@@ -138,7 +139,7 @@ public class SessionPool {
                     } catch (Exception e) {
                         LOG.debugf("Failed to close evicted session: %s", e.getMessage());
                     }
-                    LOG.debugf("Evicted idle session for backend %s (warm=%d)", backend.key(), warm.size());
+                    LOG.debugf("Evicted idle session for backend %s (warm=%d)", backendKey, warm.size());
                 }
             }
         }
@@ -155,8 +156,7 @@ public class SessionPool {
         }
     }
 
-    int warmCount()      {return warm.size();}
+    int warmCount()                 {return warm.size();}
 
     public SessionMetrics metrics() {return metrics;}
-
 }

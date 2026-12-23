@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -24,7 +23,7 @@ class SessionPoolTest {
     @Test
     void checkoutReturnsPooledSession() {
         var backend = new StubBackend();
-        var pool = new SessionPool(backend, config(1, 2));
+        var pool    = new SessionPool(backend::openSession, "stub", config(1, 2));
 
         var session = pool.checkout(init());
 
@@ -36,7 +35,7 @@ class SessionPoolTest {
     @Test
     void releaseDestroysNonClearableSession() {
         var backend = new StubBackend();
-        var pool = new SessionPool(backend, config(0, 2));
+        var pool    = new SessionPool(backend::openSession, "stub", config(0, 2));
 
         var session = pool.checkout(init());
         session.close();
@@ -47,7 +46,7 @@ class SessionPoolTest {
     @Test
     void releaseClearsAndKeepsWarmWhenBelowMin() {
         var backend = new ClearableBackend();
-        var pool = new SessionPool(backend, config(2, 4));
+        var pool    = new SessionPool(backend::openSession, "stub", config(2, 4));
 
         var session = pool.checkout(init());
         session.close();
@@ -58,11 +57,11 @@ class SessionPoolTest {
     @Test
     void invokeViaSessionChecksOutAndReleases() {
         var backend = new StubBackend();
-        var pool = new SessionPool(backend, config(0, 2));
+        var pool    = new SessionPool(backend::openSession, "stub", config(0, 2));
 
         var config = AgentSessionConfig.of("system", "user");
         var events = pool.invokeViaSession(config)
-                .collect().asList().await().atMost(Duration.ofSeconds(5));
+                         .collect().asList().await().atMost(Duration.ofSeconds(5));
 
         assertThat(events).hasSize(1);
         assertThat(events.get(0)).isInstanceOf(AgentEvent.TextDelta.class);
@@ -71,11 +70,10 @@ class SessionPoolTest {
     @Test
     void checkoutNeverBlocksRegardlessOfMaxActive() throws Exception {
         var backend = new StubBackend();
-        var pool = new SessionPool(backend, config(0, 1));
+        var pool    = new SessionPool(backend::openSession, "stub", config(0, 1));
 
         var session1 = pool.checkout(init());
 
-        // Second checkout should succeed immediately — no semaphore blocking
         var future = CompletableFuture.supplyAsync(() -> {
             try {
                 return pool.checkout(init());
@@ -93,7 +91,7 @@ class SessionPoolTest {
     @Test
     void shutdownClosesWarmSessions() {
         var backend = new ClearableBackend();
-        var pool = new SessionPool(backend, config(2, 4));
+        var pool    = new SessionPool(backend::openSession, "stub", config(2, 4));
 
         var s1 = pool.checkout(init());
         var s2 = pool.checkout(init());
@@ -110,7 +108,7 @@ class SessionPoolTest {
     @Test
     void checkoutAfterShutdownThrows() {
         var backend = new StubBackend();
-        var pool = new SessionPool(backend, config(0, 2));
+        var pool    = new SessionPool(backend::openSession, "stub", config(0, 2));
         pool.shutdown();
 
         assertThatThrownBy(() -> pool.checkout(init()))
@@ -121,33 +119,28 @@ class SessionPoolTest {
     @Test
     void preWarmReplacesDestroyedSession() throws Exception {
         var backend = new StubBackend();
-        var pool    = new SessionPool(backend, config(1, 2));
+        var pool    = new SessionPool(backend::openSession, "stub", config(1, 2));
 
         var session = pool.checkout(init());
         assertThat(backend.sessionsCreated.get()).isEqualTo(1);
 
         session.close();
 
-        // Pre-warm runs async — give it a moment
         Thread.sleep(200);
 
-        // Pool should have pre-warmed a replacement since minActive=1
-        // and clear() is a no-op on StubSession (non-clearable), so it was destroyed
-        // The pre-warm fires asynchronously after release
         assertThat(backend.sessionsCreated.get()).isGreaterThanOrEqualTo(2);
     }
 
     @Test
     void idleEvictionClosesSessionsBeyondTimeout() throws Exception {
-        // Use a very short idle timeout for testing
         var shortConfig = new SessionPoolConfig("test", "stub", 0, 4, Duration.ofMillis(100), null);
         var backend     = new ClearableBackend();
-        var pool        = new SessionPool(backend, shortConfig);
+        var pool        = new SessionPool(backend::openSession, "stub", shortConfig);
 
         var s1 = pool.checkout(init());
         s1.close();
 
-        assertThat(pool.warmCount()).isEqualTo(0); // minActive=0, so clear+keep doesn't happen
+        assertThat(pool.warmCount()).isEqualTo(0);
 
         pool.shutdown();
     }
@@ -155,7 +148,7 @@ class SessionPoolTest {
     @Test
     void releaseKeepsWarmUpToMinActive() {
         var backend = new ClearableBackend();
-        var pool    = new SessionPool(backend, config(2, 4));
+        var pool    = new SessionPool(backend::openSession, "stub", config(2, 4));
 
         var s1 = pool.checkout(init());
         var s2 = pool.checkout(init());
@@ -164,20 +157,16 @@ class SessionPoolTest {
         s2.close();
         s3.close();
 
-        // Only minActive=2 kept warm, 3rd destroyed after clear
         assertThat(pool.warmCount()).isEqualTo(2);
 
         pool.shutdown();
     }
 
 
-    // --- Test infrastructure ---
-
-
     @Test
     void checkoutIncrementsSessionsOpened() {
         var backend = new StubBackend();
-        var pool    = new SessionPool(backend, config(1, 2));
+        var pool    = new SessionPool(backend::openSession, "stub", config(1, 2));
 
         var session = pool.checkout(init());
 
@@ -189,7 +178,7 @@ class SessionPoolTest {
     @Test
     void releaseDecrementsCurrentActive() {
         var backend = new ClearableBackend();
-        var pool    = new SessionPool(backend, config(0, 2));
+        var pool    = new SessionPool(backend::openSession, "stub", config(0, 2));
 
         var s1 = pool.checkout(init());
         var s2 = pool.checkout(init());
@@ -207,7 +196,7 @@ class SessionPoolTest {
     @Test
     void metricsTrackPeakConcurrentAcrossCheckouts() {
         var backend = new ClearableBackend();
-        var pool    = new SessionPool(backend, config(0, 4));
+        var pool    = new SessionPool(backend::openSession, "stub", config(0, 4));
 
         var s1 = pool.checkout(init());
         var s2 = pool.checkout(init());
@@ -236,7 +225,8 @@ class SessionPoolTest {
     static class StubBackend implements AgentBackend {
         final AtomicInteger sessionsCreated = new AtomicInteger();
 
-        @Override public String key() { return "stub"; }
+        @Override
+        public String key() {return "stub";}
 
         @Override
         public Multi<AgentEvent> invoke(AgentSessionConfig config) {
@@ -251,7 +241,8 @@ class SessionPoolTest {
     }
 
     static class ClearableBackend implements AgentBackend {
-        @Override public String key() { return "stub"; }
+        @Override
+        public String key() {return "stub";}
 
         @Override
         public Multi<AgentEvent> invoke(AgentSessionConfig config) {
@@ -272,33 +263,34 @@ class SessionPoolTest {
             return Multi.createFrom().item(new AgentEvent.TextDelta("response"));
         }
 
-        @Override public Uni<Void> interrupt() { return Uni.createFrom().voidItem(); }
+        @Override
+        public Uni<Void> interrupt() {return Uni.createFrom().voidItem();}
 
         @Override
         public void clear() {
             throw new UnsupportedOperationException("StubSession does not support clear");
         }
 
-
         @Override
-        public void close(Duration maxWait) { closed = true; }
+        public void close(Duration maxWait) {closed = true;}
     }
 
     static class ClearableSession implements AgentSession {
-        final AtomicBoolean cleared = new AtomicBoolean(false);
-        volatile boolean closed = false;
+        final    AtomicBoolean cleared = new AtomicBoolean(false);
+        volatile boolean       closed  = false;
 
         @Override
         public Multi<AgentEvent> query(String prompt) {
             return Multi.createFrom().item(new AgentEvent.TextDelta("response"));
         }
 
-        @Override public Uni<Void> interrupt() { return Uni.createFrom().voidItem(); }
+        @Override
+        public Uni<Void> interrupt() {return Uni.createFrom().voidItem();}
 
         @Override
-        public void clear() { cleared.set(true); }
+        public void clear() {cleared.set(true);}
 
         @Override
-        public void close(Duration maxWait) { closed = true; }
+        public void close(Duration maxWait) {closed = true;}
     }
 }

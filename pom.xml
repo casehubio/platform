@@ -116,6 +116,7 @@
         <module>agent-gemini</module>
         <module>agent-gemini-cli-core</module>
         <module>agent-gemini-cli</module>
+        <module>agent-vendor-core</module>
         <module>acl-inmem-core</module>
         <module>acl-inmem</module>
         <module>acl-jpa-common</module>

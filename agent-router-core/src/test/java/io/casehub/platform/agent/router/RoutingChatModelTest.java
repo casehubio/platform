@@ -11,7 +11,7 @@ import io.casehub.platform.api.model.ModelRegistry;
 import io.casehub.platform.api.model.ModelTier;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -34,13 +34,13 @@ class RoutingChatModelTest {
         when(registry.resolveById("claude-sonnet-4-20250514")).thenReturn(Optional.of(descriptor("claude-sonnet-4-20250514", "claude")));
 
         var router = new RoutingChatModel(
-                List.of(backend("openai", openaiModel), backend("claude", claudeModel)),
+                Map.of("openai", openaiModel, "claude", claudeModel),
                 registry, "claude", null);
 
         var request = ChatRequest.builder()
-                .messages(UserMessage.from("hello"))
-                .modelName("gpt-4o")
-                .build();
+                                 .messages(UserMessage.from("hello"))
+                                 .modelName("gpt-4o")
+                                 .build();
 
         ChatResponse response = router.chat(request);
         assertThat(response.aiMessage().text()).isEqualTo("from openai");
@@ -54,12 +54,12 @@ class RoutingChatModelTest {
         var registry = mock(ModelRegistry.class);
 
         var router = new RoutingChatModel(
-                List.of(backend("claude", claudeModel)),
+                Map.of("claude", claudeModel),
                 registry, "claude", null);
 
         var request = ChatRequest.builder()
-                .messages(UserMessage.from("hello"))
-                .build();
+                                 .messages(UserMessage.from("hello"))
+                                 .build();
 
         ChatResponse response = router.chat(request);
         assertThat(response.aiMessage().text()).isEqualTo("from claude");
@@ -73,12 +73,12 @@ class RoutingChatModelTest {
         when(registry.resolveById("gpt-4o")).thenReturn(Optional.of(descriptor("gpt-4o", "openai")));
 
         var router = new RoutingChatModel(
-                List.of(backend("openai", openaiModel)),
+                Map.of("openai", openaiModel),
                 registry, "openai", "gpt-4o");
 
         var request = ChatRequest.builder()
-                .messages(UserMessage.from("hello"))
-                .build();
+                                 .messages(UserMessage.from("hello"))
+                                 .build();
 
         router.chat(request);
         verify(openaiModel).chat(any(ChatRequest.class));
@@ -92,13 +92,13 @@ class RoutingChatModelTest {
         when(registry.resolveById("unknown-model")).thenReturn(Optional.empty());
 
         var router = new RoutingChatModel(
-                List.of(backend("claude", claudeModel)),
+                Map.of("claude", claudeModel),
                 registry, "claude", null);
 
         var request = ChatRequest.builder()
-                .messages(UserMessage.from("hello"))
-                .modelName("unknown-model")
-                .build();
+                                 .messages(UserMessage.from("hello"))
+                                 .modelName("unknown-model")
+                                 .build();
 
         ChatResponse response = router.chat(request);
         assertThat(response.aiMessage().text()).isEqualTo("from claude");
@@ -109,11 +109,11 @@ class RoutingChatModelTest {
         var registry = mock(ModelRegistry.class);
 
         var router = new RoutingChatModel(
-                List.of(), registry, "claude", null);
+                Map.of(), registry, "claude", null);
 
         var request = ChatRequest.builder()
-                .messages(UserMessage.from("hello"))
-                .build();
+                                 .messages(UserMessage.from("hello"))
+                                 .build();
 
         assertThatThrownBy(() -> router.chat(request))
                 .isInstanceOf(IllegalStateException.class)
@@ -123,25 +123,18 @@ class RoutingChatModelTest {
     private static ChatModel mockChatModel(String responseText) {
         var model = mock(ChatModel.class);
         var response = ChatResponse.builder()
-                .aiMessage(AiMessage.from(responseText))
-                .build();
+                                   .aiMessage(AiMessage.from(responseText))
+                                   .build();
         when(model.chat(any(ChatRequest.class))).thenReturn(response);
         return model;
     }
 
-    private static ChatModelBackend backend(String key, ChatModel model) {
-        return new ChatModelBackend() {
-            @Override public String key() { return key; }
-            @Override public ChatModel chatModel() { return model; }
-        };
-    }
-
     private static ModelDescriptor descriptor(String id, String backendKey) {
         return new ModelDescriptor(id, id, backendKey, "default",
-                backendKey, "test", id,
-                ModelTier.FLAGSHIP,
-                Set.of("text", "tool-use"), 128000, 16384,
-                ModelLocality.CLOUD,
-                null, null, null);
+                                   backendKey, "test", id,
+                                   ModelTier.FLAGSHIP,
+                                   Set.of("text", "tool-use"), 128000, 16384,
+                                   ModelLocality.CLOUD,
+                                   null, null, null);
     }
 }

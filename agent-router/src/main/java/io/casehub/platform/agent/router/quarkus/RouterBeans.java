@@ -66,9 +66,9 @@ public class RouterBeans {
     @ApplicationScoped
     @io.quarkus.arc.DefaultBean
     public ChatModel routingChatModel(RoutingAgentConfig config) {
-        List<ChatModelBackend> backendList = new ArrayList<>();
-        chatModelBackends.forEach(backendList::add);
-        return new RoutingChatModel(backendList, modelRegistry, config.defaultBackend(), null);
+        java.util.Map<String, ChatModel> backendMap = new java.util.LinkedHashMap<>();
+        chatModelBackends.forEach(b -> backendMap.put(b.key(), b.chatModel()));
+        return new RoutingChatModel(backendMap, modelRegistry, config.defaultBackend(), null);
     }
 
     @Produces

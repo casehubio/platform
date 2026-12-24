@@ -23,9 +23,13 @@ public class ChatModelRouterManualConfig {
     public ChatModel routingChatModel(
             List<ChatModelBackend> backends,
             ModelRegistry modelRegistry,
-            @Value("${casehub.platform.agent.default-backend:claude}") String defaultBackend) {
+            @Value("${casehub.platform.agent.default-backend:claude}") String defaultBackend,
+            @Value("${casehub.platform.agent.chat-timeout:PT2M}") String chatTimeout) {
         java.util.Map<String, ChatModel> backendMap = new java.util.LinkedHashMap<>();
         backends.forEach(b -> backendMap.put(b.key(), b.chatModel()));
-        return new RoutingChatModel(backendMap, modelRegistry, defaultBackend, null);
+        ChatModel routing  = new RoutingChatModel(backendMap, modelRegistry, defaultBackend, null);
+        ChatModel observed = new io.casehub.platform.agent.router.ObservingChatModel(routing);
+        return new io.casehub.platform.agent.router.TimeoutChatModel(observed,
+                                                                     java.time.Duration.parse(chatTimeout));
     }
 }

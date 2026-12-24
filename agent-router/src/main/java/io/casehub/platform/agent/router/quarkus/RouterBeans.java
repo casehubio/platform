@@ -65,10 +65,16 @@ public class RouterBeans {
     @Produces
     @ApplicationScoped
     @io.quarkus.arc.DefaultBean
-    public ChatModel routingChatModel(RoutingAgentConfig config) {
+    public ChatModel routingChatModel(RoutingAgentConfig config,
+                                      @org.eclipse.microprofile.config.inject.ConfigProperty(
+                                              name = "casehub.platform.agent.chat-timeout",
+                                              defaultValue = "PT2M") String chatTimeout) {
         java.util.Map<String, ChatModel> backendMap = new java.util.LinkedHashMap<>();
         chatModelBackends.forEach(b -> backendMap.put(b.key(), b.chatModel()));
-        return new RoutingChatModel(backendMap, modelRegistry, config.defaultBackend(), null);
+        ChatModel routing  = new RoutingChatModel(backendMap, modelRegistry, config.defaultBackend(), null);
+        ChatModel observed = new io.casehub.platform.agent.router.ObservingChatModel(routing);
+        return new io.casehub.platform.agent.router.TimeoutChatModel(observed,
+                                                                     java.time.Duration.parse(chatTimeout));
     }
 
     @Produces

@@ -70,9 +70,13 @@ public @interface ChatTimeout {
 }
 ```
 
-The ChatModel CDI producer (in `RouterBeans` for Quarkus, `ChatModelRouterManualConfig`
-for Spring) reads `InjectionPoint` metadata. If `@ChatTimeout` is present, the
-delegate is wrapped with that duration. If absent, the config default applies.
+The platform ChatModel CDI producer (in `RouterBeans` for Quarkus,
+`ChatModelRouterManualConfig` for Spring) wraps every ChatModel with the config
+default timeout. Since the producer is `@ApplicationScoped`, it cannot read
+`InjectionPoint` metadata (CDI restriction). App developers who need per-component
+timeout override construct `new TimeoutChatModel(chatModel, customDuration)` directly
+or define a `@Dependent`-scoped producer. The `@ChatTimeout` annotation serves as
+both documentation and a marker for explicit wiring.
 
 ### Default timeout
 

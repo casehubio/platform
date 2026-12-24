@@ -11,3 +11,17 @@
 **Sources:** VendorChatModelFactory.java, ObservingChatModel.java, AnthropicNativeChatModel.java, RouterBeans.java, platform#1207
 **Exploration:** quick
 **Status:** captured
+
+## D2: Default timeout value
+
+**Choice:** 2 minutes (PT2M)
+**Alternatives:**
+- 120 seconds (old AgentText.TIMEOUT) — effectively the same, the original engine value
+- 3 minutes (old LlmAgentBase.INVOCATION_TIMEOUT) — devtown's review agents used this for heavier work, but too generous as a universal default
+- 10 minutes (Anthropic SDK default) — far too long to serve as a safety net
+**Rationale:** Matches the existing (dead) config default in AnthropicChatModelConfig. Long enough for most LLM calls including complex reasoning. Short enough to catch genuine hangs. App developers who need longer annotate @ChatTimeout("PT5M").
+**Trade-offs:** Some complex multi-tool reasoning calls may legitimately exceed 2 minutes. Those components must use @ChatTimeout — the default won't silently accommodate them.
+**Depends on:** D1 (decorator reads default from config)
+**Sources:** AgentText.TIMEOUT (removed), LlmAgentBase.INVOCATION_TIMEOUT (removed), AnthropicChatModelConfig.java
+**Exploration:** quick
+**Status:** captured

@@ -25,3 +25,16 @@
 **Sources:** AgentText.TIMEOUT (removed), LlmAgentBase.INVOCATION_TIMEOUT (removed), AnthropicChatModelConfig.java
 **Exploration:** quick
 **Status:** captured
+
+## D3: Timeout exception type
+
+**Choice:** RuntimeException wrapping java.util.concurrent.TimeoutException — no custom type
+**Alternatives:**
+- Custom ChatModelTimeoutException — a CaseHub-specific unchecked exception carrying model name, timeout duration, etc.
+- LangChain4j exception type — LangChain4j doesn't define a timeout-specific exception
+**Rationale:** No caller currently catches timeouts specifically. All 22 call sites let exceptions propagate. Introducing a named exception type is designing for a consumer that doesn't exist — YAGNI. Future.get(timeout, unit) naturally throws TimeoutException; wrapping in RuntimeException with a descriptive message preserves the cause chain for any caller that later needs to distinguish timeouts from model errors. When a concrete catch-and-handle pattern emerges across multiple callers, introduce a named type then.
+**Trade-offs:** Callers who want to catch timeouts specifically must check cause instanceof TimeoutException rather than catching a named type. Acceptable friction until multiple callers demonstrate the need.
+**Depends on:** D1 (decorator is the enforcement point)
+**Sources:** java.util.concurrent.TimeoutException, ChatModel.chat() contract
+**Exploration:** quick
+**Status:** captured

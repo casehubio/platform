@@ -72,13 +72,6 @@ class ClaudeBeansManifestTest {
     }
 
     @Test
-    void anthropic_manifestTimeoutOverridesConfig() {
-        Map<String, String> mp = Map.of("default-timeout", "PT30S");
-        AnthropicChatModelProperties props = ClaudeBeans.resolveAnthropicProperties(mp, anthropicConfig());
-        assertThat(props.defaultTimeout()).isEqualTo(Duration.ofSeconds(30));
-    }
-
-    @Test
     void anthropic_manifestMaxTokensOverridesConfig() {
         Map<String, String> mp = Map.of("max-tokens", "4096");
         AnthropicChatModelProperties props = ClaudeBeans.resolveAnthropicProperties(mp, anthropicConfig());
@@ -133,11 +126,13 @@ class ClaudeBeansManifestTest {
 
     private static AnthropicChatModelConfig anthropicConfig() {
         return new AnthropicChatModelConfig() {
-            public Optional<String> apiKey() { return Optional.of("sk-test"); }
-            public String defaultModel() { return "claude-sonnet-4-20250514"; }
-            public Duration defaultTimeout() { return Duration.ofMinutes(2); }
-            public int maxTokens() { return 8192; }
-            public CachePolicy cachePolicy() { return CachePolicy.SYSTEM_AND_TOOLS; }
+            public Optional<String> apiKey() {return Optional.of("sk-test");}
+
+            public String defaultModel()     {return "claude-sonnet-4-20250514";}
+
+            public int maxTokens()           {return 8192;}
+
+            public CachePolicy cachePolicy() {return CachePolicy.SYSTEM_AND_TOOLS;}
         };
     }
 

@@ -23,7 +23,7 @@ class AnthropicNativeChatModelTest {
     @Test
     void chatReturnsTextResponse() {
         var client = mockClientReturning(TEXT_RESPONSE_JSON);
-        var model = new AnthropicNativeChatModel(client, "claude-sonnet-4-20250514", Duration.ofSeconds(30));
+        var model = new AnthropicNativeChatModel(client, "claude-sonnet-4-20250514");
 
         var request = ChatRequest.builder()
                 .messages(SystemMessage.from("You are helpful"), UserMessage.from("Say hello"))
@@ -39,7 +39,7 @@ class AnthropicNativeChatModelTest {
     @Test
     void chatWithToolsReturnsToolExecutionRequest() {
         var client = mockClientReturning(TOOL_USE_RESPONSE_JSON);
-        var model = new AnthropicNativeChatModel(client, "claude-sonnet-4-20250514", Duration.ofSeconds(30));
+        var model = new AnthropicNativeChatModel(client, "claude-sonnet-4-20250514");
 
         var request = ChatRequest.builder()
                 .messages(UserMessage.from("What's the weather in London?"))
@@ -61,7 +61,7 @@ class AnthropicNativeChatModelTest {
     @Test
     void honorsPerRequestModelName() {
         var client = mockClientReturning(TEXT_RESPONSE_JSON);
-        var model = new AnthropicNativeChatModel(client, "claude-sonnet-4-20250514", Duration.ofSeconds(30));
+        var model = new AnthropicNativeChatModel(client, "claude-sonnet-4-20250514");
 
         var request = ChatRequest.builder()
                 .messages(UserMessage.from("hello"))

@@ -1,7 +1,7 @@
 package io.casehub.platform.agent.claude;
 
 import io.casehub.platform.agent.CachePolicy;
-import java.time.Duration;
+
 import java.util.Optional;
 
 public interface AnthropicChatModelProperties {
@@ -9,8 +9,6 @@ public interface AnthropicChatModelProperties {
     Optional<String> apiKey();
 
     String defaultModel();
-
-    Duration defaultTimeout();
 
     int maxTokens();
 

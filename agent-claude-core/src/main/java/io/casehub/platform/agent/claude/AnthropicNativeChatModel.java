@@ -9,42 +9,29 @@ import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import io.casehub.platform.agent.CachePolicy;
 
-import java.time.Duration;
 import java.util.Objects;
 
 public class AnthropicNativeChatModel implements ChatModel {
 
     private final AnthropicClient client;
     private final String          defaultModel;
-    private final Duration        defaultTimeout;
     private final int             maxTokens;
     private final CachePolicy     cachePolicy;
 
     public AnthropicNativeChatModel(AnthropicClient client, String defaultModel,
-                                    Duration defaultTimeout, int maxTokens,
-                                    CachePolicy cachePolicy) {
-        this.client         = Objects.requireNonNull(client, "client");
-        this.defaultModel   = Objects.requireNonNull(defaultModel, "defaultModel");
-        this.defaultTimeout = defaultTimeout != null ? defaultTimeout : Duration.ofSeconds(120);
-        this.maxTokens      = maxTokens > 0 ? maxTokens : 8192;
-        this.cachePolicy    = cachePolicy != null ? cachePolicy : CachePolicy.SYSTEM_AND_TOOLS;
+                                    int maxTokens, CachePolicy cachePolicy) {
+        this.client       = Objects.requireNonNull(client, "client");
+        this.defaultModel = Objects.requireNonNull(defaultModel, "defaultModel");
+        this.maxTokens    = maxTokens > 0 ? maxTokens : 8192;
+        this.cachePolicy  = cachePolicy != null ? cachePolicy : CachePolicy.SYSTEM_AND_TOOLS;
     }
 
-    public AnthropicNativeChatModel(AnthropicClient client, String defaultModel,
-                                    Duration defaultTimeout, int maxTokens,
-                                    boolean cacheAutomatically) {
-        this(client, defaultModel, defaultTimeout, maxTokens,
-             cacheAutomatically ? CachePolicy.SYSTEM_AND_TOOLS : CachePolicy.NONE);
+    public AnthropicNativeChatModel(AnthropicClient client, String defaultModel, int maxTokens) {
+        this(client, defaultModel, maxTokens, CachePolicy.SYSTEM_AND_TOOLS);
     }
 
-    public AnthropicNativeChatModel(AnthropicClient client, String defaultModel,
-                                    Duration defaultTimeout, int maxTokens) {
-        this(client, defaultModel, defaultTimeout, maxTokens, CachePolicy.SYSTEM_AND_TOOLS);
-    }
-
-    public AnthropicNativeChatModel(AnthropicClient client, String defaultModel,
-                                    Duration defaultTimeout) {
-        this(client, defaultModel, defaultTimeout, 8192, CachePolicy.SYSTEM_AND_TOOLS);
+    public AnthropicNativeChatModel(AnthropicClient client, String defaultModel) {
+        this(client, defaultModel, 8192, CachePolicy.SYSTEM_AND_TOOLS);
     }
 
     @Override

@@ -24,7 +24,7 @@ class ToolUseLoopAnthropicTest {
     @Test
     void toolUseLoopWithAnthropicNativeChatModel() {
         var client = mockClientReturningSequence(TOOL_USE_RESPONSE, TEXT_RESPONSE);
-        var chatModel = new AnthropicNativeChatModel(client, "claude-sonnet-4-20250514", Duration.ofSeconds(30));
+        var chatModel = new AnthropicNativeChatModel(client, "claude-sonnet-4-20250514");
 
         var toolSpec = ToolSpecification.builder()
                 .name("get_weather")
@@ -54,7 +54,7 @@ class ToolUseLoopAnthropicTest {
     @Test
     void multiCycleToolUseWithAnthropicBackend() {
         var client = mockClientReturningSequence(TOOL_USE_RESPONSE, SECOND_TOOL_USE_RESPONSE, TEXT_RESPONSE);
-        var chatModel = new AnthropicNativeChatModel(client, "claude-sonnet-4-20250514", Duration.ofSeconds(30));
+        var chatModel = new AnthropicNativeChatModel(client, "claude-sonnet-4-20250514");
 
         var weatherTool = new Tool(
                 ToolSpecification.builder().name("get_weather").description("Get weather").build(),

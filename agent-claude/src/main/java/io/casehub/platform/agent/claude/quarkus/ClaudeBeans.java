@@ -64,11 +64,6 @@ public class ClaudeBeans {
 
             public String defaultModel()     {return mp.getOrDefault("default-model", config.defaultModel());}
 
-            public Duration defaultTimeout() {
-                String val = mp.get("default-timeout");
-                return val != null ? Duration.parse(val) : config.defaultTimeout();
-            }
-
             public int maxTokens() {
                 String val = mp.get("max-tokens");
                 return val != null ? Integer.parseInt(val) : config.maxTokens();
@@ -106,7 +101,7 @@ public class ClaudeBeans {
         var                          clientBuilder = com.anthropic.client.okhttp.AnthropicOkHttpClient.builder();
         props.apiKey().ifPresent(clientBuilder::apiKey);
         AnthropicNativeChatModel chatModel = new AnthropicNativeChatModel(
-                clientBuilder.build(), props.defaultModel(), props.defaultTimeout(),
+                clientBuilder.build(), props.defaultModel(),
                 props.maxTokens(), props.cachePolicy());
         return new SimpleChatModelBackend("claude", chatModel);
     }

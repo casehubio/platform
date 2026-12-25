@@ -70,3 +70,4 @@
 | [2026-12-22-mdp04-jwt-client-secret-strategy.md](2026-12-22-mdp04-jwt-client-secret-strategy.md) | 2026-12-22 | JWT client secret strategy design for Apple OAuth, plus emailFallback implementation |
 | [2026-12-23-mdp02-seven-types-and-a-bug.md](2026-12-23-mdp02-seven-types-and-a-bug.md) | 2026-12-23 | Implementation diary — four foundation types, three core refactorings, a bug the review caught, and what still can't be deleted |
 | [2026-12-23-mdp03-eleven-repos-one-type-change.md](2026-12-23-mdp03-eleven-repos-one-type-change.md) | 2026-12-23 | Cross-repo migration from AgentProvider to ChatModel — 41 files across 8 repos, the coupling surface problem, and why the hard repos were easy |
+| [2026-12-25-mdp01-the-timeout-that-wasnt.md](2026-12-25-mdp01-the-timeout-that-wasnt.md) | 2026-12-25 | TimeoutChatModel decorator for uniform timeout enforcement, the executor.close() blocking bug, and wiring dynamic model selection that was already built |

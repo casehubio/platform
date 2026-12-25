@@ -3,14 +3,10 @@ package io.casehub.platform.credentials;
 import io.casehub.platform.api.authn.ServiceAccessToken;
 import io.casehub.platform.api.credentials.AppCredentialProvider;
 import io.casehub.platform.api.credentials.CredentialAvailability;
-import io.quarkus.arc.DefaultBean;
-import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.List;
 import java.util.Optional;
 
-@DefaultBean
-@ApplicationScoped
 public class NoOpAppCredentialProvider implements AppCredentialProvider {
 
     @Override

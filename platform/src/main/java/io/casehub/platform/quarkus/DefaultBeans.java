@@ -5,6 +5,7 @@ import io.casehub.platform.acl.NoOpAccessControlProvider;
 import io.casehub.platform.acl.NoOpWorkerCredentialStore;
 import io.casehub.platform.api.nlp.CaseFoldingTextNormaliser;
 import io.casehub.platform.api.nlp.TextNormaliser;
+import io.casehub.platform.api.nlp.VariationCorpusRegistry;
 import io.casehub.platform.datasource.NoOpDataSourceRegistry;
 import io.casehub.platform.datasource.NoOpMarshallerRegistry;
 import io.casehub.platform.delivery.NoOpDeliveryAttemptStore;
@@ -32,7 +33,6 @@ import io.casehub.platform.nlp.NoOpIntentNormaliser;
 import io.casehub.platform.nlp.NoOpIntentRegistry;
 import io.casehub.platform.nlp.NoOpPendingVariationHandler;
 import io.casehub.platform.nlp.NoOpVariationCorpusRegistry;
-import io.casehub.platform.api.nlp.VariationCorpusRegistry;
 import io.casehub.platform.notification.NoOpNotificationStore;
 import io.casehub.platform.notification.PassthroughReplyHintResolver;
 import io.casehub.platform.notification.settings.NoOpNotificationPreferenceStore;
@@ -292,6 +292,14 @@ public class DefaultBeans {
     public io.casehub.platform.credentials.NoOpLlmCredentialStore noOpLlmCredentialStore() {
         return new io.casehub.platform.credentials.NoOpLlmCredentialStore();
     }
+
+    @Produces
+    @DefaultBean
+    @ApplicationScoped
+    public io.casehub.platform.credentials.NoOpAppCredentialProvider noOpAppCredentialProvider() {
+        return new io.casehub.platform.credentials.NoOpAppCredentialProvider();
+    }
+
 
     // --- NLP ---
 

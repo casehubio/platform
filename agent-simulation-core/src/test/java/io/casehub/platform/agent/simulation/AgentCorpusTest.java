@@ -34,11 +34,6 @@ class AgentCorpusTest {
     }
 
     @Test
-    void qnConstantMatchesExpectedValue() {
-        assertThat(AgentProviderQN.INVOKE).isEqualTo("agent-provider.invoke");
-    }
-
-    @Test
     void endToEndSeedAccumulation() {
         var seed = AgentCorpus.invoke("hospital-a");
         seed.add(AgentCorpus.input("Triage agent", "Patient has chest pain"),

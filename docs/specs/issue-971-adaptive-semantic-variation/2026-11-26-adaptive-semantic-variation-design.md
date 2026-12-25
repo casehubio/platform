@@ -812,9 +812,9 @@ Note: `NlpTemplateRegistry`'s `@ApplicationScoped` annotation is part of #959's 
 - `template-registry-api/src/main/java/io/casehub/template/registry/TemplateDefinition.java` — patterns + variables
 - `template-registry-api/src/main/java/io/casehub/template/registry/TemplateNamespace.java` — namespace grouping
 - `template-registry-api/src/main/java/io/casehub/template/registry/NlpTokenizer.java` — SPI pattern for SPIs in api module
-- `template-registry/src/main/java/io/casehub/template/registry/nlp/NlpTemplateRegistry.java` — NLP tier implementation
+- `template-registry-core/src/main/java/io/casehub/template/registry/nlp/NlpTemplateRegistry.java` — NLP tier implementation
 - `template-registry/src/main/java/io/casehub/template/registry/nlp/StructuralMatcher.java` — structural pattern matching
-- `template-registry/src/test/java/io/casehub/template/registry/nlp/TemplateRegistryIntegrationTest.java` — ParaphraseCliff tests
+- `template-registry-core/src/test/java/io/casehub/template/registry/nlp/TemplateRegistryIntegrationTest.java` — ParaphraseCliff tests
 - `agent-router-core/src/main/java/io/casehub/platform/agent/router/RoutingChatModel.java` — ChatModel routing
 - Issue #959 spec — `specs/issue-959-unified-template-registry/2026-11-24-unified-template-registry-design.md`
 - Issue #969 — YAML corpus format (variation persistence, out of scope)

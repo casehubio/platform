@@ -545,7 +545,7 @@ Similarly, `AdaptiveTemplateRegistry.registerLearnedVariation()` and any code th
 - `template-registry-api/src/main/java/io/casehub/template/registry/UnifiedTemplateRegistry.java` — registry SPI
 - `template-registry-api/src/main/java/io/casehub/template/registry/TemplateSchema.java` — schema type being extended
 - `template-registry-api/src/main/java/io/casehub/template/registry/MatchingStrategy.java` — SPI pattern reference
-- `template-registry/src/main/java/io/casehub/template/registry/nlp/NlpTemplateRegistry.java` — NLP registry with strategy delegation
+- `template-registry-core/src/main/java/io/casehub/template/registry/nlp/NlpTemplateRegistry.java` — NLP registry with strategy delegation
 - `template-registry-nlp-svo/` — module structure reference for classpath-activated extension
 - ICU4J 79.1 `MessageFormatter` API (Draft status since ICU 78)
 - CLDR 47 MessageFormat 2.0 specification (stable since March 2025)

@@ -2,7 +2,6 @@ package io.casehub.template.registry.nlp;
 
 import io.casehub.template.registry.InMemoryTemplateRegistry;
 import io.casehub.template.registry.LanguageFamilyRegistry;
-import io.casehub.template.registry.MatchingStrategy;
 import io.casehub.template.registry.TemplateDefinition;
 import io.casehub.template.registry.TemplateMatch;
 import io.casehub.template.registry.TemplateNamespace;

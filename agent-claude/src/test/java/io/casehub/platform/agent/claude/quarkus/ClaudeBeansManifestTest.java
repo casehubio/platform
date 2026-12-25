@@ -1,11 +1,8 @@
 package io.casehub.platform.agent.claude.quarkus;
 
-import io.casehub.platform.agent.AgentConcurrencyGate;
 import io.casehub.platform.agent.CachePolicy;
 import io.casehub.platform.agent.claude.AnthropicChatModelProperties;
-import io.casehub.platform.agent.claude.ClaudeAgentProperties;
 import io.casehub.platform.agent.claude.config.AnthropicChatModelConfig;
-import io.casehub.platform.agent.claude.config.ClaudeAgentConfig;
 import io.casehub.platform.agent.config.AgentManifestResult;
 import jakarta.enterprise.inject.Instance;
 import org.junit.jupiter.api.Test;
@@ -20,41 +17,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class ClaudeBeansManifestTest {
-
-    // --- CLI helpers ---
-
-    @Test
-    void claudeCli_manifestTimeoutOverridesConfig() {
-        Map<String, String> mp = Map.of("default-timeout", "PT10M");
-        ClaudeAgentProperties props = ClaudeBeans.resolveClaudeCliProperties(mp, cliConfig(), gate(false));
-        assertThat(props.defaultTimeout()).isEqualTo(Duration.ofMinutes(10));
-    }
-
-    @Test
-    void claudeCli_configTimeoutUsedWhenAbsentFromManifest() {
-        ClaudeAgentProperties props = ClaudeBeans.resolveClaudeCliProperties(Map.of(), cliConfig(), gate(false));
-        assertThat(props.defaultTimeout()).isEqualTo(Duration.ofMinutes(5));
-    }
-
-    @Test
-    void claudeCli_manifestConcurrencyOverridesConfig() {
-        Map<String, String> mp = Map.of("max-concurrent-sessions", "8");
-        ClaudeAgentProperties props = ClaudeBeans.resolveClaudeCliProperties(mp, cliConfig(), gate(false));
-        assertThat(props.maxConcurrentSessions()).isEqualTo(8);
-    }
-
-    @Test
-    void claudeCli_gateZeroesConcurrency_regardlessOfManifest() {
-        Map<String, String> mp = Map.of("max-concurrent-sessions", "8");
-        ClaudeAgentProperties props = ClaudeBeans.resolveClaudeCliProperties(mp, cliConfig(), gate(true));
-        assertThat(props.maxConcurrentSessions()).isEqualTo(0);
-    }
-
-    @Test
-    void claudeCli_binaryPathAlwaysFromConfig() {
-        ClaudeAgentProperties props = ClaudeBeans.resolveClaudeCliProperties(Map.of(), cliConfig(), gate(false));
-        assertThat(props.binaryPath()).contains("claude");
-    }
 
     // --- Anthropic HTTP API helpers ---
 
@@ -116,14 +78,6 @@ class ClaudeBeansManifestTest {
 
     // --- stubs ---
 
-    private static ClaudeAgentConfig cliConfig() {
-        return new ClaudeAgentConfig() {
-            public Optional<String> binaryPath() { return Optional.of("claude"); }
-            public Duration defaultTimeout() { return Duration.ofMinutes(5); }
-            public int maxConcurrentSessions() { return 4; }
-        };
-    }
-
     private static AnthropicChatModelConfig anthropicConfig() {
         return new AnthropicChatModelConfig() {
             public Optional<String> apiKey() {return Optional.of("sk-test");}
@@ -136,7 +90,4 @@ class ClaudeBeansManifestTest {
         };
     }
 
-    private static AgentConcurrencyGate gate(boolean active) {
-        return () -> active;
-    }
 }

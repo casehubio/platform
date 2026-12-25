@@ -30,4 +30,14 @@ public class ClaudeChatModelManualConfig {
         return new SimpleChatModelBackend(vendor,
                                           io.casehub.platform.agent.vendor.VendorChatModelFactory.create(vendor, props));
     }
+
+    @Bean
+    public dev.langchain4j.model.chat.StreamingChatModel anthropicStreamingChatModel(
+            AnthropicChatModelSpringProperties config) {
+        var builder = dev.langchain4j.model.anthropic.AnthropicStreamingChatModel.builder()
+                .modelName(config.defaultModel())
+                .maxTokens(config.maxTokens());
+        config.apiKey().ifPresent(builder::apiKey);
+        return builder.build();
+    }
 }

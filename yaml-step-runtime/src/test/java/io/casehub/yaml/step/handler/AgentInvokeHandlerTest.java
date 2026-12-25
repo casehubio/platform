@@ -1,11 +1,17 @@
 package io.casehub.yaml.step.handler;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.response.ChatResponse;
+import dev.langchain4j.model.output.TokenUsage;
 import io.casehub.yaml.core.step.InvokeBinding;
 import io.casehub.yaml.core.step.Declaration;
 import io.casehub.yaml.plugin.api.Result;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -14,52 +20,30 @@ class AgentInvokeHandlerTest {
 
     private final ObjectMapper mapper = new ObjectMapper();
 
-    private static io.casehub.platform.agent.AgentProvider providerReturning(io.casehub.platform.agent.AgentEvent... events) {
-        return new io.casehub.platform.agent.AgentProvider() {
+    private static ChatModel chatModelReturning(String text, int inputTokens, int outputTokens) {
+        return new ChatModel() {
             @Override
-            public io.smallrye.mutiny.Multi<io.casehub.platform.agent.AgentEvent> invoke(io.casehub.platform.agent.AgentSessionConfig config) {
-                return io.smallrye.mutiny.Multi.createFrom().items(events);
-            }
-
-            @Override
-            public io.casehub.platform.agent.AgentSession openSession(io.casehub.platform.agent.AgentSessionInit init) {
-                throw new UnsupportedOperationException("not used in tests");
-            }
-        };
-    }
-
-    private static io.casehub.platform.agent.AgentProvider providerWithAssertions(
-            java.util.function.Consumer<io.casehub.platform.agent.AgentSessionConfig> assertions,
-            io.casehub.platform.agent.AgentEvent... events) {
-        return new io.casehub.platform.agent.AgentProvider() {
-            @Override
-            public io.smallrye.mutiny.Multi<io.casehub.platform.agent.AgentEvent> invoke(io.casehub.platform.agent.AgentSessionConfig config) {
-                assertions.accept(config);
-                return io.smallrye.mutiny.Multi.createFrom().items(events);
-            }
-
-            @Override
-            public io.casehub.platform.agent.AgentSession openSession(io.casehub.platform.agent.AgentSessionInit init) {
-                throw new UnsupportedOperationException("not used in tests");
+            public ChatResponse chat(ChatRequest request) {
+                return ChatResponse.builder()
+                        .aiMessage(AiMessage.from(text))
+                        .tokenUsage(new TokenUsage(inputTokens, outputTokens))
+                        .build();
             }
         };
     }
 
     @Test
     void supportsOnlyAgentBindings() {
-        var handler = new AgentInvokeHandler(mapper, null, java.util.List.of());
+        var handler = new AgentInvokeHandler(mapper, null, List.of());
         assertThat(handler.supports(new InvokeBinding.Agent("test", null, null, false))).isTrue();
         assertThat(handler.supports(new InvokeBinding.Mcp("test"))).isFalse();
     }
 
     @Test
-    void invokesAgentProviderAndCollectsText() {
-        var provider = providerReturning(
-                new io.casehub.platform.agent.AgentEvent.TextDelta("Hello "),
-                new io.casehub.platform.agent.AgentEvent.TextDelta("world"),
-                new io.casehub.platform.agent.AgentEvent.InvocationComplete(100, 50, 0, 0, 0, 0.01, 500, 400, null, 1, false, null, null));
+    void invokesChatModelAndCollectsText() {
+        var model = chatModelReturning("Hello world", 100, 50);
 
-        var handler = new AgentInvokeHandler(mapper, provider, java.util.List.of());
+        var handler = new AgentInvokeHandler(mapper, model, List.of());
         var binding = new InvokeBinding.Agent("analyst", null, "30s", false);
         var def     = new Declaration("test", null, Map.of(), Map.of(), binding);
 
@@ -75,21 +59,18 @@ class AgentInvokeHandlerTest {
 
     @Test
     void resolvesDescriptorFromRegistrar() {
-        var provider = providerWithAssertions(
-                config -> assertThat(config.systemPrompt()).contains("You are a trade analyst"),
-                new io.casehub.platform.agent.AgentEvent.TextDelta("analysis done"),
-                new io.casehub.platform.agent.AgentEvent.InvocationComplete(50, 30, 0, 0, 0, null, 200, 150, null, 1, false, null, null));
+        var model = chatModelReturning("analysis done", 50, 30);
 
         io.casehub.eidos.api.AgentDescriptor descriptor = io.casehub.eidos.api.AgentDescriptor.builder()
-                                                                                              .agentId("trade-analyst")
-                                                                                              .name("Trade Analyst")
-                                                                                              .slot("worker")
-                                                                                              .tenancyId("test-tenant")
-                                                                                              .briefing("You are a trade analyst")
-                                                                                              .build();
+                .agentId("trade-analyst")
+                .name("Trade Analyst")
+                .slot("worker")
+                .tenancyId("test-tenant")
+                .briefing("You are a trade analyst")
+                .build();
 
-        var handler = new AgentInvokeHandler(mapper, provider,
-                                             java.util.List.of(() -> java.util.List.of(descriptor)));
+        var handler = new AgentInvokeHandler(mapper, model,
+                List.of(() -> List.of(descriptor)));
         var binding = new InvokeBinding.Agent("trade-analyst", null, null, false);
         var def     = new Declaration("test", null, Map.of(), Map.of(), binding);
 
@@ -102,11 +83,9 @@ class AgentInvokeHandlerTest {
 
     @Test
     void structuredOutputParsesJson() {
-        var provider = providerReturning(
-                new io.casehub.platform.agent.AgentEvent.TextDelta("{\"level\":\"HIGH\",\"score\":0.95}"),
-                new io.casehub.platform.agent.AgentEvent.InvocationComplete(50, 30, 0, 0, 0, null, 200, 150, null, 1, false, null, null));
+        var model = chatModelReturning("{\"level\":\"HIGH\",\"score\":0.95}", 50, 30);
 
-        var handler = new AgentInvokeHandler(mapper, provider, java.util.List.of());
+        var handler = new AgentInvokeHandler(mapper, model, List.of());
         var binding = new InvokeBinding.Agent("analyst", null, null, true);
         var def     = new Declaration("test", null, Map.of(), Map.of(), binding);
 
@@ -119,8 +98,8 @@ class AgentInvokeHandlerTest {
     }
 
     @Test
-    void failsGracefullyWithoutProvider() {
-        var handler = new AgentInvokeHandler(mapper, null, java.util.List.of());
+    void failsGracefullyWithoutChatModel() {
+        var handler = new AgentInvokeHandler(mapper, null, List.of());
         var binding = new InvokeBinding.Agent("analyst", null, null, false);
         var def     = new Declaration("test", null, Map.of(), Map.of(), binding);
 
@@ -128,6 +107,6 @@ class AgentInvokeHandlerTest {
         Result result = action.execute(Map.of(), null);
 
         assertThat(result.isSuccess()).isFalse();
-        assertThat(((Result.Failure) result).message()).contains("AgentProvider");
+        assertThat(((Result.Failure) result).message()).contains("ChatModel");
     }
 }

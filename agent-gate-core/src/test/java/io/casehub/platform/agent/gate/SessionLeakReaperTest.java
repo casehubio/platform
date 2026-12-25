@@ -1,9 +1,5 @@
 package io.casehub.platform.agent.gate;
 
-import io.casehub.platform.agent.AgentEvent;
-import io.casehub.platform.agent.AgentSession;
-import io.smallrye.mutiny.Multi;
-import io.smallrye.mutiny.Uni;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -59,7 +55,7 @@ class SessionLeakReaperTest {
 
         reaper.scan();
 
-        assertThat(logMessages).anyMatch(msg -> msg.contains("Leaked GatedAgentSession detected"));
+        assertThat(logMessages).anyMatch(msg -> msg.contains("Leaked session detected"));
     }
 
     @Test
@@ -93,7 +89,7 @@ class SessionLeakReaperTest {
         reaper.scan();
 
         assertThat(closedFlag.get()).isFalse();
-        assertThat(logMessages).anyMatch(msg -> msg.contains("Leaked GatedAgentSession detected"));
+        assertThat(logMessages).anyMatch(msg -> msg.contains("Leaked session detected"));
     }
 
     @Test
@@ -150,10 +146,7 @@ class SessionLeakReaperTest {
 
     private void registerFreshSession() {
         var id = registry.nextId();
-        var session = new GatedAgentSession(
-                new NoOpSession(), List.of(), List.of(),
-                Duration.ofSeconds(5), registry, id);
-        registry.register(id, session);
+        registry.register(id, () -> {});
     }
 
     private void registerOldSession(Duration age) {
@@ -161,48 +154,14 @@ class SessionLeakReaperTest {
     }
 
     private void registerOldSession(Duration age, AtomicBoolean closedFlag) {
-        var delegate = new NoOpSession() {
-            @Override
-            public void close(Duration maxWait) {
-                closedFlag.set(true);
-            }
-        };
         var id = registry.nextId();
-        var session = new GatedAgentSession(
-                delegate, List.of(), List.of(),
-                Duration.ofSeconds(5), registry, id);
-        registry.registerWithTimestamp(id, session, Instant.now().minus(age));
+        registry.registerWithTimestamp(id, () -> closedFlag.set(true), Instant.now().minus(age));
     }
 
     private void registerOldSessionThrowing(Duration age) {
-        var delegate = new NoOpSession() {
-            @Override
-            public void close(Duration maxWait) {
-                throw new RuntimeException("delegate close failed");
-            }
-        };
         var id = registry.nextId();
-        var session = new GatedAgentSession(
-                delegate, List.of(), List.of(),
-                Duration.ofSeconds(5), registry, id);
-        registry.registerWithTimestamp(id, session, Instant.now().minus(age));
-    }
-
-    private static class NoOpSession implements AgentSession {
-        @Override
-        public Multi<AgentEvent> query(String prompt) {
-            return Multi.createFrom().empty();
-        }
-
-        @Override
-        public Uni<Void> interrupt() {
-            return Uni.createFrom().voidItem();
-        }
-
-        @Override
-        public void close(Duration maxWait) {}
-
-        @Override
-        public void close() { close(Duration.ofSeconds(30)); }
+        registry.registerWithTimestamp(id, () -> {
+            throw new RuntimeException("delegate close failed");
+        }, Instant.now().minus(age));
     }
 }

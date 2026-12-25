@@ -1,19 +1,17 @@
 package io.casehub.yaml.step.plugin;
 
-import io.casehub.platform.agent.AgentProvider;
-import io.casehub.platform.agent.AgentInvocationResult;
+import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.response.ChatResponse;
+import dev.langchain4j.model.output.TokenUsage;
 import io.casehub.yaml.plugin.api.MapServiceRegistry;
 import io.casehub.yaml.plugin.api.Result;
 import org.junit.jupiter.api.Test;
 
-import java.time.Duration;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class AgentInvokePluginTest {
 
@@ -21,9 +19,9 @@ class AgentInvokePluginTest {
 
     @Test
     void invokesAgentAndCapturesResult() {
-        var provider = mockProvider("Moderate risk: 60% equities.");
+        var model = chatModelReturning("Moderate risk: 60% equities.", 10, 50);
         var services = new MapServiceRegistry()
-                .register(AgentProvider.class, provider);
+                .register(ChatModel.class, model);
 
         Result result = plugin.execute(Map.of("prompt", "What's my risk profile?"), services);
         assertThat(result.isSuccess()).isTrue();
@@ -31,18 +29,18 @@ class AgentInvokePluginTest {
     }
 
     @Test
-    void failsWithoutProvider() {
+    void failsWithoutChatModel() {
         var services = new MapServiceRegistry();
         Result result = plugin.execute(Map.of("prompt", "hello"), services);
         assertThat(result.isSuccess()).isFalse();
-        assertThat(((Result.Failure) result).message()).contains("No AgentProvider");
+        assertThat(((Result.Failure) result).message()).contains("ChatModel");
     }
 
     @Test
     void failsWithoutPrompt() {
-        var provider = mockProvider("response");
+        var model = chatModelReturning("response", 10, 50);
         var services = new MapServiceRegistry()
-                .register(AgentProvider.class, provider);
+                .register(ChatModel.class, model);
 
         Result result = plugin.execute(Map.of(), services);
         assertThat(result.isSuccess()).isFalse();
@@ -51,9 +49,9 @@ class AgentInvokePluginTest {
 
     @Test
     void capturesTokensAndDuration() {
-        var provider = mockProvider("response text");
+        var model = chatModelReturning("response text", 10, 50);
         var services = new MapServiceRegistry()
-                .register(AgentProvider.class, provider);
+                .register(ChatModel.class, model);
 
         Result result = plugin.execute(Map.of("prompt", "test"), services);
         assertThat(result.isSuccess()).isTrue();
@@ -61,11 +59,15 @@ class AgentInvokePluginTest {
         assertThat(result.output()).containsKey("duration");
     }
 
-    private AgentProvider mockProvider(String responseText) {
-        var provider = mock(AgentProvider.class);
-        var invResult = new AgentInvocationResult(responseText, 10, 50, 0, 0, 0, 0.001, 100, "test", null);
-        when(provider.invokeBlocking(isNull(), any(String.class), any(Duration.class)))
-                .thenReturn(invResult);
-        return provider;
+    private static ChatModel chatModelReturning(String text, int inputTokens, int outputTokens) {
+        return new ChatModel() {
+            @Override
+            public ChatResponse chat(ChatRequest request) {
+                return ChatResponse.builder()
+                        .aiMessage(AiMessage.from(text))
+                        .tokenUsage(new TokenUsage(inputTokens, outputTokens))
+                        .build();
+            }
+        };
     }
 }

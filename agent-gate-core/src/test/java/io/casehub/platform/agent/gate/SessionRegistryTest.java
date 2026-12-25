@@ -1,13 +1,7 @@
 package io.casehub.platform.agent.gate;
 
-import io.casehub.platform.agent.AgentEvent;
-import io.casehub.platform.agent.AgentSession;
-import io.smallrye.mutiny.Multi;
-import io.smallrye.mutiny.Uni;
 import org.junit.jupiter.api.Test;
 
-import java.time.Duration;
-import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -18,7 +12,7 @@ class SessionRegistryTest {
     @Test
     void registerAndDeregister() {
         var registry = new SessionRegistry();
-        long id = registry.register(dummySession(registry));
+        long id = registry.register(noOp());
         assertThat(registry.snapshot()).containsKey(id);
 
         registry.deregister(id);
@@ -28,7 +22,7 @@ class SessionRegistryTest {
     @Test
     void snapshotIsIsolatedFromMutations() {
         var registry = new SessionRegistry();
-        long id = registry.register(dummySession(registry));
+        long id = registry.register(noOp());
 
         var snapshot = registry.snapshot();
         registry.deregister(id);
@@ -40,7 +34,7 @@ class SessionRegistryTest {
     @Test
     void deregisterIsIdempotent() {
         var registry = new SessionRegistry();
-        long id = registry.register(dummySession(registry));
+        long id = registry.register(noOp());
         registry.deregister(id);
         registry.deregister(id);
         assertThat(registry.snapshot()).isEmpty();
@@ -49,9 +43,9 @@ class SessionRegistryTest {
     @Test
     void idsAreMonotonicallyIncreasing() {
         var registry = new SessionRegistry();
-        long id1 = registry.register(dummySession(registry));
-        long id2 = registry.register(dummySession(registry));
-        long id3 = registry.register(dummySession(registry));
+        long id1 = registry.register(noOp());
+        long id2 = registry.register(noOp());
+        long id3 = registry.register(noOp());
         assertThat(id2).isGreaterThan(id1);
         assertThat(id3).isGreaterThan(id2);
     }
@@ -59,7 +53,7 @@ class SessionRegistryTest {
     @Test
     void trackedSessionContainsCreationTimestamp() {
         var registry = new SessionRegistry();
-        long id = registry.register(dummySession(registry));
+        long id = registry.register(noOp());
 
         var tracked = registry.snapshot().get(id);
         assertThat(tracked).isNotNull();
@@ -77,7 +71,7 @@ class SessionRegistryTest {
         for (int i = 0; i < threads; i++) {
             final int idx = i;
             Thread.ofVirtual().start(() -> {
-                ids[idx] = registry.register(dummySession(registry));
+                ids[idx] = registry.register(noOp());
                 latch.countDown();
             });
         }
@@ -100,7 +94,7 @@ class SessionRegistryTest {
     void nextIdAndRegisterWithExplicitId() {
         var registry = new SessionRegistry();
         long id = registry.nextId();
-        var session = dummySession(registry);
+        var session = noOp();
         registry.register(id, session);
 
         var tracked = registry.snapshot().get(id);
@@ -108,29 +102,7 @@ class SessionRegistryTest {
         assertThat(tracked.session()).isSameAs(session);
     }
 
-    private static GatedAgentSession dummySession(SessionRegistry registry) {
-        return new GatedAgentSession(
-                new NoOpSession(),
-                List.of(), List.of(),
-                Duration.ofSeconds(5),
-                registry, 0);
-    }
-
-    private static class NoOpSession implements AgentSession {
-        @Override
-        public Multi<AgentEvent> query(String prompt) {
-            return Multi.createFrom().empty();
-        }
-
-        @Override
-        public Uni<Void> interrupt() {
-            return Uni.createFrom().voidItem();
-        }
-
-        @Override
-        public void close(Duration maxWait) {}
-
-        @Override
-        public void close() { close(Duration.ofSeconds(30)); }
+    private static AutoCloseable noOp() {
+        return () -> {};
     }
 }

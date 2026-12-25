@@ -24,9 +24,13 @@ class CachedSecretManagerTest {
     @Inject
     Event<SecretChangedEvent> secretChangedEvent;
 
+    @Inject
+    SecretCacheRegistry cacheRegistry;
+
     @BeforeEach
-    void resetCounter() {
+    void resetState() {
         counting.reset();
+        cacheRegistry.invalidateAll();
     }
 
     @Test

@@ -52,6 +52,7 @@ public class SessionLeakReaper {
             if (held.compareTo(maxRegistryAge) > 0) {
                 try {
                     entry.session().close();
+                    registry.deregister(entry.id());
                     LOG.warning(String.format(
                         "Evicted stale session: sessionId=%d, held for %s — closed and semaphore recovered",
                         entry.id(), held));
@@ -67,6 +68,7 @@ public class SessionLeakReaper {
             if (forceCloseEnabled && held.compareTo(forceCloseThreshold) > 0) {
                 try {
                     entry.session().close();
+                    registry.deregister(entry.id());
                     LOG.warning(String.format(
                         "Force-closed leaked session: sessionId=%d, held for %s, created at %s",
                         entry.id(), held, entry.createdAt()));

@@ -86,6 +86,13 @@ public class PlatformDefaultsManualConfig {
     }
 
     @Bean
+    @ConditionalOnMissingBean(io.casehub.platform.api.credentials.AppCredentialProvider.class)
+    public io.casehub.platform.credentials.NoOpAppCredentialProvider noOpAppCredentialProvider() {
+        return new io.casehub.platform.credentials.NoOpAppCredentialProvider();
+    }
+
+
+    @Bean
     @ConditionalOnMissingBean(io.casehub.platform.api.nlp.TextNormaliser.class)
     public io.casehub.platform.api.nlp.TextNormaliser textNormaliser() {
         return new io.casehub.platform.api.nlp.CaseFoldingTextNormaliser();

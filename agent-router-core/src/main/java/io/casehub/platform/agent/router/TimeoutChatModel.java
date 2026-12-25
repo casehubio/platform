@@ -24,15 +24,18 @@ public class TimeoutChatModel implements ChatModel {
     @Override
     public ChatResponse chat(ChatRequest request) {
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-            return executor.submit(() -> delegate.chat(request))
-                    .get(timeout.toMillis(), TimeUnit.MILLISECONDS);
-        } catch (TimeoutException e) {
-            throw new RuntimeException(
-                    "ChatModel call timed out after " + timeout, e);
+            var future = executor.submit(() -> delegate.chat(request));
+            try {
+                return future.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
+            } catch (TimeoutException e) {
+                future.cancel(true);
+                throw new RuntimeException(
+                        "ChatModel call timed out after " + timeout, e);
+            }
         } catch (ExecutionException e) {
             Throwable cause = e.getCause();
-            if (cause instanceof RuntimeException re) throw re;
-            if (cause instanceof Error err) throw err;
+            if (cause instanceof RuntimeException re) {throw re;}
+            if (cause instanceof Error err) {throw err;}
             throw new RuntimeException(cause);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

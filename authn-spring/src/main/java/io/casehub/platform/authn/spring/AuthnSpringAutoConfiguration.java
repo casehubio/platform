@@ -376,6 +376,27 @@ public class AuthnSpringAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
+    public io.casehub.platform.api.authn.FlowStateStore flowStateStore() {
+        return new io.casehub.platform.api.authn.FlowStateStore() {
+            @Override public void store(io.casehub.platform.api.authn.FlowRecord record) {}
+            @Override public java.util.Optional<io.casehub.platform.api.authn.FlowRecord> load(String flowId) { return java.util.Optional.empty(); }
+            @Override public void complete(String flowId) {}
+            @Override public int purgeExpired(java.time.Instant cutoff) { return 0; }
+        };
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public io.casehub.platform.api.authn.ProvisioningConnectionStore provisioningConnectionStore() {
+        return new io.casehub.platform.api.authn.ProvisioningConnectionStore() {
+            @Override public void store(io.casehub.platform.api.authn.ProvisioningConnectionRecord record) {}
+            @Override public java.util.Optional<io.casehub.platform.api.authn.ProvisioningConnectionRecord> load(String actorId, String provider, String tenancyId) { return java.util.Optional.empty(); }
+            @Override public void delete(String actorId, String provider, String tenancyId) {}
+        };
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
     public io.casehub.platform.api.authn.ProvisioningFlowOrchestrator provisioningFlowOrchestrator(
             java.util.List<io.casehub.platform.api.authn.ProvisioningFlowProvider> providers,
             io.casehub.platform.api.authn.FlowStateStore flowStateStore,

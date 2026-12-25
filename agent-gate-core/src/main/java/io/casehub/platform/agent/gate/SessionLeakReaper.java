@@ -8,7 +8,6 @@ import java.util.logging.Logger;
 public class SessionLeakReaper {
 
     private static final Logger LOG = Logger.getLogger(SessionLeakReaper.class.getName());
-    private static final Duration FORCE_CLOSE_TIMEOUT = Duration.ofSeconds(5);
 
     private final SessionRegistry registry;
     private final Duration warnThreshold;

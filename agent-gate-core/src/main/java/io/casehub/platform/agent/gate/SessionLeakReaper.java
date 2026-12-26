@@ -73,6 +73,7 @@ public class SessionLeakReaper {
                         "Force-closed leaked session: sessionId=%d, held for %s, created at %s",
                         entry.id(), held, entry.createdAt()));
                 } catch (Exception e) {
+                    registry.deregister(entry.id());
                     LOG.log(Level.WARNING, String.format(
                         "Failed to force-close leaked session: sessionId=%d, held for %s",
                         entry.id(), held), e);

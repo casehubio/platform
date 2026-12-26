@@ -5,6 +5,7 @@ import io.casehub.platform.agent.router.ChatModelBackend;
 import io.casehub.platform.agent.router.SimpleChatModelBackend;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
+import jakarta.inject.Inject;
 
 @ApplicationScoped
 public class ClaudeBeans {

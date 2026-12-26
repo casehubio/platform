@@ -2,11 +2,15 @@ package io.casehub.platform.agent.claude.spring;
 
 import io.casehub.platform.agent.router.ChatModelBackend;
 import io.casehub.platform.agent.router.SimpleChatModelBackend;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 
 @AutoConfiguration
+@ConditionalOnClass(name = "io.casehub.platform.agent.vendor.VendorChatModelFactory")
 @EnableConfigurationProperties(AnthropicChatModelSpringProperties.class)
 public class ClaudeChatModelManualConfig {
 

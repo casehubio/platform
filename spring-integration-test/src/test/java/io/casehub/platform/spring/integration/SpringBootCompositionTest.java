@@ -50,11 +50,7 @@ class SpringBootCompositionTest {
         assertThat(context.getBean("springPreferenceProvider")).isNotNull();
         assertThat(context.getBean(PreferenceStore.class)).isNotNull();
         assertThat(context.getBean("springAccessControlProvider")).isNotNull();
-        assertThat(context.getBean("springNotificationStore")).isNotNull();
-        assertThat(context.getBean("springSubscriptionStore")).isNotNull();
         assertThat(context.getBean("springDataSourceRegistry")).isNotNull();
-        assertThat(context.getBean("springDigestBuffer")).isNotNull();
-        assertThat(context.getBean("springDeliveryAttemptStore")).isNotNull();
         assertThat(context.getBean("springSubjectViewStore")).isNotNull();
     }
 

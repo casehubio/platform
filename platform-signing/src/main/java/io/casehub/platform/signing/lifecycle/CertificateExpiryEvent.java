@@ -1,6 +1,6 @@
 package io.casehub.platform.signing.lifecycle;
 
-import io.casehub.qhorus.api.subscription.SubscribableEvent;
+import io.casehub.platform.api.subscription.SubscribableEvent;
 import java.time.Instant;
 
 public record CertificateExpiryEvent(

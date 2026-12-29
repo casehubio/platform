@@ -44,16 +44,6 @@
         </dependency>
         <dependency>
             <groupId>io.casehub</groupId>
-            <artifactId>casehub-platform-subscriptions-core</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.casehub</groupId>
-            <artifactId>casehub-platform-notification-dispatch-core</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.casehub</groupId>
             <artifactId>casehub-platform-callback-client-core</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -99,12 +89,6 @@
         <dependency>
             <groupId>io.casehub</groupId>
             <artifactId>casehub-platform-callback-client</artifactId>
-            <version>${project.version}</version>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.casehub</groupId>
-            <artifactId>casehub-platform-notification-dispatch</artifactId>
             <version>${project.version}</version>
             <scope>provided</scope>
         </dependency>
@@ -204,7 +188,7 @@
                                 <quarkusModule>${project.basedir}/../preferences-editor-core</quarkusModule>
                                 <quarkusModule>${project.basedir}/../callback-api</quarkusModule>
                                 <quarkusModule>${project.basedir}/../llm-config-core</quarkusModule>
-                                <quarkusModule>${project.basedir}/../subscriptions-core</quarkusModule>
+
                             </quarkusModules>
                         </configuration>
                     </execution>
@@ -218,7 +202,7 @@
                                 <quarkusModule>${project.basedir}/../preferences-editor-core</quarkusModule>
                                 <quarkusModule>${project.basedir}/../callback-api</quarkusModule>
                                 <quarkusModule>${project.basedir}/../llm-config-core</quarkusModule>
-                                <quarkusModule>${project.basedir}/../subscriptions-core</quarkusModule>
+
                             </quarkusModules>
                         </configuration>
                     </execution>
@@ -238,8 +222,7 @@
                                 <quarkusModule>${project.basedir}/../streams-webhook-core</quarkusModule>
                                 <quarkusModule>${project.basedir}/../callback-client</quarkusModule>
                                 <quarkusModule>${project.basedir}/../callback-client-core</quarkusModule>
-                                <quarkusModule>${project.basedir}/../notification-dispatch</quarkusModule>
-                                <quarkusModule>${project.basedir}/../notification-dispatch-core</quarkusModule>
+
                             </quarkusModules>
                         </configuration>
                     </execution>
@@ -253,8 +236,7 @@
                                 <quarkusModule>${project.basedir}/../streams-webhook-core</quarkusModule>
                                 <quarkusModule>${project.basedir}/../callback-client</quarkusModule>
                                 <quarkusModule>${project.basedir}/../callback-client-core</quarkusModule>
-                                <quarkusModule>${project.basedir}/../notification-dispatch</quarkusModule>
-                                <quarkusModule>${project.basedir}/../notification-dispatch-core</quarkusModule>
+
                             </quarkusModules>
                         </configuration>
                     </execution>

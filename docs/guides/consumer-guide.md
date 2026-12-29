@@ -42,24 +42,9 @@ Each displaces its `@DefaultBean` mock automatically -- no exclusion config need
 | `casehub-platform-authn-spring` | Same, for Spring Boot |
 | `casehub-platform-security-spring` | Spring Security `CurrentPrincipal` without OIDC (replaces mock) |
 
-### Notification system (add what you need)
+### Notification system (migrated)
 
-| Artifact | What it provides |
-|----------|------------------|
-| `casehub-platform-notifications` | REST + push presentation layer -- list, mark-read, dismiss, unread-count |
-| `casehub-platform-notifications-inmem` | In-memory notification store (test/ephemeral) |
-| `casehub-platform-notifications-jpa` | JPA notification store (production) -- keyset pagination, retention scheduler |
-| `casehub-platform-notification-dispatch` | Three-path delivery pipeline (digest/suppress/immediate); `DigestFlushScheduler`; `DeliveryRetryProcessor` |
-| `casehub-platform-notification-settings-inmem` | In-memory preference/suppression store |
-| `casehub-platform-notification-settings-jpa` | JPA preference/suppression store -- JSON TEXT columns, retention scheduler |
-| `casehub-platform-subscriptions` | Subscription matching engine + REST -- alpha network wiring, expression compilation |
-| `casehub-platform-subscriptions-inmem` | In-memory subscription store (test/ephemeral) |
-| `casehub-platform-subscriptions-jpa` | JPA subscription store (production) -- OR-disjunction scope queries |
-| `casehub-platform-delivery-channel-inmem` | Channel-to-deliverer registry -- **production implementation** (channels are static) |
-| `casehub-platform-delivery-tracking-inmem` | In-memory `DeliveryAttemptStore` |
-| `casehub-platform-delivery-tracking-jpa` | JPA `DeliveryAttemptStore` -- `SKIP LOCKED` claims, retention purge |
-| `casehub-platform-digest-inmem` | In-memory `DigestBuffer` |
-| `casehub-platform-digest-jpa` | JPA `DigestBuffer` -- locked drain and transactional handoff to delivery tracking |
+Notification, subscription, delivery, and digest modules have been migrated to casehub-qhorus (qhorus#572). See the qhorus consumer guide for module dependencies. `SubscribableEvent` remains in `platform-api` as a foundational contract.
 
 ### YAML declaration primitives
 
@@ -633,34 +618,11 @@ Rete-style event routing: `DataSource<T>` ingests objects, `ObjectType<T>` discr
 
 **CloudEventTypeDispatcher** (in `platform/`): Routes unqualified `@ObservesAsync CloudEvent` events to observers qualified with `@CloudEventType("io.casehub.some.type")`. Enables type-specific CloudEvent handling without raw type string comparisons.
 
-### Notifications and Subscriptions
+### Notifications and Subscriptions (migrated)
 
-Domain modules produce `SubscribableEvent` objects into the notification DataSource. The subscription engine evaluates them against the alpha network, fires `SubscriptionMatched`, and the dispatch pipeline handles delivery (immediate, digest, or suppressed). REST endpoints and WebSocket push (via `EventBroadcaster`) expose notifications to clients.
+The notification/subscription/delivery/digest SPIs and implementations have been migrated to casehub-qhorus (qhorus#572). See the qhorus consumer guide for the full SPI documentation.
 
-**SubscribableEvent interface:** Compile-time contract for subscription POJOs. Must implement `type()` (reverse-DNS event type string, e.g. `"io.casehub.work.workitem.completed"`) and `tenancyId()`. POJOs not implementing this interface are silently rejected by the subscription engine.
-
-**SubscriptionScope:** `USER` (per-user subscriptions) or `SYSTEM` (admin-managed, system-wide subscriptions with admin authorization).
-
-**Event type glob matching:** Subscription `eventType` fields support prefix patterns (e.g. `"io.casehub.work.*"`) for matching groups of event types.
-
-### Notification Delivery
-
-**Delivery channels:** Well-known constants in `DeliveryChannels`: `IN_APP`, `EMAIL`, `SMS`, `PUSH`, `WHATSAPP`.
-
-**NotificationDeliverer SPI:** Implement to deliver notifications via a specific channel. Methods: `channelId()`, `deliver(NotificationInput)`, `deliverDigest(DigestSummary)`. Self-registers its `DeliveryChannelDescriptor` in the `DeliveryChannelRegistry` at `@PostConstruct`.
-
-**DestinationResolver SPI:** Resolves a user's delivery destination for a specific channel. Methods: `channelId()`, `resolve(userId, tenancyId)`. One implementation per channel type.
-
-**DestinationScope:** `PER_USER` (email, SMS, WhatsApp -- resolves to user contact attribute) or `PER_TENANT` (future -- Slack, Teams -- resolves to shared webhook URL).
-
-**Digest system:** Configurable digest schedules via `DigestSchedule` sealed interface:
-- `DigestSchedule.Interval(Duration period)` -- fixed period (minimum 1 minute)
-- `DigestSchedule.DailyAt(LocalTime time, ZoneId timezone)` -- once per day
-- `DigestSchedule.WeeklyAt(DayOfWeek day, LocalTime time, ZoneId timezone)` -- once per week
-
-**DigestGroupBy:** `FLAT` (no grouping), `CATEGORY` (by notification category), `ENTITY` (by entity type and ID).
-
-**Engagement tracking:** `EngagementType` enum: `OPENED`, `CLICKED`, `DISMISSED`, `REPLIED`, `CONVERTED`. `EngagementCallbackHandler` SPI translates provider-specific webhook payloads into platform engagement events (must verify request signatures via provider-specific headers).
+**SubscribableEvent** remains in `platform-api` as a foundational contract. Domain modules implement `type()` and `tenancyId()` to produce events that the qhorus notification pipeline consumes.
 
 ### Expression Evaluation
 
@@ -706,13 +668,9 @@ Domain modules produce `SubscribableEvent` objects into the notification DataSou
 
 **Well-known resource types:** Constants in `AclResourceType`: `CASE`, `PLAN_ITEM`, `WORK_ITEM`, `EVENT_LOG`, `CASE_DEFINITION`.
 
-### Modular Notification Targets
+### SubscribableEvent
 
-The notification pipeline supports two target kinds:
-- **USER** (TargetType: `USER`, `GROUP`, `EVENT_FIELD`, `ENTITY_WATCHERS`) — full pipeline with preferences, suppression, digest, inbox persistence
-- **NON_USER** (TargetType: `AGENT`, `SYSTEM`) — skip suppression, fire-and-forget via `CdiEventDeliverer`
-
-To make a domain event subscribable, implement `SubscribableEvent` (`type()`, `tenancyId()`). The subscription engine matches it automatically. Create subscriptions with `AGENT` or `SYSTEM` targets for operational alerts.
+`SubscribableEvent` (in `platform-api`) is the compile-time contract for domain events that feed into the notification pipeline. Implement `type()` (reverse-DNS event type) and `tenancyId()`. The notification/subscription engine that consumes these events now lives in casehub-qhorus.
 
 Built-in subscribable events: `CapacityPressureEvent` (`capacity.pressure`), `CertificateExpiryEvent` (`certificate.expiry`).
 
@@ -938,26 +896,9 @@ ConfigMap and Secret format is identical to the Quarkus examples above. The `Con
 | `casehub.streams.webhook.public-url` | Public URL for webhook self-registration | (required) |
 | `casehub.streams.poll.interval` | Polling interval | 60s |
 
-### Notifications
+### Notifications (migrated)
 
-| Property | Purpose | Default |
-|----------|---------|---------|
-| `casehub.notification.digest.max-buffer-size` | Digest buffer size (0 = no eviction) | 0 |
-| `casehub.delivery.tracking.inmem.max-size` | In-memory delivery attempt store size | 10000 |
-| `casehub.delivery.engagement.enabled` | Enable engagement event recording | false |
-| `casehub.delivery.retention.attempt-days` | Delivery attempt retention | -- |
-| `casehub.delivery.retention.failed-attempt-days` | Failed attempt retention | -- |
-| `casehub.delivery.retention.engagement-days` | Engagement event retention | -- |
-
-### Modular Notification Targets
-
-The notification pipeline supports two target kinds:
-- **USER** (TargetType: `USER`, `GROUP`, `EVENT_FIELD`, `ENTITY_WATCHERS`) — full pipeline with preferences, suppression, digest, inbox persistence
-- **NON_USER** (TargetType: `AGENT`, `SYSTEM`) — skip suppression, fire-and-forget via `CdiEventDeliverer`
-
-To make a domain event subscribable, implement `SubscribableEvent` (`type()`, `tenancyId()`). The subscription engine matches it automatically. Create subscriptions with `AGENT` or `SYSTEM` targets for operational alerts.
-
-Built-in subscribable events: `CapacityPressureEvent` (`capacity.pressure`), `CertificateExpiryEvent` (`certificate.expiry`).
+Notification configuration properties have moved to casehub-qhorus. See the qhorus consumer guide.
 
 ### Subject Views
 
@@ -979,11 +920,6 @@ Built-in subscribable events: `CapacityPressureEvent` (`capacity.pressure`), `Ce
 |--------|----------------|
 | `persistence-jpa` | `classpath:db/platform/migration` |
 | `datasource-jpa` | `classpath:db/datasource/migration` |
-| `notifications-jpa` | `classpath:db/notification/migration` |
-| `notification-settings-jpa` | `classpath:db/notification-settings/migration` |
-| `delivery-tracking-jpa` | `classpath:db/delivery-tracking/migration` |
-| `digest-jpa` | `classpath:db/digest/migration` |
-| `subscriptions-jpa` | `classpath:db/subscription/migration` |
 | `acl-jpa` | `classpath:db/acl/migration` |
 
 ---
@@ -1154,12 +1090,7 @@ spring.flyway.locations=classpath:db/migration,classpath:db/platform/migration,c
 | `casehub-platform-spring` | `casehub-platform` | Mock fallback beans (`CurrentPrincipal`, `PreferenceProvider`) via `@ConditionalOnMissingBean` |
 | `casehub-platform-persistence-spring-jpa` | `casehub-platform-persistence-jpa` | Spring Data JPA `PreferenceStore` + `PreferenceProvider` |
 | `casehub-platform-acl-spring-jpa` | `casehub-platform-acl-jpa` | Spring Data JPA `AccessControlProvider` with deny entries and audit |
-| `casehub-platform-notifications-spring-jpa` | `casehub-platform-notifications-jpa` | Spring Data JPA `NotificationStore` with retention scheduler |
-| `casehub-platform-notification-settings-spring-jpa` | `casehub-platform-notification-settings-jpa` | Spring Data JPA `NotificationPreferenceStore` + `SuppressionStore` |
-| `casehub-platform-subscriptions-spring-jpa` | `casehub-platform-subscriptions-jpa` | Spring Data JPA `SubscriptionStore` |
 | `casehub-platform-datasource-spring-jpa` | `casehub-platform-datasource-jpa` | Spring Data JPA `DataSourceRegistry` |
-| `casehub-platform-digest-spring-jpa` | `casehub-platform-digest-jpa` | Spring Data JPA `DigestBuffer` |
-| `casehub-platform-delivery-tracking-spring-jpa` | `casehub-platform-delivery-tracking-jpa` | Spring Data JPA `DeliveryAttemptStore` with `SKIP LOCKED` claims |
 | `casehub-platform-view-spring-jpa` | `casehub-platform-view-jpa` | Spring Data JPA `SubjectViewStore` + `ViewMembershipTracker` |
 | `casehub-platform-view-spring` | `casehub-platform-view` | `SubjectViewOrchestrator` + `SubjectViewEvaluator` |
 | `casehub-platform-identity-spring` | `casehub-platform-identity` | DID resolver composite + credential validation |

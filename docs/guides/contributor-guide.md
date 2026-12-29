@@ -57,20 +57,6 @@ testing/                    <- companion: @Alternative @Priority(200) test fixtu
 | `registry-inmem/` | `casehub-platform-registry-inmem` | `@Alternative @Priority(50)` | In-memory `RegistryService` -- volatile, heartbeat/TTL, relationships, watch |
 | `registry-jpa/` | `casehub-platform-registry-jpa` | `@Alternative @Priority(100)` | JPA `RegistryService` -- dual-core POJO, Flyway, heartbeat scheduler |
 | `endpoints-config/` | `casehub-platform-endpoints-config` | `@Startup @ApplicationScoped` | YAML endpoint populator -- `${VAR}` interpolation, multi-file |
-| `notifications/` | `casehub-platform-notifications` | `@ApplicationScoped` | REST + SSE -- list, mark-read, dismiss, unread-count, preferences, suppression |
-| `notifications-inmem/` | `casehub-platform-notifications-inmem` | `@Alternative @Priority(100)` | In-memory `NotificationStore` -- bounded eviction, cursor pagination |
-| `notifications-jpa/` | `casehub-platform-notifications-jpa` | `@ApplicationScoped` | JPA `NotificationStore` -- Hibernate ORM, keyset pagination, retention scheduler |
-| `notification-dispatch/` | `casehub-platform-notification-dispatch` | `@ApplicationScoped` | Three-path delivery: digest/suppress/immediate; `DigestFlushScheduler`; `DeliveryRetryProcessor`; `DestinationScope` per-tenant dedup |
-| `notification-settings-inmem/` | `casehub-platform-notification-settings-inmem` | `@Alternative @Priority(100)` | In-memory preference/suppression store |
-| `notification-settings-jpa/` | `casehub-platform-notification-settings-jpa` | `@ApplicationScoped` | JPA preference/suppression store -- JSON TEXT columns, retention scheduler |
-| `delivery-channel-inmem/` | `casehub-platform-delivery-channel-inmem` | `@ApplicationScoped` | Channel-to-deliverer registry -- **production implementation** (channels are static) |
-| `delivery-tracking-inmem/` | `casehub-platform-delivery-tracking-inmem` | `@Alternative @Priority(100)` | In-memory `DeliveryAttemptStore` |
-| `delivery-tracking-jpa/` | `casehub-platform-delivery-tracking-jpa` | `@ApplicationScoped` | JPA `DeliveryAttemptStore` -- `SKIP LOCKED` claims, retention purge, tenant-scoped queries |
-| `digest-inmem/` | `casehub-platform-digest-inmem` | `@Alternative @Priority(100)` | In-memory `DigestBuffer` |
-| `digest-jpa/` | `casehub-platform-digest-jpa` | `@ApplicationScoped` | JPA `DigestBuffer` -- locked drain and transactional handoff to delivery tracking |
-| `subscriptions/` | `casehub-platform-subscriptions` | `@ApplicationScoped` | Subscription matching engine + REST -- alpha network wiring, expression compilation |
-| `subscriptions-inmem/` | `casehub-platform-subscriptions-inmem` | `@Alternative @Priority(100)` | In-memory `SubscriptionStore` -- scope-aware, CDI events |
-| `subscriptions-jpa/` | `casehub-platform-subscriptions-jpa` | `@ApplicationScoped` | JPA `SubscriptionStore` -- OR-disjunction scope queries, JSON TEXT columns |
 | `streams-kafka/` | `casehub-platform-streams-kafka` | `@Startup` | Kafka connector -- static `@Incoming`, CloudEvent builder |
 | `streams-amqp/` | `casehub-platform-streams-amqp` | `@Startup` | AMQP connector -- single address per channel |
 | `streams-webhook/` | `casehub-platform-streams-webhook` | `@Startup` | Webhook receiver -- structured CloudEvents HTTP binding, authenticated |
@@ -179,13 +165,6 @@ testing/                    <- companion: @Alternative @Priority(200) test fixtu
 | `llm-config-core/` | `casehub-platform-llm-config-core` | (none) | Framework-neutral LLM config types -- `LlmConfigApi` SPI, request/result records |
 | `rule-language-api/` | `casehub-platform-rule-language-api` | (none) | Zero-dependency types for the rule language: model descriptor (types, properties, relations, enum values), tree types (sealed `Clause`/`Thing`/`Value`), `ClauseResult`, diagnostics. Pure Java |
 | `rule-language/` | `casehub-platform-rule-language` | (none) | Rule language implementation: `ReflectionModelProvider`, lexicon builder, clause shapes, word classes (20 equivalences, contractions, ignorable words), phrase resolver, `ClauseChecker` (the entry point), `ClauseRenderer` (round-trip verified), `MvelFilterCompiler`. Framework-neutral. Depends on `rule-language-api`, `template-registry-api`, `template-registry`, `template-registry-nlp-svo` |
-| `notifications-core/` | `casehub-platform-notifications-core` | (none) | Framework-neutral notification POJOs |
-| `notifications-inmem-core/` | `casehub-platform-notifications-inmem-core` | (none) | Framework-neutral in-memory notification store POJOs |
-| `notification-settings-inmem-core/` | `casehub-platform-notification-settings-inmem-core` | (none) | Framework-neutral notification settings POJOs |
-| `notification-dispatch-core/` | `casehub-platform-notification-dispatch-core` | (none) | Framework-neutral notification dispatch POJOs |
-| `delivery-tracking-inmem-core/` | `casehub-platform-delivery-tracking-inmem-core` | (none) | Framework-neutral delivery tracking POJOs |
-| `digest-inmem-core/` | `casehub-platform-digest-inmem-core` | (none) | Framework-neutral digest buffer POJOs |
-| `delivery-channel-inmem-core/` | `casehub-platform-delivery-channel-inmem-core` | (none) | Framework-neutral delivery channel POJOs |
 | `datasource-inmem-core/` | `casehub-platform-datasource-inmem-core` | (none) | Framework-neutral datasource registry POJOs |
 | `endpoints-memory-core/` | `casehub-platform-endpoints-memory-core` | (none) | Framework-neutral endpoint registry POJOs |
 | `registry-inmem-core/` | `casehub-platform-registry-inmem-core` | (none) | Framework-neutral InMemoryRegistryService + HeartbeatScheduler POJOs |
@@ -195,11 +174,11 @@ testing/                    <- companion: @Alternative @Priority(200) test fixtu
 | `callback-inmem-core/` | `casehub-platform-callback-inmem-core` | (none) | Framework-neutral callback in-memory POJOs |
 | `config-core/` | `casehub-platform-config-core` | (none) | Framework-neutral config POJOs |
 | `preferences-editor-core/` | `casehub-platform-preferences-editor-core` | (none) | Framework-neutral preferences editor POJOs |
-| `subscriptions-inmem-core/` | `casehub-platform-subscriptions-inmem-core` | (none) | Framework-neutral subscriptions POJOs |
-| `subscriptions-core/` | `casehub-platform-subscriptions-core` | (none) | Framework-neutral subscriptions POJOs |
 | `streams-webhook-core/` | `casehub-platform-streams-webhook-core` | (none) | Framework-neutral webhook receiver POJOs |
 
 **Removed from build:** `memory-inmem/`, `memory-jpa/`, `memory-sqlite/`, `memory-mem0/`, `memory-graphiti/` -- memory backends migrated to casehub-neocortex (neocortex#56). Directories remain on disk.
+
+**Removed from build:** `notifications/`, `notifications-inmem/`, `notifications-jpa/`, `notification-dispatch/`, `notification-settings-inmem/`, `notification-settings-jpa/`, `delivery-channel-inmem/`, `delivery-tracking-inmem/`, `delivery-tracking-jpa/`, `digest-inmem/`, `digest-jpa/`, `subscriptions/`, `subscriptions-inmem/`, `subscriptions-jpa/` and their `-core` counterparts -- notification/subscription/delivery infrastructure migrated to casehub-qhorus (qhorus#572). `SubscribableEvent` remains in `platform-api`.
 
 ---
 
@@ -238,7 +217,7 @@ Two patterns exist:
 | Pattern | Used by | Behaviour |
 |---------|---------|-----------|
 | **Configurable mock** | `PreferenceProvider`, `CurrentPrincipal`, `GroupMembershipProvider` | Returns `@ConfigProperty` values -- tests set specific returns |
-| **Silent no-op** | `CaseMemoryStore`, `AgentProvider`, `AccessControlProvider`, `ExpressionEngineRegistry`, `PreferenceStore`, `PreferenceSchemaRegistry`, `CredentialResolver`, `DataSourceRegistry`, `EndpointRegistry`, `RegistryService`, `MarshallerRegistry`, `NotificationStore`, `SubscriptionStore`, `SuppressionStore`, `NotificationPreferenceStore`, `DeliveryAttemptStore`, `DigestBuffer`, `DeliveryChannelRegistry`, `SubjectViewStore`, `ViewMembershipTracker`, `CrossTenantSubjectViewStore`, `DIDResolver`, `ActorDIDProvider`, `EventTypeRegistry`, `EntityWatcherProvider`, `StrategyResolver`, `DisplayTermResolver`, `PdfGenerator`, `DocumentSigningService`, `DocumentVerificationService`, `McpResourceRegistry`, `ModelRegistry` (`NoOpModelRegistry`), `CallbackRegistry`, `LlmCredentialStore`, `SessionIsolator`, `WorkerCredentialStore`, `AgentCredentialValidator`, `WorkerAuthorizationPolicy` (`AutoApproveWorkerAuthorizationPolicy`), `ServiceConnectionProvider` (`NoOpServiceConnectionProvider` -- reports `DISCONNECTED`, `getAccessToken()` throws `ServiceConnectionException`) | Returns empty/void -- system works without the capability |
+| **Silent no-op** | `CaseMemoryStore`, `AgentProvider`, `AccessControlProvider`, `ExpressionEngineRegistry`, `PreferenceStore`, `PreferenceSchemaRegistry`, `CredentialResolver`, `DataSourceRegistry`, `EndpointRegistry`, `RegistryService`, `MarshallerRegistry`, `SubjectViewStore`, `ViewMembershipTracker`, `CrossTenantSubjectViewStore`, `DIDResolver`, `ActorDIDProvider`, `StrategyResolver`, `DisplayTermResolver`, `PdfGenerator`, `DocumentSigningService`, `DocumentVerificationService`, `McpResourceRegistry`, `ModelRegistry` (`NoOpModelRegistry`), `CallbackRegistry`, `LlmCredentialStore`, `SessionIsolator`, `WorkerCredentialStore`, `AgentCredentialValidator`, `WorkerAuthorizationPolicy` (`AutoApproveWorkerAuthorizationPolicy`), `ServiceConnectionProvider` (`NoOpServiceConnectionProvider` -- reports `DISCONNECTED`, `getAccessToken()` throws `ServiceConnectionException`) | Returns empty/void -- system works without the capability |
 
 ### CDI Priority Ladder
 
@@ -302,21 +281,9 @@ Same composite pattern for `ActorDIDProvider` -- `ConfiguredActorDIDProvider` (@
 
 ### Notification Data Flow
 
-1. Domain modules produce `SubscribableEvent` into the notification DataSource (`casehub/platform/notifications`)
-2. `SubscriptionEngine` evaluates against alpha network, fires `SubscriptionMatched`
-3. `NotificationDispatcher` resolves targets, applies template, checks suppression, routes to channels
-4. `DestinationResolver` resolves per-user or per-tenant delivery destinations
-5. `NotificationStore` persists, fires `NotificationCreated`
-6. REST + SSE endpoints expose to clients
-7. `DeliveryChannelRegistry` maps channels to `NotificationDeliverer` implementations
-8. Delivery tracked by `DeliveryAttemptStore`; digests buffered by `DigestBuffer`
+**Migrated to qhorus.** The notification/subscription/delivery/digest infrastructure now lives in casehub-qhorus. See the qhorus contributor guide for the full pipeline documentation.
 
-Digest dispatch uses `DigestBuffer.drain(key, transfer)` to persist the delivery attempt before removing buffered notifications. Both JPA adapters execute this handoff in one transaction and select rows with `PESSIMISTIC_WRITE` / `SKIP LOCKED`, so overlapping drains do not return the same rows. Pair persistent digest and tracking adapters on the same database and transaction manager. The transfer must propagate persistence or serialization failures so the transaction rolls back; external delivery runs after commit. Guaranteed attempts carry a retry deadline using `casehub.delivery.retry.claim-timeout` (default five minutes), allowing recovery if the process stops before confirmation. Delivery remains at least once: a crash after an external send but before confirmation can cause a retry; deliverers must handle duplicates, and the lease must exceed normal send duration.
-9. Engagement events (`EngagementType`: OPENED/CLICKED/DISMISSED/REPLIED/CONVERTED) recorded via `EngagementCallbackHandler`
-
-**Quiet hours integration:** `QuietHoursAction.BUFFER_FOR_DIGEST` buffers suppressed notifications instead of dropping them. They are flushed to digest on the next scheduled flush.
-
-**Modular target kinds:** `TargetResolver.resolve()` returns `Set<ResolvedTarget>` (record: targetId + `TargetKind`). USER targets (USER, GROUP, EVENT_FIELD, ENTITY_WATCHERS) get the full pipeline. NON_USER targets (AGENT, SYSTEM) skip suppression/preferences and route via `ChannelRouter.routeNonUser()` to `CdiEventDeliverer` (fire-and-forget CDI async event). To add a new subscribable event: implement `SubscribableEvent` on the event record (provide `type()` and `tenancyId()`). The data source pipeline matches it automatically against active subscriptions. `SubscriptionEngine.publish(Object)` provides programmatic event injection.
+`SubscribableEvent` remains in `platform-api` as a foundational contract — domain modules implement it to produce events that the qhorus notification pipeline consumes.
 
 ### Expression Engines
 

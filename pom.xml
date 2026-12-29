@@ -127,25 +127,6 @@
         <module>acl-worker-core</module>
         <module>acl-worker</module>
         <module>acl-worker-spring</module>
-        <module>notifications-inmem-core</module>
-        <module>notifications-inmem</module>
-        <module>notifications-jpa-common</module>
-        <module>notifications-jpa</module>
-        <module>notifications-spring-jpa</module>
-        <module>notifications-core</module>
-        <module>notifications</module>
-        <module>notification-settings-inmem-core</module>
-        <module>notification-settings-inmem</module>
-        <module>notification-settings-jpa-common</module>
-        <module>notification-settings-jpa</module>
-        <module>notification-settings-spring-jpa</module>
-        <module>subscriptions-core</module>
-        <module>subscriptions</module>
-        <module>subscriptions-inmem-core</module>
-        <module>subscriptions-inmem</module>
-        <module>subscriptions-jpa-common</module>
-        <module>subscriptions-jpa</module>
-        <module>subscriptions-spring-jpa</module>
         <module>streams-core</module>
         <module>streams-kafka-core</module>
         <module>streams-kafka</module>
@@ -161,20 +142,6 @@
         <module>governance</module>
         <module>governance-spring</module>
         <module>credentials-quarkus</module>
-        <module>delivery-channel-inmem-core</module>
-        <module>delivery-channel-inmem</module>
-        <module>notification-dispatch-core</module>
-        <module>notification-dispatch</module>
-        <module>digest-inmem-core</module>
-        <module>digest-inmem</module>
-        <module>digest-jpa-common</module>
-        <module>digest-jpa</module>
-        <module>digest-spring-jpa</module>
-        <module>delivery-tracking-inmem-core</module>
-        <module>delivery-tracking-inmem</module>
-        <module>delivery-tracking-jpa-common</module>
-        <module>delivery-tracking-jpa</module>
-        <module>delivery-tracking-spring-jpa</module>
         <module>platform-view-core</module>
         <module>platform-view</module>
         <module>platform-view-inmem</module>

@@ -8,9 +8,7 @@ import io.casehub.platform.api.nlp.TextNormaliser;
 import io.casehub.platform.api.nlp.VariationCorpusRegistry;
 import io.casehub.platform.datasource.NoOpDataSourceRegistry;
 import io.casehub.platform.datasource.NoOpMarshallerRegistry;
-import io.casehub.platform.delivery.NoOpDeliveryAttemptStore;
-import io.casehub.platform.delivery.NoOpDeliveryChannelRegistry;
-import io.casehub.platform.delivery.NoOpDigestBuffer;
+
 import io.casehub.platform.endpoints.NoOpEndpointRegistry;
 import io.casehub.platform.expression.NoOpExpressionEngineRegistry;
 import io.casehub.platform.identity.NoOpActorDIDProvider;
@@ -33,18 +31,13 @@ import io.casehub.platform.nlp.NoOpIntentNormaliser;
 import io.casehub.platform.nlp.NoOpIntentRegistry;
 import io.casehub.platform.nlp.NoOpPendingVariationHandler;
 import io.casehub.platform.nlp.NoOpVariationCorpusRegistry;
-import io.casehub.platform.notification.NoOpNotificationStore;
-import io.casehub.platform.notification.PassthroughReplyHintResolver;
-import io.casehub.platform.notification.settings.NoOpNotificationPreferenceStore;
-import io.casehub.platform.notification.settings.NoOpSuppressionStore;
+
 import io.casehub.platform.pdf.NoOpPdfGenerator;
 import io.casehub.platform.registry.NoOpRegistryService;
 import io.casehub.platform.signing.NoOpSigningProvider;
 import io.casehub.platform.signing.document.NoOpDocumentSigningService;
 import io.casehub.platform.signing.document.NoOpDocumentVerificationService;
-import io.casehub.platform.subscription.NoOpEntityWatcherProvider;
-import io.casehub.platform.subscription.NoOpEventTypeRegistry;
-import io.casehub.platform.subscription.NoOpSubscriptionStore;
+
 import io.casehub.platform.template.NoOpUnifiedTemplateRegistry;
 import io.casehub.platform.view.NoOpCrossTenantSubjectViewStore;
 import io.casehub.platform.view.NoOpSubjectViewStore;
@@ -121,33 +114,7 @@ public class DefaultBeans {
     @Produces @DefaultBean @ApplicationScoped
     public AutoApproveWorkerAuthorizationPolicy autoApproveWorkerAuthorizationPolicy() { return new AutoApproveWorkerAuthorizationPolicy(); }
 
-    // --- Notifications ---
 
-    @Produces @DefaultBean @ApplicationScoped
-    public NoOpNotificationStore noOpNotificationStore() { return new NoOpNotificationStore(); }
-
-    @Produces
-    @DefaultBean
-    @ApplicationScoped
-    public PassthroughReplyHintResolver passthroughReplyHintResolver() {return new PassthroughReplyHintResolver();}
-
-
-    @Produces @DefaultBean @ApplicationScoped
-    public NoOpNotificationPreferenceStore noOpNotificationPreferenceStore() { return new NoOpNotificationPreferenceStore(); }
-
-    @Produces @DefaultBean @ApplicationScoped
-    public NoOpSuppressionStore noOpSuppressionStore() { return new NoOpSuppressionStore(); }
-
-    // --- Subscriptions ---
-
-    @Produces @DefaultBean @ApplicationScoped
-    public NoOpSubscriptionStore noOpSubscriptionStore() { return new NoOpSubscriptionStore(); }
-
-    @Produces @DefaultBean @ApplicationScoped
-    public NoOpEventTypeRegistry noOpEventTypeRegistry() { return new NoOpEventTypeRegistry(); }
-
-    @Produces @DefaultBean @ApplicationScoped
-    public NoOpEntityWatcherProvider noOpEntityWatcherProvider() { return new NoOpEntityWatcherProvider(); }
 
     // --- DataSource ---
 
@@ -172,16 +139,7 @@ public class DefaultBeans {
     @Produces @DefaultBean @ApplicationScoped
     public NoOpRegistryService noOpRegistryService() { return new NoOpRegistryService(); }
 
-    // --- Delivery ---
 
-    @Produces @DefaultBean @ApplicationScoped
-    public NoOpDeliveryChannelRegistry noOpDeliveryChannelRegistry() { return new NoOpDeliveryChannelRegistry(); }
-
-    @Produces @DefaultBean @ApplicationScoped
-    public NoOpDeliveryAttemptStore noOpDeliveryAttemptStore() { return new NoOpDeliveryAttemptStore(); }
-
-    @Produces @DefaultBean @ApplicationScoped
-    public NoOpDigestBuffer noOpDigestBuffer() { return new NoOpDigestBuffer(); }
 
     // --- View ---
 

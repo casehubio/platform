@@ -5,19 +5,19 @@ import io.casehub.platform.api.preferences.PlatformPreferenceKeys;
 import io.casehub.platform.delivery.channel.inmem.InMemoryDeliveryChannelRegistry;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.casehub.platform.api.delivery.DeliveryAttempt;
-import io.casehub.platform.api.delivery.DeliveryChannelDescriptor;
-import io.casehub.platform.api.delivery.DeliveryChannels;
-import io.casehub.platform.api.delivery.DeliveryExhausted;
-import io.casehub.platform.api.delivery.DeliveryResult;
-import io.casehub.platform.api.delivery.DeliverySourceType;
-import io.casehub.platform.api.delivery.DeliveryStatus;
-import io.casehub.platform.api.delivery.DeliveryType;
-import io.casehub.platform.api.delivery.DigestSummary;
-import io.casehub.platform.api.delivery.NotificationDeliverer;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
+import io.casehub.qhorus.api.delivery.DeliveryAttempt;
+import io.casehub.qhorus.api.delivery.DeliveryChannelDescriptor;
+import io.casehub.qhorus.api.delivery.DeliveryChannels;
+import io.casehub.qhorus.api.delivery.DeliveryExhausted;
+import io.casehub.qhorus.api.delivery.DeliveryResult;
+import io.casehub.qhorus.api.delivery.DeliverySourceType;
+import io.casehub.qhorus.api.delivery.DeliveryStatus;
+import io.casehub.qhorus.api.delivery.DeliveryType;
+import io.casehub.qhorus.api.delivery.DigestSummary;
+import io.casehub.qhorus.api.delivery.NotificationDeliverer;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
 import io.casehub.platform.api.util.UUIDv7;
 import io.casehub.platform.delivery.tracking.inmem.InMemoryDeliveryAttemptStore;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,7 +62,7 @@ class DeliveryRetryProcessorTest {
 
         processor.tick();
 
-        var page = store.find(new io.casehub.platform.api.delivery.DeliveryAttemptQuery(
+        var page = store.find(new io.casehub.qhorus.api.delivery.DeliveryAttemptQuery(
                 null, "tenant-1", null, null, null, null, 10));
         assertThat(page.attempts()).anyMatch(a ->
                 a.status() == DeliveryStatus.DELIVERED && a.deliveredAt() != null);
@@ -112,7 +112,7 @@ class DeliveryRetryProcessorTest {
 
         processor.tick();
 
-        var page = store.find(new io.casehub.platform.api.delivery.DeliveryAttemptQuery(
+        var page = store.find(new io.casehub.qhorus.api.delivery.DeliveryAttemptQuery(
                 null, "tenant-1", null, null, null, null, 10));
         assertThat(page.attempts().getFirst().attemptCount()).isEqualTo(2);
         assertThat(page.attempts().getFirst().status()).isEqualTo(DeliveryStatus.RETRYING);
@@ -124,7 +124,7 @@ class DeliveryRetryProcessorTest {
 
         processor.tick();
 
-        var page = store.find(new io.casehub.platform.api.delivery.DeliveryAttemptQuery(
+        var page = store.find(new io.casehub.qhorus.api.delivery.DeliveryAttemptQuery(
                 null, "tenant-1", null, null, null, null, 10));
         assertThat(page.attempts().getFirst().status()).isEqualTo(DeliveryStatus.EXPIRED);
         assertThat(page.attempts().getFirst().failureReason()).contains("channel not registered");

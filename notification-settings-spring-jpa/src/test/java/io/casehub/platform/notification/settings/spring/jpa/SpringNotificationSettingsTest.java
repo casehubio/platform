@@ -1,14 +1,14 @@
 package io.casehub.platform.notification.settings.spring.jpa;
 
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.settings.ChannelPreference;
-import io.casehub.platform.api.notification.settings.MuteRule;
-import io.casehub.platform.api.notification.settings.MuteRuleInput;
-import io.casehub.platform.api.notification.settings.MuteScope;
-import io.casehub.platform.api.notification.settings.NotificationPreferenceUpdate;
-import io.casehub.platform.api.notification.settings.NotificationPreferences;
-import io.casehub.platform.api.notification.settings.Snooze;
-import io.casehub.platform.api.notification.settings.SnoozeInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.settings.ChannelPreference;
+import io.casehub.qhorus.api.notification.settings.MuteRule;
+import io.casehub.qhorus.api.notification.settings.MuteRuleInput;
+import io.casehub.qhorus.api.notification.settings.MuteScope;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferenceUpdate;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferences;
+import io.casehub.qhorus.api.notification.settings.Snooze;
+import io.casehub.qhorus.api.notification.settings.SnoozeInput;
 import io.casehub.platform.notification.settings.jpa.MuteRuleEntity;
 import io.casehub.platform.notification.settings.jpa.NotificationPreferencesEntity;
 import io.casehub.platform.notification.settings.jpa.SnoozeEntity;

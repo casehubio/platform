@@ -1,6 +1,6 @@
 package io.casehub.platform.notification.spring.jpa;
 
-import io.casehub.platform.api.notification.NotificationStore;
+import io.casehub.qhorus.api.notification.NotificationStore;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;

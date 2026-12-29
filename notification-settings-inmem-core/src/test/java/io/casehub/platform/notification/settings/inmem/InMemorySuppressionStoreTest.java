@@ -1,9 +1,9 @@
 package io.casehub.platform.notification.settings.inmem;
 
-import io.casehub.platform.api.notification.settings.MuteRule;
-import io.casehub.platform.api.notification.settings.MuteRuleInput;
-import io.casehub.platform.api.notification.settings.MuteScope;
-import io.casehub.platform.api.notification.settings.SnoozeInput;
+import io.casehub.qhorus.api.notification.settings.MuteRule;
+import io.casehub.qhorus.api.notification.settings.MuteRuleInput;
+import io.casehub.qhorus.api.notification.settings.MuteScope;
+import io.casehub.qhorus.api.notification.settings.SnoozeInput;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

@@ -46,7 +46,7 @@
 - Produces: `NotificationStore` interface (7 methods), `ReactiveNotificationStore` interface (7 methods), `Notification` record, `NotificationInput` record, `NotificationSource` record, `NotificationQuery` record, `NotificationPage` record, `NotificationSeverity` enum, `NotificationStatus` enum, `NotificationCreated` event record, `NotificationStatusChanged` event record, `AllNotificationsRead` event record, `NotificationStoreContractTest` abstract base class
 
 **Implementation notes:**
-- All types go in package `io.casehub.platform.api.notification`
+- All types go in package `io.casehub.qhorus.api.notification`
 - Follow the spec exactly — record fields, null validations, compact constructors as specified
 - `NotificationStoreContractTest` follows the `AccessControlProviderContractTest` pattern: abstract base with `protected abstract NotificationStore store()` and `protected abstract void clearState()`. Tests cover: store + retrieve, storeAll, find with filters, unreadCount, markRead, dismiss, markAllRead, status lifecycle (UNREAD→READ→DISMISSED, UNREAD→DISMISSED), tenant isolation, user ownership enforcement, cursor pagination ordering
 - `NotificationSpiTest` validates record construction, null rejection, defensive copies on `NotificationPage.notifications()`

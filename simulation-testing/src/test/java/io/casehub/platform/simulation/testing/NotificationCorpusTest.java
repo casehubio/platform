@@ -1,8 +1,8 @@
 package io.casehub.platform.simulation.testing;
 
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationStatus;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationStatus;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

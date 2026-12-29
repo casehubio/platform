@@ -1,32 +1,32 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.delivery.DeliveryChannelDescriptor;
-import io.casehub.platform.api.delivery.DeliveryChannels;
-import io.casehub.platform.api.delivery.DeliveryResult;
-import io.casehub.platform.api.delivery.DestinationScope;
-import io.casehub.platform.api.delivery.DigestBuffer;
-import io.casehub.platform.api.delivery.DigestBufferKey;
-import io.casehub.platform.api.delivery.DigestSchedule;
-import io.casehub.platform.api.delivery.NotificationDeliverer;
+import io.casehub.qhorus.api.delivery.DeliveryChannelDescriptor;
+import io.casehub.qhorus.api.delivery.DeliveryChannels;
+import io.casehub.qhorus.api.delivery.DeliveryResult;
+import io.casehub.qhorus.api.delivery.DestinationScope;
+import io.casehub.qhorus.api.delivery.DigestBuffer;
+import io.casehub.qhorus.api.delivery.DigestBufferKey;
+import io.casehub.qhorus.api.delivery.DigestSchedule;
+import io.casehub.qhorus.api.delivery.NotificationDeliverer;
 import io.casehub.platform.api.identity.GroupMember;
 import io.casehub.platform.api.identity.GroupMembershipProvider;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.settings.MuteRule;
-import io.casehub.platform.api.notification.settings.MuteRuleInput;
-import io.casehub.platform.api.notification.settings.MuteScope;
-import io.casehub.platform.api.notification.settings.NotificationPreferenceStore;
-import io.casehub.platform.api.notification.settings.NotificationPreferences;
-import io.casehub.platform.api.notification.settings.Snooze;
-import io.casehub.platform.api.notification.settings.SnoozeInput;
-import io.casehub.platform.api.notification.settings.SuppressionStore;
-import io.casehub.platform.api.subscription.EntityWatcherProvider;
-import io.casehub.platform.api.subscription.NotificationTarget;
-import io.casehub.platform.api.subscription.NotificationTemplate;
-import io.casehub.platform.api.subscription.Subscription;
-import io.casehub.platform.api.subscription.SubscriptionMatched;
-import io.casehub.platform.api.subscription.SubscriptionScope;
-import io.casehub.platform.api.subscription.TargetType;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.settings.MuteRule;
+import io.casehub.qhorus.api.notification.settings.MuteRuleInput;
+import io.casehub.qhorus.api.notification.settings.MuteScope;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferenceStore;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferences;
+import io.casehub.qhorus.api.notification.settings.Snooze;
+import io.casehub.qhorus.api.notification.settings.SnoozeInput;
+import io.casehub.qhorus.api.notification.settings.SuppressionStore;
+import io.casehub.qhorus.api.subscription.EntityWatcherProvider;
+import io.casehub.qhorus.api.subscription.NotificationTarget;
+import io.casehub.qhorus.api.subscription.NotificationTemplate;
+import io.casehub.qhorus.api.subscription.Subscription;
+import io.casehub.qhorus.api.subscription.SubscriptionMatched;
+import io.casehub.qhorus.api.subscription.SubscriptionScope;
+import io.casehub.qhorus.api.subscription.TargetType;
 import io.casehub.platform.delivery.channel.inmem.InMemoryDeliveryChannelRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -405,7 +405,7 @@ class NotificationDispatcherTest {
         dispatcher.onMatch(new SubscriptionMatched(sub, pojo));
 
         // Verify the stored notification exists
-        var page = notificationStore.find(new io.casehub.platform.api.notification.NotificationQuery(
+        var page = notificationStore.find(new io.casehub.qhorus.api.notification.NotificationQuery(
                 "user-recipient", TENANT, null, null, null, 10));
         assertThat(page.notifications()).hasSize(1);
         var storedNotification = page.notifications().getFirst();
@@ -413,7 +413,7 @@ class NotificationDispatcherTest {
         // Verify the delivery attempt has the notification ID as sourceId
         var attempts = deliveryAttemptStore.findBySource(
                 storedNotification.id(),
-                io.casehub.platform.api.delivery.DeliverySourceType.NOTIFICATION,
+                io.casehub.qhorus.api.delivery.DeliverySourceType.NOTIFICATION,
                 TENANT);
         assertThat(attempts).as("Delivery attempt must have sourceId = notification.id()")
                             .isNotEmpty();
@@ -482,7 +482,7 @@ class NotificationDispatcherTest {
 
         @Override
         public NotificationPreferences update(String userId, String tenancyId,
-                                              io.casehub.platform.api.notification.settings.NotificationPreferenceUpdate update) {
+                                              io.casehub.qhorus.api.notification.settings.NotificationPreferenceUpdate update) {
             throw new UnsupportedOperationException("Not used in tests");
         }
     }

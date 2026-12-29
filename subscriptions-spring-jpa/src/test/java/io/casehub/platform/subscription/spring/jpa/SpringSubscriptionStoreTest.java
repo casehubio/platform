@@ -1,16 +1,16 @@
 package io.casehub.platform.subscription.spring.jpa;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.subscription.NotificationTarget;
-import io.casehub.platform.api.subscription.NotificationTemplate;
-import io.casehub.platform.api.subscription.Subscription;
-import io.casehub.platform.api.subscription.SubscriptionInput;
-import io.casehub.platform.api.subscription.SubscriptionPage;
-import io.casehub.platform.api.subscription.SubscriptionQuery;
-import io.casehub.platform.api.subscription.SubscriptionScope;
-import io.casehub.platform.api.subscription.SubscriptionUpdate;
-import io.casehub.platform.api.subscription.TargetType;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.subscription.NotificationTarget;
+import io.casehub.qhorus.api.subscription.NotificationTemplate;
+import io.casehub.qhorus.api.subscription.Subscription;
+import io.casehub.qhorus.api.subscription.SubscriptionInput;
+import io.casehub.qhorus.api.subscription.SubscriptionPage;
+import io.casehub.qhorus.api.subscription.SubscriptionQuery;
+import io.casehub.qhorus.api.subscription.SubscriptionScope;
+import io.casehub.qhorus.api.subscription.SubscriptionUpdate;
+import io.casehub.qhorus.api.subscription.TargetType;
 import io.casehub.platform.subscription.jpa.SubscriptionEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

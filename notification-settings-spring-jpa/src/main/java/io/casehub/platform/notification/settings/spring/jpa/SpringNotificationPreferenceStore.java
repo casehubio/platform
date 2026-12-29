@@ -1,8 +1,8 @@
 package io.casehub.platform.notification.settings.spring.jpa;
 
-import io.casehub.platform.api.notification.settings.NotificationPreferenceStore;
-import io.casehub.platform.api.notification.settings.NotificationPreferenceUpdate;
-import io.casehub.platform.api.notification.settings.NotificationPreferences;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferenceStore;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferenceUpdate;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferences;
 import io.casehub.platform.notification.settings.jpa.NotificationPreferencesEntity;
 import org.springframework.transaction.annotation.Transactional;
 

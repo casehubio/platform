@@ -1,8 +1,8 @@
 package io.casehub.platform.subscription.inmem.quarkus;
 
-import io.casehub.platform.api.subscription.SubscriptionCreated;
-import io.casehub.platform.api.subscription.SubscriptionDeleted;
-import io.casehub.platform.api.subscription.SubscriptionUpdated;
+import io.casehub.qhorus.api.subscription.SubscriptionCreated;
+import io.casehub.qhorus.api.subscription.SubscriptionDeleted;
+import io.casehub.qhorus.api.subscription.SubscriptionUpdated;
 import io.casehub.platform.subscription.inmem.InMemorySubscriptionStore;
 import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;

@@ -2,14 +2,14 @@ package io.casehub.platform.notification.rest;
 
 import io.casehub.pages.push.EventBroadcaster;
 import io.casehub.platform.api.governance.SessionIsolator;
-import io.casehub.platform.api.notification.AllNotificationsRead;
-import io.casehub.platform.api.notification.Notification;
-import io.casehub.platform.api.notification.NotificationCreated;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
-import io.casehub.platform.api.notification.NotificationStatus;
-import io.casehub.platform.api.notification.NotificationStatusChanged;
-import io.casehub.platform.api.notification.NotificationStore;
+import io.casehub.qhorus.api.notification.AllNotificationsRead;
+import io.casehub.qhorus.api.notification.Notification;
+import io.casehub.qhorus.api.notification.NotificationCreated;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
+import io.casehub.qhorus.api.notification.NotificationStatus;
+import io.casehub.qhorus.api.notification.NotificationStatusChanged;
+import io.casehub.qhorus.api.notification.NotificationStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

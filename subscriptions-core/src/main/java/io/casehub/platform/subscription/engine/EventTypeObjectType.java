@@ -1,7 +1,7 @@
 package io.casehub.platform.subscription.engine;
 
 import io.casehub.platform.api.datasource.ObjectType;
-import io.casehub.platform.api.subscription.SubscribableEvent;
+import io.casehub.qhorus.api.subscription.SubscribableEvent;
 
 import java.util.Objects;
 

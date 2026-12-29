@@ -1,12 +1,12 @@
 package io.casehub.platform.delivery.tracking.inmem;
 
-import io.casehub.platform.api.delivery.DeliveryAttempt;
-import io.casehub.platform.api.delivery.DeliveryAttemptQuery;
-import io.casehub.platform.api.delivery.DeliverySourceType;
-import io.casehub.platform.api.delivery.DeliveryStatus;
-import io.casehub.platform.api.delivery.DeliveryType;
-import io.casehub.platform.api.delivery.EngagementEvent;
-import io.casehub.platform.api.delivery.EngagementType;
+import io.casehub.qhorus.api.delivery.DeliveryAttempt;
+import io.casehub.qhorus.api.delivery.DeliveryAttemptQuery;
+import io.casehub.qhorus.api.delivery.DeliverySourceType;
+import io.casehub.qhorus.api.delivery.DeliveryStatus;
+import io.casehub.qhorus.api.delivery.DeliveryType;
+import io.casehub.qhorus.api.delivery.EngagementEvent;
+import io.casehub.qhorus.api.delivery.EngagementType;
 import io.casehub.platform.api.util.UUIDv7;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

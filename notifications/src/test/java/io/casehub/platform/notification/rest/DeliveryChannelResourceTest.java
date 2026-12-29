@@ -1,12 +1,12 @@
 package io.casehub.platform.notification.rest;
 
-import io.casehub.platform.api.delivery.DeliveryChannelDescriptor;
-import io.casehub.platform.api.delivery.DeliveryChannelRegistry;
-import io.casehub.platform.api.delivery.DeliveryResult;
-import io.casehub.platform.api.delivery.NotificationDeliverer;
+import io.casehub.qhorus.api.delivery.DeliveryChannelDescriptor;
+import io.casehub.qhorus.api.delivery.DeliveryChannelRegistry;
+import io.casehub.qhorus.api.delivery.DeliveryResult;
+import io.casehub.qhorus.api.delivery.NotificationDeliverer;
 import io.casehub.platform.api.identity.TenancyConstants;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
 import io.casehub.platform.testing.FixedCurrentPrincipal;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;

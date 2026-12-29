@@ -85,7 +85,7 @@ For digest deliveries, this risk is further mitigated by pre-persisting the
 
 ## SPI Layer (`platform-api/`)
 
-New types in `io.casehub.platform.api.delivery`:
+New types in `io.casehub.qhorus.api.delivery`:
 
 ### `DeliveryType` — enum
 

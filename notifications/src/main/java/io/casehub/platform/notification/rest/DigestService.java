@@ -1,7 +1,7 @@
 package io.casehub.platform.notification.rest;
 
-import io.casehub.platform.api.delivery.DigestApi;
-import io.casehub.platform.api.delivery.DigestBuffer;
+import io.casehub.qhorus.api.delivery.DigestApi;
+import io.casehub.qhorus.api.delivery.DigestBuffer;
 import io.casehub.platform.api.identity.CurrentPrincipal;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;

@@ -1,8 +1,8 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.delivery.DeliveryResult;
-import io.casehub.platform.api.delivery.NotificationDeliverer;
-import io.casehub.platform.api.notification.NotificationInput;
+import io.casehub.qhorus.api.delivery.DeliveryResult;
+import io.casehub.qhorus.api.delivery.NotificationDeliverer;
+import io.casehub.qhorus.api.notification.NotificationInput;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;

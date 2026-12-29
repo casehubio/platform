@@ -1,10 +1,10 @@
 package io.casehub.platform.notification.settings.jpa;
 
-import io.casehub.platform.api.notification.settings.MuteRule;
-import io.casehub.platform.api.notification.settings.MuteRuleInput;
-import io.casehub.platform.api.notification.settings.Snooze;
-import io.casehub.platform.api.notification.settings.SnoozeInput;
-import io.casehub.platform.api.notification.settings.SuppressionStore;
+import io.casehub.qhorus.api.notification.settings.MuteRule;
+import io.casehub.qhorus.api.notification.settings.MuteRuleInput;
+import io.casehub.qhorus.api.notification.settings.Snooze;
+import io.casehub.qhorus.api.notification.settings.SnoozeInput;
+import io.casehub.qhorus.api.notification.settings.SuppressionStore;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;

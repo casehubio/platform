@@ -1,10 +1,10 @@
 package io.casehub.platform.notification.inmem;
 
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
-import io.casehub.platform.api.notification.NotificationStore;
-import io.casehub.platform.api.notification.NotificationStoreContractTest;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
+import io.casehub.qhorus.api.notification.NotificationStore;
+import io.casehub.qhorus.api.notification.NotificationStoreContractTest;
 import io.casehub.platform.api.util.UUIDv7;
 import org.junit.jupiter.api.Test;
 

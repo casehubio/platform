@@ -1,11 +1,11 @@
 package io.casehub.platform.notification;
 
-import io.casehub.platform.api.notification.Notification;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationPage;
-import io.casehub.platform.api.notification.NotificationQuery;
-import io.casehub.platform.api.notification.NotificationStatus;
-import io.casehub.platform.api.notification.NotificationStore;
+import io.casehub.qhorus.api.notification.Notification;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationPage;
+import io.casehub.qhorus.api.notification.NotificationQuery;
+import io.casehub.qhorus.api.notification.NotificationStatus;
+import io.casehub.qhorus.api.notification.NotificationStore;
 import io.casehub.platform.api.util.UUIDv7;
 
 import java.time.Instant;

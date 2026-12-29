@@ -1,23 +1,23 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.delivery.DeliveryChannelDescriptor;
-import io.casehub.platform.api.delivery.DeliveryChannels;
-import io.casehub.platform.api.delivery.DeliverySourceType;
-import io.casehub.platform.api.delivery.EngagementRecorded;
-import io.casehub.platform.api.delivery.EngagementType;
-import io.casehub.platform.api.notification.NotificationClicked;
-import io.casehub.platform.api.notification.NotificationReplied;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationStatus;
-import io.casehub.platform.api.notification.NotificationStatusChanged;
+import io.casehub.qhorus.api.delivery.DeliveryChannelDescriptor;
+import io.casehub.qhorus.api.delivery.DeliveryChannels;
+import io.casehub.qhorus.api.delivery.DeliverySourceType;
+import io.casehub.qhorus.api.delivery.EngagementRecorded;
+import io.casehub.qhorus.api.delivery.EngagementType;
+import io.casehub.qhorus.api.notification.NotificationClicked;
+import io.casehub.qhorus.api.notification.NotificationReplied;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationStatus;
+import io.casehub.qhorus.api.notification.NotificationStatusChanged;
 import io.casehub.platform.api.preferences.BooleanPreference;
 import io.casehub.platform.api.preferences.PlatformPreferenceKeys;
-import io.casehub.platform.api.subscription.NotificationTarget;
-import io.casehub.platform.api.subscription.NotificationTemplate;
-import io.casehub.platform.api.subscription.Subscription;
-import io.casehub.platform.api.subscription.SubscriptionMatched;
-import io.casehub.platform.api.subscription.SubscriptionScope;
-import io.casehub.platform.api.subscription.TargetType;
+import io.casehub.qhorus.api.subscription.NotificationTarget;
+import io.casehub.qhorus.api.subscription.NotificationTemplate;
+import io.casehub.qhorus.api.subscription.Subscription;
+import io.casehub.qhorus.api.subscription.SubscriptionMatched;
+import io.casehub.qhorus.api.subscription.SubscriptionScope;
+import io.casehub.qhorus.api.subscription.TargetType;
 import io.casehub.platform.delivery.channel.inmem.InMemoryDeliveryChannelRegistry;
 import io.casehub.platform.delivery.tracking.inmem.InMemoryDeliveryAttemptStore;
 import io.casehub.platform.notification.inmem.InMemoryNotificationStore;
@@ -83,7 +83,7 @@ class EngagementIntegrationTest {
         dispatcher.onMatch(new SubscriptionMatched(sub, pojo));
 
         // Step 2: Verify notification was stored
-        var page = notificationStore.find(new io.casehub.platform.api.notification.NotificationQuery(
+        var page = notificationStore.find(new io.casehub.qhorus.api.notification.NotificationQuery(
                 "user-1", "tenant-1", null, null, null, 10));
         assertThat(page.notifications()).hasSize(1);
         var notification = page.notifications().getFirst();
@@ -116,7 +116,7 @@ class EngagementIntegrationTest {
 
         dispatcher.onMatch(new SubscriptionMatched(sub, new TestEvent("wi-1", "actor-ext", "done")));
 
-        var notification = notificationStore.find(new io.casehub.platform.api.notification.NotificationQuery(
+        var notification = notificationStore.find(new io.casehub.qhorus.api.notification.NotificationQuery(
                 "user-1", "tenant-1", null, null, null, 10)).notifications().getFirst();
 
         // Simulate click → bridge records CLICKED
@@ -131,7 +131,7 @@ class EngagementIntegrationTest {
 
     @Test
     void fullChain_dispatch_to_replied_engagement() {
-        var hint = io.casehub.platform.api.notification.ReplyHint.options(List.of("approve", "reject"));
+        var hint = io.casehub.qhorus.api.notification.ReplyHint.options(List.of("approve", "reject"));
         var template = new NotificationTemplate(
                 "Approve? {status}", null, NotificationSeverity.INFO, "approval.requested",
                 null, "work-item", "entityId", "actorId", hint);
@@ -141,7 +141,7 @@ class EngagementIntegrationTest {
 
         dispatcher.onMatch(new SubscriptionMatched(sub, new TestEvent("wi-1", "actor-ext", "pending")));
 
-        var notification = notificationStore.find(new io.casehub.platform.api.notification.NotificationQuery(
+        var notification = notificationStore.find(new io.casehub.qhorus.api.notification.NotificationQuery(
                 "user-1", "tenant-1", null, null, null, 10)).notifications().getFirst();
 
         // Verify replyHint survived the dispatch chain
@@ -161,26 +161,26 @@ class EngagementIntegrationTest {
 
     record TestEvent(String entityId, String actorId, String status) {}
 
-    private static class StubPreferenceStore implements io.casehub.platform.api.notification.settings.NotificationPreferenceStore {
-        @Override public Optional<io.casehub.platform.api.notification.settings.NotificationPreferences> get(String u, String t) { return Optional.empty(); }
-        @Override public io.casehub.platform.api.notification.settings.NotificationPreferences update(String u, String t, io.casehub.platform.api.notification.settings.NotificationPreferenceUpdate upd) { throw new UnsupportedOperationException(); }
+    private static class StubPreferenceStore implements io.casehub.qhorus.api.notification.settings.NotificationPreferenceStore {
+        @Override public Optional<io.casehub.qhorus.api.notification.settings.NotificationPreferences> get(String u, String t) { return Optional.empty(); }
+        @Override public io.casehub.qhorus.api.notification.settings.NotificationPreferences update(String u, String t, io.casehub.qhorus.api.notification.settings.NotificationPreferenceUpdate upd) { throw new UnsupportedOperationException(); }
     }
 
-    private static class StubSuppressionStore implements io.casehub.platform.api.notification.settings.SuppressionStore {
-        @Override public io.casehub.platform.api.notification.settings.MuteRule addMute(io.casehub.platform.api.notification.settings.MuteRuleInput i) { throw new UnsupportedOperationException(); }
-        @Override public List<io.casehub.platform.api.notification.settings.MuteRule> activeMutes(String u, String t) { return List.of(); }
+    private static class StubSuppressionStore implements io.casehub.qhorus.api.notification.settings.SuppressionStore {
+        @Override public io.casehub.qhorus.api.notification.settings.MuteRule addMute(io.casehub.qhorus.api.notification.settings.MuteRuleInput i) { throw new UnsupportedOperationException(); }
+        @Override public List<io.casehub.qhorus.api.notification.settings.MuteRule> activeMutes(String u, String t) { return List.of(); }
         @Override public boolean removeMute(String id, String u, String t) { throw new UnsupportedOperationException(); }
-        @Override public io.casehub.platform.api.notification.settings.Snooze activateSnooze(io.casehub.platform.api.notification.settings.SnoozeInput i) { throw new UnsupportedOperationException(); }
-        @Override public Optional<io.casehub.platform.api.notification.settings.Snooze> activeSnooze(String u, String t) { return Optional.empty(); }
+        @Override public io.casehub.qhorus.api.notification.settings.Snooze activateSnooze(io.casehub.qhorus.api.notification.settings.SnoozeInput i) { throw new UnsupportedOperationException(); }
+        @Override public Optional<io.casehub.qhorus.api.notification.settings.Snooze> activeSnooze(String u, String t) { return Optional.empty(); }
         @Override public boolean cancelSnooze(String u, String t) { throw new UnsupportedOperationException(); }
     }
 
-    private static class StubDigestBuffer implements io.casehub.platform.api.delivery.DigestBuffer {
-        @Override public void add(io.casehub.platform.api.delivery.DigestBufferKey k, io.casehub.platform.api.notification.NotificationInput n) {}
-        @Override public List<io.casehub.platform.api.notification.NotificationInput> drain(io.casehub.platform.api.delivery.DigestBufferKey k) { return List.of(); }
-        @Override public Set<io.casehub.platform.api.delivery.DigestBufferKey> pendingKeys() { return Set.of(); }
-        @Override public Optional<Instant> oldestPendingTimestamp(io.casehub.platform.api.delivery.DigestBufferKey k) { return Optional.empty(); }
-        @Override public int pendingCount(io.casehub.platform.api.delivery.DigestBufferKey k) { return 0; }
-        @Override public Set<io.casehub.platform.api.delivery.DigestBufferKey> pendingKeysForUser(String u, String t) { return Set.of(); }
+    private static class StubDigestBuffer implements io.casehub.qhorus.api.delivery.DigestBuffer {
+        @Override public void add(io.casehub.qhorus.api.delivery.DigestBufferKey k, io.casehub.qhorus.api.notification.NotificationInput n) {}
+        @Override public List<io.casehub.qhorus.api.notification.NotificationInput> drain(io.casehub.qhorus.api.delivery.DigestBufferKey k) { return List.of(); }
+        @Override public Set<io.casehub.qhorus.api.delivery.DigestBufferKey> pendingKeys() { return Set.of(); }
+        @Override public Optional<Instant> oldestPendingTimestamp(io.casehub.qhorus.api.delivery.DigestBufferKey k) { return Optional.empty(); }
+        @Override public int pendingCount(io.casehub.qhorus.api.delivery.DigestBufferKey k) { return 0; }
+        @Override public Set<io.casehub.qhorus.api.delivery.DigestBufferKey> pendingKeysForUser(String u, String t) { return Set.of(); }
     }
 }

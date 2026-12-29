@@ -1,7 +1,7 @@
 package io.casehub.platform.notification.jpa;
 
 import io.casehub.platform.api.identity.TenancyConstants;
-import io.casehub.platform.api.notification.NotificationStatus;
+import io.casehub.qhorus.api.notification.NotificationStatus;
 import io.casehub.platform.api.preferences.PlatformPreferenceKeys;
 import io.casehub.platform.api.preferences.PreferenceProvider;
 import io.casehub.platform.api.preferences.SettingsScope;

@@ -1,10 +1,10 @@
 package io.casehub.platform.notification.jpa;
 
-import io.casehub.platform.api.notification.Notification;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
-import io.casehub.platform.api.notification.NotificationStatus;
+import io.casehub.qhorus.api.notification.Notification;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
+import io.casehub.qhorus.api.notification.NotificationStatus;
 import io.casehub.platform.api.util.UUIDv7;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -112,15 +112,15 @@ public class NotificationEntity {
     private static final com.fasterxml.jackson.databind.ObjectMapper REPLY_HINT_JSON =
             new com.fasterxml.jackson.databind.ObjectMapper();
 
-    private static String serializeReplyHint(io.casehub.platform.api.notification.ReplyHint hint) {
+    private static String serializeReplyHint(io.casehub.qhorus.api.notification.ReplyHint hint) {
         try {return REPLY_HINT_JSON.writeValueAsString(hint);} catch (Exception e) {
             throw new RuntimeException("Failed to serialize ReplyHint", e);
         }
     }
 
-    private static io.casehub.platform.api.notification.ReplyHint deserializeReplyHint(String json) {
+    private static io.casehub.qhorus.api.notification.ReplyHint deserializeReplyHint(String json) {
         try {
-            return REPLY_HINT_JSON.readValue(json, io.casehub.platform.api.notification.ReplyHint.class);
+            return REPLY_HINT_JSON.readValue(json, io.casehub.qhorus.api.notification.ReplyHint.class);
         } catch (Exception e) {throw new RuntimeException("Failed to deserialize ReplyHint", e);}
     }
 }

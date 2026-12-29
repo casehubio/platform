@@ -1,12 +1,12 @@
 package io.casehub.platform.notification.rest;
 
 import io.casehub.platform.api.identity.TenancyConstants;
-import io.casehub.platform.api.notification.Notification;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
-import io.casehub.platform.api.notification.NotificationStatus;
-import io.casehub.platform.api.notification.NotificationStore;
+import io.casehub.qhorus.api.notification.Notification;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
+import io.casehub.qhorus.api.notification.NotificationStatus;
+import io.casehub.qhorus.api.notification.NotificationStore;
 import io.casehub.platform.notification.inmem.InMemoryNotificationStore;
 import io.casehub.platform.testing.FixedCurrentPrincipal;
 import io.quarkus.test.junit.QuarkusTest;

@@ -1,11 +1,11 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.delivery.DeliveryAttempt;
-import io.casehub.platform.api.delivery.DeliverySourceType;
-import io.casehub.platform.api.delivery.DeliveryStatus;
-import io.casehub.platform.api.delivery.DeliveryType;
-import io.casehub.platform.api.delivery.EngagementRecorded;
-import io.casehub.platform.api.delivery.EngagementType;
+import io.casehub.qhorus.api.delivery.DeliveryAttempt;
+import io.casehub.qhorus.api.delivery.DeliverySourceType;
+import io.casehub.qhorus.api.delivery.DeliveryStatus;
+import io.casehub.qhorus.api.delivery.DeliveryType;
+import io.casehub.qhorus.api.delivery.EngagementRecorded;
+import io.casehub.qhorus.api.delivery.EngagementType;
 import io.casehub.platform.api.preferences.BooleanPreference;
 import io.casehub.platform.api.preferences.MapPreferences;
 import io.casehub.platform.api.preferences.PlatformPreferenceKeys;

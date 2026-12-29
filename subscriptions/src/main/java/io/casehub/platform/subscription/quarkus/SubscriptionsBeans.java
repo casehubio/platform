@@ -2,8 +2,8 @@ package io.casehub.platform.subscription.quarkus;
 
 import io.casehub.platform.api.expression.ExpressionEngineRegistry;
 import io.casehub.platform.api.identity.CurrentPrincipal;
-import io.casehub.platform.api.subscription.EventTypeRegistry;
-import io.casehub.platform.api.subscription.SubscriptionStore;
+import io.casehub.qhorus.api.subscription.EventTypeRegistry;
+import io.casehub.qhorus.api.subscription.SubscriptionStore;
 import io.casehub.platform.subscription.EventTypeService;
 import io.casehub.platform.subscription.InMemoryEventTypeRegistry;
 import io.casehub.platform.subscription.SubscriptionService;

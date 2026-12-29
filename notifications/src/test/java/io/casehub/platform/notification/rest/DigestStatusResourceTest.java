@@ -1,11 +1,11 @@
 package io.casehub.platform.notification.rest;
 
-import io.casehub.platform.api.delivery.DigestBuffer;
-import io.casehub.platform.api.delivery.DigestBufferKey;
+import io.casehub.qhorus.api.delivery.DigestBuffer;
+import io.casehub.qhorus.api.delivery.DigestBufferKey;
 import io.casehub.platform.api.identity.TenancyConstants;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
 import io.casehub.platform.testing.FixedCurrentPrincipal;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
@@ -17,7 +17,7 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.is;
 
 /**
- * Tests for digest status endpoint (generated from {@link io.casehub.platform.api.delivery.DigestApi}).
+ * Tests for digest status endpoint (generated from {@link io.casehub.qhorus.api.delivery.DigestApi}).
  *
  * <p>Uses InMemoryDigestBuffer from notification-dispatch (test dep).
  */

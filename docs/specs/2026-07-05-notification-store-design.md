@@ -12,7 +12,7 @@ In-app notification store for casehub-platform — per-user notification persist
 
 ## Data Model
 
-All types in `platform-api` under `io.casehub.platform.api.notification`. Pure Java, zero dependencies.
+All types in `platform-api` under `io.casehub.qhorus.api.notification`. Pure Java, zero dependencies.
 
 ### Enums
 
@@ -256,13 +256,13 @@ Tier numbers reference the CDI priority ladder (`persistence-backend-cdi-priorit
 
 | Module | Addition |
 |--------|---------|
-| `platform-api/` | `io.casehub.platform.api.notification` package — all SPI interfaces, records, enums, CDI events |
+| `platform-api/` | `io.casehub.qhorus.api.notification` package — all SPI interfaces, records, enums, CDI events |
 | `platform/` | `io.casehub.platform.notification` — `NoOpNotificationStore`, `NoOpReactiveNotificationStore` |
 
 ### Package Structure
 
 ```
-io.casehub.platform.api.notification          ← platform-api (SPI + records)
+io.casehub.qhorus.api.notification          ← platform-api (SPI + records)
 io.casehub.platform.notification              ← platform/ (no-ops)
 io.casehub.platform.notification.inmem        ← notifications-inmem/
 io.casehub.platform.notification.jpa          ← notifications-jpa/

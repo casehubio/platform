@@ -1,6 +1,6 @@
 package io.casehub.platform.delivery.tracking.spring.jpa;
 
-import io.casehub.platform.api.delivery.DeliverySourceType;
+import io.casehub.qhorus.api.delivery.DeliverySourceType;
 import io.casehub.platform.delivery.tracking.jpa.EngagementEventEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

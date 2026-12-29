@@ -52,7 +52,7 @@ Async CDI dispatch is best-effort — process crash between match and dispatch l
 
 ## Section 1: Subscription Model Changes (platform-api)
 
-All types in `io.casehub.platform.api.subscription`.
+All types in `io.casehub.qhorus.api.subscription`.
 
 ### Subscription record — modified
 
@@ -261,7 +261,7 @@ Channel defaults are self-declared by each `NotificationDeliverer` via `Delivery
 
 ## Section 3: Delivery Channel Model (platform-api)
 
-All types in `io.casehub.platform.api.delivery`.
+All types in `io.casehub.qhorus.api.delivery`.
 
 ### DeliveryChannelDescriptor
 
@@ -353,7 +353,7 @@ Only in-app is implemented in this phase. External deliverers are future modules
 
 ## Section 4: User Notification Preferences (platform-api)
 
-All types in `io.casehub.platform.api.notification.settings`.
+All types in `io.casehub.qhorus.api.notification.settings`.
 
 ### NotificationPreferences
 
@@ -412,7 +412,7 @@ public record NotificationPreferenceUpdate(
 
 ## Section 5: Suppression — Mute and Snooze (platform-api)
 
-All types in `io.casehub.platform.api.notification.settings`.
+All types in `io.casehub.qhorus.api.notification.settings`.
 
 ### MuteRule
 
@@ -525,7 +525,7 @@ All mute, snooze, and preference REST endpoints enforce `CurrentPrincipal` — `
 
 | Module | Change |
 |--------|--------|
-| `platform-api/` | New packages: `io.casehub.platform.api.notification.settings`, `io.casehub.platform.api.delivery`. Modified: `io.casehub.platform.api.subscription` (userId→ownerId, targets, includeActor, SubscriptionMatched) |
+| `platform-api/` | New packages: `io.casehub.qhorus.api.notification.settings`, `io.casehub.qhorus.api.delivery`. Modified: `io.casehub.qhorus.api.subscription` (userId→ownerId, targets, includeActor, SubscriptionMatched) |
 | `platform/` | Add @DefaultBean no-ops: NoOpNotificationPreferenceStore, NoOpSuppressionStore, NoOpDeliveryChannelRegistry |
 | `subscriptions/` | SubscriptionEngine fires SubscriptionMatched via fireAsync. TemplateResolver moves to notification-dispatch/. SubscriptionResource: userId→ownerId, targets default |
 | `subscriptions-inmem/` | Subscription entity: userId→ownerId, add targets, includeActor |

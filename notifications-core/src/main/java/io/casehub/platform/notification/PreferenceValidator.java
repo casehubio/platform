@@ -1,11 +1,11 @@
 package io.casehub.platform.notification;
 
-import io.casehub.platform.api.delivery.DeliveryChannelDescriptor;
-import io.casehub.platform.api.delivery.DeliveryChannelRegistry;
-import io.casehub.platform.api.notification.settings.ChannelPreference;
-import io.casehub.platform.api.notification.settings.NotificationPreferenceUpdate;
-import io.casehub.platform.api.notification.settings.NotificationPreferences;
-import io.casehub.platform.api.notification.settings.QuietHoursAction;
+import io.casehub.qhorus.api.delivery.DeliveryChannelDescriptor;
+import io.casehub.qhorus.api.delivery.DeliveryChannelRegistry;
+import io.casehub.qhorus.api.notification.settings.ChannelPreference;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferenceUpdate;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferences;
+import io.casehub.qhorus.api.notification.settings.QuietHoursAction;
 
 import java.util.Map;
 

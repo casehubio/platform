@@ -1,6 +1,6 @@
 package io.casehub.platform.api.capacity;
 
-import io.casehub.platform.api.subscription.SubscribableEvent;
+import io.casehub.qhorus.api.subscription.SubscribableEvent;
 import java.util.Objects;
 
 public record CapacityPressureEvent(String actorId,

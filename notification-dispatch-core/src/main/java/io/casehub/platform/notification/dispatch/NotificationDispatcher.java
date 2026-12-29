@@ -1,22 +1,22 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.delivery.DeliveryResult;
-import io.casehub.platform.api.delivery.DeliverySourceType;
-import io.casehub.platform.api.delivery.DestinationScope;
-import io.casehub.platform.api.delivery.DigestBuffer;
-import io.casehub.platform.api.delivery.DigestBufferKey;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.ReplyHint;
-import io.casehub.platform.api.notification.ReplyHintResolver;
-import io.casehub.platform.api.notification.settings.NotificationPreferenceStore;
-import io.casehub.platform.api.notification.settings.NotificationPreferences;
-import io.casehub.platform.api.notification.settings.QuietHours;
-import io.casehub.platform.api.notification.settings.QuietHoursAction;
-import io.casehub.platform.api.notification.settings.SuppressionStore;
-import io.casehub.platform.api.subscription.ResolvedTarget;
-import io.casehub.platform.api.subscription.Subscription;
-import io.casehub.platform.api.subscription.SubscriptionMatched;
-import io.casehub.platform.api.subscription.TargetKind;
+import io.casehub.qhorus.api.delivery.DeliveryResult;
+import io.casehub.qhorus.api.delivery.DeliverySourceType;
+import io.casehub.qhorus.api.delivery.DestinationScope;
+import io.casehub.qhorus.api.delivery.DigestBuffer;
+import io.casehub.qhorus.api.delivery.DigestBufferKey;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.ReplyHint;
+import io.casehub.qhorus.api.notification.ReplyHintResolver;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferenceStore;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferences;
+import io.casehub.qhorus.api.notification.settings.QuietHours;
+import io.casehub.qhorus.api.notification.settings.QuietHoursAction;
+import io.casehub.qhorus.api.notification.settings.SuppressionStore;
+import io.casehub.qhorus.api.subscription.ResolvedTarget;
+import io.casehub.qhorus.api.subscription.Subscription;
+import io.casehub.qhorus.api.subscription.SubscriptionMatched;
+import io.casehub.qhorus.api.subscription.TargetKind;
 import org.jboss.logging.Logger;
 
 import java.time.Instant;
@@ -162,7 +162,7 @@ public class NotificationDispatcher {
                         rawInput.severity(), rawInput.actionUrl(), rawInput.source(), resolvedHint)
                 : rawInput;
 
-        final Map<String, io.casehub.platform.api.notification.settings.ChannelPreference> channelDefaults =
+        final Map<String, io.casehub.qhorus.api.notification.settings.ChannelPreference> channelDefaults =
                 preferences.map(NotificationPreferences::channelDefaults).orElse(Map.of());
 
         final QuietHoursAction quietHoursAction = preferences

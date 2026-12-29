@@ -1,6 +1,6 @@
 package io.casehub.platform.notification.spring.jpa;
 
-import io.casehub.platform.api.notification.NotificationStatus;
+import io.casehub.qhorus.api.notification.NotificationStatus;
 import io.casehub.platform.notification.jpa.NotificationEntity;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

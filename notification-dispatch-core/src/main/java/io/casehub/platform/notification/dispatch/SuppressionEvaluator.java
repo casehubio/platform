@@ -1,10 +1,10 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.notification.settings.MuteRule;
-import io.casehub.platform.api.notification.settings.MuteScope;
-import io.casehub.platform.api.notification.settings.QuietHours;
-import io.casehub.platform.api.notification.settings.Snooze;
-import io.casehub.platform.api.notification.settings.SuppressionResult;
+import io.casehub.qhorus.api.notification.settings.MuteRule;
+import io.casehub.qhorus.api.notification.settings.MuteScope;
+import io.casehub.qhorus.api.notification.settings.QuietHours;
+import io.casehub.qhorus.api.notification.settings.Snooze;
+import io.casehub.qhorus.api.notification.settings.SuppressionResult;
 
 import java.time.Instant;
 import java.time.LocalTime;

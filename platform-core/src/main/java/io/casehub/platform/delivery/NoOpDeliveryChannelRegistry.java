@@ -1,8 +1,8 @@
 package io.casehub.platform.delivery;
 
-import io.casehub.platform.api.delivery.DeliveryChannelDescriptor;
-import io.casehub.platform.api.delivery.DeliveryChannelRegistry;
-import io.casehub.platform.api.delivery.NotificationDeliverer;
+import io.casehub.qhorus.api.delivery.DeliveryChannelDescriptor;
+import io.casehub.qhorus.api.delivery.DeliveryChannelRegistry;
+import io.casehub.qhorus.api.delivery.NotificationDeliverer;
 
 import java.util.Optional;
 import java.util.Set;

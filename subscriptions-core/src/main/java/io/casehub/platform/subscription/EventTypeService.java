@@ -3,8 +3,8 @@ package io.casehub.platform.subscription;
 import io.casehub.platform.api.mcp.McpDomain;
 import io.casehub.platform.api.mcp.PlatformQuery;
 import io.casehub.platform.api.mcp.RestPath;
-import io.casehub.platform.api.subscription.EventTypeDescriptor;
-import io.casehub.platform.api.subscription.EventTypeRegistry;
+import io.casehub.qhorus.api.subscription.EventTypeDescriptor;
+import io.casehub.qhorus.api.subscription.EventTypeRegistry;
 
 import java.util.Set;
 

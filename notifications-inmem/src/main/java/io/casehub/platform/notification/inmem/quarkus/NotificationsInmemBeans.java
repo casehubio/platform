@@ -1,8 +1,8 @@
 package io.casehub.platform.notification.inmem.quarkus;
 
-import io.casehub.platform.api.notification.AllNotificationsRead;
-import io.casehub.platform.api.notification.NotificationCreated;
-import io.casehub.platform.api.notification.NotificationStatusChanged;
+import io.casehub.qhorus.api.notification.AllNotificationsRead;
+import io.casehub.qhorus.api.notification.NotificationCreated;
+import io.casehub.qhorus.api.notification.NotificationStatusChanged;
 import io.casehub.platform.notification.inmem.InMemoryNotificationStore;
 import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;

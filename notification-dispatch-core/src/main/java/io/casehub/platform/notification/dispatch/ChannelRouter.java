@@ -1,14 +1,14 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.delivery.DeliveryChannelDescriptor;
-import io.casehub.platform.api.delivery.DeliveryChannelRegistry;
-import io.casehub.platform.api.delivery.DestinationScope;
-import io.casehub.platform.api.delivery.DigestSchedule;
-import io.casehub.platform.api.delivery.NotificationDeliverer;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.settings.ChannelPreference;
-import io.casehub.platform.api.notification.settings.QuietHoursAction;
-import io.casehub.platform.api.notification.settings.SuppressionResult;
+import io.casehub.qhorus.api.delivery.DeliveryChannelDescriptor;
+import io.casehub.qhorus.api.delivery.DeliveryChannelRegistry;
+import io.casehub.qhorus.api.delivery.DestinationScope;
+import io.casehub.qhorus.api.delivery.DigestSchedule;
+import io.casehub.qhorus.api.delivery.NotificationDeliverer;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.settings.ChannelPreference;
+import io.casehub.qhorus.api.notification.settings.QuietHoursAction;
+import io.casehub.qhorus.api.notification.settings.SuppressionResult;
 import org.jboss.logging.Logger;
 
 import java.util.LinkedHashSet;
@@ -110,6 +110,6 @@ public class ChannelRouter {
         return Set.of(new ResolvedChannel(
                 NON_USER_CHANNEL_ID, deliverer.get(),
                 false, false, null,
-                io.casehub.platform.api.delivery.DestinationScope.PER_USER));
+                io.casehub.qhorus.api.delivery.DestinationScope.PER_USER));
     }
 }

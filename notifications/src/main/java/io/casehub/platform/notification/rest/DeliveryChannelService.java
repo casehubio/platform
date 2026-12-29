@@ -1,8 +1,8 @@
 package io.casehub.platform.notification.rest;
 
-import io.casehub.platform.api.delivery.DeliveryChannelApi;
-import io.casehub.platform.api.delivery.DeliveryChannelDescriptor;
-import io.casehub.platform.api.delivery.DeliveryChannelRegistry;
+import io.casehub.qhorus.api.delivery.DeliveryChannelApi;
+import io.casehub.qhorus.api.delivery.DeliveryChannelDescriptor;
+import io.casehub.qhorus.api.delivery.DeliveryChannelRegistry;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 

@@ -1,12 +1,12 @@
 package io.casehub.platform.notification.jpa;
 
-import io.casehub.platform.api.notification.Notification;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationQuery;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
-import io.casehub.platform.api.notification.NotificationStore;
-import io.casehub.platform.api.notification.NotificationStoreContractTest;
+import io.casehub.qhorus.api.notification.Notification;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationQuery;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
+import io.casehub.qhorus.api.notification.NotificationStore;
+import io.casehub.qhorus.api.notification.NotificationStoreContractTest;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;

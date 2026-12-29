@@ -1,6 +1,6 @@
 package io.casehub.platform.delivery.digest.spring.jpa;
 
-import io.casehub.platform.api.delivery.DigestBuffer;
+import io.casehub.qhorus.api.delivery.DigestBuffer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;

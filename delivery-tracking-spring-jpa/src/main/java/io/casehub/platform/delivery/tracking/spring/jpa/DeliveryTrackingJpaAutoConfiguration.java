@@ -1,6 +1,6 @@
 package io.casehub.platform.delivery.tracking.spring.jpa;
 
-import io.casehub.platform.api.delivery.DeliveryAttemptStore;
+import io.casehub.qhorus.api.delivery.DeliveryAttemptStore;
 import jakarta.persistence.EntityManager;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;

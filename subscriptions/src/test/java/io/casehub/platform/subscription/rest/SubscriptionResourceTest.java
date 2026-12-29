@@ -1,16 +1,16 @@
 package io.casehub.platform.subscription.rest;
 
 import io.casehub.platform.api.identity.TenancyConstants;
-import io.casehub.platform.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
 import io.casehub.platform.api.expression.ExpressionEvaluator;
 import io.casehub.platform.api.expression.MvelExpressionEvaluator;
-import io.casehub.platform.api.subscription.NotificationTarget;
-import io.casehub.platform.api.subscription.NotificationTemplate;
-import io.casehub.platform.api.subscription.SubscriptionStore;
-import io.casehub.platform.api.subscription.SubscriptionInput;
-import io.casehub.platform.api.subscription.SubscriptionScope;
-import io.casehub.platform.api.subscription.SubscriptionUpdate;
-import io.casehub.platform.api.subscription.TargetType;
+import io.casehub.qhorus.api.subscription.NotificationTarget;
+import io.casehub.qhorus.api.subscription.NotificationTemplate;
+import io.casehub.qhorus.api.subscription.SubscriptionStore;
+import io.casehub.qhorus.api.subscription.SubscriptionInput;
+import io.casehub.qhorus.api.subscription.SubscriptionScope;
+import io.casehub.qhorus.api.subscription.SubscriptionUpdate;
+import io.casehub.qhorus.api.subscription.TargetType;
 import io.casehub.platform.subscription.inmem.InMemorySubscriptionStore;
 import io.casehub.platform.testing.FixedCurrentPrincipal;
 import io.quarkus.test.junit.QuarkusTest;

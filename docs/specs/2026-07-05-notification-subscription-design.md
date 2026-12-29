@@ -44,7 +44,7 @@ One platform-global DataSource for all notification-eligible events, registered 
 
 ## Section 1: Subscription Data Model (platform-api)
 
-All types in `io.casehub.platform.api.subscription`. Pure Java, zero dependencies — Tier 1.
+All types in `io.casehub.qhorus.api.subscription`. Pure Java, zero dependencies — Tier 1.
 
 ### Core Records
 
@@ -321,7 +321,7 @@ The `type()` method convention is enforced at the bridge — each domain bridge 
 
 | Module | Change |
 |---|---|
-| `platform-api/` | Add `io.casehub.platform.api.subscription` package — all SPI types from Section 1 |
+| `platform-api/` | Add `io.casehub.qhorus.api.subscription` package — all SPI types from Section 1 |
 | `platform/` | Add `NoOpSubscriptionStore` + `NoOpReactiveSubscriptionStore` @DefaultBean |
 
 ### CDI Priority Ladder

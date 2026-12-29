@@ -23,7 +23,7 @@ timer-driven aggregation to collapse multiple notifications into periodic summar
 
 ## Data Model Changes (platform-api)
 
-### New Types — `io.casehub.platform.api.delivery`
+### New Types — `io.casehub.qhorus.api.delivery`
 
 #### `DigestSchedule` (sealed interface)
 

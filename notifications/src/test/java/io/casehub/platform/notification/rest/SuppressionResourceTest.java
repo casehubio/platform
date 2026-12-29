@@ -1,10 +1,10 @@
 package io.casehub.platform.notification.rest;
 
 import io.casehub.platform.api.identity.TenancyConstants;
-import io.casehub.platform.api.notification.settings.MuteRuleInput;
-import io.casehub.platform.api.notification.settings.MuteScope;
-import io.casehub.platform.api.notification.settings.SnoozeInput;
-import io.casehub.platform.api.notification.settings.SuppressionStore;
+import io.casehub.qhorus.api.notification.settings.MuteRuleInput;
+import io.casehub.qhorus.api.notification.settings.MuteScope;
+import io.casehub.qhorus.api.notification.settings.SnoozeInput;
+import io.casehub.qhorus.api.notification.settings.SuppressionStore;
 import io.casehub.platform.notification.settings.inmem.InMemorySuppressionStore;
 import io.casehub.platform.testing.FixedCurrentPrincipal;
 import io.quarkus.test.junit.QuarkusTest;

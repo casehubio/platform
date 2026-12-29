@@ -1,9 +1,9 @@
 package io.casehub.platform.notification.settings.jpa;
 
 import io.casehub.platform.api.util.UUIDv7;
-import io.casehub.platform.api.notification.settings.MuteRule;
-import io.casehub.platform.api.notification.settings.MuteRuleInput;
-import io.casehub.platform.api.notification.settings.MuteScope;
+import io.casehub.qhorus.api.notification.settings.MuteRule;
+import io.casehub.qhorus.api.notification.settings.MuteRuleInput;
+import io.casehub.qhorus.api.notification.settings.MuteScope;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

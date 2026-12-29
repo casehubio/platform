@@ -1,16 +1,16 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.delivery.DeliveryAttempt;
-import io.casehub.platform.api.delivery.DeliveryAttemptPage;
-import io.casehub.platform.api.delivery.DeliveryAttemptQuery;
-import io.casehub.platform.api.delivery.DeliveryAttemptStore;
-import io.casehub.platform.api.delivery.DeliverySourceType;
-import io.casehub.platform.api.delivery.DeliveryStatus;
-import io.casehub.platform.api.delivery.DeliveryType;
-import io.casehub.platform.api.delivery.EngagementCallbackHandler;
-import io.casehub.platform.api.delivery.EngagementEvent;
-import io.casehub.platform.api.delivery.EngagementType;
-import io.casehub.platform.api.delivery.RawEngagement;
+import io.casehub.qhorus.api.delivery.DeliveryAttempt;
+import io.casehub.qhorus.api.delivery.DeliveryAttemptPage;
+import io.casehub.qhorus.api.delivery.DeliveryAttemptQuery;
+import io.casehub.qhorus.api.delivery.DeliveryAttemptStore;
+import io.casehub.qhorus.api.delivery.DeliverySourceType;
+import io.casehub.qhorus.api.delivery.DeliveryStatus;
+import io.casehub.qhorus.api.delivery.DeliveryType;
+import io.casehub.qhorus.api.delivery.EngagementCallbackHandler;
+import io.casehub.qhorus.api.delivery.EngagementEvent;
+import io.casehub.qhorus.api.delivery.EngagementType;
+import io.casehub.qhorus.api.delivery.RawEngagement;
 import io.casehub.platform.api.identity.CurrentPrincipal;
 import io.casehub.platform.api.preferences.BooleanPreference;
 import io.casehub.platform.api.preferences.MapPreferences;

@@ -1,10 +1,10 @@
 package io.casehub.platform.delivery.digest.jpa;
 
-import io.casehub.platform.api.delivery.DigestBuffer;
-import io.casehub.platform.api.delivery.DigestBufferKey;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
+import io.casehub.qhorus.api.delivery.DigestBuffer;
+import io.casehub.qhorus.api.delivery.DigestBufferKey;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,8 +14,8 @@ import jakarta.persistence.EntityManager;
 import io.quarkus.test.TestTransaction;
 import jakarta.transaction.Transactional;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.casehub.platform.api.delivery.DeliveryAttemptStore;
-import io.casehub.platform.api.delivery.DigestSummary;
+import io.casehub.qhorus.api.delivery.DeliveryAttemptStore;
+import io.casehub.qhorus.api.delivery.DigestSummary;
 import io.casehub.platform.notification.dispatch.DeliveryTracker;
 import java.time.Duration;
 import java.time.Instant;

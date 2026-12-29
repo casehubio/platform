@@ -1,7 +1,7 @@
 package io.casehub.platform.subscription.spring.jpa;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.casehub.platform.api.subscription.SubscriptionStore;
+import io.casehub.qhorus.api.subscription.SubscriptionStore;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;

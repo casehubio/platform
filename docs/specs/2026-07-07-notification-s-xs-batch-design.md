@@ -205,7 +205,7 @@ Accepted precedent. `DigestSchedule` already uses `@JsonTypeInfo`/`@JsonSubTypes
 ### New type: DigestGroupBy enum
 
 ```java
-package io.casehub.platform.api.delivery;
+package io.casehub.qhorus.api.delivery;
 
 public enum DigestGroupBy {
     FLAT,       // No grouping — chronological list
@@ -327,7 +327,7 @@ Injects `DigestBuffer` and `CurrentPrincipal`. Lives in the `notifications/` RES
 ### New type: QuietHoursAction enum
 
 ```java
-package io.casehub.platform.api.notification.settings;
+package io.casehub.qhorus.api.notification.settings;
 
 public enum QuietHoursAction {
     SUPPRESS,           // Drop external notifications during quiet hours
@@ -498,7 +498,7 @@ public enum TargetType {
 ### New SPI: EntityWatcherProvider
 
 ```java
-package io.casehub.platform.api.subscription;
+package io.casehub.qhorus.api.subscription;
 
 import java.util.Set;
 

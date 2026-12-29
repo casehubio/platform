@@ -1,6 +1,6 @@
 package io.casehub.platform.notification.spring.jpa;
 
-import io.casehub.platform.api.notification.NotificationStatus;
+import io.casehub.qhorus.api.notification.NotificationStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;

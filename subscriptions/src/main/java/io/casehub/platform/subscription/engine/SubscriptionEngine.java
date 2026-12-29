@@ -13,13 +13,13 @@ import io.casehub.platform.api.expression.ExpressionEngineRegistry;
 import io.casehub.platform.api.expression.ExpressionEvaluator;
 import io.casehub.platform.api.expression.JQExpressionEvaluator;
 import io.casehub.platform.api.expression.MvelExpressionEvaluator;
-import io.casehub.platform.api.subscription.SubscribableEvent;
-import io.casehub.platform.api.subscription.Subscription;
-import io.casehub.platform.api.subscription.SubscriptionCreated;
-import io.casehub.platform.api.subscription.SubscriptionDeleted;
-import io.casehub.platform.api.subscription.SubscriptionMatched;
-import io.casehub.platform.api.subscription.SubscriptionStore;
-import io.casehub.platform.api.subscription.SubscriptionUpdated;
+import io.casehub.qhorus.api.subscription.SubscribableEvent;
+import io.casehub.qhorus.api.subscription.Subscription;
+import io.casehub.qhorus.api.subscription.SubscriptionCreated;
+import io.casehub.qhorus.api.subscription.SubscriptionDeleted;
+import io.casehub.qhorus.api.subscription.SubscriptionMatched;
+import io.casehub.qhorus.api.subscription.SubscriptionStore;
+import io.casehub.qhorus.api.subscription.SubscriptionUpdated;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
@@ -37,7 +37,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static io.casehub.platform.api.identity.TenancyConstants.PLATFORM_TENANT_ID;
-import static io.casehub.platform.api.subscription.SubscriptionConstants.NOTIFICATION_DATASOURCE_PATH;
+import static io.casehub.qhorus.api.subscription.SubscriptionConstants.NOTIFICATION_DATASOURCE_PATH;
 
 @ApplicationScoped
 public class SubscriptionEngine {

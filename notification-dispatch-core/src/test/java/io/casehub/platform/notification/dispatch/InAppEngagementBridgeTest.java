@@ -1,17 +1,17 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.delivery.DeliveryAttempt;
-import io.casehub.platform.api.delivery.DeliveryChannels;
-import io.casehub.platform.api.delivery.DeliverySourceType;
-import io.casehub.platform.api.delivery.DeliveryStatus;
-import io.casehub.platform.api.delivery.DeliveryType;
-import io.casehub.platform.api.delivery.EngagementRecorded;
-import io.casehub.platform.api.delivery.EngagementType;
-import io.casehub.platform.api.notification.Notification;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
-import io.casehub.platform.api.notification.NotificationStatus;
-import io.casehub.platform.api.notification.NotificationStatusChanged;
+import io.casehub.qhorus.api.delivery.DeliveryAttempt;
+import io.casehub.qhorus.api.delivery.DeliveryChannels;
+import io.casehub.qhorus.api.delivery.DeliverySourceType;
+import io.casehub.qhorus.api.delivery.DeliveryStatus;
+import io.casehub.qhorus.api.delivery.DeliveryType;
+import io.casehub.qhorus.api.delivery.EngagementRecorded;
+import io.casehub.qhorus.api.delivery.EngagementType;
+import io.casehub.qhorus.api.notification.Notification;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
+import io.casehub.qhorus.api.notification.NotificationStatus;
+import io.casehub.qhorus.api.notification.NotificationStatusChanged;
 import io.casehub.platform.api.preferences.BooleanPreference;
 import io.casehub.platform.api.preferences.PlatformPreferenceKeys;
 import io.casehub.platform.api.util.UUIDv7;
@@ -116,7 +116,7 @@ class InAppEngagementBridgeTest {
         var attempt = inAppAttempt("notif-1");
         store.store(attempt);
         var notification = testNotification("notif-1", NotificationStatus.READ);
-        bridge.onClicked(new io.casehub.platform.api.notification.NotificationClicked(notification));
+        bridge.onClicked(new io.casehub.qhorus.api.notification.NotificationClicked(notification));
         var events = store.findEngagementsByAttemptId(attempt.id(), "tenant-1");
         assertThat(events).hasSize(1);
         assertThat(events.getFirst().type()).isEqualTo(EngagementType.CLICKED);
@@ -125,7 +125,7 @@ class InAppEngagementBridgeTest {
     @Test
     void onClickedSkipsWhenNoInAppAttempt() {
         var notification = testNotification("notif-no-attempt", NotificationStatus.READ);
-        bridge.onClicked(new io.casehub.platform.api.notification.NotificationClicked(notification));
+        bridge.onClicked(new io.casehub.qhorus.api.notification.NotificationClicked(notification));
         assertThat(firedEvents).isEmpty();
     }
 
@@ -134,7 +134,7 @@ class InAppEngagementBridgeTest {
         var attempt = inAppAttempt("notif-1");
         store.store(attempt);
         var notification = testNotification("notif-1", NotificationStatus.READ);
-        bridge.onReplied(new io.casehub.platform.api.notification.NotificationReplied(notification, "approve"));
+        bridge.onReplied(new io.casehub.qhorus.api.notification.NotificationReplied(notification, "approve"));
         var events = store.findEngagementsByAttemptId(attempt.id(), "tenant-1");
         assertThat(events).hasSize(1);
         assertThat(events.getFirst().type()).isEqualTo(EngagementType.REPLIED);
@@ -146,7 +146,7 @@ class InAppEngagementBridgeTest {
         var attempt = inAppAttempt("notif-1");
         store.store(attempt);
         var notification = testNotification("notif-1", NotificationStatus.READ);
-        bridge.onReplied(new io.casehub.platform.api.notification.NotificationReplied(notification, null));
+        bridge.onReplied(new io.casehub.qhorus.api.notification.NotificationReplied(notification, null));
         var events = store.findEngagementsByAttemptId(attempt.id(), "tenant-1");
         assertThat(events).hasSize(1);
         assertThat(events.getFirst().metadata()).isNull();

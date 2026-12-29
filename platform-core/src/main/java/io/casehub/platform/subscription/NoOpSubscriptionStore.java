@@ -1,11 +1,11 @@
 package io.casehub.platform.subscription;
 
-import io.casehub.platform.api.subscription.Subscription;
-import io.casehub.platform.api.subscription.SubscriptionInput;
-import io.casehub.platform.api.subscription.SubscriptionPage;
-import io.casehub.platform.api.subscription.SubscriptionQuery;
-import io.casehub.platform.api.subscription.SubscriptionStore;
-import io.casehub.platform.api.subscription.SubscriptionUpdate;
+import io.casehub.qhorus.api.subscription.Subscription;
+import io.casehub.qhorus.api.subscription.SubscriptionInput;
+import io.casehub.qhorus.api.subscription.SubscriptionPage;
+import io.casehub.qhorus.api.subscription.SubscriptionQuery;
+import io.casehub.qhorus.api.subscription.SubscriptionStore;
+import io.casehub.qhorus.api.subscription.SubscriptionUpdate;
 import io.casehub.platform.api.util.UUIDv7;
 
 import java.time.Instant;

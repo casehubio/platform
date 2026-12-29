@@ -1,11 +1,11 @@
 package io.casehub.platform.notification.rest;
 
 import io.casehub.platform.api.identity.TenancyConstants;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.settings.ChannelPreference;
-import io.casehub.platform.api.notification.settings.NotificationPreferenceStore;
-import io.casehub.platform.api.notification.settings.NotificationPreferenceUpdate;
-import io.casehub.platform.api.notification.settings.QuietHours;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.settings.ChannelPreference;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferenceStore;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferenceUpdate;
+import io.casehub.qhorus.api.notification.settings.QuietHours;
 import io.casehub.platform.notification.settings.inmem.InMemoryNotificationPreferenceStore;
 import io.casehub.platform.testing.FixedCurrentPrincipal;
 import io.quarkus.test.junit.QuarkusTest;
@@ -26,7 +26,7 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 
 /**
- * Tests for notification preference endpoint (generated from {@link io.casehub.platform.api.notification.settings.NotificationPreferenceApi}).
+ * Tests for notification preference endpoint (generated from {@link io.casehub.qhorus.api.notification.settings.NotificationPreferenceApi}).
  *
  * <p>Uses in-memory store from notification-settings-inmem (test dep).
  */

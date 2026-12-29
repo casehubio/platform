@@ -67,7 +67,7 @@ no way to measure notification effectiveness, tune delivery strategies, or surfa
 ### EngagementType (platform-api)
 
 ```java
-package io.casehub.platform.api.delivery;
+package io.casehub.qhorus.api.delivery;
 
 public enum EngagementType {
     OPENED,      // user viewed/opened the notification
@@ -89,7 +89,7 @@ Channel mapping examples:
 ### EngagementEvent (platform-api)
 
 ```java
-package io.casehub.platform.api.delivery;
+package io.casehub.qhorus.api.delivery;
 
 public record EngagementEvent(
     String id,              // UUIDv7
@@ -123,7 +123,7 @@ scanning engagement events. Set once by `recordEngagement()`, immutable after th
 ### EngagementRecorded CDI event (platform-api)
 
 ```java
-package io.casehub.platform.api.delivery;
+package io.casehub.qhorus.api.delivery;
 
 public record EngagementRecorded(EngagementEvent event) {}
 ```
@@ -153,7 +153,7 @@ the parent `DeliveryAttempt` if this is the first event of that type. Atomic in 
 ### RawEngagement (platform-api)
 
 ```java
-package io.casehub.platform.api.delivery;
+package io.casehub.qhorus.api.delivery;
 
 public record RawEngagement(
     String attemptId,       // resolved by the handler from provider payload
@@ -172,7 +172,7 @@ concerns: looking up the attempt, generating the UUIDv7, denormalizing
 ### EngagementCallbackHandler SPI (platform-api)
 
 ```java
-package io.casehub.platform.api.delivery;
+package io.casehub.qhorus.api.delivery;
 
 public interface EngagementCallbackHandler {
 

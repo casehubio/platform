@@ -1,14 +1,14 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.delivery.DeliveryAttemptStore;
-import io.casehub.platform.api.delivery.DeliveryChannels;
-import io.casehub.platform.api.delivery.DeliverySourceType;
-import io.casehub.platform.api.delivery.EngagementType;
+import io.casehub.qhorus.api.delivery.DeliveryAttemptStore;
+import io.casehub.qhorus.api.delivery.DeliveryChannels;
+import io.casehub.qhorus.api.delivery.DeliverySourceType;
+import io.casehub.qhorus.api.delivery.EngagementType;
 import io.casehub.platform.api.identity.TenancyConstants;
-import io.casehub.platform.api.notification.NotificationClicked;
-import io.casehub.platform.api.notification.NotificationReplied;
-import io.casehub.platform.api.notification.NotificationStatus;
-import io.casehub.platform.api.notification.NotificationStatusChanged;
+import io.casehub.qhorus.api.notification.NotificationClicked;
+import io.casehub.qhorus.api.notification.NotificationReplied;
+import io.casehub.qhorus.api.notification.NotificationStatus;
+import io.casehub.qhorus.api.notification.NotificationStatusChanged;
 import io.casehub.platform.api.preferences.PlatformPreferenceKeys;
 import io.casehub.platform.api.preferences.PreferenceProvider;
 import io.casehub.platform.api.preferences.SettingsScope;

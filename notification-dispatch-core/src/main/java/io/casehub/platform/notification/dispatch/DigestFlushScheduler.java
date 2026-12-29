@@ -1,17 +1,17 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.delivery.DeliveryChannelRegistry;
-import io.casehub.platform.api.delivery.DeliveryAttempt;
-import io.casehub.platform.api.delivery.DeliveryChannelDescriptor;
-import io.casehub.platform.api.delivery.DigestBuffer;
-import io.casehub.platform.api.delivery.DigestBufferKey;
-import io.casehub.platform.api.delivery.DigestGroupBy;
-import io.casehub.platform.api.delivery.DigestSchedule;
-import io.casehub.platform.api.delivery.DigestSummary;
-import io.casehub.platform.api.notification.settings.ChannelPreference;
-import io.casehub.platform.api.notification.settings.NotificationPreferenceStore;
-import io.casehub.platform.api.notification.settings.NotificationPreferences;
-import io.casehub.platform.api.notification.settings.SuppressionStore;
+import io.casehub.qhorus.api.delivery.DeliveryChannelRegistry;
+import io.casehub.qhorus.api.delivery.DeliveryAttempt;
+import io.casehub.qhorus.api.delivery.DeliveryChannelDescriptor;
+import io.casehub.qhorus.api.delivery.DigestBuffer;
+import io.casehub.qhorus.api.delivery.DigestBufferKey;
+import io.casehub.qhorus.api.delivery.DigestGroupBy;
+import io.casehub.qhorus.api.delivery.DigestSchedule;
+import io.casehub.qhorus.api.delivery.DigestSummary;
+import io.casehub.qhorus.api.notification.settings.ChannelPreference;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferenceStore;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferences;
+import io.casehub.qhorus.api.notification.settings.SuppressionStore;
 import org.jboss.logging.Logger;
 
 import java.time.Instant;

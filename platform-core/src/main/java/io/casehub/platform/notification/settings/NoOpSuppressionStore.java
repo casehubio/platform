@@ -1,11 +1,11 @@
 package io.casehub.platform.notification.settings;
 
 import io.casehub.platform.api.util.UUIDv7;
-import io.casehub.platform.api.notification.settings.MuteRule;
-import io.casehub.platform.api.notification.settings.MuteRuleInput;
-import io.casehub.platform.api.notification.settings.Snooze;
-import io.casehub.platform.api.notification.settings.SnoozeInput;
-import io.casehub.platform.api.notification.settings.SuppressionStore;
+import io.casehub.qhorus.api.notification.settings.MuteRule;
+import io.casehub.qhorus.api.notification.settings.MuteRuleInput;
+import io.casehub.qhorus.api.notification.settings.Snooze;
+import io.casehub.qhorus.api.notification.settings.SnoozeInput;
+import io.casehub.qhorus.api.notification.settings.SuppressionStore;
 
 import java.time.Instant;
 import java.util.List;

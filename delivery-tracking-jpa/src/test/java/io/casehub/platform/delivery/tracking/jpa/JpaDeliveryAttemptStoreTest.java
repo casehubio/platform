@@ -1,13 +1,13 @@
 package io.casehub.platform.delivery.tracking.jpa;
 
-import io.casehub.platform.api.delivery.DeliveryAttempt;
-import io.casehub.platform.api.delivery.DeliveryAttemptQuery;
-import io.casehub.platform.api.delivery.DeliveryAttemptStore;
-import io.casehub.platform.api.delivery.DeliverySourceType;
-import io.casehub.platform.api.delivery.DeliveryStatus;
-import io.casehub.platform.api.delivery.DeliveryType;
-import io.casehub.platform.api.delivery.EngagementEvent;
-import io.casehub.platform.api.delivery.EngagementType;
+import io.casehub.qhorus.api.delivery.DeliveryAttempt;
+import io.casehub.qhorus.api.delivery.DeliveryAttemptQuery;
+import io.casehub.qhorus.api.delivery.DeliveryAttemptStore;
+import io.casehub.qhorus.api.delivery.DeliverySourceType;
+import io.casehub.qhorus.api.delivery.DeliveryStatus;
+import io.casehub.qhorus.api.delivery.DeliveryType;
+import io.casehub.qhorus.api.delivery.EngagementEvent;
+import io.casehub.qhorus.api.delivery.EngagementType;
 import io.casehub.platform.api.util.UUIDv7;
 import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;

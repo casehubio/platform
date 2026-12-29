@@ -1,16 +1,16 @@
 package io.casehub.platform.subscription.spring.jpa;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.casehub.platform.api.subscription.Subscription;
-import io.casehub.platform.api.subscription.SubscriptionCreated;
-import io.casehub.platform.api.subscription.SubscriptionDeleted;
-import io.casehub.platform.api.subscription.SubscriptionInput;
-import io.casehub.platform.api.subscription.SubscriptionPage;
-import io.casehub.platform.api.subscription.SubscriptionQuery;
-import io.casehub.platform.api.subscription.SubscriptionScope;
-import io.casehub.platform.api.subscription.SubscriptionStore;
-import io.casehub.platform.api.subscription.SubscriptionUpdate;
-import io.casehub.platform.api.subscription.SubscriptionUpdated;
+import io.casehub.qhorus.api.subscription.Subscription;
+import io.casehub.qhorus.api.subscription.SubscriptionCreated;
+import io.casehub.qhorus.api.subscription.SubscriptionDeleted;
+import io.casehub.qhorus.api.subscription.SubscriptionInput;
+import io.casehub.qhorus.api.subscription.SubscriptionPage;
+import io.casehub.qhorus.api.subscription.SubscriptionQuery;
+import io.casehub.qhorus.api.subscription.SubscriptionScope;
+import io.casehub.qhorus.api.subscription.SubscriptionStore;
+import io.casehub.qhorus.api.subscription.SubscriptionUpdate;
+import io.casehub.qhorus.api.subscription.SubscriptionUpdated;
 import io.casehub.platform.subscription.jpa.SubscriptionCursor;
 import io.casehub.platform.subscription.jpa.SubscriptionEntity;
 import org.springframework.context.ApplicationEventPublisher;

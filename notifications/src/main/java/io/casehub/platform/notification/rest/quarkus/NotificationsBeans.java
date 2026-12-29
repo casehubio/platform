@@ -1,6 +1,6 @@
 package io.casehub.platform.notification.rest.quarkus;
 
-import io.casehub.platform.api.delivery.DeliveryChannelRegistry;
+import io.casehub.qhorus.api.delivery.DeliveryChannelRegistry;
 import io.casehub.platform.notification.PreferenceValidator;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;

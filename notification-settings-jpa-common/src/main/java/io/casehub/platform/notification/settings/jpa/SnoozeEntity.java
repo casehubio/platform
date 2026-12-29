@@ -1,7 +1,7 @@
 package io.casehub.platform.notification.settings.jpa;
 
-import io.casehub.platform.api.notification.settings.Snooze;
-import io.casehub.platform.api.notification.settings.SnoozeInput;
+import io.casehub.qhorus.api.notification.settings.Snooze;
+import io.casehub.qhorus.api.notification.settings.SnoozeInput;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

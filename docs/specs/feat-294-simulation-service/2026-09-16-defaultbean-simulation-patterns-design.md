@@ -109,8 +109,8 @@ response. Otherwise, the delegate is called (passthrough or capture).
 |-----|------|-----------------------|--------------------|----------|
 | AccessControlProvider | `io.casehub.platform.api.acl.AccessControlProvider` | access-control-provider | canAccess, grant, revoke, revokeAll, registerParent, accessibleResources, grantBatch, revokeBatch, deny, removeDeny, denyBatch, removeDenyBatch, accessibleResourcesIncludingInherited, canAccessAny | Silent no-op (all default) |
 | DataSourceRegistry | `io.casehub.platform.api.datasource.DataSourceRegistry` | data-source-registry | register, resolve, resolveSource, discover, deregister, update | Silent no-op |
-| SubscriptionStore | `io.casehub.platform.api.subscription.SubscriptionStore` | subscription-store | store, findById, find, update, delete, findAllEnabled | Silent no-op |
-| NotificationStore | `io.casehub.platform.api.notification.NotificationStore` | notification-store | store, storeAll, find, unreadCount, markRead, dismiss, markAllRead | Silent no-op |
+| SubscriptionStore | `io.casehub.qhorus.api.subscription.SubscriptionStore` | subscription-store | store, findById, find, update, delete, findAllEnabled | Silent no-op |
+| NotificationStore | `io.casehub.qhorus.api.notification.NotificationStore` | notification-store | store, storeAll, find, unreadCount, markRead, dismiss, markAllRead | Silent no-op |
 | EndpointRegistry | `io.casehub.platform.api.endpoints.EndpointRegistry` | endpoint-registry | register, resolve, discover, deregister | Silent no-op |
 | ExpressionEngineRegistry | `io.casehub.platform.api.expression.ExpressionEngineRegistry` | expression-engine-registry | register, resolve, compile, validate | Silent no-op |
 | DocumentSigningService | `io.casehub.platform.api.signing.document.DocumentSigningService` | document-signing-service | signPdf, signDetached | Silent no-op |

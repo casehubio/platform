@@ -1,9 +1,9 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSource;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSource;
 import io.casehub.platform.api.util.UUIDv7;
-import io.casehub.platform.api.subscription.NotificationTemplate;
+import io.casehub.qhorus.api.subscription.NotificationTemplate;
 
 import java.lang.invoke.MethodHandles;
 import java.util.Objects;

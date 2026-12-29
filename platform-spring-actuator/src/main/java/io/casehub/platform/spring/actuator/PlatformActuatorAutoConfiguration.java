@@ -1,7 +1,7 @@
 package io.casehub.platform.spring.actuator;
 
 import io.casehub.platform.agent.AgentBackend;
-import io.casehub.platform.api.delivery.DeliveryChannelRegistry;
+import io.casehub.qhorus.api.delivery.DeliveryChannelRegistry;
 import io.casehub.platform.api.model.ModelRegistry;
 import io.casehub.platform.api.model.MutableModelRegistry;
 import io.casehub.platform.observability.KeyStoreExpiryChecker;

@@ -1,8 +1,8 @@
 package io.casehub.platform.notification;
 
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.ReplyHint;
-import io.casehub.platform.api.notification.ReplyHintResolver;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.ReplyHint;
+import io.casehub.qhorus.api.notification.ReplyHintResolver;
 
 public class PassthroughReplyHintResolver implements ReplyHintResolver {
     @Override

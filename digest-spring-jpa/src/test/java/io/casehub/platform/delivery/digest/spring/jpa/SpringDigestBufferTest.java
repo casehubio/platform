@@ -1,9 +1,9 @@
 package io.casehub.platform.delivery.digest.spring.jpa;
 
-import io.casehub.platform.api.delivery.DigestBufferKey;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
+import io.casehub.qhorus.api.delivery.DigestBufferKey;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
 import io.casehub.platform.delivery.digest.jpa.DigestBufferEntity;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

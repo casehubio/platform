@@ -1,7 +1,7 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.subscription.NotificationTemplate;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.subscription.NotificationTemplate;
 
 import org.junit.jupiter.api.Test;
 
@@ -167,7 +167,7 @@ class TemplateResolverTest {
 
     @Test
     void resolve_passesReplyHintThrough() {
-        var hint = io.casehub.platform.api.notification.ReplyHint.options(java.util.List.of("approve", "reject"));
+        var hint = io.casehub.qhorus.api.notification.ReplyHint.options(java.util.List.of("approve", "reject"));
         var template = new NotificationTemplate(
                 "Title", null,
                 NotificationSeverity.INFO, "test.category",
@@ -177,7 +177,7 @@ class TemplateResolverTest {
 
         assertThat(input).isNotNull();
         assertThat(input.replyHint()).isNotNull();
-        assertThat(input.replyHint().type()).isEqualTo(io.casehub.platform.api.notification.ReplyType.OPTIONS);
+        assertThat(input.replyHint().type()).isEqualTo(io.casehub.qhorus.api.notification.ReplyType.OPTIONS);
         assertThat(input.replyHint().options()).containsExactly("approve", "reject");
     }
 

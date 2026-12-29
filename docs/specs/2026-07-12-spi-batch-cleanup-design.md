@@ -372,7 +372,7 @@ entries are removed from the map on access.
 
 ### C1. UUIDv7 Relocation (#168)
 
-Move `io.casehub.platform.api.notification.UUIDv7` to
+Move `io.casehub.qhorus.api.notification.UUIDv7` to
 `io.casehub.platform.api.util.UUIDv7`.
 
 Create new package `io.casehub.platform.api.util` in platform-api. Move the class

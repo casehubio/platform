@@ -1,6 +1,6 @@
 package io.casehub.platform.registration;
 
-import io.casehub.platform.api.subscription.SubscribableEvent;
+import io.casehub.qhorus.api.subscription.SubscribableEvent;
 
 public record UserActivated(
     String userId,

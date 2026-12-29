@@ -1,8 +1,8 @@
 package io.casehub.platform.notification.settings.jpa;
 
-import io.casehub.platform.api.notification.settings.NotificationPreferenceStore;
-import io.casehub.platform.api.notification.settings.NotificationPreferenceUpdate;
-import io.casehub.platform.api.notification.settings.NotificationPreferences;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferenceStore;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferenceUpdate;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferences;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;

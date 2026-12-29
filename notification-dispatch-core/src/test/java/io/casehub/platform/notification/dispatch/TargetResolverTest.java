@@ -2,14 +2,14 @@ package io.casehub.platform.notification.dispatch;
 
 import io.casehub.platform.api.identity.GroupMember;
 import io.casehub.platform.api.identity.GroupMembershipProvider;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.subscription.EntityWatcherProvider;
-import io.casehub.platform.api.subscription.NotificationTarget;
-import io.casehub.platform.api.subscription.NotificationTemplate;
-import io.casehub.platform.api.subscription.Subscription;
-import io.casehub.platform.api.subscription.SubscriptionScope;
-import io.casehub.platform.api.subscription.ResolvedTarget;
-import io.casehub.platform.api.subscription.TargetType;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.subscription.EntityWatcherProvider;
+import io.casehub.qhorus.api.subscription.NotificationTarget;
+import io.casehub.qhorus.api.subscription.NotificationTemplate;
+import io.casehub.qhorus.api.subscription.Subscription;
+import io.casehub.qhorus.api.subscription.SubscriptionScope;
+import io.casehub.qhorus.api.subscription.ResolvedTarget;
+import io.casehub.qhorus.api.subscription.TargetType;
 import io.casehub.platform.subscription.NoOpEntityWatcherProvider;
 
 import org.junit.jupiter.api.Test;

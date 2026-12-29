@@ -1,10 +1,10 @@
 package io.casehub.platform.simulation.testing;
 
-import io.casehub.platform.api.notification.Notification;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
-import io.casehub.platform.api.notification.NotificationStatus;
+import io.casehub.qhorus.api.notification.Notification;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
+import io.casehub.qhorus.api.notification.NotificationStatus;
 import io.casehub.platform.api.util.UUIDv7;
 import io.casehub.platform.simulation.CorpusSeed;
 import io.casehub.platform.simulation.generated.NotificationStoreQN;

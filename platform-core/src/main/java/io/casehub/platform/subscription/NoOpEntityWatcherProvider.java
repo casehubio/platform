@@ -1,6 +1,6 @@
 package io.casehub.platform.subscription;
 
-import io.casehub.platform.api.subscription.EntityWatcherProvider;
+import io.casehub.qhorus.api.subscription.EntityWatcherProvider;
 
 import java.util.Set;
 import java.util.logging.Logger;

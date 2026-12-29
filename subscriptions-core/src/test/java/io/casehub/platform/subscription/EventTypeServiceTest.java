@@ -1,6 +1,6 @@
 package io.casehub.platform.subscription;
 
-import io.casehub.platform.api.subscription.EventTypeDescriptor;
+import io.casehub.qhorus.api.subscription.EventTypeDescriptor;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

@@ -12,10 +12,10 @@ anchors:
     - io.casehub.platform.notification.dispatch.DigestFlushScheduler
     - io.casehub.platform.event.CloudEventTypeDispatcher
   spis:
-    - io.casehub.platform.api.delivery.NotificationDeliverer
-    - io.casehub.platform.api.delivery.DestinationResolver
-    - io.casehub.platform.api.delivery.EngagementCallbackHandler
-    - io.casehub.platform.api.subscription.SubscribableEvent
+    - io.casehub.qhorus.api.delivery.NotificationDeliverer
+    - io.casehub.qhorus.api.delivery.DestinationResolver
+    - io.casehub.qhorus.api.delivery.EngagementCallbackHandler
+    - io.casehub.qhorus.api.subscription.SubscribableEvent
   config-keys:
     - casehub.notification.digest.max-buffer-size
     - casehub.delivery.tracking.inmem.max-size

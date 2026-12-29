@@ -1,8 +1,8 @@
 package io.casehub.platform.delivery.tracking.jpa;
 
-import io.casehub.platform.api.delivery.DeliverySourceType;
-import io.casehub.platform.api.delivery.EngagementEvent;
-import io.casehub.platform.api.delivery.EngagementType;
+import io.casehub.qhorus.api.delivery.DeliverySourceType;
+import io.casehub.qhorus.api.delivery.EngagementEvent;
+import io.casehub.qhorus.api.delivery.EngagementType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

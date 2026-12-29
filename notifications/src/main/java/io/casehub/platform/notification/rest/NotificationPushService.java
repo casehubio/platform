@@ -2,10 +2,10 @@ package io.casehub.platform.notification.rest;
 
 import io.casehub.pages.push.EventBroadcaster;
 import io.casehub.platform.api.governance.SessionIsolator;
-import io.casehub.platform.api.notification.AllNotificationsRead;
-import io.casehub.platform.api.notification.NotificationCreated;
-import io.casehub.platform.api.notification.NotificationStatusChanged;
-import io.casehub.platform.api.notification.NotificationStore;
+import io.casehub.qhorus.api.notification.AllNotificationsRead;
+import io.casehub.qhorus.api.notification.NotificationCreated;
+import io.casehub.qhorus.api.notification.NotificationStatusChanged;
+import io.casehub.qhorus.api.notification.NotificationStore;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.ObservesAsync;
 import jakarta.inject.Inject;

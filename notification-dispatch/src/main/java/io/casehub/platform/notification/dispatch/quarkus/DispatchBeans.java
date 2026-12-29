@@ -1,19 +1,19 @@
 package io.casehub.platform.notification.dispatch.quarkus;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.casehub.platform.api.delivery.DeliveryAttemptStore;
-import io.casehub.platform.api.delivery.DeliveryChannelRegistry;
-import io.casehub.platform.api.delivery.DeliveryExhausted;
-import io.casehub.platform.api.delivery.DigestBuffer;
-import io.casehub.platform.api.delivery.EngagementRecorded;
+import io.casehub.qhorus.api.delivery.DeliveryAttemptStore;
+import io.casehub.qhorus.api.delivery.DeliveryChannelRegistry;
+import io.casehub.qhorus.api.delivery.DeliveryExhausted;
+import io.casehub.qhorus.api.delivery.DigestBuffer;
+import io.casehub.qhorus.api.delivery.EngagementRecorded;
 import io.casehub.platform.api.identity.GroupMembershipProvider;
-import io.casehub.platform.api.notification.NotificationStatusChanged;
-import io.casehub.platform.api.notification.NotificationStore;
-import io.casehub.platform.api.notification.settings.NotificationPreferenceStore;
-import io.casehub.platform.api.notification.settings.SuppressionStore;
+import io.casehub.qhorus.api.notification.NotificationStatusChanged;
+import io.casehub.qhorus.api.notification.NotificationStore;
+import io.casehub.qhorus.api.notification.settings.NotificationPreferenceStore;
+import io.casehub.qhorus.api.notification.settings.SuppressionStore;
 import io.casehub.platform.api.preferences.PreferenceProvider;
-import io.casehub.platform.api.subscription.EntityWatcherProvider;
-import io.casehub.platform.api.subscription.SubscriptionMatched;
+import io.casehub.qhorus.api.subscription.EntityWatcherProvider;
+import io.casehub.qhorus.api.subscription.SubscriptionMatched;
 import io.casehub.platform.notification.dispatch.ChannelRouter;
 import io.casehub.platform.notification.dispatch.DeliveryRetryProcessor;
 import io.casehub.platform.notification.dispatch.DeliveryTracker;
@@ -135,7 +135,7 @@ public class DispatchBeans {
                                                           SuppressionStore suppressionStore,
                                                           DigestBuffer digestBuffer,
                                                           DeliveryTracker deliveryTracker,
-                                                          io.casehub.platform.api.notification.ReplyHintResolver replyHintResolver) {
+                                                          io.casehub.qhorus.api.notification.ReplyHintResolver replyHintResolver) {
         return new NotificationDispatcher(targetResolver, suppressionEvaluator, channelRouter,
                 preferenceStore, suppressionStore, digestBuffer, deliveryTracker, replyHintResolver);
     }
@@ -158,12 +158,12 @@ public class DispatchBeans {
         bridge.onStatusChanged(event);
     }
 
-    void onNotificationClicked(@ObservesAsync io.casehub.platform.api.notification.NotificationClicked event,
+    void onNotificationClicked(@ObservesAsync io.casehub.qhorus.api.notification.NotificationClicked event,
                                 InAppEngagementBridge bridge) {
         bridge.onClicked(event);
     }
 
-    void onNotificationReplied(@ObservesAsync io.casehub.platform.api.notification.NotificationReplied event,
+    void onNotificationReplied(@ObservesAsync io.casehub.qhorus.api.notification.NotificationReplied event,
                                 InAppEngagementBridge bridge) {
         bridge.onReplied(event);
     }
@@ -183,11 +183,11 @@ public class DispatchBeans {
             DeliveryAttemptStore deliveryAttemptStore,
             EngagementRecorder engagementRecorder,
             io.casehub.platform.api.identity.CurrentPrincipal currentPrincipal,
-            jakarta.enterprise.inject.Instance<io.casehub.platform.api.delivery.EngagementCallbackHandler> handlerInstances,
+            jakarta.enterprise.inject.Instance<io.casehub.qhorus.api.delivery.EngagementCallbackHandler> handlerInstances,
             PreferenceProvider preferenceProvider) {
-        java.util.Map<String, io.casehub.platform.api.delivery.EngagementCallbackHandler> handlerMap =
+        java.util.Map<String, io.casehub.qhorus.api.delivery.EngagementCallbackHandler> handlerMap =
                 handlerInstances.stream().collect(java.util.stream.Collectors.toMap(
-                        io.casehub.platform.api.delivery.EngagementCallbackHandler::channelId, h -> h));
+                        io.casehub.qhorus.api.delivery.EngagementCallbackHandler::channelId, h -> h));
         return new EngagementCallbackService(deliveryAttemptStore, engagementRecorder,
                 currentPrincipal, handlerMap, preferenceProvider);
     }

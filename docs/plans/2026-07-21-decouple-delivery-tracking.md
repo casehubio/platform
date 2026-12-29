@@ -52,7 +52,7 @@
 Create file `platform-api/src/main/java/io/casehub/platform/api/delivery/DeliverySourceType.java` via `ide_create_file`:
 
 ```java
-package io.casehub.platform.api.delivery;
+package io.casehub.qhorus.api.delivery;
 
 public enum DeliverySourceType {
     NOTIFICATION

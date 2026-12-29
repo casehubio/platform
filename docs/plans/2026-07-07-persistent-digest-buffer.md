@@ -40,7 +40,7 @@
 - Modify: `pom.xml` (parent) — add `<module>digest-inmem</module>`
 
 **Interfaces:**
-- Consumes: `DigestBuffer` SPI from `platform-api` (`io.casehub.platform.api.delivery.DigestBuffer`)
+- Consumes: `DigestBuffer` SPI from `platform-api` (`io.casehub.qhorus.api.delivery.DigestBuffer`)
 - Produces: `InMemoryDigestBuffer` — `@Alternative @Priority(100) @ApplicationScoped` implementation of `DigestBuffer`
 
 - [ ] **Step 1: Create digest-inmem/pom.xml**
@@ -114,9 +114,9 @@ Move from `notification-dispatch` with two changes: (1) new package, (2) add `@A
 ```java
 package io.casehub.platform.delivery.digest.inmem;
 
-import io.casehub.platform.api.delivery.DigestBuffer;
-import io.casehub.platform.api.delivery.DigestBufferKey;
-import io.casehub.platform.api.notification.NotificationInput;
+import io.casehub.qhorus.api.delivery.DigestBuffer;
+import io.casehub.qhorus.api.delivery.DigestBufferKey;
+import io.casehub.qhorus.api.notification.NotificationInput;
 import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Alternative;
@@ -204,10 +204,10 @@ Same tests as the original, updated package and import.
 ```java
 package io.casehub.platform.delivery.digest.inmem;
 
-import io.casehub.platform.api.delivery.DigestBufferKey;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
+import io.casehub.qhorus.api.delivery.DigestBufferKey;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -515,11 +515,11 @@ quarkus.hibernate-orm.schema-management.strategy=none
 ```java
 package io.casehub.platform.delivery.digest.jpa;
 
-import io.casehub.platform.api.delivery.DigestBuffer;
-import io.casehub.platform.api.delivery.DigestBufferKey;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
+import io.casehub.qhorus.api.delivery.DigestBuffer;
+import io.casehub.qhorus.api.delivery.DigestBufferKey;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.BeforeEach;
@@ -693,8 +693,8 @@ package io.casehub.platform.delivery.digest.jpa;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.UUIDv7;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.UUIDv7;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -765,9 +765,9 @@ public class DigestBufferEntity extends PanacheEntityBase {
 ```java
 package io.casehub.platform.delivery.digest.jpa;
 
-import io.casehub.platform.api.delivery.DigestBuffer;
-import io.casehub.platform.api.delivery.DigestBufferKey;
-import io.casehub.platform.api.notification.NotificationInput;
+import io.casehub.qhorus.api.delivery.DigestBuffer;
+import io.casehub.qhorus.api.delivery.DigestBufferKey;
+import io.casehub.qhorus.api.notification.NotificationInput;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;

@@ -1,7 +1,7 @@
 package io.casehub.platform.delivery.tracking.spring.jpa;
 
-import io.casehub.platform.api.delivery.DeliverySourceType;
-import io.casehub.platform.api.delivery.DeliveryStatus;
+import io.casehub.qhorus.api.delivery.DeliverySourceType;
+import io.casehub.qhorus.api.delivery.DeliveryStatus;
 import io.casehub.platform.delivery.tracking.jpa.DeliveryAttemptEntity;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.QueryHint;

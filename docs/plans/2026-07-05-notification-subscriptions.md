@@ -166,7 +166,7 @@ feat(platform#149): notification store minor findings — UUIDv7 wraparound, SSE
 - Create: `platform-api/src/test/java/io/casehub/platform/api/subscription/SubscriptionStoreContractTest.java`
 
 **Interfaces:**
-- Consumes: `io.casehub.platform.api.notification.NotificationSeverity` (for NotificationTemplate), `io.casehub.platform.api.path.Path` (for SubscriptionConstants)
+- Consumes: `io.casehub.qhorus.api.notification.NotificationSeverity` (for NotificationTemplate), `io.casehub.platform.api.path.Path` (for SubscriptionConstants)
 - Produces: all subscription SPI types, `SubscriptionStoreContractTest` abstract base class
 
 - [ ] **Step 1: Write record construction and null-validation tests**

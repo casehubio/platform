@@ -1,13 +1,13 @@
 package io.casehub.platform.subscription.inmem;
 
-import io.casehub.platform.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
 import io.casehub.platform.api.util.UUIDv7;
-import io.casehub.platform.api.subscription.NotificationTarget;
-import io.casehub.platform.api.subscription.NotificationTemplate;
-import io.casehub.platform.api.subscription.SubscriptionInput;
-import io.casehub.platform.api.subscription.SubscriptionStore;
-import io.casehub.platform.api.subscription.SubscriptionStoreContractTest;
-import io.casehub.platform.api.subscription.TargetType;
+import io.casehub.qhorus.api.subscription.NotificationTarget;
+import io.casehub.qhorus.api.subscription.NotificationTemplate;
+import io.casehub.qhorus.api.subscription.SubscriptionInput;
+import io.casehub.qhorus.api.subscription.SubscriptionStore;
+import io.casehub.qhorus.api.subscription.SubscriptionStoreContractTest;
+import io.casehub.qhorus.api.subscription.TargetType;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

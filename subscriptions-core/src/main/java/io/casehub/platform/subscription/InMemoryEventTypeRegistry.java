@@ -1,7 +1,7 @@
 package io.casehub.platform.subscription;
 
-import io.casehub.platform.api.subscription.EventTypeDescriptor;
-import io.casehub.platform.api.subscription.EventTypeRegistry;
+import io.casehub.qhorus.api.subscription.EventTypeDescriptor;
+import io.casehub.qhorus.api.subscription.EventTypeRegistry;
 
 import java.util.Objects;
 import java.util.Optional;

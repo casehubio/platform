@@ -1,14 +1,14 @@
 package io.casehub.platform.notification.rest;
 
 import io.casehub.platform.api.identity.CurrentPrincipal;
-import io.casehub.platform.api.notification.Notification;
-import io.casehub.platform.api.notification.NotificationClicked;
-import io.casehub.platform.api.notification.NotificationInput;
-import io.casehub.platform.api.notification.NotificationReplied;
-import io.casehub.platform.api.notification.NotificationSeverity;
-import io.casehub.platform.api.notification.NotificationSource;
-import io.casehub.platform.api.notification.ReplyHint;
-import io.casehub.platform.api.notification.ReplyRequest;
+import io.casehub.qhorus.api.notification.Notification;
+import io.casehub.qhorus.api.notification.NotificationClicked;
+import io.casehub.qhorus.api.notification.NotificationInput;
+import io.casehub.qhorus.api.notification.NotificationReplied;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.notification.NotificationSource;
+import io.casehub.qhorus.api.notification.ReplyHint;
+import io.casehub.qhorus.api.notification.ReplyRequest;
 import io.casehub.platform.notification.inmem.InMemoryNotificationStore;
 import jakarta.enterprise.event.Event;
 import jakarta.enterprise.event.NotificationOptions;

@@ -1,8 +1,8 @@
 package io.casehub.platform.delivery;
 
-import io.casehub.platform.api.delivery.DigestBuffer;
-import io.casehub.platform.api.delivery.DigestBufferKey;
-import io.casehub.platform.api.notification.NotificationInput;
+import io.casehub.qhorus.api.delivery.DigestBuffer;
+import io.casehub.qhorus.api.delivery.DigestBufferKey;
+import io.casehub.qhorus.api.notification.NotificationInput;
 
 import java.time.Instant;
 import java.util.List;

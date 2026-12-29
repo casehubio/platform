@@ -1,8 +1,8 @@
 package io.casehub.platform.notification.dispatch;
 
-import io.casehub.platform.api.delivery.DestinationScope;
-import io.casehub.platform.api.delivery.NotificationDeliverer;
-import io.casehub.platform.api.notification.NotificationSeverity;
+import io.casehub.qhorus.api.delivery.DestinationScope;
+import io.casehub.qhorus.api.delivery.NotificationDeliverer;
+import io.casehub.qhorus.api.notification.NotificationSeverity;
 
 import java.util.Objects;
 

@@ -1,7 +1,7 @@
 package io.casehub.platform.observability;
 
 import io.casehub.platform.agent.AgentBackend;
-import io.casehub.platform.api.delivery.DeliveryChannelRegistry;
+import io.casehub.qhorus.api.delivery.DeliveryChannelRegistry;
 import io.casehub.platform.api.model.ModelRegistry;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;

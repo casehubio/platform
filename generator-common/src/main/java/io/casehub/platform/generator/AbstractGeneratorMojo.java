@@ -13,6 +13,9 @@ import org.jboss.jandex.IndexView;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.jar.JarFile;
@@ -111,6 +114,24 @@ public abstract class AbstractGeneratorMojo extends AbstractMojo {
             }
         }
         return CompositeIndex.create(indexes);
+    }
+
+    /**
+     * Empties this generator's output directory so classes for deleted source types do not
+     * survive an incremental build (no {@code mvn clean}) and break compilation.
+     */
+    protected void cleanOutputDirectory() throws MojoExecutionException {
+        Path dir = getOutputDirectory().toPath();
+        if (!Files.isDirectory(dir)) {
+            return;
+        }
+        try (var walk = Files.walk(dir)) {
+            for (Path p : walk.sorted(Comparator.reverseOrder()).filter(p -> !p.equals(dir)).toList()) {
+                Files.delete(p);
+            }
+        } catch (IOException e) {
+            throw new MojoExecutionException("Failed to clean " + dir, e);
+        }
     }
 
     protected void registerSourceRoot() {

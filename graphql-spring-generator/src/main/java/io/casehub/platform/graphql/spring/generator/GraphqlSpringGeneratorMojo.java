@@ -32,6 +32,7 @@ public class GraphqlSpringGeneratorMojo extends AbstractGeneratorMojo {
             getLog().info("Skipping " + getGeneratorName() + " (casehub.generators.skip=true)");
             return;
         }
+        cleanOutputDirectory();
         IndexView index = loadJandexIndex();
 
         var scanner = new McpDomainJandexScanner();

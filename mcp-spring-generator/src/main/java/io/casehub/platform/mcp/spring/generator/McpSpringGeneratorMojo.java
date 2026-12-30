@@ -31,6 +31,7 @@ public class McpSpringGeneratorMojo extends AbstractGeneratorMojo {
             getLog().info("Skipping " + getGeneratorName() + " (casehub.generators.skip=true)");
             return;
         }
+        cleanOutputDirectory();
         IndexView index = loadJandexIndex();
 
         var scanner = new ToolScanner();

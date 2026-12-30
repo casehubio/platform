@@ -1,21 +1,21 @@
 ---
 capability: notifications
 audience: consumer
-repo: casehub-platform
+repo: casehub-qhorus
 verified-current: 2026-11-09
 anchors:
   classes:
-    - io.casehub.platform.notification.dispatch.NotificationDispatcher
-    - io.casehub.platform.subscription.engine.SubscriptionEngine
-    - io.casehub.platform.notification.dispatch.DeliveryRetryProcessor
-    - io.casehub.platform.notification.dispatch.DeliveryTracker
-    - io.casehub.platform.notification.dispatch.DigestFlushScheduler
+    - io.casehub.qhorus.notification.dispatch.NotificationDispatcher
+    - io.casehub.qhorus.subscription.engine.SubscriptionEngine
+    - io.casehub.qhorus.notification.dispatch.DeliveryRetryProcessor
+    - io.casehub.qhorus.notification.dispatch.DeliveryTracker
+    - io.casehub.qhorus.notification.dispatch.DigestFlushScheduler
     - io.casehub.platform.event.CloudEventTypeDispatcher
   spis:
     - io.casehub.qhorus.api.delivery.NotificationDeliverer
     - io.casehub.qhorus.api.delivery.DestinationResolver
     - io.casehub.qhorus.api.delivery.EngagementCallbackHandler
-    - io.casehub.qhorus.api.subscription.SubscribableEvent
+    - io.casehub.platform.api.subscription.SubscribableEvent
   config-keys:
     - casehub.notification.digest.max-buffer-size
     - casehub.delivery.tracking.inmem.max-size
@@ -23,6 +23,8 @@ anchors:
 ---
 
 # Notifications, Subscriptions & Delivery
+
+> Lives in casehub-qhorus since a13f3162 (casehubio/qhorus#572). `SubscribableEvent` and the `casehub.platform.delivery.engagement-enabled` preference remain in platform.
 
 Domain modules produce `SubscribableEvent` objects into the notification DataSource. The subscription engine evaluates them against the alpha network, fires `SubscriptionMatched`, and the dispatch pipeline handles delivery (immediate, digest, or suppressed). REST + SSE endpoints expose notifications to clients.
 
@@ -32,30 +34,30 @@ Domain modules produce `SubscribableEvent` objects into the notification DataSou
 
 | Artifact | What it provides |
 |----------|------------------|
-| `casehub-platform-notifications` | REST + SSE presentation layer -- list, mark-read, dismiss, unread-count |
-| `casehub-platform-notifications-inmem` | In-memory notification store (test/ephemeral) |
-| `casehub-platform-notifications-jpa` | JPA notification store (production) -- keyset pagination, retention scheduler |
+| `casehub-qhorus-notifications` | REST + SSE presentation layer -- list, mark-read, dismiss, unread-count |
+| `casehub-qhorus-notifications-inmem` | In-memory notification store (test/ephemeral) |
+| `casehub-qhorus-notifications-jpa` | JPA notification store (production) -- keyset pagination, retention scheduler |
 
 ### Delivery pipeline
 
 | Artifact | What it provides |
 |----------|------------------|
-| `casehub-platform-notification-dispatch` | Three-path delivery pipeline (digest/suppress/immediate); `DigestFlushScheduler`; `DeliveryRetryProcessor` |
-| `casehub-platform-delivery-channel-inmem` | Channel-to-deliverer registry -- **production implementation** (channels are static) |
-| `casehub-platform-delivery-tracking-inmem` | In-memory `DeliveryAttemptStore` |
-| `casehub-platform-delivery-tracking-jpa` | JPA `DeliveryAttemptStore` -- `SKIP LOCKED` claims, retention purge |
-| `casehub-platform-digest-inmem` | In-memory `DigestBuffer` |
-| `casehub-platform-digest-jpa` | JPA `DigestBuffer` -- locked drain and transactional handoff to delivery tracking |
-| `casehub-platform-notification-settings-inmem` | In-memory preference/suppression store |
-| `casehub-platform-notification-settings-jpa` | JPA preference/suppression store -- JSON TEXT columns, retention scheduler |
+| `casehub-qhorus-notification-dispatch` | Three-path delivery pipeline (digest/suppress/immediate); `DigestFlushScheduler`; `DeliveryRetryProcessor` |
+| `casehub-qhorus-delivery-channel-inmem` | Channel-to-deliverer registry -- **production implementation** (channels are static) |
+| `casehub-qhorus-delivery-tracking-inmem` | In-memory `DeliveryAttemptStore` |
+| `casehub-qhorus-delivery-tracking-jpa` | JPA `DeliveryAttemptStore` -- `SKIP LOCKED` claims, retention purge |
+| `casehub-qhorus-digest-inmem` | In-memory `DigestBuffer` |
+| `casehub-qhorus-digest-jpa` | JPA `DigestBuffer` -- locked drain and transactional handoff to delivery tracking |
+| `casehub-qhorus-notification-settings-inmem` | In-memory preference/suppression store |
+| `casehub-qhorus-notification-settings-jpa` | JPA preference/suppression store -- JSON TEXT columns, retention scheduler |
 
 ### Subscriptions
 
 | Artifact | What it provides |
 |----------|------------------|
-| `casehub-platform-subscriptions` | Subscription matching engine + REST -- alpha network wiring, expression compilation |
-| `casehub-platform-subscriptions-inmem` | In-memory subscription store (test/ephemeral) |
-| `casehub-platform-subscriptions-jpa` | JPA subscription store (production) -- OR-disjunction scope queries |
+| `casehub-qhorus-subscriptions` | Subscription matching engine + REST -- alpha network wiring, expression compilation |
+| `casehub-qhorus-subscriptions-inmem` | In-memory subscription store (test/ephemeral) |
+| `casehub-qhorus-subscriptions-jpa` | JPA subscription store (production) -- OR-disjunction scope queries |
 
 ## Key SPIs
 

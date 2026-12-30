@@ -57,14 +57,12 @@ public class RouterBeans {
 
     @Produces
     @ApplicationScoped
-    @io.quarkus.arc.DefaultBean
     public io.casehub.platform.agent.router.InMemoryBackendInstanceRegistry backendInstanceRegistry() {
         return new io.casehub.platform.agent.router.InMemoryBackendInstanceRegistry();
     }
 
     @Produces
     @ApplicationScoped
-    @io.quarkus.arc.DefaultBean
     public ChatModel routingChatModel(RoutingAgentConfig config,
                                       @org.eclipse.microprofile.config.inject.ConfigProperty(
                                               name = "casehub.platform.agent.chat-timeout",

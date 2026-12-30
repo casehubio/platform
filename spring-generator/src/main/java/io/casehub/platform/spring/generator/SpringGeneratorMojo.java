@@ -40,6 +40,7 @@ public class SpringGeneratorMojo extends AbstractGeneratorMojo {
             getLog().info("Skipping " + getGeneratorName() + " (casehub.generators.skip=true)");
             return;
         }
+        cleanOutputDirectory();
         List<File> modules = resolveModules();
         IndexView resolveIndex = loadCompositeIndex();
 

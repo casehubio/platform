@@ -251,6 +251,7 @@
         <module>rule-language</module>
         <module>rule-language-drl</module>
         <module>variation-corpus</module>
+        <module>intent-normaliser-core</module>
         <module>intent-normaliser</module>
     </modules>
 

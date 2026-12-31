@@ -24,15 +24,15 @@ class ReflexEvaluatorBandAdjusterTest {
     private static final String PRINCIPAL = "user-1";
     private static final List<String> NAMESPACES = List.of(NS);
 
-    private ReflexEvaluatorTest.StubNormaliser normaliser;
+    private ReflexTestFixtures.StubNormaliser normaliser;
     private InMemoryToolMappingRegistry toolMappings;
-    private ReflexEvaluatorTest.SimpleIntentRegistry intentRegistry;
+    private ReflexTestFixtures.SimpleIntentRegistry intentRegistry;
 
     @BeforeEach
     void setUp() {
-        normaliser = new ReflexEvaluatorTest.StubNormaliser();
+        normaliser = new ReflexTestFixtures.StubNormaliser();
         toolMappings = new InMemoryToolMappingRegistry();
-        intentRegistry = new ReflexEvaluatorTest.SimpleIntentRegistry();
+        intentRegistry = new ReflexTestFixtures.SimpleIntentRegistry();
     }
 
     @Test

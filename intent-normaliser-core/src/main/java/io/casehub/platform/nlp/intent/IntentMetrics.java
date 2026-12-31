@@ -1,14 +1,11 @@
 package io.casehub.platform.nlp.intent;
 
-import jakarta.enterprise.context.ApplicationScoped;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-@ApplicationScoped
 public class IntentMetrics {
 
     private final ConcurrentHashMap<String, NamespaceCounters> counters = new ConcurrentHashMap<>();

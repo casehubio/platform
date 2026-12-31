@@ -2,7 +2,6 @@ package io.casehub.platform.nlp.intent;
 
 import io.casehub.platform.api.nlp.ToolMapping;
 import io.casehub.platform.api.nlp.ToolMappingRegistry;
-import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -10,7 +9,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
-@ApplicationScoped
 public class InMemoryToolMappingRegistry implements ToolMappingRegistry {
 
     private final ConcurrentHashMap<String, ToolMapping> mappings = new ConcurrentHashMap<>();

@@ -4,7 +4,6 @@ import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import io.casehub.platform.api.pdf.PdfGenerator;
 import io.casehub.platform.api.pdf.PdfOptions;
-import jakarta.enterprise.context.ApplicationScoped;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDDocumentInformation;
@@ -15,7 +14,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.TimeZone;
 
-@ApplicationScoped
 public class OpenHtmlToPdfGenerator implements PdfGenerator {
 
     private static final List<FontDef> FONTS = List.of(

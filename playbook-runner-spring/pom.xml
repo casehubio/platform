@@ -13,18 +13,13 @@
     <artifactId>casehub-platform-playbook-runner-spring</artifactId>
     <packaging>jar</packaging>
     <name>CaseHub Platform Playbook Runner Spring</name>
-    <description>Spring Boot auto-configuration for PlaybookRunnerCore — @Bean PlaybookBeans
-        implementing PlaybookApi. @ConditionalOnMissingBean. No quarkus:build goal.</description>
+    <description>Spring Boot auto-configuration for PlaybookService — @Bean PlaybookApi
+        delegates to playbook-runner-core. @ConditionalOnMissingBean.</description>
 
     <dependencies>
         <dependency>
             <groupId>io.casehub</groupId>
-            <artifactId>casehub-platform-yaml-test-core</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.casehub</groupId>
-            <artifactId>casehub-platform-simulation-core</artifactId>
+            <artifactId>casehub-platform-playbook-runner-core</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>

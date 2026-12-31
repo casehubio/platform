@@ -1,13 +1,12 @@
 package io.casehub.platform.agent.guardrail;
 
-import jakarta.enterprise.context.ApplicationScoped;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
-
-@ApplicationScoped
 public class MaxTokenInputGuardrail implements InputGuardrail {
 
-    @ConfigProperty(name = "casehub.guardrail.max-input-tokens", defaultValue = "100000")
-    int maxTokens;
+    private final int maxTokens;
+
+    public MaxTokenInputGuardrail(int maxTokens) {
+        this.maxTokens = maxTokens;
+    }
 
     @Override
     public GuardrailResult validate(GuardrailContext context) {

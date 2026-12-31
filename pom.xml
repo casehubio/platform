@@ -161,6 +161,7 @@
         <module>agent-router</module>
         <module>agent-gate-core</module>
         <module>agent-gate</module>
+        <module>guardrail-core</module>
         <module>guardrail</module>
         <module>agent-service-generator</module>
         <module>agent-service</module>

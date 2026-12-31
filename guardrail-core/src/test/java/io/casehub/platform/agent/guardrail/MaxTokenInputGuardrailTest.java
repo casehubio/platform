@@ -8,8 +8,7 @@ class MaxTokenInputGuardrailTest {
 
     @Test
     void passesWhenUnderLimit() {
-        var guardrail = new MaxTokenInputGuardrail();
-        guardrail.maxTokens = 1000;
+        var guardrail = new MaxTokenInputGuardrail(1000);
         var context = new GuardrailContext("system prompt", "short user prompt", null, null);
         var result = guardrail.validate(context);
         assertThat(result).isInstanceOf(GuardrailResult.Pass.class);
@@ -17,8 +16,7 @@ class MaxTokenInputGuardrailTest {
 
     @Test
     void failsWhenOverLimit() {
-        var guardrail = new MaxTokenInputGuardrail();
-        guardrail.maxTokens = 5;
+        var guardrail = new MaxTokenInputGuardrail(5);
         var context = new GuardrailContext("a very long system prompt that exceeds the tiny limit", "and a user prompt too", null, null);
         var result = guardrail.validate(context);
         assertThat(result).isInstanceOf(GuardrailResult.Fail.class);
@@ -27,8 +25,7 @@ class MaxTokenInputGuardrailTest {
 
     @Test
     void handlesNullSystemPromptGracefully() {
-        var guardrail = new MaxTokenInputGuardrail();
-        guardrail.maxTokens = 1000;
+        var guardrail = new MaxTokenInputGuardrail(1000);
         var context = new GuardrailContext(null, "user", null, null);
         var result = guardrail.validate(context);
         assertThat(result).isInstanceOf(GuardrailResult.Pass.class);

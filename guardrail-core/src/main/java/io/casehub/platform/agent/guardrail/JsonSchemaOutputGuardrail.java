@@ -1,9 +1,7 @@
 package io.casehub.platform.agent.guardrail;
 
 import io.casehub.platform.agent.ResponseFormatType;
-import jakarta.enterprise.context.ApplicationScoped;
 
-@ApplicationScoped
 public class JsonSchemaOutputGuardrail implements OutputGuardrail {
 
     private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER =

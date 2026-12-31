@@ -5,17 +5,12 @@ import io.casehub.yaml.plugin.api.Definition;
 import io.casehub.yaml.plugin.api.Parameter;
 import io.casehub.yaml.plugin.api.ParameterType;
 import io.casehub.yaml.plugin.api.PluginRegistry;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
-
 import java.util.*;
 
-@ApplicationScoped
 public class StepCapabilityPublisher implements CapabilityPublisher {
 
     private final PluginRegistry registry;
 
-    @Inject
     public StepCapabilityPublisher(PluginRegistry registry) {
         this.registry = registry;
     }

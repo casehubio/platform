@@ -8,22 +8,18 @@ import io.casehub.platform.api.signing.document.CertificateInfo;
 import io.casehub.platform.api.signing.document.DocumentVerificationResult;
 import io.casehub.platform.api.signing.document.DocumentVerificationService;
 import io.casehub.platform.api.signing.document.VerificationStatus;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
 import org.jboss.logging.Logger;
 
 import java.time.Instant;
 import java.util.List;
 
-@ApplicationScoped
 public class DssDocumentVerificationService implements DocumentVerificationService {
 
     private static final Logger LOG = Logger.getLogger(DssDocumentVerificationService.class);
 
     private final TrustedListManager trustedListManager;
 
-    @Inject
-    DssDocumentVerificationService(TrustedListManager trustedListManager) {
+    public DssDocumentVerificationService(TrustedListManager trustedListManager) {
         this.trustedListManager = trustedListManager;
     }
 

@@ -17,25 +17,17 @@ import io.casehub.platform.api.signing.document.DocumentSigningService;
 import io.casehub.platform.api.signing.document.SignedDocument;
 import io.casehub.platform.api.signing.document.SigningIdentity;
 import io.casehub.platform.api.signing.document.SigningProfile;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
 
 import java.time.Instant;
 import java.util.Optional;
 
-@ApplicationScoped
 public class DssDocumentSigningService implements DocumentSigningService {
 
     private final SignatureTokenProvider tokenProvider;
     private final SigningProfile         profile;
     private final String                 tsaUrl;
 
-    @Inject
-    DssDocumentSigningService(SignatureTokenProvider tokenProvider, DssSigningConfig config) {
-        this(tokenProvider, config.padesProfile(), config.tsaUrl().orElse(null));
-    }
-
-    DssDocumentSigningService(SignatureTokenProvider tokenProvider, SigningProfile profile,
+    public DssDocumentSigningService(SignatureTokenProvider tokenProvider, SigningProfile profile,
                               String tsaUrl) {
         this.tokenProvider = tokenProvider;
         this.profile       = profile;

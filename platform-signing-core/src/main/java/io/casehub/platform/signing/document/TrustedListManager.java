@@ -3,38 +3,26 @@ package io.casehub.platform.signing.document;
 import eu.europa.esig.dss.service.http.commons.CommonsDataLoader;
 import eu.europa.esig.dss.service.http.commons.FileCacheDataLoader;
 import eu.europa.esig.dss.spi.tsl.TrustedListsCertificateSource;
-import eu.europa.esig.dss.spi.x509.KeyStoreCertificateSource;
 import eu.europa.esig.dss.tsl.job.TLValidationJob;
 import eu.europa.esig.dss.tsl.source.LOTLSource;
-import jakarta.annotation.PostConstruct;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
 import org.jboss.logging.Logger;
 
 import java.io.File;
 
-@ApplicationScoped
 public class TrustedListManager {
 
     private static final Logger LOG = Logger.getLogger(TrustedListManager.class);
-    private static final String EU_LOTL_URL = "https://ec.europa.eu/tools/lotl/eu-lotl.xml";
 
     private final TrustedListsCertificateSource trustedListSource = new TrustedListsCertificateSource();
     private final boolean enabled;
     private final String lotlUrl;
-
-    @Inject
-    TrustedListManager(DssSigningConfig config) {
-        this(config.trustedListUrl().orElse(null));
-    }
 
     public TrustedListManager(String lotlUrl) {
         this.lotlUrl = lotlUrl;
         this.enabled = lotlUrl != null && !lotlUrl.isBlank();
     }
 
-    @PostConstruct
-    void init() {
+    public void init() {
         if (!enabled) {
             LOG.info("Trusted List validation disabled — no LOTL URL configured");
             return;

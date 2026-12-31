@@ -4,15 +4,12 @@ import eu.europa.esig.dss.model.DSSException;
 import eu.europa.esig.dss.token.DSSPrivateKeyEntry;
 import eu.europa.esig.dss.token.Pkcs12SignatureToken;
 import eu.europa.esig.dss.token.SignatureTokenConnection;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
 import org.jboss.logging.Logger;
 
 import java.io.IOException;
 import java.security.KeyStore;
 import java.util.List;
 
-@ApplicationScoped
 public class KeyStoreManager implements SignatureTokenProvider {
 
     private static final Logger LOG = Logger.getLogger(KeyStoreManager.class);
@@ -20,14 +17,6 @@ public class KeyStoreManager implements SignatureTokenProvider {
     private final boolean              loaded;
     private final Pkcs12SignatureToken token;
     private final String               defaultAlias;
-
-    @Inject
-    KeyStoreManager(DssSigningConfig config) {
-        this(config.keystorePath().orElse(null),
-             config.keystorePassword().orElse(null),
-             config.keystoreType(),
-             config.keyAlias().orElse(null));
-    }
 
     public KeyStoreManager(String path, String password, String type, String alias) {
         if (path == null || path.isBlank()) {

@@ -1,89 +1,89 @@
 package io.casehub.plugin.catalog.core;
 
-import io.casehub.plugin.catalog.PluginCoordinates;
-import io.casehub.plugin.catalog.PluginManifest;
-import io.casehub.plugin.catalog.PluginPackage;
-import io.casehub.plugin.catalog.PluginRequirements;
+import io.casehub.plugin.manifest.*;
 import org.junit.jupiter.api.Test;
-
-import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.*;
 
 class DependencyResolverTest {
 
-    private final DependencyResolver resolver = new DependencyResolver();
-
-    @Test
-    void resolve_emptyCollection() {
-        assertThat(resolver.resolve(List.of())).isEmpty();
+    static PluginManifest plugin(String name, List<Capability> provides, List<Capability> requires) {
+        return new PluginManifest(
+            new PluginIdentity(name, "0", null),
+            new PluginCapabilities(provides, requires),
+            new PluginDiscoverability(null, List.of(), List.of(), null, null),
+            new PluginContent(ContentMode.REFERENCED, "test", null),
+            null);
     }
 
     @Test
-    void resolve_noDependencies_preservesOrder() {
-        var a = pkg("a", Set.of("cap-a"), List.of());
-        var b = pkg("b", Set.of("cap-b"), List.of());
-        assertThat(resolver.resolve(List.of(a, b)))
-                .extracting(p -> p.coordinates().name())
-                .containsExactly("a", "b");
+    void emptySet_returnsEmptyOrder() {
+        assertThat(DependencyResolver.resolve(List.of())).isEmpty();
     }
 
     @Test
-    void resolve_ordersProviderBeforeConsumer() {
-        var provider = pkg("provider", Set.of("rest-request"), List.of());
-        var consumer = pkg("consumer", Set.of("consumer-cap"),
-                List.of("rest-request"));
-
-        var result = resolver.resolve(List.of(consumer, provider));
-
-        assertThat(result)
-                .extracting(p -> p.coordinates().name())
-                .containsExactly("provider", "consumer");
+    void singlePlugin_noDeps_returnsSelf() {
+        var p = plugin("a", List.of(), List.of());
+        assertThat(DependencyResolver.resolve(List.of(p))).containsExactly(p);
     }
 
     @Test
-    void resolve_detectsCycle() {
-        var a = pkg("a", Set.of("cap-a"), List.of("cap-b"));
-        var b = pkg("b", Set.of("cap-b"), List.of("cap-a"));
+    void linearChain_producesCorrectOrder() {
+        var cap = new Capability("step.primitive", "x", null);
+        var provider = plugin("provider", List.of(cap), List.of());
+        var consumer = plugin("consumer", List.of(), List.of(cap));
 
-        assertThatThrownBy(() -> resolver.resolve(List.of(a, b)))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("cycle");
+        var order = DependencyResolver.resolve(List.of(consumer, provider));
+
+        assertThat(order).containsExactly(provider, consumer);
     }
 
     @Test
-    void resolve_transitiveChain() {
-        var c = pkg("c", Set.of("cap-c"), List.of("cap-b"));
-        var b = pkg("b", Set.of("cap-b"), List.of("cap-a"));
-        var a = pkg("a", Set.of("cap-a"), List.of());
+    void diamondDependency_producesValidOrder() {
+        var capA = new Capability("step.primitive", "a", null);
+        var capB = new Capability("step.primitive", "b", null);
+        var root = plugin("root", List.of(capA, capB), List.of());
+        var midA = plugin("midA", List.of(), List.of(capA));
+        var midB = plugin("midB", List.of(), List.of(capB));
 
-        var result = resolver.resolve(List.of(c, b, a));
+        var order = DependencyResolver.resolve(List.of(midB, midA, root));
 
-        assertThat(result)
-                .extracting(p -> p.coordinates().name())
-                .containsExactly("a", "b", "c");
+        assertThat(order.indexOf(root)).isLessThan(order.indexOf(midA));
+        assertThat(order.indexOf(root)).isLessThan(order.indexOf(midB));
     }
 
-    private static PluginPackage pkg(String name, Set<String> provides,
-                                      List<String> requiresPrimitives) {
-        return new PluginPackage(
-                new TestManifest(name, provides, requiresPrimitives),
-                Path.of("/plugins/" + name), List.of(), List.of());
+    @Test
+    void selfCycle_isIgnored() {
+        var cap = new Capability("resource.type", "self", null);
+        var p = plugin("self", List.of(cap), List.of(cap));
+
+        var order = DependencyResolver.resolve(List.of(p));
+
+        assertThat(order).containsExactly(p);
     }
 
-    private record TestManifest(String name, Set<String> provides,
-                                List<String> requiresPrimitives) implements PluginManifest {
-        @Override public PluginCoordinates coordinates() {
-            return new PluginCoordinates(name, "1.0.0");
-        }
-        @Override public String description() { return name; }
-        @Override public PluginRequirements requirements() {
-            return new PluginRequirements(
-                    Optional.empty(), requiresPrimitives, List.of());
-        }
+    @Test
+    void twoNodeCycle_throwsWithPath() {
+        var capA = new Capability("step.primitive", "a", null);
+        var capB = new Capability("step.primitive", "b", null);
+        var pA = plugin("A", List.of(capA), List.of(capB));
+        var pB = plugin("B", List.of(capB), List.of(capA));
+
+        assertThatThrownBy(() -> DependencyResolver.resolve(List.of(pA, pB)))
+            .isInstanceOf(DependencyResolver.CycleException.class)
+            .hasMessageContaining("A")
+            .hasMessageContaining("B");
+    }
+
+    @Test
+    void crossNamespace_dependencyChain_resolvesCorrectly() {
+        var stepCap = new Capability("step.primitive", "rest-call", null);
+        var resCap = new Capability("resource.type", "endpoint", null);
+        var stepPlugin = plugin("rest-call", List.of(stepCap), List.of());
+        var resPlugin = plugin("endpoint", List.of(resCap), List.of(stepCap));
+
+        var order = DependencyResolver.resolve(List.of(resPlugin, stepPlugin));
+
+        assertThat(order).containsExactly(stepPlugin, resPlugin);
     }
 }

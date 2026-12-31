@@ -33,10 +33,14 @@ public sealed interface ReflexDecision {
     }
 
 
-    record ClauseDecision(String clauseText, ReflexDecision decision) {
+    record ClauseDecision(String clauseText, ReflexDecision decision, Guard guard) {
         public ClauseDecision {
             Objects.requireNonNull(clauseText, "clauseText");
             Objects.requireNonNull(decision, "decision");
+        }
+
+        public ClauseDecision(String clauseText, ReflexDecision decision) {
+            this(clauseText, decision, null);
         }
     }
 

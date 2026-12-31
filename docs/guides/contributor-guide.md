@@ -123,8 +123,9 @@ testing/                    <- companion: @Alternative @Priority(200) test fixtu
 | `variation-corpus/` | `casehub-platform-variation-corpus` | `@ApplicationScoped` | Canonical↔variation mapping for intent resolution |
 | **Playbook system** | | | |
 | `playbook-compiler/` | `casehub-platform-playbook-compiler` | (none) | YAML playbook → SWF Workflow compiler -- 12 step compilers, decorator chain |
-| `playbook-runner/` | `casehub-platform-playbook-runner` | `@ApplicationScoped` | Playbook execution runtime -- `PlaybookRunnerCore`, variable resolution |
-| `playbook-runner-spring/` | `casehub-platform-playbook-runner-spring` | Spring `@AutoConfiguration` | Spring Boot playbook runner |
+| `playbook-runner-core/` | `casehub-platform-playbook-runner-core` | (none) | Framework-neutral `PlaybookService` implementing `PlaybookApi` -- wraps `PlaybookRunnerCore` with no CDI or Spring |
+| `playbook-runner/` | `casehub-platform-playbook-runner` | `@ApplicationScoped` | Quarkus CDI wiring -- `PlaybookBeans` delegates to `PlaybookService`, `@McpDomain("playbooks")` |
+| `playbook-runner-spring/` | `casehub-platform-playbook-runner-spring` | Spring `@AutoConfiguration` | Spring Boot playbook runner -- delegates to `PlaybookService` |
 | `playbooks/` | `casehub-platform-playbooks` | (test resources) | Central playbook examples + `@Suite` YAML test engine |
 | **Coordination** | | | |
 | `coordination-core/` | `casehub-coordination-core` | (none) | Durable coordination primitives -- `DurableBarrier`, `DurableSemaphore`, `DurableSignal`, `DurableChannel`, `DurableQuorum`, `DurableSagaTracker`. Over SWF SDK |

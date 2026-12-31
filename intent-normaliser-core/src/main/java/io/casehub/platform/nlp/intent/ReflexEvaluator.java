@@ -1,11 +1,11 @@
 package io.casehub.platform.nlp.intent;
 
-import io.casehub.platform.api.nlp.ClauseResolution;
 import io.casehub.platform.api.nlp.AtomicIntent;
 import io.casehub.platform.api.nlp.BandAdjuster;
 import io.casehub.platform.api.nlp.BandAdjustmentContext;
 import io.casehub.platform.api.nlp.CalibrationState;
 import io.casehub.platform.api.nlp.CalibrationStore;
+import io.casehub.platform.api.nlp.ClauseResolution;
 import io.casehub.platform.api.nlp.ConfidenceScore;
 import io.casehub.platform.api.nlp.ConfidenceScore.ConfidenceBand;
 import io.casehub.platform.api.nlp.IntentNormaliser;
@@ -33,13 +33,12 @@ public class ReflexEvaluator {
     private final ParameterResolver   parameterResolver;
     private final BandAdjuster        bandAdjuster;
     private final CalibrationStore    calibrationStore;
+    private final GuardAnnotator      guardAnnotator;
 
 
     public ReflexEvaluator(IntentNormaliser normaliser,
                            ToolMappingRegistry toolMappingRegistry,
-                           IntentRegistry intentRegistry) {
-        this(normaliser, toolMappingRegistry, intentRegistry, (fields, context) -> fields);
-    }
+                           IntentRegistry intentRegistry) {this(normaliser, toolMappingRegistry, intentRegistry, (ParameterResolver) (fields, context) -> fields);}
 
     public ReflexEvaluator(IntentNormaliser normaliser,
                            ToolMappingRegistry toolMappingRegistry,
@@ -62,14 +61,24 @@ public class ReflexEvaluator {
                            ParameterResolver parameterResolver,
                            BandAdjuster bandAdjuster,
                            CalibrationStore calibrationStore) {
+        this(normaliser, toolMappingRegistry, intentRegistry, parameterResolver, bandAdjuster, calibrationStore, GuardAnnotator.none());
+    }
+
+    public ReflexEvaluator(IntentNormaliser normaliser,
+                           ToolMappingRegistry toolMappingRegistry,
+                           IntentRegistry intentRegistry,
+                           ParameterResolver parameterResolver,
+                           BandAdjuster bandAdjuster,
+                           CalibrationStore calibrationStore,
+                           GuardAnnotator guardAnnotator) {
         this.normaliser          = Objects.requireNonNull(normaliser, "normaliser");
         this.toolMappingRegistry = Objects.requireNonNull(toolMappingRegistry, "toolMappingRegistry");
         this.intentRegistry      = Objects.requireNonNull(intentRegistry, "intentRegistry");
         this.parameterResolver   = Objects.requireNonNull(parameterResolver, "parameterResolver");
         this.bandAdjuster        = Objects.requireNonNull(bandAdjuster, "bandAdjuster");
         this.calibrationStore    = calibrationStore;
+        this.guardAnnotator      = Objects.requireNonNull(guardAnnotator, "guardAnnotator");
     }
-
 
     public ReflexDecision evaluate(String text, List<String> namespaces) {
         return evaluate(text, namespaces, List.of());
@@ -204,8 +213,11 @@ public class ReflexEvaluator {
         boolean                             anyAmbiguous    = false;
         boolean                             anyEscalate     = false;
 
-        for (ClauseResolution clause : composed.clauses()) {
-            ReflexDecision clauseDecision;
+        boolean isSequential = composed.mode() == io.casehub.platform.api.nlp.CompositionMode.SEQUENTIAL;
+
+        for (int i = 0; i < composed.clauses().size(); i++) {
+            ClauseResolution clause = composed.clauses().get(i);
+            ReflexDecision   clauseDecision;
             if (clause.resolution() instanceof IntentResolution.Resolved resolved) {
                 String clauseNamespace = resolved.intent().namespace();
                 clauseDecision = evaluateResolution(clause.resolution(), clauseNamespace, context, principalId);
@@ -224,8 +236,22 @@ public class ReflexEvaluator {
                 anyEscalate = true;
             }
 
+            Guard clauseGuard = null;
+            if (isSequential) {
+                clauseGuard = guardAnnotator.annotate(clause.clauseText(), i);
+                if (clauseGuard != null) {
+                    int depIdx = clauseGuard.dependsOnClause();
+                    if (depIdx < clauseDecisions.size()) {
+                        ReflexDecision depDecision = clauseDecisions.get(depIdx).decision();
+                        if (depDecision instanceof ReflexDecision.Fallthrough) {
+                            return new ReflexDecision.Fallthrough();
+                        }
+                    }
+                }
+            }
+
             clauseDecisions.add(new ReflexDecision.ClauseDecision(
-                    clause.clauseText(), clauseDecision));
+                    clause.clauseText(), clauseDecision, clauseGuard));
         }
 
         if (anyAmbiguous || anyEscalate) {return new ReflexDecision.Fallthrough();}

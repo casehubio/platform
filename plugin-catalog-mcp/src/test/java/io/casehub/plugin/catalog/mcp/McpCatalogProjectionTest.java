@@ -135,6 +135,111 @@ class McpCatalogProjectionTest {
         assertThat(domainModelRegistry.getDomain("step.primitive")).isEmpty();
     }
 
+    // --- Tool handler tests ---
+
+    @Test
+    void handlerReturnsJsonOnSuccessfulExecution() {
+        var stubToolManager = new StubToolManager();
+        PluginExecutor executor = new PluginExecutor() {
+            @Override public boolean supports(PluginManifest m) { return true; }
+            @Override public Object execute(PluginManifest m, Map<String, Object> params) {
+                return Map.of("status", "ok", "count", 42);
+            }
+        };
+        var proj = new McpCatalogProjection(
+            catalog, domainModelRegistry, stubToolManager,
+            List.of(executor), List.of("step.primitive"));
+        catalog.add(stepPrimitive("rest-call"));
+        proj.onCatalogStartupComplete(new CatalogStartupComplete(1));
+
+        var response = stubToolManager.invoke("step_rest_call", Map.of("input", "value"));
+        assertThat(response.isError()).isFalse();
+        assertThat(response.firstContent().asText().text()).contains("\"status\":\"ok\"");
+        assertThat(response.firstContent().asText().text()).contains("\"count\":42");
+    }
+
+    @Test
+    void handlerReturnsErrorForNoOpExecutor() {
+        var stubToolManager = new StubToolManager();
+        var proj = new McpCatalogProjection(
+            catalog, domainModelRegistry, stubToolManager,
+            List.of(new NoOpPluginExecutor()), List.of("step.primitive"));
+        catalog.add(stepPrimitive("rest-call"));
+        proj.onCatalogStartupComplete(new CatalogStartupComplete(1));
+
+        var response = stubToolManager.invoke("step_rest_call", Map.of());
+        assertThat(response.isError()).isTrue();
+        assertThat(response.firstContent().asText().text())
+            .contains("No executor available for format: java");
+    }
+
+    @Test
+    void handlerReturnsErrorWhenNoExecutorSupports() {
+        var stubToolManager = new StubToolManager();
+        PluginExecutor unsupporting = new PluginExecutor() {
+            @Override public boolean supports(PluginManifest m) { return false; }
+            @Override public Object execute(PluginManifest m, Map<String, Object> params) {
+                throw new IllegalStateException("should not be called");
+            }
+        };
+        var proj = new McpCatalogProjection(
+            catalog, domainModelRegistry, stubToolManager,
+            List.of(unsupporting), List.of("step.primitive"));
+        catalog.add(stepPrimitive("rest-call"));
+        proj.onCatalogStartupComplete(new CatalogStartupComplete(1));
+
+        var response = stubToolManager.invoke("step_rest_call", Map.of());
+        assertThat(response.isError()).isTrue();
+        assertThat(response.firstContent().asText().text())
+            .contains("No executor available for format: java");
+    }
+
+    @Test
+    void handlerReturnsErrorOnExecutorRuntimeException() {
+        var stubToolManager = new StubToolManager();
+        PluginExecutor failing = new PluginExecutor() {
+            @Override public boolean supports(PluginManifest m) { return true; }
+            @Override public Object execute(PluginManifest m, Map<String, Object> params) {
+                throw new RuntimeException("step engine crashed");
+            }
+        };
+        var proj = new McpCatalogProjection(
+            catalog, domainModelRegistry, stubToolManager,
+            List.of(failing), List.of("step.primitive"));
+        catalog.add(stepPrimitive("rest-call"));
+        proj.onCatalogStartupComplete(new CatalogStartupComplete(1));
+
+        var response = stubToolManager.invoke("step_rest_call", Map.of());
+        assertThat(response.isError()).isTrue();
+        assertThat(response.firstContent().asText().text()).isEqualTo("step engine crashed");
+    }
+
+    @Test
+    void handlerSelectsFirstSupportingExecutor() {
+        var stubToolManager = new StubToolManager();
+        PluginExecutor unsupporting = new PluginExecutor() {
+            @Override public boolean supports(PluginManifest m) { return false; }
+            @Override public Object execute(PluginManifest m, Map<String, Object> params) {
+                throw new IllegalStateException("should not be called");
+            }
+        };
+        PluginExecutor supporting = new PluginExecutor() {
+            @Override public boolean supports(PluginManifest m) { return true; }
+            @Override public Object execute(PluginManifest m, Map<String, Object> params) {
+                return Map.of("executor", "second");
+            }
+        };
+        var proj = new McpCatalogProjection(
+            catalog, domainModelRegistry, stubToolManager,
+            List.of(unsupporting, supporting), List.of("step.primitive"));
+        catalog.add(stepPrimitive("rest-call"));
+        proj.onCatalogStartupComplete(new CatalogStartupComplete(1));
+
+        var response = stubToolManager.invoke("step_rest_call", Map.of());
+        assertThat(response.isError()).isFalse();
+        assertThat(response.firstContent().asText().text()).contains("\"executor\":\"second\"");
+    }
+
     // --- Test helpers ---
 
     static PluginManifest stepPrimitive(String name) {

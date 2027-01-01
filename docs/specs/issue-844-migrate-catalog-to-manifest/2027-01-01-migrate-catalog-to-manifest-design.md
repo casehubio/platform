@@ -51,7 +51,6 @@ export const PlaybookExtensionSchema = z.object({
     subtitle: z.string().optional(),
     icon: z.string().optional(),
   }).optional(),
-  voiceCommands: z.array(z.string()).optional(),
 });
 ```
 
@@ -79,7 +78,7 @@ export const TutorialExtensionSchema = z.object({
 | `description` | `discoverability.description` |
 | `category` | `extensions.playbook.category` |
 | `triggerType` | `extensions.playbook.triggerType` |
-| `voiceCommands` | `extensions.playbook.voiceCommands` + `discoverability.intentPatterns` |
+| `voiceCommands` | `discoverability.intentPatterns` (single source of truth; `extensions.playbook.voiceCommands` removed — intent patterns ARE voice commands) |
 | `labels` | `discoverability.tags` |
 | `path` | `content.location` |
 | `status` (idle/active/completed) | External — not in manifest (runtime execution state) |

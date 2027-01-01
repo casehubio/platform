@@ -1,9 +1,5 @@
 package io.casehub.plugin.manifest;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-
-import tools.jackson.databind.node.ObjectNode;
 import com.github.victools.jsonschema.generator.OptionPreset;
 import com.github.victools.jsonschema.generator.SchemaGenerator;
 import com.github.victools.jsonschema.generator.SchemaGeneratorConfigBuilder;
@@ -11,16 +7,17 @@ import com.github.victools.jsonschema.generator.SchemaVersion;
 import com.github.victools.jsonschema.module.jackson.JacksonModule;
 import com.github.victools.jsonschema.module.jackson.JacksonOption;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 class PluginManifestSchemaTest {
 
@@ -30,7 +27,8 @@ class PluginManifestSchemaTest {
 
     private static final Set<String> NULLABLE_FIELDS = Set.of(
         "constraint", "coordinates", "description",
-        "inputSchema", "outputSchema", "location", "supersededBy"
+        "inputSchema", "outputSchema", "location", "supersededBy",
+        "extensions"
     );
 
     private SchemaGenerator createGenerator() {
@@ -122,6 +120,7 @@ class PluginManifestSchemaTest {
         assertThat(properties.has("discoverability")).isTrue();
         assertThat(properties.has("content")).isTrue();
         assertThat(properties.has("lifecycle")).isTrue();
+        assertThat(properties.has("extensions")).isTrue();
     }
 
     @Test

@@ -1,8 +1,12 @@
 package io.casehub.plugin.manifest;
 
 import org.junit.jupiter.api.Test;
+
 import java.util.List;
-import static org.assertj.core.api.Assertions.*;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class PluginManifestTest {
 
@@ -70,4 +74,28 @@ class PluginManifestTest {
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("identity");
     }
+
+    @Test
+    void extensions_defaultsToEmptyMap() {
+        var manifest = new PluginManifest(
+                new PluginIdentity("test", "1.0", null), null, null, null, null);
+        assertThat(manifest.extensions()).isNotNull().isEmpty();
+    }
+
+    @Test
+    void extensions_preservedWhenProvided() {
+        var ext = Map.of("playbook", Map.<String, Object>of("displayName", "Test"));
+        var manifest = new PluginManifest(
+                new PluginIdentity("test", "1.0", null), null, null, null, null, ext);
+        assertThat(manifest.extensions()).containsKey("playbook");
+        assertThat(manifest.extensions().get("playbook")).containsEntry("displayName", "Test");
+    }
+
+    @Test
+    void fiveArgConstructor_producesEmptyExtensions() {
+        var manifest = new PluginManifest(
+                new PluginIdentity("test", "1.0", null), null, null, null, null);
+        assertThat(manifest.extensions()).isEmpty();
+    }
+
 }

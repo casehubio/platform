@@ -268,6 +268,7 @@
         <bouncycastle.version>1.85</bouncycastle.version>
         <version.dev.langchain4j>1.19.0</version.dev.langchain4j>
         <version.com.anthropic>2.40.1</version.com.anthropic>
+        <quarkus-mcp-server.version>1.11.1</quarkus-mcp-server.version>
     </properties>
 
     <dependencyManagement>
@@ -382,6 +383,11 @@
                 <groupId>io.modelcontextprotocol.sdk</groupId>
                 <artifactId>mcp</artifactId>
                 <version>2.0.0</version>
+            </dependency>
+            <dependency>
+                <groupId>io.quarkiverse.mcp</groupId>
+                <artifactId>quarkus-mcp-server-sse</artifactId>
+                <version>${quarkus-mcp-server.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.methvin</groupId>

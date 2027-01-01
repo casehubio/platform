@@ -83,6 +83,7 @@ check for an active issue. If none, run issue-workflow Phase 1 first.
 | Subject view architecture | `docs/guides/contributor-guide.md` | §Subject View Architecture |
 | DID resolution | `docs/guides/contributor-guide.md` | §DID Resolution -- Composite Pattern |
 | Agent configuration manifest | `docs/guides/contributor-guide.md` | §Agent Configuration Manifest |
+| Plugin catalog governance | `docs/guides/contributor-guide.md` | §Plugin Catalog |
 | Authentication | `docs/guides/consumer-guide.md` | §Authentication |
 | User registration | `docs/guides/consumer-guide.md` | §User Registration |
 | Notifications & subscriptions | Migrated to qhorus | See qhorus consumer guide |

@@ -503,6 +503,36 @@ Status is computed on every call. No token means `DISCONNECTED`. Otherwise `Scop
 
 **Default bean.** `NoOpServiceConnectionProvider` exists twice: as a POJO in `platform-core` and as a `@DefaultBean` in `platform`. It is a silent no-op for reads and fails closed for `getAccessToken()`, so code that calls external APIs never gets a token when no social stack is installed. The real `ServiceConnectionProviderCore`, `ScopeRegistryCore`, `IncrementalConsentHandlerCore` and `ScopeMergingLoginCustomizer` are produced by `AuthnBeans` (Quarkus) and `AuthnSpringAutoConfiguration` (Spring).
 
+### Plugin Catalog
+
+The unified typed plugin catalog (`plugin-catalog-api`, `plugin-catalog-core`, `plugin-catalog-mcp`) manages plugin manifests and projects them as MCP tools. Plugin authors must follow namespace governance when registering capabilities.
+
+#### Reserved Namespaces
+
+| Namespace | Owner | Purpose |
+|-----------|-------|---------|
+| `step.primitive` | yaml-step-runtime | Built-in step engine primitives |
+| `step.custom` | yaml-step-runtime | Transition namespace for non-standard capabilities |
+| `playbook` | plugin-catalog-mcp | LLM-generated MVEL playbooks |
+| `resource.type` | desiredstate | Desiredstate resource type providers |
+| `runtime` | platform | Runtime version requirements |
+
+#### Naming Conventions
+
+- Namespace format: `<category>.<subcategory>` (dot-separated segments)
+- Identity name within namespace: lowercase, hyphen-separated (e.g. `rest-call`, `send-email`)
+- Colon separator between namespace and identity: `step.primitive:rest-call`
+- New namespaces: added by convention in `CapabilityPublisher` implementations
+- No central registry — namespace strings are open
+
+#### Registration Rules
+
+- `DUPLICATE_PROVIDER` conflicts (same identity name + version) are rejected by `CatalogValidator` before MCP projection
+- A manifest is projected once, using its primary capability namespace (first `provides` entry matching a projected namespace). If the same identity name appears under different namespaces (unlikely but possible), the tool name is `step_<namespace_prefix>_<name>` to disambiguate
+- Namespace collision between `@McpDomain` service tools and catalog-projected tools is prevented by the `step_` prefix convention
+
+---
+
 ## Dependencies
 
 ### Depends On

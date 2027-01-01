@@ -17,7 +17,7 @@
 - Wrapper types per domain (PlaybookManifestView, TutorialManifestView) — type-safe but proliferates intermediate types
 - Formal schema registry with compile-time validation — over-engineered for current needs
 **Rationale:** User insight: "certain tags are their own structure and obey their own XSD — as long as there is a clear namespace this should work fine." Extensions are structured, typed, namespaced. Any playbook can carry any combination of extensions. The system supports new content schemas without code changes to the manifest model.
-**Trade-offs:** Extension schemas are documented convention for now (no runtime validation). `Record<string, unknown>` is untyped at the TS level — consumers cast or validate at point of use.
+**Trade-offs:** `Record<string, unknown>` is untyped at the TS level — mitigated by typed accessor functions (see D5).
 **Depends on:** D1 (both old types must dissolve into PluginManifest for extensions to replace them)
 **Sources:** yaml-core/src/manifest/schema.ts (PluginManifestSchema), discoverability.inputSchema/outputSchema precedent for schema-driven fields
 **Exploration:** deep-analysis
@@ -49,5 +49,35 @@ Runtime execution status (idle/active/completed) remains an external concern —
 **Trade-offs:** Cross-repo change requires coordination; JSON Schema CI validation (#842) needs updating for the new field.
 **Depends on:** D2
 **Sources:** platform plugin-manifest-api module, yaml-core/src/manifest/schema.ts, #842 CI schema validation
+**Exploration:** quick
+**Status:** captured
+
+## D5: Typed accessors and JSON Schema export for extensions
+
+**Choice:** Each known extension provides:
+1. A typed Zod schema (TS) and Java record (platform) defining the extension's structure
+2. A typed accessor function co-located with the schema: `getPlaybookExtension(m): PlaybookExtension | null`, `getTutorialExtension(m): TutorialExtension | null`. Accessor parses via the Zod schema, giving full type safety.
+3. JSON Schema export via `zodToJsonSchema` (infrastructure from #842). Enables IDE autocomplete for YAML authoring and runtime introspection.
+
+Unknown extensions are open-world — they pass through unvalidated. Known extensions validate at parse time.
+**Alternatives:**
+- Raw casting at point of use — untyped, error-prone, every consumer re-implements parsing
+- Generated clients (K8s pattern) — heavyweight for two extensions
+**Rationale:** Independent DX review identified `Record<string, unknown>` casting as the primary ergonomic risk. Typed accessors solve it without changing the manifest's open-world model. JSON Schema export builds on existing #842 infrastructure.
+**Trade-offs:** One accessor function per extension to maintain; accessors parse on every call (mitigated by caching if needed).
+**Depends on:** D2 (extensions must exist), D3 (schemas must be defined)
+**Sources:** DX review comparing VS Code, K8s CRDs, OpenAPI patterns; #842 zodToJsonSchema infrastructure
+**Exploration:** deep-analysis
+**Status:** captured
+
+## D6: Short extension names, additive evolution
+
+**Choice:** Use short names (`playbook`, `tutorial`) not reverse-domain (`io.casehub.playbook`). Evolve extension schemas additively (new optional fields only). Breaking changes get a new extension name, not a version bump.
+**Alternatives:**
+- Reverse-domain namespacing — future-proofs for third-party extensions but adds ceremony for a pre-release platform with no third parties
+- Extension versioning — heavyweight (K8s conversion webhooks), unnecessary while schemas are small and consumers are internal
+**Rationale:** Pre-release platform with ~4 repos consuming manifests. Short names are readable in YAML. Rename is a data migration if third parties ever appear, not an API break.
+**Trade-offs:** If third-party extensions appear, a naming convention migration is needed.
+**Sources:** DX review; OpenAPI x- prefix pattern; K8s group/version/kind comparison
 **Exploration:** quick
 **Status:** captured

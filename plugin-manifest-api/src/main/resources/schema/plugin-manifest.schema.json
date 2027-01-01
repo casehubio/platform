@@ -162,7 +162,7 @@
       }
     },
     "extensions" : {
-      "type" : [ "object", "null" ]
+      "type" : "object"
     },
     "identity" : {
       "$ref" : "#/$defs/PluginIdentity"

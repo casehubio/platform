@@ -27,8 +27,7 @@ class PluginManifestSchemaTest {
 
     private static final Set<String> NULLABLE_FIELDS = Set.of(
         "constraint", "coordinates", "description",
-        "inputSchema", "outputSchema", "location", "supersededBy",
-        "extensions"
+        "inputSchema", "outputSchema", "location", "supersededBy"
     );
 
     private SchemaGenerator createGenerator() {

@@ -143,6 +143,8 @@ mcp-standalone-test
 mcp-server
 # Dispatch-mode casehub_model/casehub_search tools on the named "casehub" Quarkus MCP server; Spring equivalent is CaseHubToolCallbackProvider in mcp-spring
 mcp-dispatch
+# Playbook @McpDomain (create/list/delete/search) over the plugin catalog — CDI bean; Spring port deferred while the catalog MCP surface is built (#1229)
+plugin-catalog-mcp
 # OpenNLP structural message matching — plain Java, no Quarkus or CDI beans
 message-extraction
 # NLP template registry — Spring auto-configuration deferred to consumer migration (#961)

@@ -1,8 +1,22 @@
 package io.casehub.plugin.catalog.mcp;
 
 import io.casehub.platform.mcp.DomainModelRegistry;
-import io.casehub.plugin.manifest.*;
-import io.casehub.yaml.plugin.api.*;
+import io.casehub.plugin.manifest.Capability;
+import io.casehub.plugin.manifest.CatalogStartupComplete;
+import io.casehub.plugin.manifest.ContentMode;
+import io.casehub.plugin.manifest.LifecycleStatus;
+import io.casehub.plugin.manifest.PluginCapabilities;
+import io.casehub.plugin.manifest.PluginContent;
+import io.casehub.plugin.manifest.PluginDeregisteredEvent;
+import io.casehub.plugin.manifest.PluginDiscoverability;
+import io.casehub.plugin.manifest.PluginIdentity;
+import io.casehub.plugin.manifest.PluginLifecycle;
+import io.casehub.plugin.manifest.PluginManifest;
+import io.casehub.plugin.manifest.PluginRegisteredEvent;
+import io.casehub.plugin.manifest.RegistrationPhase;
+import io.casehub.yaml.plugin.api.Definition;
+import io.casehub.yaml.plugin.api.MapServiceRegistry;
+import io.casehub.yaml.plugin.api.Result;
 import io.casehub.yaml.step.StepPluginExecutor;
 import io.casehub.yaml.step.catalog.CompositePluginRegistry;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,7 +25,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class McpCatalogProjectionIntegrationTest {
 
@@ -134,6 +148,69 @@ class McpCatalogProjectionIntegrationTest {
 
         var r2 = toolManager.invoke("step_send_email", Map.of());
         assertThat(r2.firstContent().asText().text()).contains("\"step\":\"send-email\"");
+    }
+
+
+    @Test
+    void mvelPlaybook_fullLifecycle() {
+        var playbookStore   = new io.casehub.plugin.catalog.core.InMemoryPlaybookStore();
+        var mvelExecutor    = new MvelPluginExecutor(playbookStore);
+        var serviceRegistry = new MapServiceRegistry();
+        var stepExecutor    = new StepPluginExecutor(stepRegistry, serviceRegistry);
+
+        var projectionWithPlaybooks = new McpCatalogProjection(
+                catalog, domainModelRegistry, toolManager,
+                List.of(stepExecutor, mvelExecutor),
+                List.of("step.primitive", "playbook"));
+
+        var identity = new PluginIdentity("greet-user", "1", null);
+        playbookStore.store(identity, "String greeting = \"Hello \" + name; return greeting;");
+
+        var cap = new Capability("playbook", "greet-user", "1");
+        var playbookManifest = new PluginManifest(
+                identity,
+                new PluginCapabilities(List.of(cap), List.of()),
+                new PluginDiscoverability("Greets a user", List.of(), List.of(), null, null),
+                new PluginContent(ContentMode.STORED, "mvel", null),
+                new PluginLifecycle(LifecycleStatus.ACTIVE, null));
+
+        catalog.add(playbookManifest);
+        projectionWithPlaybooks.onCatalogStartupComplete(new CatalogStartupComplete(1));
+
+        assertThat(projectionWithPlaybooks.projectedToolNames())
+                .containsExactly("step_greet_user");
+
+        var response = toolManager.invoke("step_greet_user", Map.of("name", "Alice"));
+        assertThat(response.isError()).isFalse();
+        assertThat(response.firstContent().asText().text()).contains("Hello Alice");
+    }
+
+    @Test
+    void mvelPlaybook_runtimeError_returnsErrorResponse() {
+        var playbookStore = new io.casehub.plugin.catalog.core.InMemoryPlaybookStore();
+        var mvelExecutor  = new MvelPluginExecutor(playbookStore);
+
+        var projectionWithPlaybooks = new McpCatalogProjection(
+                catalog, domainModelRegistry, toolManager,
+                List.of(mvelExecutor),
+                List.of("playbook"));
+
+        var identity = new PluginIdentity("bad-playbook", "1", null);
+        playbookStore.store(identity, "Object x = null; return x.toString();");
+
+        var cap = new Capability("playbook", "bad-playbook", "1");
+        var playbookManifest = new PluginManifest(
+                identity,
+                new PluginCapabilities(List.of(cap), List.of()),
+                new PluginDiscoverability("A bad playbook", List.of(), List.of(), null, null),
+                new PluginContent(ContentMode.STORED, "mvel", null),
+                new PluginLifecycle(LifecycleStatus.ACTIVE, null));
+
+        catalog.add(playbookManifest);
+        projectionWithPlaybooks.onCatalogStartupComplete(new CatalogStartupComplete(1));
+
+        var response = toolManager.invoke("step_bad_playbook", Map.of());
+        assertThat(response.isError()).isTrue();
     }
 
     private static PluginManifest manifest(String name, String description) {

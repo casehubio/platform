@@ -2,9 +2,11 @@ package io.casehub.yaml.step;
 
 import io.casehub.yaml.plugin.api.ServiceRegistry;
 import io.quarkus.arc.Arc;
+import io.quarkus.arc.DefaultBean;
 import io.quarkus.arc.InstanceHandle;
 import jakarta.enterprise.context.ApplicationScoped;
 
+@DefaultBean
 @ApplicationScoped
 public class CdiServiceRegistry implements ServiceRegistry {
 

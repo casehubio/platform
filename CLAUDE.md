@@ -128,6 +128,8 @@ These cause silent failures — read before making changes in the relevant area.
 - **`NoOpProvisioningFlowOrchestrator` is `@DefaultBean`.** Throws `ProviderUnavailableException` on `initiate()`/`advance()`. Provisioning providers on the classpath are invisible until `casehub-platform-authn` (Quarkus) or `casehub-platform-authn-spring` (Spring) wires `ProvisioningFlowOrchestratorCore`.
 - **`NoOpFlowStateStore` is `@DefaultBean`.** Silently discards all flow state writes and returns empty for all reads. Add `casehub-platform-authn-inmem` for in-memory flow state.
 - **`NoOpProvisioningConnectionStore` is `@DefaultBean`.** Silently discards all provisioning connection writes and returns empty for all reads. Add `casehub-platform-authn-inmem` for in-memory provisioning connections.
+- **`NoOpPluginRegistry` is `@DefaultBean`.** Silently discards registrations and returns empty for all resolves. Add a real `PluginRegistry` bean (e.g. via plugin-catalog modules) to get step definition resolution.
+- **`CdiServiceRegistry` is `@DefaultBean`.** Bridges `ServiceRegistry` to Quarkus CDI. Displaced when a custom `ServiceRegistry` bean is on the classpath.
 - **Do NOT combine `-inmem` and `-jpa` modules in the same scope.** Both provide `@Alternative` beans — CDI ambiguity is silent until a specific injection fails.
 - **`exec.skip` kills engine codegen.** Use `skipFrontend` instead — checked only by mosaic POM's exec-maven-plugin executions.
 

@@ -76,3 +76,4 @@
 | [2026-12-26-mdp01-the-keystone-and-the-trail.md](2026-12-26-mdp01-the-keystone-and-the-trail.md) | 2026-12-26 | Extracted template-registry-core for CDI-free NLP matching; cleaned up 30+ orphaned tests from AgentProvider→ChatModel migration, finding a SessionLeakReaper deregistration bug along the way |
 | [2026-12-31-mdp01-the-store-that-emerged.md](2026-12-31-mdp01-the-store-that-emerged.md) | 2026-12-31 | Phase 2 makes the plugin catalog writable — PlaybookStore SPI, PluginSearchStrategy, CDI events, and @McpDomain for playbook CRUD |
 | [2027-01-01-mdp01-catalog-tools-for-agents.md](2027-01-01-mdp01-catalog-tools-for-agents.md) | 2027-01-01 | Phase 3: McpCatalogProjection makes step plugins callable MCP tools for agents |
+| [2027-01-02-mdp01-closing-the-execution-gap.md](2027-01-02-mdp01-closing-the-execution-gap.md) | 2027-01-02 | StepPluginExecutor closes the catalog execution gap — @DefaultBean displacement enables multi-executor extensibility |
